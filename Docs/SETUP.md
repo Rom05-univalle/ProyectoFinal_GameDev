@@ -77,13 +77,13 @@ Las cachés se reconstruyen localmente. No sincronizar `Library/` ni compartir p
 
 ## 5. Configurar MCP for Unity de Coplay
 
-La documentación consultada indica Unity 2021.3 LTS a 6.x y Python 3.10 o superior mediante uv. Revisar requisitos de la versión concreta antes de instalar. En esta entrega no se instaló MCP.
+La documentación consultada indica Unity 2021.3 LTS a 6.x y Python 3.10 o superior mediante uv. En la PC ya quedó instalado Coplay 10.3.0; [MCP_SETUP.md](MCP_SETUP.md) registra conexión, pruebas y pasos de recarga. La laptop sigue pendiente. Revisar requisitos de la versión fijada antes de repetir la instalación.
 
 1. Instalar uv desde la fuente oficial en cada equipo. En Windows, la documentación ofrece `winget install --id=astral-sh.uv -e` como opción. Reabrir terminal y comprobar `uv --version`.
 2. En Unity Package Manager, añadir el paquete por URL Git. Versión de referencia publicada consultada:
 
 ```text
-https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.0.0
+https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0
 ```
 
 3. Verificar compatibilidad e importación. Registrar la versión realmente instalada; no sustituir por `main` silenciosamente. Si la referencia ya no corresponde a una combinación compatible, evaluar otra versión y documentar el cambio.

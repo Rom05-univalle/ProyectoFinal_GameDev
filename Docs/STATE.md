@@ -6,7 +6,7 @@ Actualizado: 2026-10-28, America/La_Paz. Hito activo: H0, diseño y preparación
 
 GDD v0.2, briefing de cuatro rondas, calendario de revisiones, checklists, reglas de agentes, setup, registro de herramientas, banco de ideas y exportador mantenido a PDF. Repositorio privado: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
 
-El autor creó la plantilla Unity URP en Game/; está versionada y publicada en main en el commit ba885b4. No hay gameplay propio implementado. No se instalaron Coplay MCP, Photon ni skills durante esta revisión. La laptop aún no se ha clonado ni verificado. La entrevista de diseño sigue abierta; no presentar respuestas pendientes como decisiones.
+El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 ya está instalado/configurado en PC, con prueba de protocolo y Antigravity Ready; Codex registrado para recarga. Photon y skills adicionales siguen pendientes. Laptop sin verificar. La primera entrevista está cerrada; sus pendientes no son decisiones.
 
 ## Confirmado por el autor
 
@@ -42,12 +42,13 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 - GitHub: cuenta Rom05-univalle; repositorio privado creado usando autenticación existente de Git.
 - Plantilla revisada en el editor: compilación finalizada, entrada/salida de Play Mode y Console con cero errores/cero advertencias. Mensajes informativos NoSubscription de Unity AI presentes; no se ocultaron ni se retiraron paquetes. Evidencia en Docs/Tests/SET-01.md. Build Windows pendiente.
 - GDD v0.2 exportado a PDF de 19 páginas, renderizado y revisado; enlaces, versión y requisitos comprobados. Evidencia en Docs/Tests/DOC-002.md. La prueba histórica de v0.1 se conserva en DOC-001.md.
+- MCP: paquete/servidor 10.3.0, uv 0.13.6, HTTP local 127.0.0.1:8080/mcp. Unity arranca servidor en segundo plano y mantiene sesión Game. Consulta/escritura reversible y Play Mode verificados. Antigravity 2.28.0 muestra Ready con 49 herramientas; Codex confirma entrada enabled. Leer MCP_SETUP.md y Tests/SET-03.md.
 
 ## Siguiente paso
 
 1. Autor revisa GDD v0.2 y BRIEFING.md; la primera entrevista está cerrada. Retomar solo pendientes que afecten la tarea siguiente.
-2. Acordar con docente rúbrica, fecha y definición de duración.
-3. Configurar Coplay MCP y evaluar skills; mantener un agente controlando el editor.
+2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración. Entrega final ya fijada para el 1 de diciembre.
+3. Ejecutar prompt de lectura MCP desde chats recargados de Codex y Antigravity, confirmar reglas y completar SET-04. Después evaluar skills; no se instalaron colecciones en esta tarea.
 4. Comprobar primera build Windows y preparar laptop con el mismo editor.
 5. Comenzar H1 con dos clientes y controlador/cámara; calendario propuesto en ROADMAP.md.
 

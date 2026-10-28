@@ -42,6 +42,8 @@ Desktop.ini
 /.codex/config.toml
 /.agents/mcp.json
 /.agent/mcp.json
+/.agents/mcp_config.json
+/.agent/mcp_config.json
 
 # Documentation export intermediates
 /tmp/

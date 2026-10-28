@@ -59,3 +59,7 @@ En recorridos por etapas, volver al último checkpoint en dificultad normal y re
 ## 2026-10-28 - Prohibición de emojis
 
 El autor prohibió emojis tanto en chat como en código. Se extiende expresamente a comentarios, logs y documentación propia para mantener comunicación consistente. Posibles gestos animados de personajes se evalúan como contenido del juego y no alteran esa regla.
+
+## 2026-10-28 - MCP local para los dos clientes
+
+El autor autorizó instalar/configurar MCP for Unity de Coplay para Codex y Antigravity. Se fijó paquete y servidor 10.3.0, HTTP en loopback, preservando conexiones anteriores y sin exponer LAN. Unity gestiona el servidor en segundo plano; ruta uvx y preferencias quedan locales. Usar Local Checkout para el mismo editor abierto; un worktree distinto requeriría su propia instancia Unity. Configuración y evidencias en MCP_SETUP.md y Tests/SET-03.md. Skills y Photon quedan fuera de esta tarea.

@@ -40,6 +40,7 @@ Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Confirmar que la laptop us
 | [CHECKLISTS](Docs/CHECKLISTS.md) | Tareas por hitos |
 | [SETUP](Docs/SETUP.md) | Instalación, Unity y nuevos chats |
 | [TOOLS](Docs/TOOLS.md) | Versiones y comprobaciones por equipo |
+| [MCP_SETUP](Docs/MCP_SETUP.md) | Configuración comprobada de Coplay para Codex/Antigravity |
 | [WORKFLOW](Docs/WORKFLOW.md) | Validación, commits y transferencia |
 | [DECISIONS](Docs/DECISIONS.md) | Decisiones aceptadas y motivos |
 | [IDEAS](Docs/IDEAS.md) | Alternativas fuera del alcance activo |
