@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Proyecto académico para Windows en Unity 6. Un desarrollador humano dirige el trabajo y prueba el juego; Codex y Antigravity asisten en su desarrollo. Instalación local detectada: 6000.5.6f1; versión del proyecto pendiente de registrar en Game/ProjectSettings/ProjectVersion.txt y comprobar en la laptop. No elegir otra versión ni instalar paquetes por suposición.
+Proyecto académico para Windows en Unity 6. Un desarrollador humano dirige el trabajo y prueba el juego; Codex y Antigravity asisten en su desarrollo. Proyecto creado en Game/ con Unity 6000.5.6f1, confirmado por ProjectVersion.txt; falta comprobar la laptop. No elegir otra versión ni instalar paquetes por suposición.
 
 Al iniciar una sesión, leer `Docs/STATE.md` y el hito activo de `Docs/CHECKLISTS.md`. La fuente de diseño es `Docs/GDD.md`; `Docs/DESIGN.md` es solo su mapa de entrada. Consultar `Docs/WORKFLOW.md` antes de implementar y `Docs/SETUP.md` para preparar otro equipo. Las instrucciones actuales del usuario tienen prioridad; registrar las decisiones nuevas para la próxima sesión.
 
@@ -19,6 +19,7 @@ Al iniciar una sesión, leer `Docs/STATE.md` y el hito activo de `Docs/CHECKLIST
 9. Mantener código, reglas y documentación portables entre equipos. No versionar credenciales, rutas absolutas personales, cachés ni configuración secreta del MCP. Preservar los `.meta` de Unity y mover assets mediante el editor cuando corresponda.
 10. Un solo repositorio Git en la raíz; proyecto Unity dentro de `Game/`. Los agentes abren preferentemente la raíz y Unity abre `Game/`. No crear un repositorio anidado. Registros de herramientas pueden describir una ruta local detectada, pero las instrucciones ejecutables deben ser portables.
 11. Elegir tareas por ID de checklist y consultar los requisitos relacionados del GDD. Sus cifras de base son propuestas por validar, no funcionalidades existentes. No implementar ampliaciones del banco de ideas sin una tarea autorizada. Mantener el GDD y su PDF coherentes al modificar el diseño.
+12. No usar emojis en mensajes de chat, documentación propia, código, comentarios, nombres ni logs. Comunicar estados mediante texto claro. Las posibles animaciones de gesto de los personajes se evalúan como contenido de juego; no implican permiso para usar emojis en el trabajo del agente.
 
 ## Diseño y calidad
 

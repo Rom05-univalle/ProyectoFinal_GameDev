@@ -13,7 +13,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [x] DOC-03: preparar guía de instalación por equipo y registro de herramientas.
 - [ ] REV-01: autor revisa GDD, cámara y alcance de primera misión.
 - [ ] REV-02: docente revisa concepto, rúbrica y definición de duración [REQ-03].
-- [ ] SET-01: crear proyecto Universal 3D en `Game/` y registrar `ProjectVersion.txt`.
+- [x] SET-01: crear proyecto Universal 3D en `Game/` y registrar `ProjectVersion.txt` (6000.5.6f1; URP 17.5.0).
 - [ ] SET-02: comprobar coincidencia de versión de Unity y módulos en ambos equipos.
 - [ ] SET-03: completar conexión MCP con un cliente y verificar consola/escena.
 - [ ] SET-04: comprobar segundo cliente, manteniendo un solo controlador de editor.

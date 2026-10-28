@@ -2,7 +2,7 @@
 
 Proyecto académico de un juego cooperativo 3D para Windows en Unity 6. Concepto provisional: **Zona de Recuperación**, expediciones con recuperación de recursos, reparación bajo presión, extracción y progresión.
 
-Estado: preproducción. Hay GDD y documentación; todavía no hay proyecto Unity ni gameplay implementado. Repositorio privado: [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
+Estado: preproducción. Hay GDD, documentación y una plantilla Unity URP en `Game/`, creada por el autor. Todavía no hay gameplay propio implementado. Repositorio privado: [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
 
 ## Para el docente
 
@@ -27,7 +27,7 @@ Prompt recomendado:
 
 Seguir [SETUP.md](Docs/SETUP.md). Crear con Unity Hub un proyecto **Universal 3D (URP)** dentro de `Game/`. Abrir `Game/` en Unity y la raíz en los agentes. No crear otro Git dentro del proyecto Unity.
 
-Instalación local detectada: Unity 6000.5.6f1. Confirmar versión exacta de laptop y del proyecto al crearlo. No hace falta crear el proyecto para leer o revisar el GDD.
+Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Confirmar que la laptop use esa misma versión. No crear otro proyecto: abrir el existente en `Game/`.
 
 ## Mapa documental
 

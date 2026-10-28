@@ -7,9 +7,10 @@ Fecha de inspección inicial: 2026-10-28. Detectado no significa validado en est
 | Git | 2.53.0.windows.2 | Pendiente | PC disponible |
 | Git LFS | 3.7.1 | Pendiente | Fijar patrones antes de assets grandes |
 | GitHub | Cuenta Rom05-univalle; autenticación Git existente | Pendiente | Repositorio privado creado |
-| Unity instalado | Carpeta de editor 6000.5.6f1 detectada | Pendiente | Confirmar versión del proyecto y ambos equipos |
-| Unity del proyecto | No existe todavía | Pendiente | Crear Game/ y leer ProjectVersion.txt |
-| Render pipeline | URP propuesto | Pendiente | Registrar paquete tras crear proyecto |
+| Unity instalado | 6000.5.6f1; editor abierto inspeccionado | Pendiente | Confirmar laptop |
+| Unity del proyecto | 6000.5.6f1 (0e0577a1a2ac) | Pendiente | Confirmado por Game/ProjectSettings/ProjectVersion.txt |
+| Render pipeline | URP 17.5.0 | Pendiente | Manifest y GraphicsSettings revisados |
+| Input System | 1.20.0, activo | Pendiente | Manifest y activeInputHandler revisados |
 | Build Windows | No verificada | Pendiente | Registrar backend y módulos al probar |
 | Photon Fusion | No instalado en proyecto | Pendiente | SDK y App ID por configurar |
 | MCP for Unity | No instalado en proyecto | Pendiente | Evaluar referencia v10.0.0 y compatibilidad |
@@ -20,6 +21,8 @@ Fecha de inspección inicial: 2026-10-28. Detectado no significa validado en est
 | Unity Agent Plugin | Candidato; no instalado por esta entrega | Pendiente | Revisar y fijar commit/version |
 | Obsidian | Opcional; sin inspección | Pendiente | Abrir Docs como vault |
 | Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Opcional | Ver Tools/requirements-docs.txt |
+
+Plantilla creada por el autor: Universal 3D/URP, SampleScene con cámara, luz y volumen. Importación y compilación registradas; entrada/salida de Play Mode comprobadas. Console mostró cero errores y cero advertencias. Existen mensajes informativos NoSubscription del servicio generativo de Unity; no se instalaron ni retiraron paquetes durante esta revisión. Unity AI incluido en la plantilla no equivale a Coplay MCP configurado.
 
 No copiar rutas locales de esta tabla a comandos de configuración de otro equipo. La ruta de Python es un dato de inspección, no un requisito portable. Ninguna credencial debe anotarse aquí.
 
