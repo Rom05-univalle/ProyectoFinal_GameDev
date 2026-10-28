@@ -18,7 +18,7 @@ Fecha de inspección inicial: 2026-10-28. Detectado no significa validado en est
 | uv | 0.13.6, instalado con WinGet | Pendiente | uvx configurado localmente en Unity |
 | Codex | unityMCP registrado y enabled, HTTP | Pendiente | Probar herramientas en chat nuevo/recargar cliente; esta sesión era previa a la configuración |
 | Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | Pendiente | Lectura desde su agente satisfactoria según respuesta compartida por el autor; ver Tests/SET-04.md |
-| Skills Unity | 7 oficiales adaptadas y 3 propias en .agents/skills | Pendiente | Versionadas y catálogo Antigravity comprobado; catálogo Codex pendiente, ver SKILLS.md |
+| Skills Unity | 7 oficiales adaptadas y 3 propias en .agents/skills | Pendiente | Versionadas y catálogo Antigravity comprobado; catálogo Codex confirmado tras recarga y arquitectura leída; ver SKILLS.md |
 | Obsidian | Opcional; sin inspección | Pendiente | Abrir Docs como vault |
 | Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Opcional | Ver Tools/requirements-docs.txt |
 

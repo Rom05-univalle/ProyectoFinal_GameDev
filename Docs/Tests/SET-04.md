@@ -20,3 +20,7 @@ La respuesta respalda lectura de herramientas desde Antigravity. No demuestra po
 - Ejecutar la comprobación nativa desde un chat nuevo/cliente recargado de Codex. El chat actual aún no expone unityMCP; no marcarlo aprobado por la prueba anterior del protocolo Python.
 - Autoarranque comprobado por Codex mediante protocolo MCP: se cerró el editor y se reabrió Game; /health respondió healthy 10.3.0, nueva sesión e1f1660a-3497-48a1-bfe5-24686f2bef25, lectura de SampleScene guardada con tres raíces. Esta prueba no sustituye la llamada nativa desde el chat de Codex.
 - Repetir preparación y lectura en laptop.
+
+## Comprobación breve después de recargar Codex
+
+El catálogo de herramientas de este chat todavía no expuso unityMCP. La CLI confirmó enabled y HTTP local correcto, pero /health no respondió (URLError). No se atribuye una causa sin comprobarla ni se marca lectura nativa aprobada. No se abrió/modificó Unity en esta comprobación. La preparación de laptop puede continuar con Antigravity según LAPTOP_HANDOFF.md.

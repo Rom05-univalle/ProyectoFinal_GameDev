@@ -39,7 +39,7 @@ No instalar unity-cli ni com.unity.pipeline para satisfacer un ejemplo de estas 
 
 En un chat nuevo, con la raíz del repositorio abierta, comprobar que el catálogo enumera las diez skills. Pedir una revisión sin cambios usando gamedev-architecture o gamedev-visual-review y confirmar qué archivo leyó. Si solo puede abrir el archivo por ruta, registrar lectura manual y dejar pendiente descubrimiento automático. En Codex las nuevas skills estarán disponibles para una siguiente sesión/turno que recargue su catálogo; este chat previo no demuestra esa recarga.
 
-El autocompletado del chat de proyecto de Antigravity mostró las diez por nombre y descripción, sin enviar un prompt. El catálogo de Codex sigue pendiente de recarga. Las diez pasaron quick_validate de skill-creator; se revisaron metadatos, enlaces locales y ausencia de placeholders/emojis. Esto valida formato e integración estática, no la calidad de una implementación futura. Registrar comprobaciones de cada cliente y equipo en Tests/SET-05.md.
+El autocompletado del chat de proyecto de Antigravity mostró las diez por nombre y descripción, sin enviar un prompt. Tras recargar, Codex también expuso las diez y leyó gamedev-architecture. Las diez pasaron quick_validate de skill-creator; se revisaron metadatos, enlaces locales y ausencia de placeholders/emojis. Esto valida formato e integración estática, no la calidad de una implementación futura. Registrar comprobaciones de cada cliente y equipo en Tests/SET-05.md.
 
 ## Actualizar
 

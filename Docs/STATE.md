@@ -6,7 +6,7 @@ Actualizado: 2026-10-28, America/La_Paz. Hito activo: H0, diseño y preparación
 
 GDD v0.2, briefing de cuatro rondas, calendario de revisiones, checklists, reglas de agentes, setup, registro de herramientas, banco de ideas y exportador mantenido a PDF. Repositorio privado: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
 
-El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 ya está instalado/configurado en PC, con prueba de protocolo y Antigravity Ready; Codex registrado para recarga. Diez skills compartidas preparadas en .agents/skills y visibles en el autocompletado de Antigravity; catálogo Codex y lectura por los agentes pendientes. Primera build Windows ejecutada; Photon Fusion 2 confirmado para H1, todavía no instalado. Laptop disponible físicamente según el autor, sin verificar por este agente. La primera entrevista está cerrada; sus pendientes no son decisiones.
+El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 ya está instalado/configurado en PC, con prueba de protocolo y Antigravity Ready; Codex registrado para recarga. Diez skills compartidas preparadas en .agents/skills y visibles en el autocompletado de Antigravity; catálogo Codex confirmado tras recarga y skill de arquitectura leída; lectura de skills por Antigravity pendiente. Primera build Windows ejecutada; Photon Fusion 2 confirmado para H1, todavía no instalado. Laptop disponible físicamente según el autor, sin verificar por este agente. La primera entrevista está cerrada; sus pendientes no son decisiones.
 
 ## Confirmado por el autor
 
@@ -49,7 +49,7 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 
 1. Autor revisa GDD v0.2 y BRIEFING.md; la primera entrevista está cerrada. Retomar solo pendientes que afecten la tarea siguiente.
 2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración. Entrega final ya fijada para el 1 de diciembre.
-3. Completar SET-04 desde un chat recargado de Codex; Antigravity ya tiene evidencia de lectura. Verificar catálogo de las diez skills en ambos clientes (SET-05); formato y referencias ya comprobados, ver SKILLS.md.
+3. Completar SET-04 desde un chat recargado de Codex; Antigravity ya tiene evidencia de lectura. Catálogo de diez skills confirmado en ambos clientes y arquitectura leída en Codex; falta lectura por Antigravity (SET-05). En la última comprobación /health no respondió y el chat no expuso unityMCP; no bloquear por ello la preparación independiente de laptop. Ver SKILLS.md.
 4. SET-07 validado en PC: build Mono Windows exitosa y ventana renderizada; 487 advertencias documentadas en Tests/SET-07.md. Replicar en laptop con LAPTOP_HANDOFF.md (SET-02/SET-06); incluye prompt y GDD/PDF para presentación. No existe acceso remoto a laptop desde esta sesión. Obsidian opcional.
 5. Comenzar H1 con dos clientes y controlador/cámara; calendario propuesto en ROADMAP.md.
 

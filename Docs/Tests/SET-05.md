@@ -8,6 +8,6 @@ Diez skills pasan quick_validate de skill-creator usando el runtime Python del M
 
 Antigravity: en el chat existente del proyecto, el menú de autocompletado / mostró las diez skills nuevas por nombre y descripción. Se comprobaron las tres gamedev, shader-graph-create-custom-node, ui, ui-imgui, ui-ugui, ui-uitk, urp-postprocessing y validate-urp-render-graph-renderer-feature. No se envió un mensaje al agente ni se modificó su modelo.
 
-La comprobación estática y el catálogo no prueban activación por el modelo ni calidad visual/jugable. Falta comprobar catálogo de Codex y lectura explícita de una skill desde ambos agentes, y repetirlo en laptop. Por ello SET-05 permanece parcial.
+La comprobación estática y el catálogo no prueban activación por el modelo ni calidad visual/jugable. Tras recargar Codex, su catálogo de sesión expuso las diez skills de proyecto y se leyó gamedev-architecture/SKILL.md. Falta comprobar lectura explícita por el agente de Antigravity y repetir en laptop. Por ello SET-05 permanece parcial.
 
 No hay scripts auxiliares ejecutables dentro del conjunto instalado. Los ejemplos HLSL y referencias son recursos técnicos que se usan solo al necesitar la tarea correspondiente.

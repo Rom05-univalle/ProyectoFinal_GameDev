@@ -18,7 +18,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [ ] SET-02: comprobar coincidencia de versión de Unity y módulos en ambos equipos.
 - [x] SET-03: Coplay 10.3.0 instalado y puente verificado por MCP; lectura/escritura/Play Mode, Antigravity Ready. Evidencia SET-03.md.
 - [ ] SET-04: ejecutar prompt de lectura desde agentes Codex/Antigravity después de recargar; Antigravity verificado según evidencia del autor, Codex pendiente; ver Tests/SET-04.md. Un controlador de editor a la vez.
-- [ ] SET-05: diez skills fijadas y validadas estáticamente; catálogo Antigravity comprobado; falta catálogo Codex y lectura por ambos agentes. Ver SKILLS.md y Tests/SET-05.md.
+- [ ] SET-05: diez skills fijadas y validadas estáticamente; catálogos de ambos clientes comprobados y arquitectura leída en Codex; falta lectura de skill por Antigravity. Ver SKILLS.md y Tests/SET-05.md.
 - [ ] SET-06: clonar en laptop y comprobar actualización de documentación y assets.
 - [x] SET-07: primera build Windows Mono de SampleScene exitosa y ejecutable renderizado fuera del editor; advertencias registradas en Tests/SET-07.md.
 
