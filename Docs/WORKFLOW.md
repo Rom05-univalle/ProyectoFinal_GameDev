@@ -10,6 +10,7 @@ Git transporta código y documentación; los chats pueden conservarse como archi
 - `Docs/DECISIONS.md`: decisiones aceptadas y motivos.
 - `Docs/CHECKLISTS.md`: hitos, IDs y aceptación; `Docs/IDEAS.md` conserva alternativas.
 - `Docs/SETUP.md` y `Docs/TOOLS.md`: preparación y versiones por equipo.
+- `Docs/BRIEFING.md`: respuestas confirmadas y preguntas abiertas; `Docs/ROADMAP.md`: entrega y objetivos de revisión.
 
 Obsidian puede abrir `Docs` como vault en cada equipo. Los archivos Markdown se sincronizarían mediante el mismo repositorio. No es necesario instalar un MCP de Obsidian para que agentes con acceso a archivos mantengan estos documentos. No guardar secretos ni transcripciones sin revisar.
 

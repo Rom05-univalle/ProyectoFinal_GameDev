@@ -1,6 +1,6 @@
 # Checklists de producción
 
-Las casillas indican verificación completa, no intención. Hito activo: H0. Los elementos de gameplay están pendientes. Referencia de diseño: `GDD.md` v0.1. Fechas de entrega pendientes de acordar.
+Las casillas indican verificación completa, no intención. Hito activo: H0. Los elementos de gameplay están pendientes. Referencia: GDD.md v0.2 y BRIEFING.md. Entrega: 1 de diciembre de 2026; revisiones martes/jueves, con objetivos intermedios propuestos en ROADMAP.md.
 
 ## Cómo usar las tareas
 
@@ -8,10 +8,11 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 ## H0 - Diseño y preparación
 
-- [x] DOC-01: redactar GDD v0.1 con sistemas y propuestas diferenciadas.
+- [x] DOC-01: redactar GDD inicial; actualizar a v0.2 con las decisiones de entrevista confirmadas.
 - [x] DOC-02: documentar reglas, continuidad y estructura del repositorio.
 - [x] DOC-03: preparar guía de instalación por equipo y registro de herramientas.
 - [ ] REV-01: autor revisa GDD, cámara y alcance de primera misión.
+- [x] BRF-01: primera entrevista de cuatro rondas registrada; respuestas cerradas y pendientes diferenciadas en BRIEFING.md.
 - [ ] REV-02: docente revisa concepto, rúbrica y definición de duración [REQ-03].
 - [x] SET-01: crear proyecto Universal 3D en `Game/` y registrar `ProjectVersion.txt` (6000.5.6f1; URP 17.5.0).
 - [ ] SET-02: comprobar coincidencia de versión de Unity y módulos en ambos equipos.
@@ -26,6 +27,11 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [ ] NET-01A: importar Fusion fijado y configurar App ID local con procedimiento documentado.
 - [ ] NET-02A: crear/unirse a sala; mostrar participantes y errores de conexión.
 - [ ] MOV-01A: movimiento y cámara de dos jugadores sin controlar al compañero.
+- [ ] CAM-01A: encuadre sobre el hombro y acercamiento suave al apuntar; comprobar paredes y obstrucción de disparo.
+- [ ] MOV-01B: agacharse y levantarse con espacio válido; salto/aterrizaje y esquiva con colisiones.
+- [ ] MOV-01C: probar desplazamiento corto y voltereta con el autor antes de cerrar la modalidad de esquiva.
+- [ ] SOLO-01: permitir partida de una persona real; no depender de bots aliados ni interacciones simultáneas obligatorias.
+- [ ] ANIM-01B: transiciones fluidas de locomoción/apuntado/acciones, sin cortes o deslizamientos notorios, en ambos clientes.
 - [ ] NET-01B: verificar en PC y laptop, con dos procesos/clientes reales.
 - [ ] NET-02B: probar salida de cliente y host; mensajes y retorno al menú.
 - [ ] H1-QA: revisión humana de movimiento, cámara y claridad de sala.
@@ -34,10 +40,13 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 - [ ] INT-01A: interacción con foco, progreso y cancelación.
 - [ ] MIS-02A: estado de misión compartido y reinicio limpio.
+- [ ] MIS-02B: objetivos encadenados de avance, defensa y salida; condiciones de cada etapa sincronizadas.
+- [ ] CHECK-01: retorno a checkpoint en normal y reinicio de misión en difícil; decidir antes intentos y recursos restaurados.
 - [ ] MIS-REC-01A: generador, acceso y núcleo transportable.
 - [ ] INT-02A: recoger, soltar y recuperar carga sin duplicación o pérdida fuera del nivel.
 - [ ] AI-01A: un enemigo humanoide con navegación y ataque.
 - [ ] COM-01A: arma, daño y recarga autoritativos.
+- [ ] COM-02A: cuerpo a cuerpo inicial tras decidir su modalidad; ventana de impacto única, reacción y retorno al control.
 - [ ] COOP-01A: incapacitación, ayuda y fracaso del equipo.
 - [ ] EXT-01A: activar/cancelar extracción y comprobar carga/jugadores presentes.
 - [ ] MIS-REC-01B: objetivo opcional y decisión de continuar o regresar.
@@ -47,14 +56,16 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 - [ ] ECON-01A: desglose de recompensas, elegibilidad y prevención de doble pago normal.
 - [ ] PROG-01A: comprar y equipar una mejora con efecto verificable.
+- [ ] GEAR-01A: equipo inicial elegible y armas recogibles en el mapa; separar propiedad permanente y adquisición temporal.
 - [ ] SAVE-01A: cerrar/abrir conserva compra y opciones; archivo inválido tiene recuperación clara.
-- [ ] CLASS-01A: introducir especialidad inicial sin impedir completar la misión con otra composición.
+- [ ] CLASS-01A: introducir personaje con especialidad/habilidades propias, viable también solo; perks concretos por decidir.
 - [ ] H3-QA: jugador entiende qué ganó, qué compró y qué cambia al repetir.
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
 - [ ] ART-01A: elegir dirección visual y validar assets/animaciones/licencias.
 - [ ] UI-03A: aprobar una muestra de preparación y HUD antes de ampliar pantallas.
+- [ ] UI-LOBBY-01: sala por menú con personajes y compañeros visibles, selección y estado listo; refugio jugable fuera de este hito.
 - [ ] UI-01A: menú, sala, preparación, HUD, opciones, resultados y mejoras.
 - [ ] UI-01B: estados vacío, carga, error, deshabilitado y navegación atrás.
 - [ ] ANIM-01A: locomoción, interacción, transporte, combate y estados de salud coherentes.
@@ -62,11 +73,12 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [ ] ACC-01A: legibilidad a 720p/1080p, señales no basadas solo en color y reducción de sacudida.
 - [ ] FEEL-01A: revisar movimiento, cámara, impacto e interacción con el autor.
 - [ ] H4-QA: misión completa presentable, sin elementos temporales visibles no declarados.
+- [ ] NAR-01A: historia breve con inicio/cierre y algunas escenas básicas; definir contenido sin campaña extensa.
 
 ## H5 - Contenido, condicionado a calendario [CONTENT-01]
 
 - [ ] PLAN-01A: acordar alcance final después de medir esfuerzo y requisito de duración.
-- [ ] MIS-01A: añadir contratos que cambien decisiones, uno por vez.
+- [ ] MIS-01A: cubrir recorridos por etapas y recuperación, con diferencias de decisiones comprobables; uno por vez.
 - [ ] LVL-01A: añadir sectores compatibles con assets y presupuesto.
 - [ ] AI-01B: introducir enemigos con función y lectura distintas.
 - [ ] CLASS-01B: completar especialidades acotadas y alternativas de equipo.

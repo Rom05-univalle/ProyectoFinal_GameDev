@@ -1,16 +1,16 @@
 # ProyectoFinal_GameDev
 
-Proyecto académico de un juego cooperativo 3D para Windows en Unity 6. Concepto provisional: **Zona de Recuperación**, expediciones con recuperación de recursos, reparación bajo presión, extracción y progresión.
+Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Zona de Recuperación**. Combina recorridos por etapas, defensa y recuperación con progresión; referencia principal de cámara y jugabilidad: World War Z, sin fijar ambientación.
 
 Estado: preproducción. Hay GDD, documentación y una plantilla Unity URP en `Game/`, creada por el autor. Todavía no hay gameplay propio implementado. Repositorio privado: [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
 
 ## Para el docente
 
-- [GDD editable v0.1](Docs/GDD.md): propuesta completa, requisitos, sistemas, alcance y criterios de revisión.
+- [GDD editable v0.2](Docs/GDD.md): diseño, requisitos y propuestas abiertas.
 - [GDD en PDF](output/pdf/GDD_Zona_de_Recuperacion.pdf): copia para lectura y presentación.
 - [Checklists](Docs/CHECKLISTS.md): hitos y aceptación sin Trello/Miro.
 
-Las cifras y decisiones de base del GDD son propuestas para revisar, no promesas de funciones ya implementadas. Falta precisar la rúbrica, fecha de entrega y significado de contenido para un día.
+Las cifras de base son propuestas para revisar, no funciones ya implementadas. Entrega confirmada: **1 de diciembre de 2026**; revisiones martes y jueves. Faltan rúbrica y significado de contenido para un día. La entrevista sigue en [BRIEFING](Docs/BRIEFING.md).
 
 ## Para empezar o retomar con un agente
 
@@ -35,6 +35,8 @@ Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Confirmar que la laptop us
 | --- | --- |
 | [STATE](Docs/STATE.md) | Continuación y estado real |
 | [GDD](Docs/GDD.md) | Diseño canónico |
+| [BRIEFING](Docs/BRIEFING.md) | Respuestas y preguntas pendientes |
+| [ROADMAP](Docs/ROADMAP.md) | Calendario y objetivos de revisión |
 | [CHECKLISTS](Docs/CHECKLISTS.md) | Tareas por hitos |
 | [SETUP](Docs/SETUP.md) | Instalación, Unity y nuevos chats |
 | [TOOLS](Docs/TOOLS.md) | Versiones y comprobaciones por equipo |

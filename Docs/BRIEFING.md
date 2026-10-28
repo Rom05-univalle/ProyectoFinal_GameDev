@@ -1,0 +1,68 @@
+# Briefing de diseño y entrevista
+
+Fecha: 2026-10-28. Fuente: decisiones del autor en el chat y respuestas a entrevista. Diseño vigente: GDD.md v0.2. Una opción sin respuesta no es autorización; conservar como pendiente. Aún no estoy seguro es una respuesta válida, no un requisito descartado.
+
+## Referencia de jugabilidad
+
+World War Z es la referencia principal del autor para cámara, acción cooperativa, misiones por etapas y progresión persistente. Las tres capturas aportadas muestran: encuadre normal sobre el hombro con personaje a la izquierda; acercamiento al apuntar; uso de arma cuerpo a cuerpo. Se preserva su significado aquí sin depender de rutas temporales de imágenes.
+
+No se decide por estas referencias que habrá zombis, motosierra, multitudes masivas, copias de interfaz ni gráficos fotorrealistas. Se busca respuesta y fluidez. Unity no limita el proyecto a gráficos básicos; se definirá un acabado viable según assets, iluminación, rendimiento y tiempo.
+
+## Confirmaciones del mensaje inicial
+
+- Cámara en tercera persona sobre el hombro y acercamiento al apuntar.
+- Agacharse, saltar y esquivar incluidos en la primera versión del diseño.
+- Cuerpo a cuerpo incluido como sistema; modalidad y armas concretas por definir.
+- Animaciones fluidas, sin cortes injustificados; validar locomoción y transiciones de acciones.
+- Avance entre puntos, defensa temporal y desplazamiento al siguiente objetivo como parte de la variedad.
+- Prohibición de emojis en chat, documentación, código y logs propios.
+- Armas por clase o por mapa siguen abiertas; ambientación y tipo de enemigo también.
+
+## Ronda 1 - Misiones, sala y fracaso
+
+- Estructura: mixta, con recorridos por etapas y expediciones de recuperación. Confirmado.
+- Sala inicial: menú con personajes visibles; refugio jugable como ampliación. Confirmado.
+- Derrota: pendiente el pago exacto. El autor no quiere perder progresión o equipo permanente ya obtenido.
+- Perks: progreso persistente de personaje que se lleva a cualquier partida.
+- Recompensas deseadas: moneda y puntos/mejoras de perks; nomenclatura y balance abiertos.
+- Idea pendiente: las armas encontradas en una misión podrían perderse como adquisición temporal al fracasar; no se decide todavía qué sucede con ellas al ganar.
+
+## Ronda 2 - Esquiva, cuerpo a cuerpo y calendario
+
+- Esquiva: decidir después de probar desplazamiento corto y voltereta. Ninguna está aprobada todavía. Mantener abierto el diseño de invulnerabilidad y recursos.
+- Cuerpo a cuerpo: aún no está decidido si será ataque rápido, arma equipable o ambos. No convertir la captura de motosierra en arma obligatoria.
+- Entrega: martes 1 de diciembre de 2026, juego completo y con historia.
+- Revisiones: martes y jueves. Se anotan como calendario de proyecto; no se han programado notificaciones automáticas.
+- Dedicación orientativa: al menos unas diez horas semanales, variable. La estimación incluye tiempo humano de revisión, pruebas e integración; usar IA no garantiza una fecha por funcionalidad.
+- Primera versión jugable: debe estar bastante antes de la entrega; establecer objetivos revisables de corto plazo.
+
+## Ronda 3 - Historia, juego individual y armas
+
+- Historia breve que conecte misiones, con inicio/cierre y algunas escenas básicas. Contexto de personajes y diálogos sin complicarse con muchas cinemáticas.
+- Jugar solo es requisito. Bots aliados deseables, pero por evaluar y sin bloquear la partida de una persona. No se confirmó modo sin Internet.
+- Equipo inicial elegible y armas adicionales en el mapa. El progreso permite opciones iniciales mejores con moneda del juego; sin microtransacciones.
+- Las restricciones de armas por clase siguen abiertas.
+- El autor quiere una progresión que motive a repetir: recompensas claras y nuevas opciones. No se presuponen pagos reales, azar obligatorio o esperas artificiales.
+
+## Ronda 4 - Checkpoints, personajes y perks
+
+- Recorridos: checkpoints en dificultad normal y reinicio completo de misión en difícil si todo el equipo cae. Intentos, recursos restaurados y reglas específicas de recuperación siguen pendientes.
+- Cada personaje tiene su propia especialidad y habilidades. Reemplaza la propuesta de operador/especialidad intercambiables.
+- Perks concretos: aún no está seguro. No elegir por defecto solo valores numéricos ni árboles extensos.
+
+Esta ronda de entrevista queda cerrada. Los asuntos pendientes se retomarán según su efecto en el prototipo, sin volver a preguntar decisiones ya confirmadas.
+
+## Próximas decisiones de entrevista
+
+Priorizar por su efecto en el primer prototipo, sin preguntar todo a la vez:
+
+- Regla de checkpoints: reaparición, reinicio de etapa o fracaso de misión.
+- Peso de cada estructura de misión y posibilidad de abandonar voluntariamente.
+- Condiciones de derrota, pago parcial y destino de hallazgos temporales.
+- Ventajas/perks concretos; relación personaje/especialidad ya confirmada como propia de cada personaje.
+- Ambientación, antagonistas, tono y tratamiento de historia.
+- Velocidad de movimiento, stamina, reglas de salto y esquiva, controles.
+- Diseño de sala, UI y referencias visuales propias.
+- Criterio académico de duración y condiciones de demostración.
+
+Después de cada ronda actualizar GDD, decisiones, checklists y estado solo donde la respuesta cierre o cambie una decisión. No sustituir respuestas abiertas por una opción recomendada sin indicarlo como propuesta.

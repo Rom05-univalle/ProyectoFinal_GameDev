@@ -70,10 +70,11 @@ def make_styles():
 
 
 class GDDDocument(BaseDocTemplate):
-    def __init__(self, destination: Path):
+    def __init__(self, destination: Path, version: str):
+        self.gdd_version = version
         super().__init__(str(destination), pagesize=A4, rightMargin=20 * mm,
                          leftMargin=20 * mm, topMargin=20 * mm, bottomMargin=19 * mm,
-                         title='Zona de Recuperación - GDD v0.1',
+                         title=f'Zona de Recuperación - GDD v{version}',
                          author='ProyectoFinal_GameDev')
         frame = Frame(self.leftMargin, self.bottomMargin, self.width, self.height,
                       leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
@@ -90,7 +91,8 @@ class GDDDocument(BaseDocTemplate):
         canvas.line(self.leftMargin, 17 * mm, A4[0] - self.rightMargin, 17 * mm)
         canvas.setFillColor(MUTED)
         canvas.setFont('Vera', 8)
-        canvas.drawString(self.leftMargin, 12 * mm, 'ProyectoFinal_GameDev | GDD v0.1 | 28.10.2026')
+        canvas.drawString(self.leftMargin, 12 * mm,
+                          f'ProyectoFinal_GameDev | GDD v{self.gdd_version} | 28.10.2026')
         canvas.drawRightString(A4[0] - self.rightMargin, 12 * mm, str(doc.page))
         if doc.page > 1:
             canvas.setFont('Vera', 8)
@@ -135,14 +137,20 @@ def table_block(lines, styles, width):
 
 
 def export(source: Path, destination: Path):
+    source_text = source.read_text(encoding='utf-8')
+    match = re.search(r'^## Documento de diseño del juego - versión ([0-9.]+)$',
+                      source_text, re.MULTILINE)
+    if match is None:
+        raise ValueError('El GDD debe declarar su versión en el encabezado.')
+    version = match.group(1)
     styles = make_styles()
     destination.parent.mkdir(parents=True, exist_ok=True)
-    document = GDDDocument(destination)
+    document = GDDDocument(destination, version)
     story = [Spacer(1, 38 * mm), Paragraph('ZONA DE<br/>RECUPERACIÓN', styles['GCoverTitle']),
              Spacer(1, 12 * mm), Paragraph('Documento de diseño del juego', styles['GCover']),
-             Paragraph('Versión 0.1 | 28 de octubre de 2026', styles['GCover']),
+             Paragraph(f'Versión {version} | 28 de octubre de 2026', styles['GCover']),
              Spacer(1, 17 * mm),
-             Paragraph('Cooperativo 3D por expediciones<br/>Windows | Unity 6', styles['GCover']),
+             Paragraph('Acción cooperativa 3D por misiones<br/>Windows | Unity 6', styles['GCover']),
              Spacer(1, 24 * mm),
              Paragraph('Propuesta inicial para revisión del autor y del docente.<br/>'
                        'Las cifras y decisiones de base requieren validación.<br/>'
@@ -152,7 +160,7 @@ def export(source: Path, destination: Path):
     toc.levelStyles = [ParagraphStyle('GTOC', parent=styles['GBody'], leading=16,
                                     spaceBefore=4, leftIndent=0, firstLineIndent=0)]
     story.extend([toc, PageBreak()])
-    lines = source.read_text(encoding='utf-8').splitlines()
+    lines = source_text.splitlines()
     i = 0
     while i < len(lines):
         line = lines[i].strip()

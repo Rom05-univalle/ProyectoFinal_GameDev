@@ -31,3 +31,31 @@ El autor indicó que subirá esta carpeta a Git y creará el proyecto Unity dent
 ## 2026-10-28 - Creación de repositorio GitHub
 
 El autor autorizó crear y publicar el repositorio con el nombre de la carpeta. Se creó Rom05-univalle/ProyectoFinal_GameDev como privado por defecto. No se añadieron colaboradores ni se publicó el contenido de forma pública.
+
+## 2026-10-28 - Proyecto Unity creado y revisado
+
+El autor creó Game/. ProjectVersion.txt confirma 6000.5.6f1; URP 17.5.0 e Input System 1.20.0. Se comprobaron compilación, entrada/salida de Play Mode y Console con cero errores/cero advertencias. Se preservó la plantilla sin desarrollar gameplay ni instalar MCP/Fusion. Publicación de base: ba885b4. Evidencia en Tests/SET-01.md.
+
+## 2026-10-28 - Cámara, movilidad y variedad de misión
+
+El autor eligió cámara sobre el hombro con acercamiento al apuntar, usando sus capturas de World War Z como referencia. Pidió agachado, salto y esquiva desde la primera versión y fluidez de animación. Se incluye cuerpo a cuerpo; modalidad abierta. Misiones confirmadas mixtas: avance/defensa por etapas y recuperación. No se adopta ambientación zombi ni multitudes masivas por la referencia.
+
+## 2026-10-28 - Entrevista, sala y progreso permanente
+
+Sala inicial confirmada como menú con personajes visibles; refugio jugable y zona de práctica son ampliaciones. Progresión/perks y equipo permanente se conservan entre partidas. Pago al fracasar y destino de hallazgos temporales no están decididos. Esquiva se elegirá probando desplazamiento y voltereta; cuerpo a cuerpo pendiente. Respuestas completas en BRIEFING.md.
+
+## 2026-10-28 - Entrega y revisiones
+
+Entrega final: martes 1 de diciembre de 2026. Historia breve con inicio/cierre y algunas escenas básicas. Revisiones martes y jueves, dedicación orientativa de diez horas semanales. ROADMAP.md propone hitos intermedios sujetos a avance; no se programaron recordatorios automáticos.
+
+## 2026-10-28 - Historia, juego solo, personajes y armamento
+
+Historia breve con contexto y algunas escenas básicas, sin complicarse con mucha cinemática. Jugar solo es requisito; bots aliados por evaluar. Equipo inicial elegible y hallazgos de armas en el mapa; progreso con moneda del juego y sin microtransacciones. Cada personaje tiene especialidad/habilidades propias, reemplazando la propuesta anterior de especialidad intercambiable. No se decidieron armas exclusivas ni perks concretos.
+
+## 2026-10-28 - Checkpoints por dificultad
+
+En recorridos por etapas, volver al último checkpoint en dificultad normal y reiniciar la misión completa en difícil cuando caiga todo el equipo. Falta definir intentos y recursos restaurados. No generalizar esta regla a recuperación sin revisar su ciclo. Recompensas al fracasar y destino permanente de hallazgos siguen abiertos.
+
+## 2026-10-28 - Prohibición de emojis
+
+El autor prohibió emojis tanto en chat como en código. Se extiende expresamente a comentarios, logs y documentación propia para mantener comunicación consistente. Posibles gestos animados de personajes se evalúan como contenido del juego y no alteran esa regla.

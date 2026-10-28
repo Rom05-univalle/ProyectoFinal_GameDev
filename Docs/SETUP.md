@@ -1,6 +1,6 @@
 # Instalación e inicio en PC y laptop
 
-Actualizado: 2026-10-28. Esta guía describe la preparación; no afirma que todas las herramientas estén instaladas. La versión de Unity detectada en la PC de esta sesión es 6000.5.6f1. La versión del proyecto solo quedará fijada cuando exista `Game/ProjectSettings/ProjectVersion.txt`.
+Actualizado: 2026-10-28. Esta guía describe la preparación; no afirma que todas las herramientas estén instaladas. El proyecto ya existe en Game/ y ProjectVersion.txt confirma Unity 6000.5.6f1. Manifest confirma URP 17.5.0 e Input System 1.20.0. Falta comprobar laptop.
 
 ## 1. Estructura y qué carpeta abrir
 
@@ -42,7 +42,7 @@ Usar la misma versión exacta de editor en ambos equipos. La instalación 6000.5
 
 ## 3. Crear el proyecto por primera vez
 
-Este paso lo puede realizar el autor ahora, sin esperar a instalar todas las skills:
+El autor ya creó el proyecto y se revisó la plantilla. Se conserva el procedimiento como referencia; no repetirlo ni crear Game/Game. En la laptop abrir el proyecto clonado, no crear uno distinto:
 
 1. En Unity Hub elegir New project y seleccionar la versión fija de Unity 6.
 2. Elegir **Universal 3D**, la plantilla 3D con URP. No elegir HDRP ni una muestra de gran tamaño. URP permite una imagen sencilla o estilizada; la plantilla no impone realismo.

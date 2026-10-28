@@ -1,6 +1,6 @@
 # Zona de Recuperación
 
-## Documento de diseño del juego - versión 0.1
+## Documento de diseño del juego - versión 0.2
 
 Proyecto académico: ProyectoFinal_GameDev. Fecha: 28 de octubre de 2026.
 
@@ -8,11 +8,11 @@ Estado: propuesta inicial completa para revisión del autor y del docente. No re
 
 ## Resumen ejecutivo
 
-Zona de Recuperación es un juego cooperativo 3D para Windows en el que un equipo entra a instalaciones peligrosas para recuperar recursos y restablecer sistemas. Cumplir el contrato abre la posibilidad de regresar con ganancias o asumir más riesgo por recompensas opcionales. Entre expediciones, los jugadores desbloquean herramientas y mejoran su equipamiento y especialidad.
+Zona de Recuperación es un juego cooperativo de acción 3D para Windows con misiones de dos estructuras: recorridos por etapas y expediciones de recuperación. Un equipo puede avanzar entre puntos, defender posiciones, restablecer sistemas y completar una salida final; en otros contratos recupera recursos y decide si asumir riesgo adicional antes de extraerse. Entre misiones, los jugadores progresan en equipamiento y especialidades.
 
 La propuesta combina la estructura de expediciones de Zona de Recuperación con incidentes de reparación y supervivencia de Último Turno. La cooperación surge al repartir tareas, proteger a quien interactúa con una máquina, transportar objetivos y auxiliar a compañeros. Se priorizan personajes y enemigos humanoides para facilitar el uso de modelos y animaciones compatibles.
 
-La experiencia buscada es una tensión legible: el jugador entiende el peligro y puede decidir cómo afrontarlo. La ambientación de trabajo es industrial con elementos de ciencia ficción y suspense, todavía modificable. El juego no depende de una historia larga, un mundo abierto continuo ni generación procedural completa.
+La referencia principal de jugabilidad indicada por el autor es World War Z: cámara sobre el hombro que se acerca al apuntar, acción cooperativa, continuidad de animaciones y objetivos encadenados. No se adoptan por ello zombis, su escala de multitudes, armas concretas ni un acabado fotorrealista. La ambientación sigue abierta; el suspense industrial es solo una referencia de trabajo. El juego no depende de una historia larga, un mundo abierto continuo ni generación procedural completa.
 
 ## Índice
 
@@ -37,7 +37,7 @@ La experiencia buscada es una tensión legible: el jugador entiende el peligro y
 ### 1.1 Cómo interpretar este documento
 
 - **Confirmado:** restricción o preferencia aceptada por el autor.
-- **Base v0.1:** propuesta operativa para poder evaluar y descomponer el juego. Puede cambiar después de la revisión; no debe interpretarse como una aprobación individual de cada detalle.
+- **Base v0.2:** propuesta operativa para poder evaluar y descomponer el juego. Puede cambiar después de la revisión; no debe interpretarse como una aprobación individual de cada detalle.
 - **Por validar:** valor de balance, rendimiento o alcance que necesita medición.
 - **Opcional:** ampliación que no debe implementarse hasta comprobar tiempo y valor.
 
@@ -52,24 +52,36 @@ Las identificaciones entre corchetes permiten relacionar diseño y tareas. Modif
 - [REQ-05] Uso de IA durante el desarrollo y trazabilidad del trabajo realizado con los agentes.
 - [REQ-06] Desarrollo individual con Codex y Antigravity, alternando PC y laptop.
 - [REQ-07] Priorizar humanoides, objetivos de misión, recompensa opcional, extracción y mejoras.
+- [REQ-08] Cámara en tercera persona sobre el hombro inspirada en las referencias visuales aportadas por el autor, con acercamiento suave al apuntar.
+- [REQ-09] Incluir agacharse, salto y esquiva en el diseño de la primera versión; validar su respuesta y sincronización desde el controlador inicial.
+- [REQ-10] Misiones mixtas: recorridos por etapas y expediciones de recuperación. La extracción es un sistema posible de cierre, no la definición única del juego.
+- [REQ-11] Sala inicial mediante menú con personajes visibles; refugio jugable y zona de práctica como ampliación.
+- [REQ-12] Priorizar animaciones fluidas y game feel; incluir combate cuerpo a cuerpo, con su modalidad pendiente de entrevista. Mantener progresión y equipo permanente entre misiones; las consecuencias económicas de la derrota requieren decisión.
+- [REQ-13] Poder jugar solo; bots aliados por evaluar, sin depender de ellos.
+- [REQ-14] Historia breve con inicio/cierre y algunas escenas básicas.
+- [REQ-15] Equipo inicial elegible y hallazgos de armas; desbloqueos mediante moneda jugando, sin microtransacciones.
+- [REQ-16] Cada personaje tiene especialidad y habilidades propias; perks concretos pendientes.
+- [REQ-17] Recorridos: checkpoints en normal y reinicio completo de misión en difícil cuando todo el equipo cae.
 
 No está confirmado que el trabajo requiera IA generativa dentro del ejecutable. La propuesta usa agentes en producción; el comportamiento de enemigos forma parte del gameplay y se implementaría con lógica local.
 
+Entrega confirmada: martes 1 de diciembre de 2026. Revisiones: martes y jueves. Dedicación humana orientativa: al menos unas diez horas semanales, variable; no equivale a trabajo automático sin supervisión. Historia breve con escenas básicas, según la entrevista.
+
 ### 1.3 Ficha de la propuesta
 
-| Campo | Base v0.1 |
+| Campo | Base v0.2 |
 | --- | --- |
-| Género | Acción y exploración cooperativa por expediciones |
-| Perspectiva | Tercera persona con cámara sobre el hombro |
+| Género | Acción cooperativa con misiones por etapas y recuperación |
+| Perspectiva | Tercera persona sobre el hombro, con acercamiento al apuntar |
 | Plataforma | Windows, teclado y ratón |
-| Jugadores | 2-4; primera validación con 2 |
+| Jugadores | 1 jugador confirmado; hasta 4 propuesto; validar red con 2 |
 | Duración de expedición | Objetivo de 15-25 minutos, por validar |
-| Estructura | Refugio, selección de contrato, sector, extracción, resultados |
+| Estructura | Sala, contrato/equipo, objetivos encadenados o recuperación, cierre, resultados |
 | Estilo | 3D estilizado de complejidad moderada; URP |
 | Tono | Suspense industrial; intensidad de terror por decidir |
 | Modelo | Entrega académica; sin monetización ni compras reales |
 
-La tercera persona aprovecha las animaciones de los humanoides y hace visible el estado de los compañeros. Es una decisión de base que debe probarse temprano por su coste de cámara, apuntado y animación.
+La tercera persona fue elegida por el autor. Las distancias, FOV, sensibilidad y tiempos de transición deben probarse; no se deducen de las capturas como valores exactos.
 
 ## 2. Visión, público y pilares
 
@@ -83,32 +95,38 @@ Público objetivo provisional: jugadores de PC que disfrutan sesiones cooperativ
 
 ### 2.3 Pilares
 
-- [PIL-01] **Cooperar tiene consecuencias:** trabajar juntos reduce exposición, permite auxiliarse y mejora las probabilidades de recuperar la carga.
-- [PIL-02] **Riesgo voluntario:** una vez logrado el objetivo existe una decisión informada entre salir y seguir explorando.
+- [PIL-01] **Cooperación activa:** avanzar, defender y resolver objetivos juntos permite cubrirse, auxiliarse y completar tareas bajo presión.
+- [PIL-02] **Ritmo y decisiones:** alternar avance, defensa y cierre; en las expediciones decidir si continuar por recompensas opcionales. No todas las misiones deben ofrecer extracción libre.
 - [PIL-03] **Preparación que cambia opciones:** progresar permite actuar de otras formas; no solo aumentar números.
 - [PIL-04] **Acciones claras y satisfactorias:** movimiento, interacción, impactos y resultados comunican lo que ocurre.
 
 Cada función nueva debe apoyar al menos un pilar. La rejugabilidad no depende únicamente de que haya varios jugadores.
 
+### 2.4 Historia [NAR-01]
+
+El autor confirmó historia breve que conecte misiones, con inicio y cierre, contexto de personajes/diálogos y algunas escenas básicas. Evitar muchas cinemáticas. Propuesta de alcance: presentación breve de situación, mensajes contextuales y cierre que muestre la consecuencia. Usar cámara y animaciones existentes cuando sea posible. Cantidad y contenido dependen de ambientación y elenco; la regla para saltar escenas en cooperativo se define al implementarlas. El prototipo puede usar texto provisional mientras se valida gameplay.
+
 ## 3. Estructura de una partida
 
 ### 3.1 Ciclo principal [LOOP-01]
 
-Refugio -> elegir contrato y equipo -> entrar al sector -> explorar y completar objetivos -> evaluar riesgo adicional -> extraerse -> recibir resultado -> mejorar preparación.
+Sala -> elegir contrato y equipo -> iniciar misión -> avanzar por sus objetivos -> completar cierre/salida o fracasar -> recibir resultado -> mejorar preparación.
 
-El refugio inicial es una pantalla de preparación con una escena pequeña de fondo; un espacio social explorable queda como ampliación. Esta decisión reduce trabajo que no valida el ciclo principal.
+En recuperación, el tramo final ofrece riesgo opcional y extracción. En recorrido, una cadena de avance, defensa y desplazamiento conduce a una salida o final definido; los opcionales no deben romper esa secuencia. La distribución entre ambas estructuras se definió como mixta en la primera ronda de entrevista.
+
+La sala inicial es un menú con personajes visibles y selección de preparación, confirmado por el autor. La composición puede inspirarse en salas de juegos cooperativos o battle royale sin copiar su identidad. Ver compañeros, sus elecciones y disponibilidad tiene prioridad. Un refugio explorable, campo de práctica y animaciones de gesto son ampliaciones, no requisitos de la primera misión.
 
 ### 3.2 Estados [FLOW-01]
 
 - Inicio: menú, opciones y perfil local.
-- Sala: crear o unirse, elegir especialidad y equipamiento, marcar listo.
+- Sala: crear o unirse, elegir personaje con su especialidad propia y equipamiento, marcar listo.
 - Carga: transición con estado visible y explicación breve del contrato.
 - Expedición: objetivos y estado compartidos.
-- Extracción: cuenta regresiva y presencia de jugadores/carga.
+- Cierre: extracción en los contratos que la requieren, o cumplimiento de la etapa final en recorridos.
 - Resultados: éxito, fracaso o abandono; desglose de recompensas.
 - Preparación: comprar, equipar, repetir o salir.
 
-El anfitrión inicia cuando todos están listos. En la base v0.1 no se permite incorporarse una vez iniciada la expedición. Cancelar una carga o perder la conexión produce un mensaje claro y una ruta de vuelta al menú.
+El anfitrión inicia cuando todos están listos. La propuesta actual no permite incorporarse una vez iniciada la misión. Cancelar una carga o perder la conexión produce un mensaje claro y una ruta de vuelta al menú.
 
 ### 3.3 Una sesión ilustrativa
 
@@ -118,9 +136,15 @@ Dos jugadores eligen Recuperar núcleo. La técnica equipa una herramienta de re
 
 ### 4.1 Movimiento [MOV-01]
 
-Caminar, correr, orientar cámara y apuntar. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador debe superar pequeños desniveles de los niveles. Salto, agacharse y esquiva quedan fuera del primer prototipo; solo se añaden si el diseño de niveles o combate los necesita.
+Caminar, correr, agacharse, saltar, esquivar, orientar cámara y apuntar forman parte del alcance inicial del controlador. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador supera pequeños desniveles; salto y esquiva no deben atravesar paredes ni salir del área jugable. La forma de esquiva, stamina, recarga e invulnerabilidad están pendientes; no se presupone una voltereta ni inmunidad al daño.
 
-La cámara evita obstáculos, conserva visibilidad y ofrece sensibilidad ajustable e inversión vertical. El apuntado aproxima el encuadre sin impedir leer el entorno. No se adopta root motion para el desplazamiento de red antes de comprobar su integración.
+Agacharse cambia altura y animación; comprobar espacio sobre el personaje antes de levantarse. El salto necesita despegue, fase aérea y aterrizaje legibles, sin cortes bruscos. La esquiva debe definir cuándo interrumpe apuntado, recarga e interacción; esas reglas se concretarán al probar el controlador. El escenario inicial debe permitir evaluar estas acciones, no impedirlas por falta de espacio.
+
+### 4.1.1 Cámara sobre el hombro [CAM-01]
+
+En movimiento normal, el personaje queda desplazado a un lado del encuadre y se conserva visibilidad del entorno. Al apuntar, la cámara se aproxima al hombro y reduce el campo visible mediante una transición suave de posición y/o FOV. Al soltar, vuelve suavemente al encuadre normal. La referencia aportada muestra al personaje a la izquierda de pantalla; cambio de hombro y zoom configurable permanecen abiertos.
+
+Evitar atravesar paredes, ocultar la mira detrás del personaje o disparar a través de obstáculos cercanos al cañón. Comprobar cámara al agacharse, saltar, esquivar, transportar y usar cuerpo a cuerpo. Priorizar respuesta y visibilidad sobre vibración o balanceo excesivos. Ofrecer sensibilidad ajustable e inversión vertical. No se adopta root motion para el desplazamiento de red antes de comprobar su integración.
 
 ### 4.2 Asignación inicial [INPUT-01]
 
@@ -129,7 +153,11 @@ La cámara evita obstáculos, conserva visibilidad y ofrece sensibilidad ajustab
 | Moverse | WASD |
 | Cámara y apuntado | Ratón |
 | Correr | Shift izquierdo |
+| Agacharse | Ctrl izquierdo, propuesta |
+| Saltar | Espacio, propuesta |
+| Esquivar | Alt izquierdo, propuesta por revisar |
 | Apuntar / disparar | Botón derecho / izquierdo |
+| Cuerpo a cuerpo | F, propuesta por revisar |
 | Interactuar | E |
 | Recargar | R |
 | Herramienta | Q |
@@ -141,7 +169,7 @@ Las asignaciones son propuestas. Evitar que una misma entrada provoque acciones 
 
 ### 4.3 Interacción [INT-01]
 
-Una interacción muestra objetivo, acción, disponibilidad y progreso. Las acciones prolongadas se cancelan al alejarse, quedar incapacitado o soltar la entrada. Recibir daño interrumpe reparación y reanimación en la base v0.1; esta regla se evalúa para evitar frustración.
+Una interacción muestra objetivo, acción, disponibilidad y progreso. Las acciones prolongadas se cancelan al alejarse, quedar incapacitado o soltar la entrada. Recibir daño interrumpe reparación y reanimación en la propuesta actual; esta regla se evalúa para evitar frustración.
 
 Si dos jugadores intentan recoger el mismo objeto, la autoridad acepta una sola operación. El otro recibe un estado actualizado, sin duplicar el objeto. La interacción no depende únicamente del texto o del color del marcador.
 
@@ -159,8 +187,9 @@ El objetivo principal se transporta como un objeto visible. Solo un jugador lo l
 | Restablecimiento | Activar sistemas en secuencia | Reparación y protección | Reactivar un terminal secundario |
 | Contención | Neutralizar una amenaza o dispositivo | Identificar, asegurar y defender | Asegurar un depósito adicional |
 | Reconocimiento | Escanear puntos y recuperar datos | Cubrir rutas e interacciones | Investigar un punto peligroso |
+| Recorrido por etapas | Avanzar, defender un punto y alcanzar la etapa final | Reagruparse, cubrir accesos y moverse juntos | Desvíos o suministros compatibles con la secuencia |
 
-El prototipo incluye solo Recuperación. Los otros contratos pertenecen al objetivo de entrega condicionado al calendario, no a la primera implementación.
+El prototipo original de recuperación se conserva como propuesta de misión pequeña, pero debe representar también la cadena avanzar -> interactuar/defender -> moverse a salida. El autor confirmó variedad mixta. No considerar que una única misión de extracción demuestra el diseño completo. Cuántos recorridos y expediciones estarán en la entrega depende del calendario y del criterio académico de contenido.
 
 ### 5.2 Estado y generación controlada [MIS-02]
 
@@ -168,13 +197,17 @@ Una definición de contrato referencia sector, objetivos compatibles, recompensa
 
 Estados mínimos: preparado, activo, principal completado, extracción disponible, finalizado o fallido. Un evento de objetivo ya procesado no puede pagar dos veces. Los objetivos opcionales son independientes del éxito principal y aparecen identificados como tales.
 
+Para recorridos, añadir etapa actual y condición de transición: llegar a un punto, resolver interacción, defender durante un tiempo o asegurar la salida. Cada etapa declara victoria, fracaso y si exige presencia del equipo. No usar siempre la misma cuenta regresiva. El ejemplo del autor de defender cinco minutos expresa la mecánica; la duración real se medirá, sin fijarla para todas las defensas.
+
 ### 5.3 Amenaza [MIS-03]
 
 Un nivel de alerta de 0 a 3 controla la presión. Reparaciones ruidosas, combate e incidentes pueden aumentarlo. El jugador recibe una señal visual y sonora antes de una escalada. Existen límites de enemigos activos y pausas; no se propone una aparición infinita sin control.
 
 Los modificadores iniciales candidatos son baja visibilidad, sistemas inestables y patrullas reforzadas. Cada uno debe cambiar una decisión concreta. Aumentar únicamente la salud enemiga no cuenta como una nueva variante significativa.
 
-### 5.4 Extracción [EXT-01]
+### 5.4 Extracción de contratos de recuperación [EXT-01]
+
+Estas reglas son una propuesta para expediciones de recuperación. No se aplican automáticamente a todos los recorridos ni definen pérdida de equipo permanente. Para recorridos, el cierre depende de la última etapa; sus reglas de reagrupación/checkpoint se decidirán en entrevista.
 
 Al completar el principal se habilita una zona de extracción señalizada. Un jugador activa la salida y comienza una cuenta regresiva propuesta de 20 segundos. El equipo puede cancelarla antes del cierre. Solo extraen quienes permanecen dentro de la zona al finalizar; la interfaz identifica quién falta.
 
@@ -198,9 +231,9 @@ Criterios: dos clientes ven el mismo avance; el núcleo no se duplica; se pueden
 
 ### 6.1 Separación de sistemas [CHAR-01]
 
-Operador es la identidad visual; especialidad es el conjunto de ventajas; equipamiento son las armas y herramientas elegidas. La base v0.1 permite cualquier especialidad en cualquier operador y no asigna ventajas numéricas a una apariencia.
+El autor eligió personajes con especialidad y habilidades propias. Cada personaje referencia su conjunto de habilidades/perks; no se puede asignar cualquier especialidad a cualquier personaje. Equipamiento es otro sistema: armas/herramientas elegidas o encontradas, con restricciones por clase pendientes. Las variantes cosméticas no implican habilidades nuevas. Esta decisión reemplaza la propuesta anterior de operador y especialidad independientes.
 
-El prototipo puede usar un solo modelo con identificación visual por jugador. Dos operadores visuales son un objetivo posterior dependiente de assets. La compra de personajes queda opcional para evitar multiplicar contenido antes de validar la progresión.
+El prototipo puede usar un personaje provisional con identificación visual por jugador. Catálogo y desbloqueo de personajes dependerán de assets y tiempo; validar un conjunto de habilidades antes de multiplicar árboles.
 
 ### 6.2 Especialidades [CLASS-01]
 
@@ -210,11 +243,11 @@ El prototipo puede usar un solo modelo con identificación visual por jugador. D
 | Exploración | Leer entorno | Escáner con marcas temporales de recursos o amenazas | No revelar automáticamente todo el mapa |
 | Apoyo | Mantener al equipo activo | Mejor eficiencia de ayuda y carga médica | No volver obligatoria su presencia |
 
-Ninguna composición es requisito para completar un contrato básico. Dos jugadores pueden usar la misma especialidad. Los valores y herramientas activas se introducen gradualmente; no se construyen tres árboles completos en el primer hito.
+Ninguna composición debe ser requisito para completar un contrato básico. La misión tiene que funcionar con una persona sin bots: no exigir dos acciones simultáneas obligatorias ni una clase ausente. Ajustar presión e interacciones al probar un jugador. Permitir personajes repetidos en sala es una propuesta pendiente. Validar primero un personaje.
 
 ### 6.3 Equipamiento [GEAR-01]
 
-Un arma principal, una herramienta y consumibles limitados. El armamento inicial es un arma de fuego de comportamiento simple, un segundo arquetipo distinto se agrega después de validar combate y red. Las herramientas candidatas son reparación, escaneo y ayuda médica.
+El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Para probar se propone un arma de fuego y una opción cuerpo a cuerpo; reparación, escaneo y ayuda médica son herramientas candidatas.
 
 Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, mayor alcance frente a manejo reducido, o herramienta especializada frente a menos usos. No se incluyen rarezas aleatorias, cientos de piezas, inventario por cuadrícula ni fabricación extensa en la base.
 
@@ -222,7 +255,11 @@ Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, m
 
 ### 7.1 Combate [COM-01]
 
-El combate usa apuntado, disparo, recarga, munición y salud. La autoridad valida impactos y daño. El tirador puede recibir feedback visual inmediato, pero la confirmación de daño depende del resultado autorizado. Fuego amigo desactivado inicialmente. Combate cuerpo a cuerpo queda opcional.
+El combate usa apuntado, disparo, recarga, munición, salud y cuerpo a cuerpo. La autoridad valida impactos y daño. El tirador puede recibir feedback visual inmediato, pero la confirmación de daño depende del resultado autorizado. Fuego amigo desactivado inicialmente como propuesta. La modalidad cuerpo a cuerpo se está definiendo: ataque rápido de apoyo, arma equipable o ambas. La captura con motosierra es una referencia, no una selección obligatoria de arma.
+
+### 7.1.1 Cuerpo a cuerpo [COM-02]
+
+Incluir al menos una acción cuerpo a cuerpo con anticipación, ventana de impacto, reacción y recuperación claras. Evitar daño repetido al mismo objetivo por múltiples detecciones de un solo golpe. Definir alcance y colisiones en autoridad, sincronizar la acción y conservar respuesta local. Combos, gasto de recurso, bloqueo y armas especiales quedan pendientes; no se presuponen.
 
 El diseño debe permitir reconocer ataque, ventana de reacción y resultado. La dificultad aumenta mediante colocación, cooperación enemiga y presión de objetivos, además de ajustar valores. La predicción y compensación de latencia concretas requieren un prototipo de Fusion.
 
@@ -242,7 +279,7 @@ Estados mínimos: patrullar, investigar, perseguir, atacar, reaccionar y morir. 
 
 Al llegar a cero de salud el jugador queda incapacitado y puede ser reanimado. Ventana inicial propuesta: 45 segundos; interacción de ayuda: 5 segundos. Ambos valores son por validar. Quien ayuda se expone y debe mantener la interacción. La interfaz muestra tiempo y distancia al compañero.
 
-Si vence la ventana, el jugador queda fuera de la expedición y observa a un compañero. Si todos los participantes activos quedan incapacitados o fuera, la misión termina en fracaso. El observador puede abrir opciones y salir. Resurrecciones ilimitadas, respawn de combate y sistemas de heridas complejos quedan fuera de la base.
+Si vence la ventana, la propuesta deja al jugador fuera de la etapa, observando a un compañero. En recorridos normales, si todo el equipo cae, se vuelve al último checkpoint; en difícil se reinicia la misión completa. Intentos, salud/munición restauradas y pago al abandonar siguen abiertos. Un jugador solo usa la misma regla, sin presuponer bot ni reanimación gratuita. La derrota de recuperación requiere su regla específica; no aplicar checkpoints a todos los contratos por suposición. El observador puede abrir opciones y salir.
 
 ### 7.4 Comunicación [COOP-02]
 
@@ -252,13 +289,15 @@ Marcadores contextuales de objetivo, peligro, ayuda y extracción. Los estados e
 
 ### 8.1 Progresión [PROG-01]
 
-Dos líneas iniciales: créditos para desbloquear equipamiento y experiencia de especialidad para elegir ventajas limitadas. Se propone un pequeño catálogo determinista, sin cajas aleatorias ni compras reales. Los desbloqueos deben mostrar su efecto antes de gastar.
+El autor quiere progreso persistente de personaje/perks que se lleva a cualquier partida. La propuesta usa moneda del juego para desbloqueos y puntos o experiencia para ventajas; los nombres y la relación entre estas recompensas siguen abiertos. Se propone un catálogo pequeño determinista, sin compras reales. Los desbloqueos muestran su efecto antes de gastar.
 
-La base propone cinco rangos por especialidad con elecciones pequeñas, sujetos al tiempo de producción. Al principio se valida solo una mejora comprable y una ventaja. La progresión de armas independiente se conserva como ampliación inspirada en la referencia del usuario a World War Z.
+El tipo de perks sigue abierto: ventajas que cambien acciones, mejoras numéricas o mezcla. Los cinco rangos de la propuesta inicial no son un compromiso confirmado. Validar primero una mejora comprable y una ventaja del personaje. La progresión de armas independiente se conserva como ampliación inspirada en la referencia del usuario a World War Z.
 
 ### 8.2 Economía [ECON-01]
 
-Ganancia = recompensa del contrato exitoso + valor de carga opcional extraída + bonificaciones explícitas. Las recompensas compartidas se conceden una vez a cada participante elegible; no se dividen de una forma que penalice jugar acompañado. El inventario temporal se pierde al fracasar; los desbloqueos permanentes y el equipo comprado no se destruyen.
+Propuesta de ganancia: recompensa de misión completada + objetivos opcionales cobrables según tipo de misión + bonificaciones explícitas. Las recompensas compartidas se conceden una vez a cada participante elegible. La progresión permanente, perks, personajes y equipo ya desbloqueado no se destruyen al perder una misión.
+
+Pendiente de entrevista: pagar cero al fracasar o reconocer parte del avance. Las armas encontradas durante una misión podrían ser temporales; perder la misión podría impedir conservar esa adquisición. Esto no equivale a quitar equipo que el jugador ya tenía. No se ha decidido si completar una misión convierte armas encontradas en desbloqueos permanentes. Mantener separados equipamiento permanente, recogidas temporales y recompensa de resultado.
 
 En una misión exitosa, un miembro caído que permanezca conectado recibe la recompensa base de equipo para no penalizar el rol de apoyo. Los bonos de extracción personal requieren salir. Abandonar voluntariamente o desconectarse antes de resultados no paga automáticamente ni guarda una recompensa parcial oculta.
 
@@ -276,7 +315,7 @@ Un identificador de resultado permite evitar aplicar dos veces la misma recompen
 
 ### 9.1 Estructura [LVL-01]
 
-Sectores delimitados conectados narrativamente, cargados como expediciones independientes. Cada sector tiene entrada, objetivo, ruta alternativa, oportunidad opcional y extracción. Se priorizan puntos reconocibles y recorridos cortos sobre un mapa vacío de gran tamaño.
+Sectores delimitados conectados narrativamente. Las expediciones ofrecen entrada, objetivo, rutas alternativas, opcionales y extracción; los recorridos encadenan tramos de avance/defensa con checkpoints según dificultad y un cierre final. Se priorizan puntos reconocibles y recorridos útiles sobre un mapa vacío de gran tamaño.
 
 Objetivo de entrega propuesto: un conjunto visual modular y hasta tres sectores, si el calendario lo permite. El mínimo jugable completo se define por un sector pulido que soporte el ciclo; no se lo considera automáticamente suficiente para el requisito de duración.
 
@@ -304,7 +343,7 @@ Validación propuesta: registrar duración de sesiones, contratos completados, d
 
 ### 10.1 Imagen [ART-01]
 
-Base propuesta: industrial estilizado, siluetas claras, materiales sencillos y un vocabulario visual limitado. URP permite este enfoque sin buscar fotorrealismo. Paleta de trabajo: fondos de bajo contraste, luz cálida para refugio y señales de interacción reconocibles. Los colores definitivos requieren una lámina de referencia aprobada.
+Ambientación pendiente. Referencia de trabajo: industrial estilizado, siluetas claras, materiales sencillos y vocabulario visual limitado. La elección de Unity no impone gráficos básicos; el acabado se ajustará a assets, iluminación, tiempo y rendimiento. La prioridad del autor es que jugar se sienta bien. URP ya está instalado en el proyecto. Los colores definitivos requieren una lámina de referencia aprobada.
 
 Oscuridad debe producir tensión sin ocultar sistemáticamente objetivos o enemigos. Neón y cyberpunk son alternativas; se decide una dirección antes de mezclar paquetes incompatibles. No se presupone arte final generado por IA listo para usar sin revisión.
 
@@ -312,7 +351,9 @@ Oscuridad debe producir tensión sin ocultar sistemáticamente objetivos o enemi
 
 Para cada humanoide comprobar: licencia, rig, Avatar, escala, materiales URP, rendimiento y clips necesarios. Jugador: reposo, caminar/correr, apuntar, disparar, recargar, interactuar, transportar, recibir daño e incapacitarse. Enemigo inicial: locomoción, ataque, reacción y muerte.
 
-Usar capas o variantes cuando sea necesario para mostrar transporte y acciones sin deslizamientos evidentes. Validar transiciones y sincronización con el estado de juego. No comprar un modelo por su apariencia sin confirmar sus animaciones.
+Agregar clips o soluciones coherentes para agacharse, salto/aterrizaje, esquiva y cuerpo a cuerpo. Priorizar fluidez: mezcla entre direcciones y velocidades, transiciones sin cortes injustificados, pies sin deslizamientos notorios y continuidad del torso al apuntar. Usar capas o variantes para transporte e interacción; definir interrupciones por daño, ayuda o recarga. No usar tiempos de mezcla iguales por plantilla sin probarlos.
+
+Comprobar cambio normal/apuntado, caminar/correr/agacharse, despegar/aterrizar, esquivar y volver a locomoción, atacar y recuperar control, tanto local como remotamente. La acción no debe sentirse lenta solo para acomodar un clip. No comprar un modelo por su apariencia sin confirmar sus animaciones.
 
 ### 10.3 Efectos y audio [AUDIO-01]
 
@@ -363,7 +404,7 @@ Evitar pausas globales de impacto que detengan la simulación multiplayer. Sacud
 
 Photon Fusion 2 en Host Mode es la propuesta para PC. El anfitrión mantiene autoridad de misión, enemigos, daño, objetos y recompensa de sesión. Cada cliente controla su entrada y presentación local dentro del modelo elegido. Confirmar versión de SDK y controlador antes de construir el resto del juego.
 
-El prototipo debe probar dos procesos/clientes desde el inicio. Un jugador en una sesión privada puede servir para desarrollo, pero bots aliados o una campaña individual adaptada no son requisitos actuales.
+El prototipo debe probar dos procesos/clientes desde el inicio y permitir una partida de un jugador real, no solo depuración. Sincronizar locomoción, agachado, salto, esquiva, apuntado y cuerpo a cuerpo con la autoridad; cada cámara permanece local. Bots aliados quedan por evaluar, sin bloquear el desarrollo. Jugar solo no implica modo sin Internet: ese requisito no está confirmado.
 
 ### 12.2 Sala y conectividad [NET-02]
 
@@ -373,7 +414,7 @@ Si un cliente abandona, se libera su carga en un punto válido y se recalcula la
 
 ### 12.3 Datos, código y carpetas [TECH-01]
 
-Unity vivirá dentro de `Game/` y el repositorio incluirá documentación en la raíz. El editor abre `Game/`; los agentes abren preferentemente la raíz completa. Versionar `Assets`, `Packages`, `ProjectSettings` y archivos `.meta`; excluir cachés y ajustes locales.
+El proyecto Unity existe dentro de `Game/`, con versión 6000.5.6f1 y URP 17.5.0 confirmadas. El repositorio incluye documentación en la raíz. El editor abre `Game/`; los agentes abren preferentemente la raíz completa. Versionar `Assets`, `Packages`, `ProjectSettings` y archivos `.meta`; excluir cachés y ajustes locales.
 
 Dentro de `Game/Assets/_Project/`, organizar por funciones: Core, Player, Networking, Missions, Interaction, Combat, AI, Progression y UI. Separar contenido compartido en Art, Audio y Scenes según necesidad. Mantener paquetes de terceros fuera del código propio. Las definiciones de armas, contratos y mejoras pueden ser ScriptableObjects; el estado de sesión y guardado no debe sobrescribir esos assets.
 
@@ -389,9 +430,9 @@ Verificar builds Windows además del editor. Cuando exista combate, probar conex
 
 ### 13.1 Capas de alcance [SCOPE-01]
 
-- **Primera porción completa:** dos jugadores, una misión, un sector, un enemigo, un arma/herramienta mínima, objetivo opcional, extracción, resultados y primera mejora guardada.
+- **Primera porción completa:** misión viable solo y comprobada también con dos jugadores; controlador con agachado/salto/esquiva, cámara normal/apuntado, una opción cuerpo a cuerpo, una misión con etapas pequeñas, un sector, un enemigo, arma/herramienta mínima, opcional compatible, cierre, resultados y primera mejora guardada. Dividir implementación en tareas; no ejecutar todo a la vez.
 - **Objetivo de entrega:** hasta cuatro jugadores; variedad de contratos y sectores; tres especialidades acotadas; enemigos diferenciados; catálogo pequeño; UI, audio, animación y opciones pulidos.
-- **Ampliaciones:** operadores comprables, progresión de armas, voz, host migration, mando, eventos adicionales y personalización.
+- **Ampliaciones:** bots aliados, refugio jugable con zona de práctica, animaciones de gesto, operadores comprables, progresión de armas, voz, host migration, mando, eventos adicionales y personalización.
 - **Fuera de base:** mundo abierto continuo, dinosaurios como dependencia central, vehículos, PvP, crafting extenso, cuentas propias, nube, historia cinematográfica larga y monetización.
 
 El objetivo de entrega debe ajustarse al calendario y al requisito de duración. Recortar una ampliación requiere actualizar la documentación; no convertir silenciosamente el prototipo en el alcance final.
@@ -400,7 +441,7 @@ El objetivo de entrega debe ajustarse al calendario y al requisito de duración.
 
 H0: revisar GDD y requisitos; preparar Git, herramientas y proyecto. H1: sala y movimiento de dos jugadores. H2: misión Recuperar núcleo con extracción y resultado. H3: mejora persistente y especialidad inicial. H4: animación, UI, audio y game feel de esa misión. H5: ampliar contenido validado. H6: pruebas, correcciones, build y defensa académica.
 
-No se asignan fechas inventadas: falta conocer la entrega. Cada hito tiene tareas y criterios verificables en `CHECKLISTS.md`. Trabajar un hito activo a la vez; investigar otros no autoriza implementarlos.
+Entrega confirmada: 1 de diciembre de 2026; revisiones martes y jueves y unas diez horas semanales de dedicación humana. El calendario propuesto se conserva en ROADMAP.md; no convierte cada fecha intermedia en una promesa de todas las funciones. Validar una primera misión pronto y reservar el final para corrección y demostración. Cada hito tiene tareas y criterios verificables en CHECKLISTS.md. Trabajar un hito activo a la vez; investigar otros no autoriza implementarlos.
 
 ### 13.3 IA y autoría [AI-DEV-01]
 
@@ -418,7 +459,7 @@ Mantener procedencia y licencia en `ASSETS.md`. Registrar modelos, animaciones, 
 
 La entrega permite iniciar, crear/unirse, preparar equipo, jugar, completar o fallar, ver resultado, progresar y repetir sin reiniciar el editor. No tiene errores de compilación, referencias faltantes ni excepciones propias reproducibles durante la ruta de prueba acordada.
 
-Demostrar en dos equipos: movimiento, objetos únicos, sincronización de objetivos, ayuda a compañeros, extracción y recompensas. Probar éxito, fracaso, salida de cliente, pérdida de host y reentrada a una nueva sala. Las compras y opciones persisten al cerrar el ejecutable. El contenido se valida con un criterio de duración acordado y evidencia de sesiones.
+Demostrar en dos equipos: movimiento, objetos únicos, sincronización de objetivos, ayuda, etapas, cierre/extracción y recompensas. Probar también con un jugador, sin bloqueos que exijan compañeros. Verificar éxito, checkpoint normal/reinicio difícil, salida de cliente, pérdida de host y nueva sala. Compras, perks y opciones persisten al cerrar el ejecutable. El contenido se valida con un criterio de duración acordado y evidencia de sesiones.
 
 La prueba técnica precede al commit de implementación; después el autor evalúa jugabilidad. Marcar tareas como implementadas y pendientes de prueba humana cuando corresponda. Compilar no demuestra calidad visual, diversión ni ausencia de fallos de red.
 
@@ -436,10 +477,14 @@ La prueba técnica precede al commit de implementación; después el autor eval�
 ### 14.3 Preguntas para la revisión
 
 - ¿Qué significa exactamente contenido para un día y cómo se demostrará?
-- ¿Cuál es la fecha de entrega y la rúbrica completa?
+- ¿Cuál es la rúbrica completa? La fecha ya está confirmada para el 1 de diciembre de 2026.
 - ¿Se exige IA dentro del juego o basta documentar su uso en desarrollo?
 - ¿Se acepta el cooperativo por expediciones y el máximo propuesto de cuatro jugadores?
-- ¿Tercera persona y suspense industrial son adecuados para la propuesta?
+- ¿Qué forma de esquiva y de cuerpo a cuerpo prefiere el autor?
+- ¿Cuántos intentos permiten los checkpoints normales y qué recursos se restauran?
+- ¿Qué se cobra al fracasar/abandonar y qué ocurre con hallazgos temporales?
+- ¿Cómo se obtienen armas y qué permanece al completar o perder una misión?
+- ¿Qué ambientación sustituirá la referencia industrial de trabajo?
 - ¿Qué assets y presupuesto están disponibles?
 - ¿Qué condiciones de red y equipos tendrá la demostración?
 
@@ -455,8 +500,10 @@ Se consultaron guías públicas para organizar visión, alcance y documentación
 - [Photon: selección de topología](https://doc.photonengine.com/fusion/current/fusion-choose). Referencia técnica; confirmar contra SDK instalado.
 - [Unity: retargeting de humanoides](https://docs.unity3d.com/6000.0/Documentation/Manual/Retargeting.html). Referencia para evaluar reutilización de animaciones.
 
-World War Z fue mencionado por el autor como referencia conceptual de misiones y progresión. No se reproduce su contenido ni se asume exactitud de sus sistemas particulares.
+El autor aportó tres capturas de World War Z como referencia: encuadre normal con personaje desplazado a la izquierda, aproximación al hombro al apuntar y uso de un arma cuerpo a cuerpo. Sus explicaciones también inspiran etapas de avance/defensa, progresión y preparación. No se reproduce su arte, interfaz o contenido, ni se afirma que el proyecto deba replicar sus sistemas exactos. Las imágenes no implican una decisión de zombis o grandes multitudes; las descripciones relevantes quedan preservadas en BRIEFING.md sin depender de archivos temporales del chat.
 
 ### 15.2 Historial
 
 0.1 - 2026-10-28: primera propuesta integral. Requisitos confirmados, ciclo, sistemas, primera misión, alcance y criterios de revisión. Pendiente de aprobación académica y pruebas de prototipo.
+
+0.2 - 2026-10-28: incorpora cámara, movilidad completa, cuerpo a cuerpo, misiones mixtas y fluidez. Cuatro rondas de entrevista: sala con personajes visibles; jugar solo; historia breve; equipo inicial más hallazgos; personajes con especialidad propia; checkpoints normales y reinicio difícil. Registra Unity, entrega y revisiones. Perks, esquiva, modalidad cuerpo a cuerpo, bots y consecuencias económicas siguen abiertos.

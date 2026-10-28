@@ -4,9 +4,9 @@ Actualizado: 2026-10-28, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Qué existe
 
-GDD v0.1, checklists, reglas de agentes, guía de instalación/continuación, registro de herramientas, banco de ideas y exportador mantenido a PDF. El repositorio privado fue creado en GitHub: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
+GDD v0.2, briefing de cuatro rondas, calendario de revisiones, checklists, reglas de agentes, setup, registro de herramientas, banco de ideas y exportador mantenido a PDF. Repositorio privado: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
 
-No existe todavía proyecto Unity en `Game/`; no hay gameplay implementado. No se instalaron MCP, Photon ni skills en un proyecto durante esta entrega. Primera entrega publicada en main: commit 703b31e; coincidencia local/remoto comprobada mediante Git. Las correcciones documentales posteriores se identifican en el historial. La laptop aún no se ha clonado ni verificado.
+El autor creó la plantilla Unity URP en Game/; está versionada y publicada en main en el commit ba885b4. No hay gameplay propio implementado. No se instalaron Coplay MCP, Photon ni skills durante esta revisión. La laptop aún no se ha clonado ni verificado. La entrevista de diseño sigue abierta; no presentar respuestas pendientes como decisiones.
 
 ## Confirmado por el autor
 
@@ -19,26 +19,37 @@ No existe todavía proyecto Unity en `Game/`; no hay gameplay implementado. No s
 - Memoria compartida en documentos/Git para continuar entre agentes y equipos.
 - Reglas: sin scripts desechables de setup, comentarios puntuales, sin logs rutinarios ni colores decorativos; validar antes de commit y después prueba humana.
 - Solicitud actual: GDD para docente y agentes, checklists, setup y repositorio GitHub con el nombre de la carpeta.
+- Cámara sobre el hombro con acercamiento al apuntar, inspirada en las capturas de World War Z.
+- Agacharse, salto, esquiva y cuerpo a cuerpo incluidos en el diseño inicial; animaciones fluidas.
+- Misiones mixtas: avance/defensa por etapas y expediciones de recuperación.
+- Sala inicial con personajes visibles; refugio jugable/práctica como ampliación.
+- Progresión/perks y equipo permanente no se pierden por fracasar; pago de fracaso y armas encontradas aún por definir.
+- Sin emojis en chat, documentación, código o logs propios.
+- Entrega: martes 1 de diciembre de 2026; revisiones martes y jueves; dedicación humana orientativa de diez horas semanales. Historia breve con inicio/cierre y algunas escenas básicas.
+- Jugar solo es requisito; bots aliados por evaluar. Equipo inicial elegible más armas del mapa; desbloqueos con moneda jugando y sin microtransacciones.
+- Personajes con especialidad y habilidades propias. Recorridos: checkpoints en normal y reinicio completo en difícil.
 
 ## Diseño propuesto, no aprobado detalle por detalle
 
-GDD v0.1 propone tercera persona, 2-4 jugadores, suspense industrial, Host Mode, sectores delimitados y separación de operador/especialidad/equipo. Los valores de duración, economía, reanimación y alcance son bases por validar. No implementarlos todos por el solo hecho de estar escritos.
+Siguen propuestos hasta cuatro jugadores, suspense industrial, Host Mode y sectores delimitados. Jugar solo y personajes con especialidad propia están confirmados; ya no se intercambian especialidades libremente. Cámara sobre el hombro y misiones mixtas confirmadas. Probar desplazamiento/voltereta antes de elegir esquiva; cuerpo a cuerpo, perks y balance siguen abiertos.
+
+Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a preguntar decisiones cerradas. Pendientes: perks concretos, modalidad de esquiva/cuerpo a cuerpo, bots, restricciones de armas, pago al fracasar y detalle de checkpoints. Conservar como pendientes, sin elegir por ausencia de respuesta.
 
 ## Evidencia técnica
 
 - Git 2.53.0.windows.2 y LFS 3.7.1 disponibles en PC.
-- Instalación local de Unity detectada en la carpeta de editor 6000.5.6f1. Falta comprobar laptop y registrar ProjectVersion.txt al crear el proyecto.
+- Unity del proyecto: 6000.5.6f1, URP 17.5.0, Input System 1.20.0. Falta comprobar laptop.
 - GitHub: cuenta Rom05-univalle; repositorio privado creado usando autenticación existente de Git.
-- Esta entrega solo modifica documentación y herramientas de documentación. Compilación de Unity y Play Mode no aplican.
-- GDD exportado a PDF de 16 páginas, renderizado y revisado; enlaces locales y exportador comprobados. Evidencia en Docs/Tests/DOC-001.md.
+- Plantilla revisada en el editor: compilación finalizada, entrada/salida de Play Mode y Console con cero errores/cero advertencias. Mensajes informativos NoSubscription de Unity AI presentes; no se ocultaron ni se retiraron paquetes. Evidencia en Docs/Tests/SET-01.md. Build Windows pendiente.
+- GDD v0.2 exportado a PDF de 19 páginas, renderizado y revisado; enlaces, versión y requisitos comprobados. Evidencia en Docs/Tests/DOC-002.md. La prueba histórica de v0.1 se conserva en DOC-001.md.
 
 ## Siguiente paso
 
-1. Autor revisa GDD, sobre todo cámara, primera misión, extracción y alcance.
+1. Autor revisa GDD v0.2 y BRIEFING.md; la primera entrevista está cerrada. Retomar solo pendientes que afecten la tarea siguiente.
 2. Acordar con docente rúbrica, fecha y definición de duración.
-3. Crear con Hub el proyecto Universal 3D (URP) dentro de `Game/`, siguiendo SETUP.md.
-4. Registrar versión del proyecto, comprobar consola y primera build.
-5. Configurar Coplay MCP y evaluar skills; después comenzar H1 con dos clientes.
+3. Configurar Coplay MCP y evaluar skills; mantener un agente controlando el editor.
+4. Comprobar primera build Windows y preparar laptop con el mismo editor.
+5. Comenzar H1 con dos clientes y controlador/cámara; calendario propuesto en ROADMAP.md.
 
 ## Al retomar
 

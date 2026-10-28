@@ -4,7 +4,7 @@ Este archivo conserva alternativas y ampliaciones; no autoriza su implementació
 
 ## Direcciones exploradas
 
-- Zona de Recuperación: expediciones, objetivos, recursos y extracción. Dirección principal.
+- Zona de Recuperación: nombre provisional; la dirección actual mezcla recuperación y misiones por etapas. La extracción no es la única estructura.
 - Último Turno: incidentes, reparación bajo presión y tensión. Se combina con la anterior como base propuesta.
 - Gremio de Expedicionarios: posible cambio a fantasía, ruinas y reliquias.
 - Brigada de Contención: procedimientos y anomalías cooperativas.
@@ -17,9 +17,15 @@ Industrial de suspense como referencia de trabajo; terror, oscuridad, neón/cybe
 ## Progresión y personajes
 
 - Referencia mencionada por el autor: World War Z, por misiones y progresión de armas/habilidades.
-- Separar operador visual, especialidad y equipo es la propuesta base.
+- La propuesta de operador/especialidad independientes fue reemplazada: el autor eligió personajes con especialidad y habilidades propias. Equipo inicial elegible más hallazgos confirmado; restricciones por clase abiertas.
 - Comprar operadores visuales, árbol de armas, habilidades activas, cosméticos y más especialidades son ampliaciones.
 - Misiones de llegar a un punto o sobrevivir pueden convertirse en contratos si aportan decisiones distintas.
+
+Actualización de entrevista: el autor confirmó recorridos de avance/defensa por etapas como parte del diseño mixto. Ya no son solo una idea opcional; su definición vigente está en GDD.md.
+
+## Sala y animaciones sociales
+
+Sala inicial con personajes visibles confirmada. Refugio jugable con práctica de puntería, prueba de equipo, compañeros moviéndose y animaciones de gesto como ampliación. Los gestos son acciones animadas de personajes; se mantiene la prohibición de emojis en chat/código/documentación.
 
 ## Ampliaciones técnicas
 
