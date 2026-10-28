@@ -17,7 +17,7 @@ Fecha de inspección inicial: 2026-10-28. Detectado no significa validado en est
 | Python de usuario | Ejecutable C:\Python314\python.exe detectado | Pendiente | Verificar runtime elegido para MCP |
 | uv | 0.13.6, instalado con WinGet | Pendiente | uvx configurado localmente en Unity |
 | Codex | unityMCP registrado y enabled, HTTP | Pendiente | Probar herramientas en chat nuevo/recargar cliente; esta sesión era previa a la configuración |
-| Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | Pendiente | Cliente recargado; falta ejecutar prompt de lectura con su agente |
+| Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | Pendiente | Lectura desde su agente satisfactoria según respuesta compartida por el autor; ver Tests/SET-04.md |
 | Unity Agent Plugin | Candidato; no instalado por esta entrega | Pendiente | Revisar y fijar commit/version |
 | Obsidian | Opcional; sin inspección | Pendiente | Abrir Docs como vault |
 | Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Opcional | Ver Tools/requirements-docs.txt |

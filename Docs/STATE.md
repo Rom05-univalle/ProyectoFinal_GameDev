@@ -42,14 +42,14 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 - GitHub: cuenta Rom05-univalle; repositorio privado creado usando autenticación existente de Git.
 - Plantilla revisada en el editor: compilación finalizada, entrada/salida de Play Mode y Console con cero errores/cero advertencias. Mensajes informativos NoSubscription de Unity AI presentes; no se ocultaron ni se retiraron paquetes. Evidencia en Docs/Tests/SET-01.md. Build Windows pendiente.
 - GDD v0.2 exportado a PDF de 19 páginas, renderizado y revisado; enlaces, versión y requisitos comprobados. Evidencia en Docs/Tests/DOC-002.md. La prueba histórica de v0.1 se conserva en DOC-001.md.
-- MCP: paquete/servidor 10.3.0, uv 0.13.6, HTTP local 127.0.0.1:8080/mcp. Unity arranca servidor en segundo plano y mantiene sesión Game. Consulta/escritura reversible y Play Mode verificados. Antigravity 2.28.0 muestra Ready con 49 herramientas; Codex confirma entrada enabled. Leer MCP_SETUP.md y Tests/SET-03.md.
+- MCP: paquete/servidor 10.3.0, uv 0.13.6, HTTP local 127.0.0.1:8080/mcp. Unity arranca servidor en segundo plano y mantiene sesión Game. Consulta/escritura reversible y Play Mode verificados. Antigravity 2.28.0 muestra Ready con 49 herramientas; el autor compartió además su prueba de lectura desde el agente, satisfactoria (SET-04.md). Codex confirma entrada enabled; prueba nativa en chat nuevo pendiente. Leer MCP_SETUP.md y Tests/SET-03.md.
 
 ## Siguiente paso
 
 1. Autor revisa GDD v0.2 y BRIEFING.md; la primera entrevista está cerrada. Retomar solo pendientes que afecten la tarea siguiente.
 2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración. Entrega final ya fijada para el 1 de diciembre.
-3. Ejecutar prompt de lectura MCP desde chats recargados de Codex y Antigravity, confirmar reglas y completar SET-04. Después evaluar skills; no se instalaron colecciones en esta tarea.
-4. Comprobar primera build Windows y preparar laptop con el mismo editor.
+3. Completar SET-04 desde un chat recargado de Codex; Antigravity ya tiene evidencia aportada por el autor. Después seleccionar y probar skills en PC (SET-05), sin instalar colecciones completas por defecto.
+4. Comprobar primera build Windows (SET-07) y replicar la preparación validada en laptop (SET-02/SET-06). Orden propuesto y criterio de salida en SETUP.md; Obsidian opcional.
 5. Comenzar H1 con dos clientes y controlador/cámara; calendario propuesto en ROADMAP.md.
 
 ## Al retomar

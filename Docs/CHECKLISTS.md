@@ -17,7 +17,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [x] SET-01: crear proyecto Universal 3D en `Game/` y registrar `ProjectVersion.txt` (6000.5.6f1; URP 17.5.0).
 - [ ] SET-02: comprobar coincidencia de versión de Unity y módulos en ambos equipos.
 - [x] SET-03: Coplay 10.3.0 instalado y puente verificado por MCP; lectura/escritura/Play Mode, Antigravity Ready. Evidencia SET-03.md.
-- [ ] SET-04: ejecutar prompt de lectura desde agentes Codex/Antigravity después de recargar; ambos configurados, un controlador de editor a la vez.
+- [ ] SET-04: ejecutar prompt de lectura desde agentes Codex/Antigravity después de recargar; Antigravity verificado según evidencia del autor, Codex pendiente; ver Tests/SET-04.md. Un controlador de editor a la vez.
 - [ ] SET-05: seleccionar y fijar skills; comprobar carga de AGENTS.md en ambos clientes.
 - [ ] SET-06: clonar en laptop y comprobar actualización de documentación y assets.
 - [ ] SET-07: hacer primera build Windows vacía y ejecutarla.

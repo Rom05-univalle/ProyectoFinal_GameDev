@@ -170,3 +170,18 @@ Para revisar visualmente se puede usar un lector PDF o renderizador. La exportac
 - [Photon: elegir topología](https://doc.photonengine.com/fusion/current/fusion-choose).
 
 Las interfaces y requisitos de herramientas pueden cambiar. Ante una discrepancia, registrar versiones y consultar la fuente oficial; no actualizar todo el proyecto automáticamente.
+
+
+## Orden propuesto para cerrar H0
+
+Este orden es una recomendación operativa, no una autorización para instalar paquetes o implementar gameplay adicional.
+
+1. Completar SET-04 en PC: Antigravity ya realizó lectura de proyecto, escena y Console según la evidencia compartida por el autor; falta la llamada nativa desde un chat nuevo de Codex. Comprobar también el autoarranque al reabrir Unity.
+2. Resolver SET-05 en PC: comparar las colecciones candidatas, revisar instrucciones y licencia, fijar versiones y elegir una base coherente. Cubrir arquitectura/C#, flujo de assets/escenas, UI, animación/game feel y pruebas; red al introducir Fusion. Verificar descubrimiento y aplicación en ambos clientes. Dirección visual y aceptación jugable siguen requiriendo referencias y revisión humana. No hace falta instalar todos los shaders ni toda una colección antes de comenzar.
+3. Ejecutar SET-07: primera build Windows de la plantilla y arranque fuera del editor; documentar módulos/backend y resultado.
+4. Replicar lo comprobado en laptop: clonar o actualizar Git, misma versión Unity, dependencias fijadas, herramientas locales y skills seleccionadas; probar MCP con cada cliente, build y flujo de cambio de equipo (SET-02/SET-06). No copiar cachés, rutas de usuario ni credenciales.
+5. Antes del controlador multiplayer, revisar compatibilidad/topología de Fusion, fijar SDK, configurar App ID local y realizar la prueba mínima con dos clientes de H1. Esta instalación es parte de H1; no requiere decidir todo el contenido final.
+
+Preparación suficiente para empezar la base del juego: reglas/contexto compartido, herramientas comprobadas, build ejecutable, skills mínimas seleccionadas y tarea H1 con alcance y aceptación. La laptop puede prepararse en paralelo temporal al trabajo individual en PC; debe estar lista antes de validar conexiones entre equipos. Las decisiones sobre perks, bots, historia detallada y catálogo completo de armas no bloquean esta base.
+
+Obsidian es opcional: permite abrir Docs como vault de Markdown. No sincroniza automáticamente el historial de los agentes ni es requisito para que lean los documentos; la continuidad se mantiene actualizando STATE, DECISIONS, CHECKLISTS y pruebas en Git. No crear un segundo sistema de memoria como requisito previo.
