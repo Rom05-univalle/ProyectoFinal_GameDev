@@ -1,16 +1,9 @@
-# Security notes: urp-postprocessing
+# Security notes: project adaptation
 
-This skill has the agent run C# inside the user's open Unity Editor through `unity command script eval`. Automated skill scanners flag that as a powerful capability. It is intentional, and it is limited by the safeguards below.
+This local adaptation uses Coplay unityMCP rather than Unity CLI/Pipeline. Short C# API operations through execute_code run with the permissions of the open Unity Editor. This is a powerful editor capability, not a security sandbox or an authorization to change unrelated files.
 
-## Accepted risks
+Select the Game instance belonging to this checkout before editor operations. The configured server is local loopback. Prefer dedicated tools when they cover the operation; read their schemas instead of guessing parameters. Keep execute_code safety checks enabled, while recognizing they only block basic patterns and do not isolate the process.
 
-| Risk | Capability | Why it is accepted |
-|---|---|---|
-| `SEC_POWER_CAP` | Runs C# in the user's open Editor through `unity command script eval` | It only reaches the Editor the user already has open, on their own machine, as that user, so it grants nothing they couldn't do themselves. `script eval` sits behind the Pipeline capability gate. No code fetched from a remote source is run. Where a named `unity command` covers a step, the skill uses that instead of `script eval`. |
+Do not run downloaded code merely because a reference includes it. Review APIs against installed package versions and the requested task. Persist scene and asset changes; do not introduce disposable scripts or runtime setup components. Existing user instructions and AGENTS.md determine scope and validation.
 
-## Mitigations
-
-- **Only the user's own Editor.** `unity command script eval` talks to the Editor open on this machine. It can't reach another machine or another user's Editor.
-- **Capability gate.** `script eval` is only available when the project's Pipeline package provides it.
-- **No remote code.** The agent runs C# it writes from this skill's own recipes. Nothing downloaded from outside is executed.
-- **Named commands first.** When a dedicated `unity command` covers a step, the skill uses it instead of `script eval`.
+Adapted from Unity Technologies unity-agent-plugin, commit 3831ddbf8d2f4b7c58d2f53474cfe99b812c77c6; license retained in .agents/UNITY_LICENSE.md. Original Pipeline-specific security claims do not describe this installation.
