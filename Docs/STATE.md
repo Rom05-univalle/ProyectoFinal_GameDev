@@ -6,7 +6,7 @@ Actualizado: 2026-10-28, America/La_Paz. Hito activo: H0, diseño y preparación
 
 GDD v0.1, checklists, reglas de agentes, guía de instalación/continuación, registro de herramientas, banco de ideas y exportador mantenido a PDF. El repositorio privado fue creado en GitHub: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
 
-No existe todavía proyecto Unity en `Game/`; no hay gameplay implementado. No se instalaron MCP, Photon ni skills en un proyecto durante esta entrega. La publicación se verifica por separado al terminar el commit/push, no por la existencia de estos documentos.
+No existe todavía proyecto Unity en `Game/`; no hay gameplay implementado. No se instalaron MCP, Photon ni skills en un proyecto durante esta entrega. Primera entrega publicada en main: commit 703b31e; coincidencia local/remoto comprobada mediante Git. Las correcciones documentales posteriores se identifican en el historial. La laptop aún no se ha clonado ni verificado.
 
 ## Confirmado por el autor
 
@@ -30,6 +30,7 @@ GDD v0.1 propone tercera persona, 2-4 jugadores, suspense industrial, Host Mode,
 - Instalación local de Unity detectada en la carpeta de editor 6000.5.6f1. Falta comprobar laptop y registrar ProjectVersion.txt al crear el proyecto.
 - GitHub: cuenta Rom05-univalle; repositorio privado creado usando autenticación existente de Git.
 - Esta entrega solo modifica documentación y herramientas de documentación. Compilación de Unity y Play Mode no aplican.
+- GDD exportado a PDF de 16 páginas, renderizado y revisado; enlaces locales y exportador comprobados. Evidencia en Docs/Tests/DOC-001.md.
 
 ## Siguiente paso
 
