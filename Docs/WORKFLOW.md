@@ -1,0 +1,54 @@
+# Trabajo entre agentes y equipos
+
+## Memoria compartida
+
+Git transporta código y documentación; los chats pueden conservarse como archivo complementario. No asumir que una conversación local aparece en otro equipo o cliente.
+
+- `AGENTS.md`: reglas estables e instrucciones de lectura.
+- `Docs/STATE.md`: estado actual, bloqueos y continuación.
+- `Docs/GDD.md`: diseño vigente, separando propuestas; `DESIGN.md` solo enlaza al GDD.
+- `Docs/DECISIONS.md`: decisiones aceptadas y motivos.
+- `Docs/CHECKLISTS.md`: hitos, IDs y aceptación; `Docs/IDEAS.md` conserva alternativas.
+- `Docs/SETUP.md` y `Docs/TOOLS.md`: preparación y versiones por equipo.
+
+Obsidian puede abrir `Docs` como vault en cada equipo. Los archivos Markdown se sincronizarían mediante el mismo repositorio. No es necesario instalar un MCP de Obsidian para que agentes con acceso a archivos mantengan estos documentos. No guardar secretos ni transcripciones sin revisar.
+
+## Inicio de sesión
+
+1. Inspeccionar rama, archivos locales modificados y estado del remoto. No sobrescribir trabajo local ni actualizar automáticamente encima de cambios sin revisar.
+2. En un checkout limpio de la rama acordada, traer el estado publicado mediante una actualización sin merge accidental; por ejemplo `git pull --ff-only` cuando corresponda. Si hay divergencia, resolverla antes de continuar.
+3. Leer instrucciones, estado y checklist del hito activo. Los agentes abren la raíz del repositorio y Unity abre `Game/`. Verificar que el editor corresponde al proyecto y versión esperados.
+4. Identificar la tarea y sus criterios de aceptación. Revisar solo el código y assets relevantes; no reconstruir toda la historia del proyecto.
+
+## Implementación y entrega
+
+1. Implementar una tarea pequeña. Solo un agente controla el editor.
+2. Esperar compilación/importación y revisar errores; ejecutar una prueba breve pertinente. Los cambios de networking requieren la verificación de clientes necesaria para el comportamiento modificado.
+3. Actualizar estado y decisiones. Registrar las pruebas ejecutadas y las pendientes, sin presentar lo pendiente como aprobado.
+4. Revisar el diff y hacer commit de los cambios propios. No crear commits normales de funcionalidades que no compilan.
+5. Dar al usuario pasos concretos de prueba. La prueba del usuario ocurre después del commit técnico y puede originar un nuevo commit de corrección.
+6. Para cambiar de equipo, publicar en la rama acordada mediante push cuando el repositorio esté configurado y autorizado. Un commit local no sincroniza otro equipo. No hacer force push por rutina.
+
+Si una tarea queda incompleta y no pasa validación, documentar el estado y conservarla explícitamente como trabajo en curso. No presentarla como implementación lista ni ocultar archivos sin guardar. La transferencia de trabajo incompleto necesita un mecanismo explícito antes de pasar a otro equipo.
+
+## Alternancia y paralelismo
+
+Recomendación inicial: alternar equipos y agentes, con una sola línea activa de implementación. No abrir el mismo proyecto Unity sobre una carpeta sincronizada en vivo por dos equipos.
+
+Si se trabaja en paralelo: checkouts/ramas separados, tareas con archivos independientes y un responsable de integrar. Cada editor modifica su propio checkout. Un archivo de estado o una marca de tarea no constituye un bloqueo distribuido confiable.
+
+## Portabilidad
+
+Versionar fuentes, documentación, ajustes y manifiestos necesarios; preservar `.meta`. Configurar Git LFS para assets pesados cuando se conozca el conjunto real, antes de incorporarlos al historial. Excluir cachés como Library, Temp y Logs cuando exista el proyecto Unity.
+
+Registrar versiones de Unity, paquetes, MCP y skills. Instalar herramientas locales en cada máquina; no copiar rutas, tokens o configuración secreta del equipo anterior.
+
+## Skills y calidad visual
+
+Evaluar Unity Agent Plugin como base y colecciones comunitarias como alternativas o complementos. No se ha elegido ni instalado ninguna. Revisar los SKILL.md concretos, compatibilidad con Unity y conflictos antes de adoptar reglas o plantillas.
+
+Separar cobertura técnica de UI de dirección artística: definir referencias, tipografía, colores, espaciado, estados de interacción y revisiones en resolución objetivo. Para game feel revisar movimiento, cámara, anticipación, impactos, audio y animaciones dentro del contexto multiplayer.
+
+## Prompt de continuación
+
+> Lee AGENTS.md, Docs/STATE.md y el hito activo de Docs/CHECKLISTS.md. Comprueba la rama y el estado local antes de modificar archivos. Usa Docs/GDD.md como diseño vigente y consulta las decisiones pertinentes. Continúa la tarea indicada y separa lo confirmado de las propuestas. Al terminar, valida, actualiza el estado y registra qué debe probar el usuario.

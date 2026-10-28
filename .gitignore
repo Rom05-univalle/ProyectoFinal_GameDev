@@ -1,0 +1,52 @@
+# Unity project inside Game/
+/Game/[Ll]ibrary/
+/Game/[Tt]emp/
+/Game/[Oo]bj/
+/Game/[Bb]uild/
+/Game/[Bb]uilds/
+/Game/[Ll]ogs/
+/Game/[Uu]ser[Ss]ettings/
+/Game/[Mm]emoryCaptures/
+/Game/[Rr]ecordings/
+/Game/.vs/
+/Game/.idea/
+/Game/*.csproj
+/Game/*.sln
+/Game/*.slnx
+/Game/*.user
+/Game/*.pidb
+/Game/*.booproj
+/Game/*.svd
+/Game/sysinfo.txt
+/Game/Assets/Plugins/Editor/JetBrains*
+
+# Local editor and document state
+.DS_Store
+Thumbs.db
+Desktop.ini
+**/.obsidian/workspace.json
+**/.obsidian/workspaces.json
+**/.obsidian/cache/
+/.vscode/
+
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+/LocalConfig/
+/.mcp.json
+/.codex/config.toml
+/.agents/mcp.json
+/.agent/mcp.json
+
+# Documentation export intermediates
+/tmp/
+__pycache__/
+*.pyc
+
+# Keep shared project instructions even if a machine has a global agent-file ignore.
+!/AGENTS.md
