@@ -21,6 +21,8 @@ Al iniciar una sesión, leer `Docs/STATE.md` y el hito activo de `Docs/CHECKLIST
 11. Elegir tareas por ID de checklist y consultar los requisitos relacionados del GDD. Sus cifras de base son propuestas por validar, no funcionalidades existentes. No implementar ampliaciones del banco de ideas sin una tarea autorizada. Mantener el GDD y su PDF coherentes al modificar el diseño.
 12. No usar emojis en mensajes de chat, documentación propia, código, comentarios, nombres ni logs. Comunicar estados mediante texto claro. Las posibles animaciones de gesto de los personajes se evalúan como contenido de juego; no implican permiso para usar emojis en el trabajo del agente.
 
+Las skills compartidas están en .agents/skills; consultar Docs/SKILLS.md cuando corresponda a la tarea. Usar Coplay MCP como puente del editor. No instalar Unity CLI/Pipeline ni otro puente para satisfacer ejemplos de una skill. Photon Fusion 2 está confirmado para H1.
+
 ## Diseño y calidad
 
 Priorizar humanoides para personajes y enemigos animados. Mantener una dirección visual coherente, UI legible y feedback de acciones. Una skill técnica no sustituye la revisión visual y jugable. No adoptar una arquitectura, colección de skills ni sistema de red sin revisar compatibilidad con el proyecto real.

@@ -6,11 +6,12 @@ Actualizado: 2026-10-28, America/La_Paz. Hito activo: H0, diseño y preparación
 
 GDD v0.2, briefing de cuatro rondas, calendario de revisiones, checklists, reglas de agentes, setup, registro de herramientas, banco de ideas y exportador mantenido a PDF. Repositorio privado: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
 
-El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 ya está instalado/configurado en PC, con prueba de protocolo y Antigravity Ready; Codex registrado para recarga. Photon y skills adicionales siguen pendientes. Laptop sin verificar. La primera entrevista está cerrada; sus pendientes no son decisiones.
+El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 ya está instalado/configurado en PC, con prueba de protocolo y Antigravity Ready; Codex registrado para recarga. Diez skills compartidas preparadas en .agents/skills y visibles en el autocompletado de Antigravity; catálogo Codex y lectura por los agentes pendientes. Primera build Windows ejecutada; Photon Fusion 2 confirmado para H1, todavía no instalado. Laptop disponible físicamente según el autor, sin verificar por este agente. La primera entrevista está cerrada; sus pendientes no son decisiones.
 
 ## Confirmado por el autor
 
 - Windows y Unity 6 en versión fija ya instalada en ambos equipos.
+- Photon Fusion 2 confirmado como solución multiplayer; Host Mode y versión exacta del SDK se revisan en H1.
 - 3D multiplayer; producto completo con animación, UI cuidada y game feel.
 - Sin infinite runner; contenido para al menos un día, criterio académico pendiente.
 - Un desarrollador humano con Codex y Antigravity, entre laptop y PC.
@@ -40,16 +41,16 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 - Git 2.53.0.windows.2 y LFS 3.7.1 disponibles en PC.
 - Unity del proyecto: 6000.5.6f1, URP 17.5.0, Input System 1.20.0. Falta comprobar laptop.
 - GitHub: cuenta Rom05-univalle; repositorio privado creado usando autenticación existente de Git.
-- Plantilla revisada en el editor: compilación finalizada, entrada/salida de Play Mode y Console con cero errores/cero advertencias. Mensajes informativos NoSubscription de Unity AI presentes; no se ocultaron ni se retiraron paquetes. Evidencia en Docs/Tests/SET-01.md. Build Windows pendiente.
+- Plantilla revisada en el editor: compilación finalizada, entrada/salida de Play Mode y Console con cero errores/cero advertencias. Mensajes informativos NoSubscription de Unity AI presentes; no se ocultaron ni se retiraron paquetes. Evidencia histórica en Docs/Tests/SET-01.md. Build Windows posterior validada en SET-07.md.
 - GDD v0.2 exportado a PDF de 19 páginas, renderizado y revisado; enlaces, versión y requisitos comprobados. Evidencia en Docs/Tests/DOC-002.md. La prueba histórica de v0.1 se conserva en DOC-001.md.
-- MCP: paquete/servidor 10.3.0, uv 0.13.6, HTTP local 127.0.0.1:8080/mcp. Unity arranca servidor en segundo plano y mantiene sesión Game. Consulta/escritura reversible y Play Mode verificados. Antigravity 2.28.0 muestra Ready con 49 herramientas; el autor compartió además su prueba de lectura desde el agente, satisfactoria (SET-04.md). Codex confirma entrada enabled; prueba nativa en chat nuevo pendiente. Leer MCP_SETUP.md y Tests/SET-03.md.
+- MCP: paquete/servidor 10.3.0, uv 0.13.6, HTTP local 127.0.0.1:8080/mcp. Unity arranca servidor en segundo plano y mantiene sesión Game. Consulta/escritura reversible y Play Mode verificados. Antigravity 2.28.0 muestra Ready con 49 herramientas; el autor compartió además su prueba de lectura desde el agente, satisfactoria (SET-04.md). Codex confirma entrada enabled; prueba nativa en chat nuevo pendiente. Autoarranque tras cerrar/reabrir Unity comprobado en esta sesión; nueva instancia y lectura de SampleScene guardada correctas. Leer MCP_SETUP.md y Tests/SET-03.md.
 
 ## Siguiente paso
 
 1. Autor revisa GDD v0.2 y BRIEFING.md; la primera entrevista está cerrada. Retomar solo pendientes que afecten la tarea siguiente.
 2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración. Entrega final ya fijada para el 1 de diciembre.
-3. Completar SET-04 desde un chat recargado de Codex; Antigravity ya tiene evidencia aportada por el autor. Después seleccionar y probar skills en PC (SET-05), sin instalar colecciones completas por defecto.
-4. Comprobar primera build Windows (SET-07) y replicar la preparación validada en laptop (SET-02/SET-06). Orden propuesto y criterio de salida en SETUP.md; Obsidian opcional.
+3. Completar SET-04 desde un chat recargado de Codex; Antigravity ya tiene evidencia de lectura. Verificar catálogo de las diez skills en ambos clientes (SET-05); formato y referencias ya comprobados, ver SKILLS.md.
+4. SET-07 validado en PC: build Mono Windows exitosa y ventana renderizada; 487 advertencias documentadas en Tests/SET-07.md. Replicar en laptop con LAPTOP_HANDOFF.md (SET-02/SET-06); incluye prompt y GDD/PDF para presentación. No existe acceso remoto a laptop desde esta sesión. Obsidian opcional.
 5. Comenzar H1 con dos clientes y controlador/cámara; calendario propuesto en ROADMAP.md.
 
 ## Al retomar

@@ -402,7 +402,7 @@ Evitar pausas globales de impacto que detengan la simulación multiplayer. Sacud
 
 ### 12.1 Base [NET-01]
 
-Photon Fusion 2 en Host Mode es la propuesta para PC. El anfitrión mantiene autoridad de misión, enemigos, daño, objetos y recompensa de sesión. Cada cliente controla su entrada y presentación local dentro del modelo elegido. Confirmar versión de SDK y controlador antes de construir el resto del juego.
+Photon Fusion 2 está confirmado por el autor como solución multiplayer. Host Mode sigue siendo la topología propuesta para PC: el anfitrión mantendría autoridad de misión, enemigos, daño, objetos y recompensa de sesión. Cada cliente controlaría su entrada y presentación local dentro del modelo elegido. La integración corresponde a H1; confirmar versión de SDK, topología y controlador antes de construir el resto del juego.
 
 El prototipo debe probar dos procesos/clientes desde el inicio y permitir una partida de un jugador real, no solo depuración. Sincronizar locomoción, agachado, salto, esquiva, apuntado y cuerpo a cuerpo con la autoridad; cada cámara permanece local. Bots aliados quedan por evaluar, sin bloquear el desarrollo. Jugar solo no implica modo sin Internet: ese requisito no está confirmado.
 

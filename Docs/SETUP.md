@@ -172,6 +172,8 @@ Para revisar visualmente se puede usar un lector PDF o renderizador. La exportac
 Las interfaces y requisitos de herramientas pueden cambiar. Ante una discrepancia, registrar versiones y consultar la fuente oficial; no actualizar todo el proyecto automáticamente.
 
 
+Guías específicas: [skills](SKILLS.md) y [preparación/traspaso a laptop](LAPTOP_HANDOFF.md).
+
 ## Orden propuesto para cerrar H0
 
 Este orden es una recomendación operativa, no una autorización para instalar paquetes o implementar gameplay adicional.

@@ -18,5 +18,5 @@ La respuesta respalda lectura de herramientas desde Antigravity. No demuestra po
 ## Pendientes
 
 - Ejecutar la comprobación nativa desde un chat nuevo/cliente recargado de Codex. El chat actual aún no expone unityMCP; no marcarlo aprobado por la prueba anterior del protocolo Python.
-- Comprobar autoarranque al reabrir Unity.
+- Autoarranque comprobado por Codex mediante protocolo MCP: se cerró el editor y se reabrió Game; /health respondió healthy 10.3.0, nueva sesión e1f1660a-3497-48a1-bfe5-24686f2bef25, lectura de SampleScene guardada con tres raíces. Esta prueba no sustituye la llamada nativa desde el chat de Codex.
 - Repetir preparación y lectura en laptop.

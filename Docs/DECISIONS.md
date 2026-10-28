@@ -63,3 +63,8 @@ El autor prohibió emojis tanto en chat como en código. Se extiende expresament
 ## 2026-10-28 - MCP local para los dos clientes
 
 El autor autorizó instalar/configurar MCP for Unity de Coplay para Codex y Antigravity. Se fijó paquete y servidor 10.3.0, HTTP en loopback, preservando conexiones anteriores y sin exponer LAN. Unity gestiona el servidor en segundo plano; ruta uvx y preferencias quedan locales. Usar Local Checkout para el mismo editor abierto; un worktree distinto requeriría su propia instancia Unity. Configuración y evidencias en MCP_SETUP.md y Tests/SET-03.md. Skills y Photon quedan fuera de esta tarea.
+
+
+## 2026-10-28 - Preparación H0 y Photon Fusion 2
+
+El autor autorizó completar comprobaciones, seleccionar/configurar skills, primera build y preparación de laptop. Confirmó Photon Fusion 2 para multiplayer, con integración en H1; Host Mode y SDK concreto siguen por validar. Se eligieron siete skills oficiales adaptadas a Coplay y tres del proyecto, versionadas en .agents/skills (SKILLS.md). No se instaló otro puente de editor ni el SDK de Fusion. El autor dispone físicamente de la laptop, pero esta sesión no tiene acceso remoto; LAPTOP_HANDOFF.md permite ejecutar allí la preparación sin depender del chat.

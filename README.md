@@ -58,3 +58,5 @@ python Tools/export_gdd.py
 ```
 
 La fuente es `Docs/GDD.md`. Tras un cambio de diseño, regenerar y revisar el PDF antes de publicar la documentación.
+
+Preparación de agentes: [skills compartidas](Docs/SKILLS.md) y [continuación en laptop](Docs/LAPTOP_HANDOFF.md).

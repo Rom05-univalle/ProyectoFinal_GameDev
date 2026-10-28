@@ -1,0 +1,3 @@
+interface:
+  display_name: "Game feel Unity"
+  short_description: "Movimiento, cámara, animación y feedback"

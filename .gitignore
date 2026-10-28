@@ -52,3 +52,10 @@ __pycache__/
 
 # Keep shared project instructions even if a machine has a global agent-file ignore.
 !/AGENTS.md
+
+# Shared skills; keep all other agent-local state private.
+!/.agents/
+/.agents/*
+!/.agents/skills/
+!/.agents/skills/**
+!/.agents/UNITY_LICENSE.md

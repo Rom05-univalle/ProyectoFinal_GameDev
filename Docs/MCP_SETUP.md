@@ -19,7 +19,7 @@ Se añadió el paquete al manifest existente conservando las dependencias. Unity
 
 Se configuró en las preferencias locales de Unity la ruta real de uvx. Esa ruta es propia de la PC y no se copia a la laptop. Se dejó habilitado Auto-Start Server on Editor Load, con Debug Logging y Log Record desactivados. Las preferencias se escribieron por la API del propio paquete a través de MCP, sin generar scripts de escena o inicializadores propios.
 
-Después del arranque inicial de comprobación se probó el arranque gestionado por el paquete Unity: servidor en segundo plano, sin ventana de terminal, y sesión activa del proyecto Game. El servidor de comprobación independiente se detuvo; el que queda en uso lo gestiona Unity. El inicio automático está configurado; abrir Unity de nuevo tras cerrar todo sigue siendo una comprobación humana pendiente.
+Después del arranque inicial de comprobación se probó el arranque gestionado por el paquete Unity: servidor en segundo plano, sin ventana de terminal, y sesión activa del proyecto Game. El servidor de comprobación independiente se detuvo; el que queda en uso lo gestiona Unity. El inicio automático se comprobó después: cierre del editor, apertura del mismo Game y respuesta healthy 10.3.0 con nueva sesión, instancia seleccionada y lectura de SampleScene guardada con tres objetos raíz.
 
 ## Codex
 
@@ -86,6 +86,8 @@ El filtro de read_console del paquete puede inferir severidad por el texto del m
 El paquete de terceros puede emitir sus propios mensajes de inicio y diagnóstico. Las reglas sin logs rutinarios/coloreados siguen aplicándose al código propio. Debug Logging y Log Record del MCP quedan apagados.
 
 ## Repetir en laptop
+
+El procedimiento integrado y el prompt del agente están en [LAPTOP_HANDOFF.md](LAPTOP_HANDOFF.md).
 
 1. Clonar/actualizar el repositorio y abrir Game con Unity 6000.5.6f1.
 2. Dejar que Package Manager resuelva exactamente el paquete fijado.
