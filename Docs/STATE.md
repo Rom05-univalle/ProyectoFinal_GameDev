@@ -48,7 +48,7 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 
 ## Siguiente paso
 
-Solicitud de plugins Asset Store: DOTween gratuito autorizado junto a Fusion ya confirmado. SET-11 bloqueado en inicio de sesión de Unity al pulsar Add to My Assets; todavía no instalado. El autor debe iniciar sesión y adquirir el asset gratuito en su cuenta del editor. Fusion sigue bloqueado por red y con alta prioridad. Ver Tests/SET-11.md; ninguna prueba anterior valida estos dos plugins.
+Plugins Asset Store instalados en laptop: DOTween 1.3.045 y NaughtyAttributes 2.1.6, tras autenticación y aceptación explícita de términos por el autor. Setup DOTween aplicado; compilación terminada, DOFade comprobado en Play Mode y build Windows ejecutada (0 errores, 485 advertencias). SET-11 cerrado como instalación técnica; pantallas e inspectores propios y la otra PC no se validaron. Inventario y criterios en UNITY_PLUGINS.md. Fusion continúa bloqueado por red con alta prioridad.
 
 1. Autor revisa GDD v0.3 y BRIEFING.md; la primera entrevista está cerrada (REV-01). Retomar solo pendientes que afecten la tarea siguiente.
 2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración (REV-02). Entrega final fijada para el 1 de diciembre.

@@ -4,6 +4,8 @@ Revisión: 2026-10-29. Hito H0. El autor solicitó ejecutar la instalación el 2
 
 ## Paquetes y orden recomendado
 
+La selección actual de plugins Asset Store, funciones y skills relacionadas está en [UNITY_PLUGINS.md](UNITY_PLUGINS.md). DOTween 1.3.045 y NaughtyAttributes 2.1.6 se incorporan en SET-11; consultar su evidencia antes de afirmar validación. Las herramientas de personajes/cinemáticas ya disponibles se conservan.
+
 | Componente | Estado en el proyecto | Recomendación y momento |
 | --- | --- | --- |
 | Photon Fusion 2 | Confirmado, no instalado | Prioridad H1. Revisar SDK compatible con 6000.5.6f1, App ID y topología antes de importar; probar dos clientes antes de construir gameplay sobre red |

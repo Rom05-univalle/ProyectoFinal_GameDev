@@ -8,4 +8,6 @@ Antes de incorporar: comprobar licencia, escala, materiales URP, presupuesto de 
 
 ## Assets generados o adaptados con IA 3D
 
+Los plugins de terceros DOTween 1.3.045 (Demigiant) y NaughtyAttributes 2.1.6 (Denis Rizov), adquiridos gratuitamente en Asset Store el 2026-10-29, se registran con fuentes, licencia, ubicaciones y cambios de importación en UNITY_PLUGINS.md. No son modelos, clips ni arte final del juego. No se editaron sus algoritmos; se aplicó setup de DOTween y se excluyeron muestras/pruebas de NaughtyAttributes.
+
 Tripo, Meshy y Hunyuan3D forman parte del flujo autorizado de producción; ver GENERATIVE_ASSETS.md. Registrar proveedor/modelo/versión, fecha, origen de referencias, licencia/atribución, archivos fuente/exportación y validación Blender/Unity por cada asset. No hay assets de esos proveedores generados o integrados todavía. El uso de Blender requiere siempre sus skills (AGENTS regla 14).

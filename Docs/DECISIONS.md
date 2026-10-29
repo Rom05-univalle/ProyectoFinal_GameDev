@@ -98,3 +98,7 @@ El autor solicitó instalar ahora los cuatro paquetes aceptados (Fusion 2, Cinem
 ## 2026-10-29 - Fusion pendiente de alta prioridad por red
 
 El autor confirmó que la red universitaria bloquea Photon y pidió dejar la descarga pendiente de alta prioridad. No intentar eludir restricciones ni sustituir Fusion. Retomar desde una red permitida cuando esté disponible; después importar y validar según NET-01A.
+
+## 2026-10-29 - Plugins Asset Store para UI y herramientas de editor
+
+El autor autorizó instalar plugins pertinentes al proyecto y confirmó por separado aceptar los términos de DOTween gratuito y NaughtyAttributes. Se importaron versiones 1.3.045 y 2.1.6 desde My Assets, conservando la base Animator/Animation Rigging, Timeline/Cinemachine y uGUI. No se incorporó Animancer Lite ni otro framework completo. No se compraron plugins ni se seleccionaron clips/modelos por instalar herramientas. UNITY_PLUGINS.md registra propósito, skills y límites; SET-11 contiene las pruebas reales.

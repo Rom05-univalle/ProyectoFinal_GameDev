@@ -28,7 +28,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 - [ ] SET-10: instalar/validar paquetes pendientes; Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 ya resueltos y Play Mode comprobado, build Windows Succeeded, cero errores y 485 advertencias; Fusion pendiente de descarga autenticada. Ver Tests/SET-10.md.
 
-- [ ] SET-11: instalar y validar DOTween gratuito desde Asset Store; bloqueado en inicio de sesión de Unity, sin descarga/importación. Fusion mantiene la prioridad de NET-01A. Ver Tests/SET-11.md.
+- [x] SET-11: DOTween 1.3.045 y NaughtyAttributes 2.1.6 instalados desde Asset Store en laptop; setup, compilación, prueba DOFade en Play Mode y build Windows ejecutada. La integración en pantallas/inspectores propios y el otro equipo siguen pendientes. Fusion mantiene la prioridad de NET-01A. Ver Tests/SET-11.md.
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
