@@ -16,9 +16,9 @@ Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detecta
 | MCP for Unity | Paquete 10.3.0 y servidor 10.3.0, HTTP local | Paquete 10.3.0 y servidor 10.3.0, HTTP local | Instalado, autoarranque, lectura/escritura, Play Mode y build verificados en ambos equipos; ver MCP_SETUP.md |
 | Python de usuario | Ejecutable C:\Python314\python.exe (3.14.3) | Python 3.12.10 | Runtime local de cada equipo verificado para MCP |
 | uv | 0.13.6, instalado con WinGet | 0.13.1, en directorio local de usuario (.local/bin) | uvx local configurado en EditorPrefs de cada equipo |
-| Codex | unityMCP registrado y enabled, HTTP | App 26.1023.6621.0 / CLI 0.165.0-alpha.1.2; unityMCP registrado y enabled, HTTP | Configurado en ambos equipos conservando servidores previos; pendiente llamada nativa desde un chat nuevo de Codex |
+| Codex | unityMCP registrado y enabled, HTTP | App 26.1023.6621.0 / CLI 0.165.0-alpha.1.2; unityMCP registrado y enabled, HTTP | Configurado en ambos equipos; lectura nativa Codex en laptop registrada en H0-LAPTOP-REVIEW; enumeración SET-04 pendiente |
 | Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | 2.28.1; unityMCP operativo con llamadas nativas de lectura, escritura, Play Mode y build | Verificado en PC y laptop; ver Tests/SET-04.md |
-| Skills Unity | 7 oficiales adaptadas y 3 propias en .agents/skills | 10 skills descubiertas en catálogo, leídas y validadas con quick_validate | Catálogo, validación estática y lectura verificados en ambos clientes y equipos; ver SKILLS.md y Tests/SET-05.md |
+| Skills Unity | Base histórica de 10 comprobada; ampliación compartida por Git | 14 skills con validación estática local y catálogo Codex confirmado; ampliación Antigravity pendiente | 7 oficiales adaptadas, 4 comunitarias adaptadas y 3 propias; ver SKILLS.md, SET-05 y SET-08 |
 | Obsidian | Opcional; sin inspección | Opcional; sin inspección | Abrir Docs como vault |
 | Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Docs/GDD.md y output/pdf/GDD_Linea_de_Ruptura.pdf verificados en disco | PDF disponible en ambos equipos; ver Tools/requirements-docs.txt |
 
@@ -29,3 +29,5 @@ No copiar rutas locales de esta tabla a comandos de configuración de otro equip
 ## Registro de validación
 
 Para cada herramienta anotar versión, equipo, fecha, comprobación y resultado. Cambiar la versión fijada requiere una decisión documentada y repetir las pruebas afectadas. No marcar verificaciones de un equipo desde el otro.
+
+Recomendaciones de paquetes actuales: PREDEVELOPMENT.md. Esta tabla conserva verificaciones por equipo; no prueba que el checkout de la otra PC se haya actualizado con los últimos commits.

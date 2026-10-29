@@ -19,7 +19,7 @@ Obsidian puede abrir `Docs` como vault en cada equipo. Los archivos Markdown se 
 1. Inspeccionar rama, archivos locales modificados y estado del remoto. No sobrescribir trabajo local ni actualizar automáticamente encima de cambios sin revisar.
 2. En un checkout limpio de la rama acordada, traer el estado publicado mediante una actualización sin merge accidental; por ejemplo `git pull --ff-only` cuando corresponda. Si hay divergencia, resolverla antes de continuar.
 3. Leer instrucciones, estado y checklist del hito activo. Los agentes abren la raíz del repositorio y Unity abre `Game/`. Verificar que el editor corresponde al proyecto y versión esperados.
-4. Identificar la tarea y sus criterios de aceptación. Revisar solo el código y assets relevantes; no reconstruir toda la historia del proyecto.
+4. Identificar la tarea y sus criterios de aceptación. Seleccionar y leer las skills pertinentes según AGENTS regla 13, sin esperar invocación manual. Revisar solo el código y assets relevantes; no reconstruir toda la historia del proyecto.
 
 ## Implementación y entrega
 

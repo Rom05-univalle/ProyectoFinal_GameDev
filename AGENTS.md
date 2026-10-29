@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Proyecto académico para Windows en Unity 6. Un desarrollador humano dirige el trabajo y prueba el juego; Codex y Antigravity asisten en su desarrollo. Proyecto creado en Game/ con Unity 6000.5.6f1, confirmado por ProjectVersion.txt; falta comprobar la laptop. No elegir otra versión ni instalar paquetes por suposición.
+Proyecto académico para Windows en Unity 6. Un desarrollador humano dirige el trabajo y prueba el juego; Codex y Antigravity asisten en su desarrollo. Proyecto creado en Game/ con Unity 6000.5.6f1, confirmado por ProjectVersion.txt y comprobado en PC y laptop (Docs/Tests/SET-02.md). No elegir otra versión ni instalar paquetes por suposición.
 
 Al iniciar una sesión, leer `Docs/STATE.md` y el hito activo de `Docs/CHECKLISTS.md`. La fuente de diseño es `Docs/GDD.md`; `Docs/DESIGN.md` es solo su mapa de entrada. Consultar `Docs/WORKFLOW.md` antes de implementar y `Docs/SETUP.md` para preparar otro equipo. Las instrucciones actuales del usuario tienen prioridad; registrar las decisiones nuevas para la próxima sesión.
 
@@ -20,6 +20,8 @@ Al iniciar una sesión, leer `Docs/STATE.md` y el hito activo de `Docs/CHECKLIST
 10. Un solo repositorio Git en la raíz; proyecto Unity dentro de `Game/`. Los agentes abren preferentemente la raíz y Unity abre `Game/`. No crear un repositorio anidado. Registros de herramientas pueden describir una ruta local detectada, pero las instrucciones ejecutables deben ser portables.
 11. Elegir tareas por ID de checklist y consultar los requisitos relacionados del GDD. Sus cifras de base son propuestas por validar, no funcionalidades existentes. No implementar ampliaciones del banco de ideas sin una tarea autorizada. Mantener el GDD y su PDF coherentes al modificar el diseño.
 12. No usar emojis en mensajes de chat, documentación propia, código, comentarios, nombres ni logs. Comunicar estados mediante texto claro. Las posibles animaciones de gesto de los personajes se evalúan como contenido de juego; no implican permiso para usar emojis en el trabajo del agente.
+
+13. Seleccionar y usar las skills pertinentes por iniciativa propia según la tarea, sin esperar que el usuario las invoque con barra o por nombre. Consultar Docs/SKILLS.md, leer el SKILL.md elegido antes de aplicarlo y usar solo las guías que aporten al trabajo concreto. Priorizar la copia compartida del repositorio si existe otra global con el mismo nombre. Comunicar brevemente la selección; no cargar todo el catálogo por rutina. Para código Unity usar unity-developer y las guías específicas necesarias; para animación unity-animator, para cinemáticas unity-timeline, para cámaras con el paquete disponible unity-cinemachine, y para UI consultar ui y gamedev-visual-review. Las guías de arquitectura y game feel se aplican cuando afecten la tarea. Si falta una skill o una dependencia, informar la limitación sin simular su uso. Una skill no autoriza instalar paquetes, ampliar alcance ni sustituir AGENTS/GDD o la validación real.
 
 Las skills compartidas están en .agents/skills; consultar Docs/SKILLS.md cuando corresponda a la tarea. Usar Coplay MCP como puente del editor. No instalar Unity CLI/Pipeline ni otro puente para satisfacer ejemplos de una skill. Photon Fusion 2 está confirmado para H1.
 

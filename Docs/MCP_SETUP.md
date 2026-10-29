@@ -126,3 +126,7 @@ Para comprobar conexión y leer documentación, se puede usar un modelo con esfu
 - [Antigravity, MCP](https://antigravity.google/docs/mcp/).
 - [Antigravity, modelos](https://antigravity.google/docs/models/).
 - [uv, instalación](https://docs.astral.sh/uv/getting-started/installation/).
+
+## Actualización de seguimiento (2026-10-29)
+
+Codex ya realizó selección de instancia y lectura nativa del proyecto, escena, jerarquía, Console e informe de build en laptop; evidencia en Tests/H0-LAPTOP-REVIEW.md (desde Tests, H0-LAPTOP-REVIEW.md). El pendiente anterior de llamada nativa queda superado por esa evidencia. El prompt completo aún requiere enumeración explícita del recurso de instancias; no se repitió en esta revisión documental. El turno actual no expone herramientas Unity MCP; no se verificó nuevamente el estado vivo del servidor.

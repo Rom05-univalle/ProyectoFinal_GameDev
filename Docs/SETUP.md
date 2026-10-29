@@ -11,7 +11,7 @@ ProyectoFinal_GameDev/          <- repositorio y carpeta de agentes
   Docs/                        <- GDD, estado, setup y checklists
   Tools/                       <- herramientas mantenidas de documentación
   output/pdf/                  <- GDD exportado para revisión humana
-  Game/                        <- crear aquí el proyecto desde Unity Hub
+  Game/                        <- proyecto existente; abrir en Unity Hub
     Assets/
     Packages/
     ProjectSettings/
@@ -100,19 +100,19 @@ Fuentes: [Coplay: README](https://github.com/CoplayDev/unity-mcp), [uv: instalac
 
 ## 6. Skills y reglas de agentes
 
-Base candidata: [Unity Agent Plugin oficial](https://github.com/Unity-Technologies/unity-agent-plugin). El repositorio consultado incluye skills de UI, audio, navegación, URP y Shader Graph y manifiestos para Codex y Antigravity. Esto no demuestra que estén instaladas ni que todas sean necesarias.
+Procedencia de las siete guías oficiales ya adaptadas: [Unity Agent Plugin oficial](https://github.com/Unity-Technologies/unity-agent-plugin). El repositorio consultado incluye skills de UI, audio, navegación, URP y Shader Graph y manifiestos para Codex y Antigravity. El conjunto seleccionado está versionado; su inventario actual y las pruebas están en SKILLS.md.
 
 Procedimiento por equipo:
 
 1. Revisar el contenido de las skills relevantes y fijar una versión o commit del paquete en `TOOLS.md`.
-2. Instalar con el mecanismo de plugins o skills admitido por la versión de cada cliente. Seguir la documentación actual del paquete; no ejecutar comandos de marketplace copiados de una guía antigua sin comprobarlos.
+2. Usar las carpetas .agents/skills versionadas al clonar/actualizar; no duplicar su instalación global. Verificar que el cliente recargue su catálogo.
 3. Comprobar que el cliente descubre las mismas skills seleccionadas y puede leer sus instrucciones.
 4. Confirmar que las reglas no contradicen `AGENTS.md`, Fusion ni la versión instalada de Unity.
 5. Registrar versiones y comprobación por separado en PC y laptop.
 
-Primera selección a evaluar: uGUI/UI, audio/mixers, navegación, paquetes y URP/postprocesado. Shaders complejos se añaden cuando una función visual concreta los necesite. El paquete oficial no sustituye conocimientos de Photon Fusion; preparar referencias y una skill específica cuando exista un prototipo de red y decisiones reales.
+Selección actual: catorce guías según SKILLS.md. Shaders complejos se añaden cuando una función visual concreta los necesite. El paquete oficial no sustituye conocimientos de Photon Fusion; preparar referencias y una skill específica cuando exista un prototipo de red y decisiones reales.
 
-El catálogo compartido actual tiene catorce skills: siete oficiales adaptadas, cuatro comunitarias adaptadas y tres propias. Ya están versionadas en .agents/skills; no repetir la instalación en cada cliente. SKILLS.md detalla función, fuente, licencia y límites. SET-05 conserva la validación histórica de diez; SET-08 registra la ampliación y el descubrimiento aún pendiente tras recargar.
+El catálogo compartido actual tiene catorce skills: siete oficiales adaptadas, cuatro comunitarias adaptadas y tres propias. Ya están versionadas en .agents/skills; no repetir la instalación en cada cliente. SKILLS.md detalla función, fuente, licencia y límites. SET-05 conserva la validación histórica de diez; SET-08 registra la ampliación, con descubrimiento actual confirmado en Codex y pendiente en Antigravity.
 
 ## 7. Photon Fusion
 
@@ -187,3 +187,7 @@ Este orden es una recomendación operativa, no una autorización para instalar p
 Preparación suficiente para empezar la base del juego: reglas/contexto compartido, herramientas comprobadas, build ejecutable, skills mínimas seleccionadas y tarea H1 con alcance y aceptación. La laptop puede prepararse en paralelo temporal al trabajo individual en PC; debe estar lista antes de validar conexiones entre equipos. Las decisiones sobre perks, bots, historia detallada y catálogo completo de armas no bloquean esta base.
 
 Obsidian es opcional: permite abrir Docs como vault de Markdown. No sincroniza automáticamente el historial de los agentes ni es requisito para que lean los documentos; la continuidad se mantiene actualizando STATE, DECISIONS, CHECKLISTS y pruebas en Git. No crear un segundo sistema de memoria como requisito previo.
+
+## Antes de instalar paquetes de desarrollo
+
+Consultar PREDEVELOPMENT.md: inventario, recomendaciones por hito y comprobación pendiente de compatibilidad Fusion/Unity. Una recomendación no equivale a instalación ni permiso para cambiar versiones. AGENTS regla 13 exige elegir las skills por tarea sin esperar barra manual.

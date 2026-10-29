@@ -17,3 +17,7 @@ Se revisaron repositorios oficiales Unity, sickn33/antigravity-awesome-skills, B
 ## Pendientes
 
 En el próximo turno o chat que recargue catálogo, comprobar las catorce skills en Codex y Antigravity. Confirmar ruta compartida de unity-developer para distinguirla de la copia global de Codex. La carga automática de las cuatro nuevas no está probada en esta sesión ni en Antigravity. En otro equipo, actualizar por Git; no copiar configuraciones secretas. Probar las guías sobre tareas autorizadas futuras antes de atribuir calidad a sus resultados. No se instaló Cinemachine ni Photon.
+
+## Seguimiento de catálogo (2026-10-29)
+
+El catálogo del siguiente turno Codex expuso las catorce skills compartidas. Se leyeron unity-developer, unity-animator, unity-timeline y unity-cinemachine desde .agents/skills; la ruta distingue la copia global. Queda pendiente la ampliación en Antigravity; no se infiere desde Codex.

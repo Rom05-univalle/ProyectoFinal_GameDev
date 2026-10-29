@@ -451,7 +451,7 @@ Codex y Antigravity ayudan con diseño, código, revisión y uso de Unity por MC
 
 ### 13.3.1 Skills compartidas y procedencia
 
-Las catorce skills ya están versionadas en `.agents/skills/` y disponibles para Codex y Antigravity. Son instrucciones de trabajo, no sistemas instalados dentro del juego. La base de diez tiene evidencia en Docs/Tests/SET-05.md; las cuatro incorporadas el 29 de octubre tienen validación estática local en Docs/Tests/SET-08.md, con descubrimiento en ambos clientes pendiente de recarga. Ninguna autoriza ampliar el alcance ni sustituye la revisión humana.
+Las catorce skills ya están versionadas en `.agents/skills/` y disponibles para Codex y Antigravity. Son instrucciones de trabajo, no sistemas instalados dentro del juego. La base de diez tiene evidencia en Docs/Tests/SET-05.md; las cuatro incorporadas el 29 de octubre tienen validación estática local en Docs/Tests/SET-08.md, con descubrimiento confirmado en el catálogo actual de Codex y pendiente en Antigravity. Ninguna autoriza ampliar el alcance ni sustituye la revisión humana.
 
 | Skill | Para qué se usa | Procedencia |
 | --- | --- | --- |

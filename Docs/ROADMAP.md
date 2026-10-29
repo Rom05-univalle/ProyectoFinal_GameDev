@@ -10,7 +10,7 @@ Conseguir una ruta jugable de inicio a resultado pronto, incluso con geometría 
 
 | Fecha | Objetivo propuesto | Evidencia mínima |
 | --- | --- | --- |
-| Jueves 29 de octubre | Revisión GDD, briefing y entorno inicial | Decisiones abiertas anotadas, Unity versionado y plan de MCP |
+| Jueves 29 de octubre | Revisión GDD, briefing y entorno inicial | Decisiones abiertas anotadas, entorno preparado con evidencia y revisión de compatibilidad Fusion pendiente |
 | Martes 3 de noviembre | Base de control y conexión | Dos clientes y cámara normal/apuntado; estado real de locomoción |
 | Jueves 5 de noviembre | Primera ruta jugable en geometría provisional | Iniciar una misión pequeña, cumplir una etapa y llegar a resultado |
 | Martes 10 de noviembre | Acción y cooperación | Estado de combate, cuerpo a cuerpo y ayuda; sin fingir acciones completas |
@@ -30,3 +30,5 @@ El GDD describe un objetivo amplio. Antes de producir varios mapas de campaña y
 Si el avance no sostiene el objetivo, proponer recortar cantidad de mapas, variantes de armas, ventajas, diálogos o efectos. Mantener la identidad aceptada: cámara, movilidad, cooperación, campaña de avance/aguante, checkpoints, perks y respuesta. No retirar requisitos confirmados silenciosamente ni añadir refugio jugable, bots aliados o sistemas de supervivencia por interés aislado.
 
 Reservar del 24 de noviembre en adelante principalmente para correcciones, pruebas y entrega. Registrar cualquier excepción y su coste. Historia breve con inicio/cierre y algunas escenas básicas confirmada. Jugar solo es requisito; bots aliados por evaluar. Personajes con especialidad propia y checkpoints normales/reinicio difícil en recorridos confirmados; perks concretos aún abiertos.
+
+Preparación técnica y recomendaciones de paquetes: PREDEVELOPMENT.md. No adelantar instalaciones para completar una fecha del calendario.

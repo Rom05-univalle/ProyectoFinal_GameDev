@@ -34,3 +34,7 @@ Durante la preparación de la laptop en Antigravity 2.28.1, el agente invocó di
 ## Comprobación previa en Codex (PC)
 
 El catálogo de herramientas de aquel chat previo de PC no expuso `unityMCP` y `/health` no respondió en ese momento porque Unity estaba cerrado. En laptop, Codex CLI (`0.165.0-alpha.1.2`) dejó registrado `unityMCP` (`enabled: true`, `transport: streamable_http`, `url: http://127.0.0.1:8080/mcp`) conservando `codex_app`, `cua_repl` y `node_repl`.
+
+## Actualización de seguimiento (2026-10-29)
+
+Codex ya realizó selección de instancia y lectura nativa del proyecto, escena, jerarquía, Console e informe de build en laptop; evidencia en Tests/H0-LAPTOP-REVIEW.md (desde Tests, H0-LAPTOP-REVIEW.md). El pendiente anterior de llamada nativa queda superado por esa evidencia. El prompt completo aún requiere enumeración explícita del recurso de instancias; no se repitió en esta revisión documental. El turno actual no expone herramientas Unity MCP; no se verificó nuevamente el estado vivo del servidor.

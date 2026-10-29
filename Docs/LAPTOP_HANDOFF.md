@@ -46,3 +46,5 @@ Prueba lectura del editor correcto mediante MCP y una build Windows de la planti
 ## Cambio de equipo habitual
 
 En el equipo de origen: guardar, validar, actualizar documentos, commit y push. En el destino: revisar estado, pull --ff-only cuando esté limpio y abrir el Game local con versión correcta. El servidor MCP, credenciales y cachés son locales. Los documentos son el contexto compartido; los chats no se sincronizan por Git.
+
+Ampliación del 2026-10-29: hay catorce skills compartidas, catálogo confirmado en Codex y pendiente de verificar las cuatro nuevas en Antigravity. SET-05 conserva la base histórica de diez; SET-08 sigue la ampliación. Revisar PREDEVELOPMENT.md antes de iniciar H1. Los agentes deben seleccionar las guías útiles según AGENTS regla 13 sin esperar barra manual.

@@ -78,3 +78,7 @@ Por solicitud de sustituir el título anterior, Codex propone Línea de Ruptura 
 ## 2026-10-29 - Especialización compartida de Unity
 
 El autor autorizó añadir unity-developer y guías de animación/cinemáticas/desarrollo. Se incorporaron cuatro comunitarias adaptadas, con MIT y commits fijados; no se presentaron como oficiales. Se conservan las diez anteriores porque las propias aplican restricciones específicas del proyecto. No se instala otro puente ni paquetes Unity; Cinemachine queda condicionado a una tarea autorizada. Descubrimiento de nuevas guías pendiente de recarga en ambos clientes. Detalle en SKILLS.md y Tests/SET-08.md.
+
+## 2026-10-29 - Selección autónoma de skills
+
+El autor exige criterio de selección automática sin tener que invocar skills con barra. AGENTS regla 13 lo incorpora: leer la guía pertinente, priorizar la copia compartida y mantener alcance/versiones/validación. La revisión de paquetes queda como recomendación en PREDEVELOPMENT.md, sin instalaciones. Compatibilidad exacta de Fusion con 6000.5.6f1 pendiente; no cambiar editor por suposición.

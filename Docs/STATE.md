@@ -43,14 +43,14 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 - GitHub: cuenta Rom05-univalle; repositorio privado creado y sincronizado con origin/main en ambos equipos.
 - Plantilla revisada en el editor en ambos equipos: compilación finalizada, entrada/salida de Play Mode y Console con cero errores C# y cero advertencias de compilación. Mensajes informativos NoSubscription de Unity AI presentes; no se ocultaron ni se retiraron paquetes. Evidencia inicial en Docs/Tests/SET-01.md y build Windows validada en PC y laptop en SET-07.md.
 - GDD v0.2 tuvo revisión PDF histórica en Tests/DOC-002.md y SET-06.md. La revisión de diseño v0.3 y su PDF actual Línea de Ruptura se registran en Tests/DOC-003.md.
-- MCP: paquete/servidor 10.3.0, HTTP local 127.0.0.1:8080/mcp, operativo en PC (uv 0.13.6, Python 3.14.3) y laptop (uv 0.13.1, Python 3.12.10). Unity arranca el servidor en segundo plano al cargar el proyecto y mantiene la sesión Game@c9a511863acc5f62 en ambos equipos. En laptop, el agente de Antigravity 2.28.1 ejecutó directamente recursos y herramientas nativas de unityMCP (selección de instancia, información de proyecto, escena activa y jerarquía, lectura de Console, creación/movimiento/eliminación reversible de objeto, guardado, Play Mode y build Windows). Codex queda registrado y enabled en ambos equipos; falta únicamente una llamada nativa desde un chat nuevo de Codex para cerrar SET-04. Leer MCP_SETUP.md, Tests/SET-03.md y Tests/SET-04.md.
+- MCP: paquete/servidor 10.3.0, HTTP local 127.0.0.1:8080/mcp, operativo en PC (uv 0.13.6, Python 3.14.3) y laptop (uv 0.13.1, Python 3.12.10). Unity arranca el servidor en segundo plano al cargar el proyecto y mantiene la sesión Game@c9a511863acc5f62 en ambos equipos. En laptop, el agente de Antigravity 2.28.1 ejecutó directamente recursos y herramientas nativas de unityMCP (selección de instancia, información de proyecto, escena activa y jerarquía, lectura de Console, creación/movimiento/eliminación reversible de objeto, guardado, Play Mode y build Windows). Codex queda registrado y enabled en ambos equipos; Codex ya ejecutó lectura nativa en laptop, registrada en Tests/H0-LAPTOP-REVIEW.md; queda la enumeración explícita del recurso de instancias para completar el prompt SET-04. Leer MCP_SETUP.md, Tests/SET-03.md y Tests/SET-04.md.
 - Skills: diez skills en .agents/skills validadas con quick_validate en PC y laptop, descubiertas automáticamente en los catálogos de Codex y Antigravity, con lectura explícita verificada en ambos clientes (SET-05.md).
 
 ## Siguiente paso
 
 1. Autor revisa GDD v0.3 y BRIEFING.md; la primera entrevista está cerrada (REV-01). Retomar solo pendientes que afecten la tarea siguiente.
 2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración (REV-02). Entrega final fijada para el 1 de diciembre.
-3. Cerrar SET-04 ejecutando el prompt de lectura desde un chat nuevo de Codex con Unity abierto; Antigravity y SET-05 ya quedaron completados en PC y laptop.
+3. Completar la enumeración pendiente de SET-04 cuando el puente esté disponible, y confirmar las cuatro nuevas skills en Antigravity (SET-08); Codex ya muestra las catorce.
 4. Con PC y laptop preparadas y verificadas (SET-01, SET-02, SET-03, SET-05, SET-06, SET-07), iniciar H1 importando Photon Fusion 2 y probando conexión entre dos clientes y controlador/cámara según ROADMAP.md.
 
 ## Al retomar
@@ -61,4 +61,8 @@ Leer AGENTS y la checklist del hito activo; comprobar rama, cambios locales y re
 
 ## Ampliación de guías de desarrollo (2026-10-29)
 
-Catorce skills compartidas: se añaden unity-developer, unity-animator, unity-timeline y unity-cinemachine comunitarias adaptadas; las diez anteriores se conservan. Fuente, licencia y límites en SKILLS.md; prueba estática local en Tests/SET-08.md. Descubrimiento de las cuatro nuevas en ambos clientes pendiente de recarga. No se instaló Cinemachine, otro puente ni paquetes Unity. GDD/PDF actualizados sin cambiar el diseño v0.3.
+Catorce skills compartidas: se añaden unity-developer, unity-animator, unity-timeline y unity-cinemachine comunitarias adaptadas; las diez anteriores se conservan. Fuente, licencia y límites en SKILLS.md; prueba estática local en Tests/SET-08.md. Descubrimiento de las cuatro nuevas confirmado en el catálogo de Codex de esta sesión; pendiente Antigravity. No se instaló Cinemachine, otro puente ni paquetes Unity. GDD/PDF actualizados sin cambiar el diseño v0.3.
+
+## Preparación antes de H1
+
+AGENTS regla 13: selección autónoma de skills según la tarea, sin barra manual. Revisión de paquetes y pendientes priorizados en PREDEVELOPMENT.md; son recomendaciones, no instalaciones. Fusion 2 sigue confirmado, pero la compatibilidad de su SDK con Unity 6000.5.6f1 requiere comprobarse: la página del proveedor enumera 6.0/6.3, sin esta rama exacta. Evidencia documental en Tests/DOC-004.md. El puente Unity no está expuesto en las herramientas de este turno; no se repitieron pruebas de editor.

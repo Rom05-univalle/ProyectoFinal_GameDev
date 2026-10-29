@@ -17,16 +17,16 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [x] SET-01: crear proyecto Universal 3D en `Game/` y registrar `ProjectVersion.txt` (6000.5.6f1; URP 17.5.0).
 - [x] SET-02: comprobar coincidencia de versión de Unity y módulos en ambos equipos. Evidencia en Tests/SET-02.md.
 - [x] SET-03: Coplay 10.3.0 instalado y puente verificado por MCP en PC y laptop; lectura/escritura/Play Mode y autoarranque comprobados. Evidencia SET-03.md.
-- [ ] SET-04: ejecutar prompt de lectura desde agentes Codex/Antigravity después de recargar; Antigravity verificado en PC y con ejecución nativa en laptop, Codex configurado en ambos equipos con llamada nativa en chat nuevo pendiente; ver Tests/SET-04.md. Un controlador de editor a la vez.
+- [ ] SET-04: ejecutar prompt de lectura desde agentes Codex/Antigravity después de recargar; Antigravity verificado en PC y con ejecución nativa en laptop, Codex con lectura nativa en laptop comprobada en H0-LAPTOP-REVIEW; enumeración explícita del recurso de instancias pendiente; ver Tests/SET-04.md. Un controlador de editor a la vez.
 - [x] SET-05: diez skills fijadas y validadas estáticamente en PC y laptop; catálogos de ambos clientes comprobados, arquitectura leída en Codex y las diez skills leídas en Antigravity. Ver SKILLS.md y Tests/SET-05.md.
 - [x] SET-06: clonar/sincronizar en laptop y comprobar actualización de documentación, GDD/PDF y proyecto Game/. Evidencia en Tests/SET-06.md.
 - [x] SET-07: primera build Windows Mono de SampleScene exitosa y ejecutable renderizado fuera del editor en PC y laptop; advertencias registradas en Tests/SET-07.md.
 
-- [ ] SET-08: cuatro guías comunitarias adicionales adaptadas y validadas estáticamente; confirmar descubrimiento de las catorce en Codex y Antigravity tras recargar. Ver Tests/SET-08.md.
+- [ ] SET-08: cuatro guías comunitarias adicionales adaptadas y validadas estáticamente; catálogo Codex de catorce confirmado; confirmar ampliación en Antigravity tras recargar. Ver Tests/SET-08.md.
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
-- [ ] NET-01A: importar Fusion fijado y configurar App ID local con procedimiento documentado.
+- [ ] NET-01A: comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado.
 - [ ] NET-02A: crear/unirse a sala; mostrar participantes y errores de conexión.
 - [ ] MOV-01A: movimiento y cámara de dos jugadores sin controlar al compañero.
 - [ ] CAM-01A: encuadre sobre el hombro y acercamiento suave al apuntar; comprobar paredes y obstrucción de disparo.

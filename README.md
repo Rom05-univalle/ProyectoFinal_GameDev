@@ -23,7 +23,7 @@ Prompt recomendado:
 
 > Lee AGENTS.md y Docs/STATE.md; revisa el hito activo en Docs/CHECKLISTS.md. Comprueba rama y cambios locales. Usa Docs/GDD.md como diseño vigente y distingue propuestas de requisitos confirmados. Continúa únicamente con la tarea que te indique; valida y documenta antes del commit, y deja pasos de prueba humana.
 
-## Crear Unity y preparar ambos equipos
+## Abrir Unity y preparar ambos equipos
 
 Seguir [SETUP.md](Docs/SETUP.md). Abrir el proyecto **Universal 3D (URP)** existente en `Game/`. Abrir `Game/` en Unity y la raíz en los agentes. No crear otro Git dentro del proyecto Unity.
 
@@ -60,3 +60,5 @@ python Tools/export_gdd.py
 La fuente es `Docs/GDD.md`. Tras un cambio de diseño, regenerar y revisar el PDF antes de publicar la documentación.
 
 Preparación de agentes: [skills compartidas](Docs/SKILLS.md) y [continuación en laptop](Docs/LAPTOP_HANDOFF.md).
+
+Antes de H1: [paquetes y pendientes priorizados](Docs/PREDEVELOPMENT.md). Los agentes seleccionan las skills por tarea sin invocación manual (AGENTS, regla 13).
