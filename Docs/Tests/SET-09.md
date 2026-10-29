@@ -29,3 +29,5 @@ El instalador copió el addon pero falló al imprimir una flecha en cp1252; repe
 ## Pendiente
 
 Recargar agentes y comprobar servidor/skills en un chat nuevo de Codex y Antigravity. Probar autoarranque tras guardar/reabrir Blender normalmente; no se reinició la escena sin guardar. El PC requiere su preparación local: no se afirma instalación remota. Validación del primer modelo real, deformación humanoide, importación/Avatar/clips y aspecto URP siguen pendientes de una tarea de contenido. No se prometen calidad artística o rigs finales por esta prueba técnica.
+
+Corrección de empaquetado: la excepción amplia de .gitignore para skills permitió incluir 6 cachés .pyc en el primer commit. Se retiraron del seguimiento y se añadieron exclusiones posteriores específicas; permanecen locales. La corrección no cambia scripts ni resultados de prueba.

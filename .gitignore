@@ -59,3 +59,7 @@ __pycache__/
 !/.agents/skills/
 !/.agents/skills/**
 !/.agents/UNITY_LICENSE.md
+
+# Runtime caches remain local even inside shared skill resources.
+/.agents/skills/**/__pycache__/
+/.agents/skills/**/*.pyc
