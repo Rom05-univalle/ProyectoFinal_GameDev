@@ -26,6 +26,8 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 - [ ] SET-09: Blender/MCP/Rigify y 14 skills adicionales instalados y probados técnicamente en laptop; completar descubrimiento y llamada nativa en ambos agentes, autoarranque y preparación del otro equipo según BLENDER_SETUP.md.
 
+- [ ] SET-10: instalar/validar paquetes pendientes; Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 ya resueltos y Play Mode comprobado, build Windows Succeeded, cero errores y 485 advertencias; Fusion pendiente de descarga autenticada. Ver Tests/SET-10.md.
+
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
 - [ ] NET-01A: comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado.
@@ -120,8 +122,8 @@ Copiar por tarea en `Docs/Tests/` cuando comiencen las implementaciones: ID; fec
 
 ## Integraciones aceptadas para tareas futuras
 
-- [ ] PKG-CAM: instalar y validar Cinemachine al abordar CAM-01A, fijando versión compatible.
-- [ ] PKG-IK: instalar y validar Animation Rigging cuando el personaje/arma requiera IK.
-- [ ] PKG-MEM: instalar y validar Memory Profiler al medir una escena representativa.
+- [ ] PKG-CAM: Cinemachine 3.1.7 instalado y base validada en SET-10; validar cámara real en CAM-01A.
+- [ ] PKG-IK: Animation Rigging 1.4.1 instalado y base validada en SET-10; validar IK con personaje/arma.
+- [ ] PKG-MEM: Memory Profiler 1.2.0 instalado y base validada en SET-10; medir una escena representativa.
 
-Aceptadas por el autor el 2026-10-29; no ejecutadas. Fusion 2 mantiene su tarea NET-01A. PREDEVELOPMENT.md conserva condiciones y orden; estas casillas no autorizan adelantar la implementación del hito activo.
+Aceptadas por el autor el 2026-10-29; instalación UPM completada y pruebas específicas de uso aún pendientes. Fusion 2 mantiene su tarea NET-01A. PREDEVELOPMENT.md conserva condiciones y orden; estas casillas no autorizan adelantar la implementación del hito activo.

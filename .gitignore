@@ -63,3 +63,6 @@ __pycache__/
 # Runtime caches remain local even inside shared skill resources.
 /.agents/skills/**/__pycache__/
 /.agents/skills/**/*.pyc
+
+# Unity IDE recommendations are generated locally.
+/Game/.vscode/

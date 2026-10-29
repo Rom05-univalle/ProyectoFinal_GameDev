@@ -64,3 +64,5 @@ Preparación de agentes: [skills compartidas](Docs/SKILLS.md) y [continuación e
 Antes de H1: [paquetes y pendientes priorizados](Docs/PREDEVELOPMENT.md). Los agentes seleccionan las skills por tarea sin invocación manual (AGENTS, regla 13).
 
 Producción/adaptación de modelos y animaciones cuando hagan falta: [Blender y rigs](Docs/BLENDER_SETUP.md), con MCP, Rigify y skills compartidas.
+
+Flujo de modelos asistido por IA: [Tripo, Meshy y Hunyuan3D](Docs/GENERATIVE_ASSETS.md). Blender se utiliza siempre con sus skills y el puente configurado o el modo background revisado.

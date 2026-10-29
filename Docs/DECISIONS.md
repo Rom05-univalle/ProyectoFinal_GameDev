@@ -90,3 +90,7 @@ El autor aceptó Photon Fusion 2, Cinemachine, Animation Rigging y Memory Profil
 ## 2026-10-29 - Pipeline Blender autorizado
 
 El autor autorizó instalar herramientas/skills para crear modelos y animaciones con rigs cuando no se encuentren recursos adecuados. Se eligió MCP for Blender 2.2.6 y catorce guías de EL4CTEO adaptadas, usando Blender 5.2.3 LTS ya instalado y Rigify integrado. Fuentes editables y validación visual/Unity requeridas; no sustituyen licencias ni revisión artística. No se activaron generadores externos de pago. Evidencia y límites SET-09.
+
+## 2026-10-29 - Instalación solicitada y producción con IA 3D
+
+El autor solicitó instalar ahora los cuatro paquetes aceptados (Fusion 2, Cinemachine, Animation Rigging, Memory Profiler). Los tres UPM se resolvieron y comprobaron en editor, Play Mode y build Windows; evidencia SET-10. Fusion requiere descarga autenticada: el enlace oficial devolvió Sign in to download. El autor exige usar skills en toda operación Blender y confirmó apoyo de Tripo/Meshy/Hunyuan3D. GENERATIVE_ASSETS.md detalla el flujo y qué acceso falta; no se realizaron compras ni generaciones.

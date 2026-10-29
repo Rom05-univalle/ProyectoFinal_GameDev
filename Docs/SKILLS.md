@@ -69,3 +69,7 @@ AGENTS, regla 13, exige que los agentes elijan y lean las skills útiles sin esp
 ## Blender incorporado (SET-09)
 
 Catorce guías comunitarias Blender adicionales están versionadas, con recursos y licencia MIT, desde EL4CTEO/blender-skills commit 71d031dab8bc6729504d11a78cbe91945401045f. Inventario completo, adaptación, configuración y criterios en [BLENDER_SETUP.md](BLENDER_SETUP.md). La tabla anterior describe las catorce Unity; el total actual es 28. Todas pasan validación estática local; descubrimiento de las nuevas Blender en ambos agentes pendiente de recarga. No se instalaron todas las 22 upstream ni otro puente Unity. Para tareas Blender elegir blender-core y guía específica por criterio.
+
+## Obligatoriedad en Blender
+
+AGENTS regla 14: usar siempre blender-core y las skills específicas antes de cualquier operación Blender, incluido MCP/bpy/background. El flujo con IA 3D requiere limpieza, rig/animación, QA y exportación con esas guías; ver GENERATIVE_ASSETS.md.

@@ -58,3 +58,7 @@ El instalador Windows puede fallar al imprimir caracteres no compatibles con una
 - [MCP for Blender](https://github.com/ahujasid/mcp-for-blender), distribución 2.2.6.
 - [Skills EL4CTEO, commit fijado](https://github.com/EL4CTEO/blender-skills/tree/71d031dab8bc6729504d11a78cbe91945401045f).
 - [Rigify, manual oficial](https://docs.blender.org/manual/en/5.2/addons/rigify/index.html).
+
+## Uso obligatorio de skills e IA 3D
+
+AGENTS regla 14 exige blender-core y guías específicas para toda operación Blender, MCP o bpy/background. El autor confirmó que usaremos Tripo, Meshy y opciones como Hunyuan3D cuando aporten al asset. Flujo, costes/licencias y preparación pendiente en [GENERATIVE_ASSETS.md](GENERATIVE_ASSETS.md). La prueba SET-09 con proveedores desactivados sigue siendo evidencia histórica, no una prohibición de uso futuro; actualmente no hay claves/servicios generativos probados.

@@ -53,3 +53,7 @@ Separar cobertura técnica de UI de dirección artística: definir referencias, 
 ## Prompt de continuación
 
 > Lee AGENTS.md, Docs/STATE.md y el hito activo de Docs/CHECKLISTS.md. Comprueba la rama y el estado local antes de modificar archivos. Usa Docs/GDD.md como diseño vigente y consulta las decisiones pertinentes. Continúa la tarea indicada y separa lo confirmado de las propuestas. Al terminar, valida, actualiza el estado y registra qué debe probar el usuario.
+
+## Producción de assets asistida
+
+Blender requiere obligatoriamente skills, con independencia de usar MCP o bpy/background (AGENTS regla 14). Para Tripo, Meshy o Hunyuan3D seguir GENERATIVE_ASSETS.md: procedencia/licencia, coste/acceso, fuente editable y validación Blender/Unity. El modelo generado o auto-rig no se considera listo por descarga/exportación.

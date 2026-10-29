@@ -1,15 +1,15 @@
 # Preparación antes del desarrollo
 
-Revisión: 2026-10-29. Hito H0. Plan de paquetes aceptado por el autor para instalación futura, sin orden de instalarlos en esta sesión ni funcionalidades existentes. Contraste estático de manifest/packages-lock, catálogo de skills, documentación del proyecto y fuentes primarias. No se abrió/controló Unity en esta revisión.
+Revisión: 2026-10-29. Hito H0. El autor solicitó ejecutar la instalación el 2026-10-29. Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 están fijados en manifest y resueltos en lock; compilación/importación, entrada/salida de Play Mode y build Windows verificadas en laptop. Fusion 2 sigue pendiente de descarga autenticada. No se presenta la instalación como funcionalidad jugable. La revisión inicial fue estática; SET-10 añade comprobaciones reales del editor y build.
 
 ## Paquetes y orden recomendado
 
 | Componente | Estado en el proyecto | Recomendación y momento |
 | --- | --- | --- |
 | Photon Fusion 2 | Confirmado, no instalado | Prioridad H1. Revisar SDK compatible con 6000.5.6f1, App ID y topología antes de importar; probar dos clientes antes de construir gameplay sobre red |
-| Cinemachine | No está en manifest/lock | Aceptado para instalación futura: cámara sobre el hombro, apuntado y blends. Evaluar rama 3.x en CAM-01A, comprobar versión compatible en Package Manager y prueba de cámara local; no instalar solo por tener la skill |
-| Animation Rigging | No está en manifest/lock | Aceptado para instalación futura; diferir hasta tener rig/animaciones y una necesidad de IK: manos sobre arma o apuntado. Comprobar orden de evaluación y autoridad; no resuelve por sí solo retargeting o malos clips |
-| Memory Profiler | No está en manifest/lock | Aceptado para instalación futura; añadir cuando haya assets y una pregunta de memoria medible; usar primero Unity Profiler/Frame Debugger ya incluidos en el editor |
+| Cinemachine 3.1.7 | Instalado; importación, Play Mode y build comprobados | Paquete instalado; implementar y probar cámara sobre el hombro, apuntado y blends. Usar la versión fijada en CAM-01A y probar cámara local; su instalación no implementa el comportamiento |
+| Animation Rigging 1.4.1 | Instalado; importación, Play Mode y build comprobados | Paquete instalado; aplicar al tener rig/animaciones y una necesidad de IK: manos sobre arma o apuntado. Comprobar orden de evaluación y autoridad; no resuelve por sí solo retargeting o malos clips |
+| Memory Profiler 1.2.0 | Instalado; importación, Play Mode y build comprobados | Paquete instalado; usar cuando haya assets y una pregunta de memoria medible; usar primero Unity Profiler/Frame Debugger ya incluidos en el editor |
 | Input System 1.20.0 | Ya fijado | Conservar; no instalar otro sistema de entrada |
 | URP y Shader Graph 17.5.0 | Ya resueltos | Conservar; no cambiar pipeline para comenzar |
 | Timeline 1.8.12 | Ya fijado | Suficiente para evaluar escenas narrativas breves cuando corresponda NAR-01A; no añadir otro secuenciador |
@@ -24,7 +24,7 @@ No se recomienda añadir ahora Addressables, DOTS/ECS, un contenedor DI, inventa
 
 La página SDK & Download consultada ofrece Fusion 2.1.3 estable y 2.0.13 estable; enumera Unity 2021.3.45, 2022.3.45, 6.0.x y 6.3.x. No enumera nuestra rama 6000.5.6f1. No se concluye incompatibilidad ni se cambia el editor por inferencia. En NET-01A se debe contrastar la versión elegida con notas/soporte del proveedor, y verificar importación, compilación, build y sesión con dos clientes en esta versión exacta. Registrar si la prueba es empírica o si hay confirmación oficial. La cuenta/App ID Fusion requiere intervención del autor si no existe.
 
-Las versiones de Cinemachine, Rigging y Memory Profiler en las páginas consultadas son referencias de ramas, no pins aprobados para este checkout. Fijar versión solo al resolver la tarea en Unity y registrar manifest/lock tras validación.
+Pins actuales instalados: Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0. Manifest/lock y pruebas SET-10 registran la resolución efectiva.
 
 ### Paquetes de plantilla a revisar, sin retirarlos ahora
 
@@ -59,7 +59,7 @@ Fuentes locales de inventario: Game/Packages/manifest.json, Game/Packages/packag
 
 ## Decisión del autor: paquetes para instalar después (2026-10-29)
 
-El autor aceptó Photon Fusion 2, Cinemachine, Animation Rigging y Memory Profiler para instalación futura. No volver a tratarlos como propuestas sin aceptar ni olvidarlos al cambiar de agente/equipo. Mantener el orden y los criterios anteriores: compatibilidad/versiones y prueba pertinente antes de dar cada integración por validada. Esta instrucción guarda el plan; no pide instalar ahora. Los cuatro siguen sin instalarse en esta sesión.
+El autor aceptó Photon Fusion 2, Cinemachine, Animation Rigging y Memory Profiler para instalación futura. No volver a tratarlos como propuestas sin aceptar ni olvidarlos al cambiar de agente/equipo. Mantener el orden y los criterios anteriores: compatibilidad/versiones y prueba pertinente antes de dar cada integración por validada. La solicitud posterior ordenó instalarlos: los tres UPM ya se instalaron y Fusion continúa pendiente de descarga autenticada.
 
 ## Plugins y conexiones: revisión del 2026-10-29
 
@@ -76,4 +76,18 @@ Se usó la guía plugin-management para buscar integraciones; no se instalaron p
 
 Investigación adicional, todavía propuesta: [Blender para agentes](BLENDER_RESEARCH.md), con herramientas de modelado, rigging, animación y exportación Unity. No se instaló ninguna integración Blender.
 
-Actualización Blender: instalación autorizada y prueba técnica en laptop completadas; [configuración actual](BLENDER_SETUP.md), evidencia SET-09. La investigación enlazada arriba conserva su fecha anterior; ya no describe el estado actual. No se instalaron los cuatro paquetes Unity aceptados.
+Actualización Blender: instalación autorizada y prueba técnica en laptop completadas; [configuración actual](BLENDER_SETUP.md), evidencia SET-09. La investigación enlazada arriba conserva su fecha anterior; ya no describe el estado actual. El estado actual de los paquetes Unity se detalla al inicio de este documento y en SET-10.
+
+## Actualización: instalación solicitada e IA 3D
+
+La instrucción anterior de diferir instalaciones queda sustituida por la solicitud actual de instalarlas. Se mantienen las pruebas de integración por tarea; instalar no significa que haya cámara/IK/medición implementados. Blender se usa siempre con skills (AGENTS regla 14). Tripo/Meshy/Hunyuan3D forman parte del flujo autorizado descrito en GENERATIVE_ASSETS.md; las claves, cuentas y posibles costes se resuelven antes de cada servicio.
+
+## Prioridades de preparación restantes
+
+1. Descargar Fusion con sesión Photon y completar su importación/compilación en Unity fijo; App ID y dos clientes antes de implementar red extensa.
+2. Configurar acceso local a un proveedor IA elegido cuando haya una tarea de asset, sin activar los tres por rutina ni gastar créditos sin acuerdo. Para HY3D, comprobar GPU/VRAM y licencia antes de instalar dependencias/pesos.
+3. Elegir un humanoide/licencia y un set mínimo de animaciones; verificar importación en Unity y estilo, no producir un catálogo completo antes de esa muestra.
+4. Confirmar rúbrica/duración con docente, primer tramo de Abrir paso y una primera ventaja/perk al llegar a progresión.
+5. Recargar agentes para comprobar Blender nativo y skills; preparar el otro equipo mediante Git y herramientas locales, sin copiar configuración secreta.
+
+No hacen falta más colecciones de skills o sistemas genéricos para empezar. Los paquetes instalados son infraestructura: la primera cámara, rig jugable y captura de memoria se validarán en sus tareas.

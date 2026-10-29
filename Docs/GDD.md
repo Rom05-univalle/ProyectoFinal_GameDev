@@ -472,7 +472,7 @@ Las veintiocho skills ya están versionadas en `.agents/skills/` y disponibles p
 
 Las siete guías de Unity proceden de [Unity Technologies, unity-agent-plugin](https://github.com/Unity-Technologies/unity-agent-plugin/tree/3831ddbf8d2f4b7c58d2f53474cfe99b812c77c6/skills), commit fijado `3831ddbf8d2f4b7c58d2f53474cfe99b812c77c6`, con Unity Companion License conservada en `.agents/UNITY_LICENSE.md`. Se adaptaron a AGENTS y Coplay sin instalar otra colección ni otro puente. Las tres guías propias fueron creadas para las necesidades del proyecto con skill-creator. Docs/SKILLS.md contiene procedencia, adaptaciones y límites. Tener guías para varios frameworks no decide mezclarlos.
 
-Las cuatro guías comunitarias se incorporaron el 2026-10-29: [unity-developer de sickn33](https://github.com/sickn33/antigravity-awesome-skills/tree/753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b/skills/unity-developer), commit `753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b`, y [módulos de Besty0728](https://github.com/Besty0728/Unity-Skills/tree/af92763137c5c85674e97474ca32e2a70bcf7a14/SkillsForUnity/unity-skills~/skills), commit `af92763137c5c85674e97474ca32e2a70bcf7a14`. Licencias MIT conservadas por carpeta. No son oficiales: se adaptaron al proyecto y a Coplay, retirando instrucciones de otro puente. No se instaló ese servidor ni paquetes Unity. Timeline 1.8.12 ya está en el proyecto; Cinemachine no está instalado. Las guías propias se conservan como complemento específico. Docs/SKILLS.md detalla cambios y límites.
+Las cuatro guías comunitarias se incorporaron el 2026-10-29: [unity-developer de sickn33](https://github.com/sickn33/antigravity-awesome-skills/tree/753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b/skills/unity-developer), commit `753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b`, y [módulos de Besty0728](https://github.com/Besty0728/Unity-Skills/tree/af92763137c5c85674e97474ca32e2a70bcf7a14/SkillsForUnity/unity-skills~/skills), commit `af92763137c5c85674e97474ca32e2a70bcf7a14`. Licencias MIT conservadas por carpeta. No son oficiales: se adaptaron al proyecto y a Coplay, retirando instrucciones de otro puente. No se instaló el servidor del proveedor de skills; los paquetes Unity adicionales se incorporaron posteriormente en SET-10. Timeline 1.8.12 ya estaba en el proyecto; Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 se añadieron por solicitud del autor. Importación/compilación, Play Mode y build Windows comprobados en laptop; evidencia Docs/Tests/SET-10.md. Las guías propias se conservan como complemento específico. Docs/SKILLS.md detalla cambios y límites.
 
 ### 13.3.1.1 Producción de assets Blender
 
@@ -500,6 +500,14 @@ Catorce guías comunitarias adicionales de [EL4CTEO/blender-skills](https://gith
 Se adaptaron a las reglas y versión del proyecto conservando licencia y recursos. La prueba técnica local verificó protocolo MCP, generación Rigify, deformación sencilla, FBX/reimportación y renders; no demuestra un personaje humanoide final ni importación en Unity. Descubrimiento/llamada nativa desde ambos agentes después de recargar sigue pendiente. Docs/BLENDER_SETUP.md y Tests/SET-09.md contienen límites y evidencias. El MCP es comunitario: [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender).
 
 El criterio de aceptación de un asset incluye silueta/topología, materiales/UV, deformación y contacto de pies en animación, escala y reproducción en Unity. Generar huesos o exportar un archivo no demuestra calidad visual ni jugable. Los modelos/animaciones existentes adecuados se pueden reutilizar con licencia; las herramientas no obligan a producir todo desde cero.
+
+### 13.3.1.2 IA para producir modelos y animaciones
+
+El autor confirmó apoyo de Tripo, Meshy y alternativas como Hunyuan3D para producir bases 3D o recursos que no se encuentren adecuados. Son herramientas de producción, no IA ejecutada dentro del juego. El flujo combina generación/reutilización con limpieza, retopología/UV/materiales, rigging, animación y exportación en Blender. AGENTS regla 14 exige usar siempre blender-core y las skills específicas, tanto por MCP como por bpy/background.
+
+Se registran procedencia, licencia y atribución por asset en ASSETS.md. El plan gratuito web de un proveedor no garantiza acceso API gratuito; se comprobarán cuenta, créditos y condiciones antes de generar. Hunyuan3D requiere evaluar versión/licencia/hardware y modo local o alojado; no se promete coste cero. No hay credenciales conectadas ni generación de estos proveedores comprobada en esta etapa. GENERATIVE_ASSETS.md detalla el plan.
+
+La calidad se acepta después de revisar anatomía/silueta, topología, pesos, deformación, movimiento y aspecto dentro de Unity. Un resultado generado o auto-rig no es una entrega final por sí solo. El autor conserva la aprobación artística.
 
 ### 13.3.2 Puente del editor: Coplay MCP
 
@@ -571,3 +579,5 @@ El autor aportó tres capturas de World War Z como referencia: encuadre normal c
 Actualización documental de v0.3 (2026-10-29): catálogo ampliado a catorce skills con cuatro guías comunitarias adaptadas; sin cambios de diseño ni paquetes Unity.
 
 Actualización de herramientas v0.3 (2026-10-29): Blender/MCP/Rigify preparados en laptop y catorce guías Blender adicionales, 28 totales. Sin nuevas mecánicas ni paquetes Unity.
+
+Actualización de producción v0.3 (2026-10-29): Blender obligatorio con skills; apoyo Tripo/Meshy/Hunyuan3D documentado. Tres paquetes Unity UPM añadidos y Fusion pendiente de descarga autenticada.

@@ -11,7 +11,7 @@ Leer AGENTS.md, el ID autorizado y los requisitos del GDD. Unity abre Game/; ver
 
 ## Cámara y cinematografía
 
-1. Revisar packages-lock antes de usar APIs: Cinemachine 2 y 3 no comparten todos los nombres/componentes. No instalar el paquete sin tarea que lo requiera. Su presencia no está confirmada en la base del proyecto.
+1. Revisar packages-lock antes de usar APIs: Cinemachine 2 y 3 no comparten todos los nombres/componentes. No instalar el paquete sin tarea que lo requiera. Cinemachine 3.1.7 está instalado desde SET-10; confirmar que manifest/lock sigan coincidiendo antes de aplicar una API.
 2. Inspeccionar cámara de salida, Brain, cámaras de seguimiento, prioridades, targets, cuerpos/aim y extensiones. No añadir otra cámara o AudioListener cuando ya existe la salida adecuada.
 3. Para tercera persona configurar objetivo, encuadre, distancia, damping y límites; para el proyecto conservar hombro y acercamiento al apuntar. No trasladar valores de ejemplos como balance aprobado.
 4. Verificar body/aim y obstáculos en la versión real: no asumir CinemachineFreeLook o FramingTransposer en Cinemachine 3. Usar manage_camera de Coplay tras consultar su esquema o APIs verificadas; cinemachine_* del proveedor original no son herramientas de este proyecto.

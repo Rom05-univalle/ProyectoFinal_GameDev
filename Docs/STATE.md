@@ -6,7 +6,7 @@ Actualizado: 2026-10-29, America/La_Paz. Hito activo: H0, diseño y preparación
 
 GDD v0.3, briefing de cuatro rondas, calendario de revisiones, checklists, reglas de agentes, setup, registro de herramientas, banco de ideas y exportador mantenido a PDF. Repositorio privado: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
 
-El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 está instalado y configurado en PC y laptop, con autoarranque desde Unity, prueba de protocolo y llamadas nativas de Antigravity verificadas; Codex queda registrado y habilitado en ambos equipos. La base inicial de diez skills compartidas en .agents/skills está validada estáticamente en ambos equipos, descubiertas en los catálogos de Codex y Antigravity, y leídas explícitamente por ambos agentes (SET-05 completado). Primera build Windows Mono generada y ejecutada fuera del editor tanto en PC como en laptop (SET-02, SET-06 y SET-07 completados). Photon Fusion 2 confirmado para H1, todavía no instalado. La primera entrevista está cerrada; sus pendientes no son decisiones.
+El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 está instalado y configurado en PC y laptop, con autoarranque desde Unity, prueba de protocolo y llamadas nativas de Antigravity verificadas; Codex queda registrado y habilitado en ambos equipos. La base inicial de diez skills compartidas en .agents/skills está validada estáticamente en ambos equipos, descubiertas en los catálogos de Codex y Antigravity, y leídas explícitamente por ambos agentes (SET-05 completado). Primera build Windows Mono generada y ejecutada fuera del editor tanto en PC como en laptop (SET-02, SET-06 y SET-07 completados). Photon Fusion 2 confirmado para H1, todavía pendiente de descarga autenticada. Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 ya resueltos; ver SET-10. La primera entrevista está cerrada; sus pendientes no son decisiones.
 
 ## Confirmado por el autor
 
@@ -51,7 +51,7 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 1. Autor revisa GDD v0.3 y BRIEFING.md; la primera entrevista está cerrada (REV-01). Retomar solo pendientes que afecten la tarea siguiente.
 2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración (REV-02). Entrega final fijada para el 1 de diciembre.
 3. Completar la enumeración pendiente de SET-04 cuando el puente esté disponible, y confirmar las cuatro nuevas skills en Antigravity (SET-08); Codex ya muestra las catorce.
-4. Con PC y laptop preparadas y verificadas (SET-01, SET-02, SET-03, SET-05, SET-06, SET-07), iniciar H1 importando Photon Fusion 2 y probando conexión entre dos clientes y controlador/cámara según ROADMAP.md.
+4. Con preparación base comprobada y paquetes adicionales en SET-10, completar la descarga/importación autenticada de Photon Fusion 2 y probando conexión entre dos clientes y controlador/cámara según ROADMAP.md.
 
 ## Al retomar
 
@@ -59,20 +59,13 @@ Revisión posterior de Codex en laptop: [H0-LAPTOP-REVIEW](Tests/H0-LAPTOP-REVIE
 
 Leer AGENTS y la checklist del hito activo; comprobar rama, cambios locales y remoto antes de editar. Consultar GDD como fuente de diseño. Cerrar cada tarea con evidencias técnicas, prueba humana pendiente y siguiente paso. No asumir sincronización con laptop por haber creado un repositorio o un commit local.
 
-## Ampliación de guías de desarrollo (2026-10-29)
+## Preparación actual de herramientas y contenido
 
-Catorce skills compartidas: se añaden unity-developer, unity-animator, unity-timeline y unity-cinemachine comunitarias adaptadas; las diez anteriores se conservan. Fuente, licencia y límites en SKILLS.md; prueba estática local en Tests/SET-08.md. Descubrimiento de las cuatro nuevas confirmado en el catálogo de Codex de esta sesión; pendiente Antigravity. No se instaló Cinemachine, otro puente ni paquetes Unity. GDD/PDF actualizados sin cambiar el diseño v0.3.
+- 28 skills compartidas: 14 Unity y 14 Blender; catálogo de este chat ya enumera las 28. Descubrimiento en Antigravity y llamada nativa Blender de cada cliente siguen pendientes, sin inferirlos desde la prueba de protocolo.
+- Blender 5.2.3 LTS existente, MCP for Blender 2.2.6 y Rigify preparados en laptop; prueba de protocolo, generación de rig, deformación simple, FBX/reimportación y renders en SET-09. No se validó un humanoide final ni importación de ese asset en Unity. El otro PC requiere preparación local.
+- Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 resueltos por UPM y confirmados en Unity 6000.5.6f1; importación/compilación terminada y Play Mode comprobado. Build Windows completada: Succeeded, cero errores y 485 advertencias; evidencia SET-10. No hay cámara Cinemachine, rig de gameplay o informe de memoria implementados por instalar paquetes.
+- Fusion 2 sigue pendiente: el enlace oficial de Fusion 2.1.3 Stable Build 2390 requiere iniciar sesión. Se pidió al autor descargar el .unitypackage e indicar su ruta. Compatibilidad exacta con 6000.5.6f1 y App ID quedan pendientes; no se cambió el editor.
+- AGENTS regla 13: elección autónoma de skills. Regla 14: Blender siempre con blender-core y guías específicas, incluido MCP/bpy/background.
+- Producción asistida con Tripo, Meshy y Hunyuan3D confirmada por el autor; flujo en GENERATIVE_ASSETS.md. Servicios/credenciales no conectados ni probados, sin gastos ni generaciones. Revisar licencia/créditos/hardware y validar cada asset en Blender y Unity.
 
-## Preparación antes de H1
-
-AGENTS regla 13: selección autónoma de skills según la tarea, sin barra manual. Revisión de paquetes y pendientes priorizados en PREDEVELOPMENT.md; Photon Fusion 2, Cinemachine, Animation Rigging y Memory Profiler ya fueron aceptados por el autor para instalación futura; aún no instalados. Fusion 2 sigue confirmado, pero la compatibilidad de su SDK con Unity 6000.5.6f1 requiere comprobarse: la página del proveedor enumera 6.0/6.3, sin esta rama exacta. Evidencia documental en Tests/DOC-004.md. El puente Unity no está expuesto en las herramientas de este turno; no se repitieron pruebas de editor.
-
-Plan aceptado y conservado: instalar Fusion 2 y evaluar integración de Cinemachine en H1; Animation Rigging cuando exista el rig/necesidad de IK y Memory Profiler al medir memoria. No instalar por anticipado ni olvidar este acuerdo. Inventario limitado de plugins y opciones en PREDEVELOPMENT.md; no se añadieron conexiones.
-
-## Investigación Blender (2026-10-29)
-
-Por petición del autor se buscaron puentes y skills para modelado/rigging/animación. Opciones y prueba piloto en BLENDER_RESEARCH.md: MCP for Blender de ahujasid y subconjunto de EL4CTEO como candidatos; RobLe3 como alternativa. No instalados ni probados. Confirmar Blender local/versiones y revisar scripts antes de adoptar; un solo agente por instancia/archivo. No se altera la decisión de paquetes Unity aceptados.
-
-## Blender preparado en laptop (2026-10-29)
-
-El autor autorizó instalar el flujo para producir/adaptar assets cuando no se encuentre un recurso adecuado. Blender 5.2.3 LTS existente, MCP for Blender 2.2.6 y Rigify activos; entradas Codex/Antigravity preservando otras conexiones. Catorce skills Blender añadidas, total 28. Prueba de protocolo, rig Rigify, deformación simple, FBX/reimportación y renders realizados fuera de la escena abierta. SET-09 y BLENDER_SETUP.md detallan evidencia. Pendientes: recarga/catálogo y llamada nativa de cada agente, autoarranque tras reinicio, primer asset real y validación Unity. No se instaló en la otra PC ni se modificó Game/. La investigación anterior queda como registro histórico, no estado de instalación actual.
+Los documentos Tests conservan resultados históricos. PREDEVELOPMENT.md y BLENDER_SETUP.md describen preparación; GDD sigue siendo la fuente de diseño. No se implementó gameplay en esta tarea.

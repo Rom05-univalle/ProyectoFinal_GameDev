@@ -35,3 +35,7 @@ Recomendaciones de paquetes actuales: PREDEVELOPMENT.md. Esta tabla conserva ver
 ## Blender añadido en laptop (2026-10-29)
 
 Blender 5.2.3 LTS (e13b728c6880), servidor mcp-for-blender 2.2.6, addon 1.8/protocolo 15 y Rigify activos. STDIO blender en Codex/Antigravity y socket local 127.0.0.1:9876 comprobados por protocolo. Catorce skills Blender añadidas: total 28, validación estática local; recarga y llamada nativa en ambos agentes pendiente. No se verificó instalación en PC. Ver BLENDER_SETUP.md y Tests/SET-09.md.
+
+## Paquetes adicionales solicitados (SET-10)
+
+En laptop: Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 resueltos en UPM y consultados desde Unity 6000.5.6f1, con compilación/importación terminada y Play Mode comprobado. Build Windows Succeeded, cero errores y 485 advertencias; ver Tests/SET-10.md. Photon Fusion 2.1.3 se propone para primera importación pero su descarga oficial exige sesión; aún no importado ni verificado. No se confirma instalación en la otra PC por modificar manifest.

@@ -195,3 +195,7 @@ Consultar PREDEVELOPMENT.md: inventario, recomendaciones por hito y comprobació
 ## Blender para producción de assets
 
 Flujo autorizado y preparado en laptop; consultar [BLENDER_SETUP.md](BLENDER_SETUP.md) para herramientas, 14 guías adicionales (28 totales), conexión de clientes y reproducción en otro equipo. No copiar preferencias ni rutas privadas de la laptop. Validar importación en Unity al producir un asset real.
+
+## Estado de paquetes e IA 3D al 2026-10-29
+
+Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 están fijados y resueltos por UPM; Tests/SET-10.md registra importación, Play Mode y build Windows local. Fusion requiere descarga autenticada del autor, luego importación y prueba en 6000.5.6f1, sin cambiar Unity por suposición. Blender es obligatorio con skills (AGENTS regla 14); Tripo/Meshy/Hunyuan3D se usan según GENERATIVE_ASSETS.md, sin asumir cuentas/API o gratuidad.
