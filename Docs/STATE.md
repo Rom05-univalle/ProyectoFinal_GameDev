@@ -55,4 +55,6 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 
 ## Al retomar
 
+Revisión posterior de Codex en laptop: [H0-LAPTOP-REVIEW](Tests/H0-LAPTOP-REVIEW.md). Confirma llamada MCP nativa, proyecto y versión correctos, escena guardada e informe de build exitoso; registra discrepancias documentales y distingue las pruebas de Antigravity de las repetidas por Codex.
+
 Leer AGENTS y la checklist del hito activo; comprobar rama, cambios locales y remoto antes de editar. Consultar GDD como fuente de diseño. Cerrar cada tarea con evidencias técnicas, prueba humana pendiente y siguiente paso. No asumir sincronización con laptop por haber creado un repositorio o un commit local.
