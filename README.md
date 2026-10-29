@@ -62,3 +62,5 @@ La fuente es `Docs/GDD.md`. Tras un cambio de diseño, regenerar y revisar el PD
 Preparación de agentes: [skills compartidas](Docs/SKILLS.md) y [continuación en laptop](Docs/LAPTOP_HANDOFF.md).
 
 Antes de H1: [paquetes y pendientes priorizados](Docs/PREDEVELOPMENT.md). Los agentes seleccionan las skills por tarea sin invocación manual (AGENTS, regla 13).
+
+Producción/adaptación de modelos y animaciones cuando hagan falta: [Blender y rigs](Docs/BLENDER_SETUP.md), con MCP, Rigify y skills compartidas.

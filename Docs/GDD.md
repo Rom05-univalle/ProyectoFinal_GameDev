@@ -451,7 +451,7 @@ Codex y Antigravity ayudan con diseño, código, revisión y uso de Unity por MC
 
 ### 13.3.1 Skills compartidas y procedencia
 
-Las catorce skills ya están versionadas en `.agents/skills/` y disponibles para Codex y Antigravity. Son instrucciones de trabajo, no sistemas instalados dentro del juego. La base de diez tiene evidencia en Docs/Tests/SET-05.md; las cuatro incorporadas el 29 de octubre tienen validación estática local en Docs/Tests/SET-08.md, con descubrimiento confirmado en el catálogo actual de Codex y pendiente en Antigravity. Ninguna autoriza ampliar el alcance ni sustituye la revisión humana.
+Las veintiocho skills ya están versionadas en `.agents/skills/` y disponibles para Codex y Antigravity. Son instrucciones de trabajo, no sistemas instalados dentro del juego. La base de diez tiene evidencia en Docs/Tests/SET-05.md; las cuatro incorporadas el 29 de octubre tienen validación estática local en Docs/Tests/SET-08.md, con descubrimiento confirmado en el catálogo actual de Codex y pendiente en Antigravity. Ninguna autoriza ampliar el alcance ni sustituye la revisión humana.
 
 | Skill | Para qué se usa | Procedencia |
 | --- | --- | --- |
@@ -473,6 +473,33 @@ Las catorce skills ya están versionadas en `.agents/skills/` y disponibles para
 Las siete guías de Unity proceden de [Unity Technologies, unity-agent-plugin](https://github.com/Unity-Technologies/unity-agent-plugin/tree/3831ddbf8d2f4b7c58d2f53474cfe99b812c77c6/skills), commit fijado `3831ddbf8d2f4b7c58d2f53474cfe99b812c77c6`, con Unity Companion License conservada en `.agents/UNITY_LICENSE.md`. Se adaptaron a AGENTS y Coplay sin instalar otra colección ni otro puente. Las tres guías propias fueron creadas para las necesidades del proyecto con skill-creator. Docs/SKILLS.md contiene procedencia, adaptaciones y límites. Tener guías para varios frameworks no decide mezclarlos.
 
 Las cuatro guías comunitarias se incorporaron el 2026-10-29: [unity-developer de sickn33](https://github.com/sickn33/antigravity-awesome-skills/tree/753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b/skills/unity-developer), commit `753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b`, y [módulos de Besty0728](https://github.com/Besty0728/Unity-Skills/tree/af92763137c5c85674e97474ca32e2a70bcf7a14/SkillsForUnity/unity-skills~/skills), commit `af92763137c5c85674e97474ca32e2a70bcf7a14`. Licencias MIT conservadas por carpeta. No son oficiales: se adaptaron al proyecto y a Coplay, retirando instrucciones de otro puente. No se instaló ese servidor ni paquetes Unity. Timeline 1.8.12 ya está en el proyecto; Cinemachine no está instalado. Las guías propias se conservan como complemento específico. Docs/SKILLS.md detalla cambios y límites.
+
+### 13.3.1.1 Producción de assets Blender
+
+El autor autorizó crear o adaptar modelos y animaciones cuando no se encuentre un recurso adecuado. Se preparó en laptop Blender 5.2.3 LTS ya instalado, Rigify y MCP for Blender 2.2.6 como puente independiente de Coplay/Unity. No se habilitaron servicios generativos de pago. Un agente modifica cada instancia/archivo; se conservan fuentes editables y se revisan licencias antes de reutilizar assets.
+
+Catorce guías comunitarias adicionales de [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills/tree/71d031dab8bc6729504d11a78cbe91945401045f), commit `71d031dab8bc6729504d11a78cbe91945401045f`, MIT, completan el catálogo de 28:
+
+| Skill | Función |
+| --- | --- |
+| blender-animation | Acciones, NLA y bake |
+| blender-asset-qa | QA de geometría y vistas |
+| blender-character-rigging | Rigify, huesos y pesos |
+| blender-core | Ejecución bpy y selección de guías |
+| blender-export-pipelines | Exportación FBX y revisión |
+| blender-game-optimization | Optimización para juego |
+| blender-hardsurface-modeling | Props y superficies rígidas |
+| blender-lighting-lookdev | Iluminación para revisión |
+| blender-pbr-materials | Materiales PBR |
+| blender-rendering | Render y salidas |
+| blender-retopology-uv | Retopología y UV |
+| blender-scene-setup | Unidades y organización de escena |
+| blender-sculpting | Esculpido orgánico |
+| blender-texture-baking | Horneado de texturas |
+
+Se adaptaron a las reglas y versión del proyecto conservando licencia y recursos. La prueba técnica local verificó protocolo MCP, generación Rigify, deformación sencilla, FBX/reimportación y renders; no demuestra un personaje humanoide final ni importación en Unity. Descubrimiento/llamada nativa desde ambos agentes después de recargar sigue pendiente. Docs/BLENDER_SETUP.md y Tests/SET-09.md contienen límites y evidencias. El MCP es comunitario: [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender).
+
+El criterio de aceptación de un asset incluye silueta/topología, materiales/UV, deformación y contacto de pies en animación, escala y reproducción en Unity. Generar huesos o exportar un archivo no demuestra calidad visual ni jugable. Los modelos/animaciones existentes adecuados se pueden reutilizar con licencia; las herramientas no obligan a producir todo desde cero.
 
 ### 13.3.2 Puente del editor: Coplay MCP
 
@@ -542,3 +569,5 @@ El autor aportó tres capturas de World War Z como referencia: encuadre normal c
 0.3 - 2026-10-29: título provisional Línea de Ruptura; campaña de avance, checkpoints y aguante como eje, con perks persistentes y extracción ocasional. Primera misión propuesta Abrir paso; Recuperar núcleo pasa a variante secundaria. Catálogo de diez skills con función/procedencia y Coplay MCP documentados. Pendientes de revisión académica y decisiones de balance.
 
 Actualización documental de v0.3 (2026-10-29): catálogo ampliado a catorce skills con cuatro guías comunitarias adaptadas; sin cambios de diseño ni paquetes Unity.
+
+Actualización de herramientas v0.3 (2026-10-29): Blender/MCP/Rigify preparados en laptop y catorce guías Blender adicionales, 28 totales. Sin nuevas mecánicas ni paquetes Unity.

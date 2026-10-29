@@ -47,3 +47,5 @@ Para personajes principales conviene partir de un humanoide con rig y licencia a
 5. Revisar silueta desde varios ángulos, wireframe, deformaciones y animación completa. Medir tris/materiales/texturas sin fijar presupuesto arbitrario; revisar dentro de Unity y con el autor.
 
 No se instaló Blender, MCP ni skills nuevas. El catálogo de plugins consultado no devolvió resultados para Blender; no se confundió esa búsqueda con la inexistencia de herramientas externas. No hay herramientas Blender expuestas en este turno. Instalación en Antigravity, archivos generados, calidad de modelos y round-trip Unity siguen sin probar.
+
+Actualización posterior: el autor autorizó instalar; preparación local de laptop realizada y documentada en BLENDER_SETUP.md y Tests/SET-09.md. Este archivo conserva hallazgos previos, no el estado operativo actual.

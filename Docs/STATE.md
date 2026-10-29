@@ -72,3 +72,7 @@ Plan aceptado y conservado: instalar Fusion 2 y evaluar integración de Cinemach
 ## Investigación Blender (2026-10-29)
 
 Por petición del autor se buscaron puentes y skills para modelado/rigging/animación. Opciones y prueba piloto en BLENDER_RESEARCH.md: MCP for Blender de ahujasid y subconjunto de EL4CTEO como candidatos; RobLe3 como alternativa. No instalados ni probados. Confirmar Blender local/versiones y revisar scripts antes de adoptar; un solo agente por instancia/archivo. No se altera la decisión de paquetes Unity aceptados.
+
+## Blender preparado en laptop (2026-10-29)
+
+El autor autorizó instalar el flujo para producir/adaptar assets cuando no se encuentre un recurso adecuado. Blender 5.2.3 LTS existente, MCP for Blender 2.2.6 y Rigify activos; entradas Codex/Antigravity preservando otras conexiones. Catorce skills Blender añadidas, total 28. Prueba de protocolo, rig Rigify, deformación simple, FBX/reimportación y renders realizados fuera de la escena abierta. SET-09 y BLENDER_SETUP.md detallan evidencia. Pendientes: recarga/catálogo y llamada nativa de cada agente, autoarranque tras reinicio, primer asset real y validación Unity. No se instaló en la otra PC ni se modificó Game/. La investigación anterior queda como registro histórico, no estado de instalación actual.

@@ -24,6 +24,8 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 - [ ] SET-08: cuatro guías comunitarias adicionales adaptadas y validadas estáticamente; catálogo Codex de catorce confirmado; confirmar ampliación en Antigravity tras recargar. Ver Tests/SET-08.md.
 
+- [ ] SET-09: Blender/MCP/Rigify y 14 skills adicionales instalados y probados técnicamente en laptop; completar descubrimiento y llamada nativa en ambos agentes, autoarranque y preparación del otro equipo según BLENDER_SETUP.md.
+
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
 - [ ] NET-01A: comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado.

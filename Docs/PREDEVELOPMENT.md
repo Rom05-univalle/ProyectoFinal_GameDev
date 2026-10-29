@@ -75,3 +75,5 @@ No hace falta añadir plugins para comenzar H1. Figma fue encontrado en el catá
 Se usó la guía plugin-management para buscar integraciones; no se instalaron plugins ni se cambiaron permisos, conexiones o credenciales. No se inspeccionó el inventario global de Antigravity.
 
 Investigación adicional, todavía propuesta: [Blender para agentes](BLENDER_RESEARCH.md), con herramientas de modelado, rigging, animación y exportación Unity. No se instaló ninguna integración Blender.
+
+Actualización Blender: instalación autorizada y prueba técnica en laptop completadas; [configuración actual](BLENDER_SETUP.md), evidencia SET-09. La investigación enlazada arriba conserva su fecha anterior; ya no describe el estado actual. No se instalaron los cuatro paquetes Unity aceptados.

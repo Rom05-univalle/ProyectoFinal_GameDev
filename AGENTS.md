@@ -25,6 +25,10 @@ Al iniciar una sesión, leer `Docs/STATE.md` y el hito activo de `Docs/CHECKLIST
 
 Las skills compartidas están en .agents/skills; consultar Docs/SKILLS.md cuando corresponda a la tarea. Usar Coplay MCP como puente del editor. No instalar Unity CLI/Pipeline ni otro puente para satisfacer ejemplos de una skill. Photon Fusion 2 está confirmado para H1.
 
+## Assets Blender
+
+Para crear/adaptar modelos o animaciones cuando no haya recursos adecuados, consultar Docs/BLENDER_SETUP.md y usar blender-core con las guías específicas por criterio. Blender tiene su propio MCP; Coplay sigue siendo el puente Unity. Un solo agente modifica cada instancia/.blend a la vez. Conservar trabajo abierto y fuentes editables, verificar licencia, geometría, rig/pesos, animación y exportación/importación en Unity; no declarar calidad por un QA numérico. No habilitar servicios generativos de pago por rutina.
+
 ## Diseño y calidad
 
 Priorizar humanoides para personajes y enemigos animados. Mantener una dirección visual coherente, UI legible y feedback de acciones. Una skill técnica no sustituye la revisión visual y jugable. No adoptar una arquitectura, colección de skills ni sistema de red sin revisar compatibilidad con el proyecto real.

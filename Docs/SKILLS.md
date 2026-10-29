@@ -2,7 +2,7 @@
 
 Preparadas el 28 de octubre de 2026 para Unity 6000.5.6f1, URP/Shader Graph 17.5.0, Windows y Coplay MCP 10.3.0. Las guías se versionan en `.agents/skills/`; no añaden paquetes Unity ni código de gameplay. Al clonar llegan a ambos equipos sin instalar una colección global distinta.
 
-## Selección actual: 14 skills (2026-10-29)
+## Selección actual: 28 skills (2026-10-29)
 
 | Skill | Uso |
 | --- | --- |
@@ -65,3 +65,7 @@ Las cuatro nuevas guías tienen lectura y validación estática local; descubrim
 ## Selección automática por tarea
 
 AGENTS, regla 13, exige que los agentes elijan y lean las skills útiles sin esperar una invocación manual. La barra es una opción del usuario, no un requisito. El 2026-10-29 el catálogo de este chat Codex ya enumera las catorce skills compartidas, incluidas las cuatro nuevas; se leyeron las cuatro por su ruta del repositorio. Antigravity sigue pendiente de comprobación tras recarga. No se confunde selección por criterio con cargar todas las guías.
+
+## Blender incorporado (SET-09)
+
+Catorce guías comunitarias Blender adicionales están versionadas, con recursos y licencia MIT, desde EL4CTEO/blender-skills commit 71d031dab8bc6729504d11a78cbe91945401045f. Inventario completo, adaptación, configuración y criterios en [BLENDER_SETUP.md](BLENDER_SETUP.md). La tabla anterior describe las catorce Unity; el total actual es 28. Todas pasan validación estática local; descubrimiento de las nuevas Blender en ambos agentes pendiente de recarga. No se instalaron todas las 22 upstream ni otro puente Unity. Para tareas Blender elegir blender-core y guía específica por criterio.

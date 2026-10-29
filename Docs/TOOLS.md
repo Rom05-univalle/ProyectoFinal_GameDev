@@ -31,3 +31,7 @@ No copiar rutas locales de esta tabla a comandos de configuración de otro equip
 Para cada herramienta anotar versión, equipo, fecha, comprobación y resultado. Cambiar la versión fijada requiere una decisión documentada y repetir las pruebas afectadas. No marcar verificaciones de un equipo desde el otro.
 
 Recomendaciones de paquetes actuales: PREDEVELOPMENT.md. Esta tabla conserva verificaciones por equipo; no prueba que el checkout de la otra PC se haya actualizado con los últimos commits.
+
+## Blender añadido en laptop (2026-10-29)
+
+Blender 5.2.3 LTS (e13b728c6880), servidor mcp-for-blender 2.2.6, addon 1.8/protocolo 15 y Rigify activos. STDIO blender en Codex/Antigravity y socket local 127.0.0.1:9876 comprobados por protocolo. Catorce skills Blender añadidas: total 28, validación estática local; recarga y llamada nativa en ambos agentes pendiente. No se verificó instalación en PC. Ver BLENDER_SETUP.md y Tests/SET-09.md.

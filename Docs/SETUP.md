@@ -110,9 +110,9 @@ Procedimiento por equipo:
 4. Confirmar que las reglas no contradicen `AGENTS.md`, Fusion ni la versión instalada de Unity.
 5. Registrar versiones y comprobación por separado en PC y laptop.
 
-Selección actual: catorce guías según SKILLS.md. Shaders complejos se añaden cuando una función visual concreta los necesite. El paquete oficial no sustituye conocimientos de Photon Fusion; preparar referencias y una skill específica cuando exista un prototipo de red y decisiones reales.
+Selección actual: 28 guías según SKILLS.md y BLENDER_SETUP.md. Shaders complejos se añaden cuando una función visual concreta los necesite. El paquete oficial no sustituye conocimientos de Photon Fusion; preparar referencias y una skill específica cuando exista un prototipo de red y decisiones reales.
 
-El catálogo compartido actual tiene catorce skills: siete oficiales adaptadas, cuatro comunitarias adaptadas y tres propias. Ya están versionadas en .agents/skills; no repetir la instalación en cada cliente. SKILLS.md detalla función, fuente, licencia y límites. SET-05 conserva la validación histórica de diez; SET-08 registra la ampliación, con descubrimiento actual confirmado en Codex y pendiente en Antigravity.
+El catálogo compartido actual tiene 28 skills: catorce Unity (siete oficiales adaptadas, cuatro comunitarias y tres propias) y catorce Blender comunitarias. Ya están versionadas en .agents/skills; no repetir la instalación en cada cliente. SKILLS.md detalla función, fuente, licencia y límites. SET-05 conserva la validación histórica de diez; SET-08 registra la ampliación, con descubrimiento actual confirmado en Codex y pendiente en Antigravity.
 
 ## 7. Photon Fusion
 
@@ -191,3 +191,7 @@ Obsidian es opcional: permite abrir Docs como vault de Markdown. No sincroniza a
 ## Antes de instalar paquetes de desarrollo
 
 Consultar PREDEVELOPMENT.md: inventario, recomendaciones por hito y comprobación pendiente de compatibilidad Fusion/Unity. Una recomendación no equivale a instalación ni permiso para cambiar versiones. AGENTS regla 13 exige elegir las skills por tarea sin esperar barra manual.
+
+## Blender para producción de assets
+
+Flujo autorizado y preparado en laptop; consultar [BLENDER_SETUP.md](BLENDER_SETUP.md) para herramientas, 14 guías adicionales (28 totales), conexión de clientes y reproducción en otro equipo. No copiar preferencias ni rutas privadas de la laptop. Validar importación en Unity al producir un asset real.

@@ -86,3 +86,7 @@ El autor exige criterio de selección automática sin tener que invocar skills c
 ## 2026-10-29 - Paquetes aceptados para instalación futura
 
 El autor aceptó Photon Fusion 2, Cinemachine, Animation Rigging y Memory Profiler y pidió conservar el plan para instalarlos después. Son decisiones aceptadas; instalación y versiones siguen pendientes según PREDEVELOPMENT.md. No se ejecuta la instalación en esta solicitud. Plugins revisados: conservar GitHub y Coplay para el flujo; no hace falta otra integración ahora. Figma queda como posibilidad futura, no decisión aceptada.
+
+## 2026-10-29 - Pipeline Blender autorizado
+
+El autor autorizó instalar herramientas/skills para crear modelos y animaciones con rigs cuando no se encuentren recursos adecuados. Se eligió MCP for Blender 2.2.6 y catorce guías de EL4CTEO adaptadas, usando Blender 5.2.3 LTS ya instalado y Rigify integrado. Fuentes editables y validación visual/Unity requeridas; no sustituyen licencias ni revisión artística. No se activaron generadores externos de pago. Evidencia y límites SET-09.
