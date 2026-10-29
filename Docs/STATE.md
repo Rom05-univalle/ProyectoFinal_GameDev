@@ -65,4 +65,6 @@ Catorce skills compartidas: se añaden unity-developer, unity-animator, unity-ti
 
 ## Preparación antes de H1
 
-AGENTS regla 13: selección autónoma de skills según la tarea, sin barra manual. Revisión de paquetes y pendientes priorizados en PREDEVELOPMENT.md; son recomendaciones, no instalaciones. Fusion 2 sigue confirmado, pero la compatibilidad de su SDK con Unity 6000.5.6f1 requiere comprobarse: la página del proveedor enumera 6.0/6.3, sin esta rama exacta. Evidencia documental en Tests/DOC-004.md. El puente Unity no está expuesto en las herramientas de este turno; no se repitieron pruebas de editor.
+AGENTS regla 13: selección autónoma de skills según la tarea, sin barra manual. Revisión de paquetes y pendientes priorizados en PREDEVELOPMENT.md; Photon Fusion 2, Cinemachine, Animation Rigging y Memory Profiler ya fueron aceptados por el autor para instalación futura; aún no instalados. Fusion 2 sigue confirmado, pero la compatibilidad de su SDK con Unity 6000.5.6f1 requiere comprobarse: la página del proveedor enumera 6.0/6.3, sin esta rama exacta. Evidencia documental en Tests/DOC-004.md. El puente Unity no está expuesto en las herramientas de este turno; no se repitieron pruebas de editor.
+
+Plan aceptado y conservado: instalar Fusion 2 y evaluar integración de Cinemachine en H1; Animation Rigging cuando exista el rig/necesidad de IK y Memory Profiler al medir memoria. No instalar por anticipado ni olvidar este acuerdo. Inventario limitado de plugins y opciones en PREDEVELOPMENT.md; no se añadieron conexiones.

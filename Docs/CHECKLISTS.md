@@ -115,3 +115,11 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 ## Registro mínimo de prueba
 
 Copiar por tarea en `Docs/Tests/` cuando comiencen las implementaciones: ID; fecha; agente; commit de implementación; editor/build; equipos y clientes; preparación; pasos; esperado; observado; resultado técnico; resultado humano; limitaciones. No crear registros vacíos ni declarar pruebas ejecutadas a partir de esta plantilla.
+
+## Integraciones aceptadas para tareas futuras
+
+- [ ] PKG-CAM: instalar y validar Cinemachine al abordar CAM-01A, fijando versión compatible.
+- [ ] PKG-IK: instalar y validar Animation Rigging cuando el personaje/arma requiera IK.
+- [ ] PKG-MEM: instalar y validar Memory Profiler al medir una escena representativa.
+
+Aceptadas por el autor el 2026-10-29; no ejecutadas. Fusion 2 mantiene su tarea NET-01A. PREDEVELOPMENT.md conserva condiciones y orden; estas casillas no autorizan adelantar la implementación del hito activo.

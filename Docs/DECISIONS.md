@@ -82,3 +82,7 @@ El autor autorizó añadir unity-developer y guías de animación/cinemáticas/d
 ## 2026-10-29 - Selección autónoma de skills
 
 El autor exige criterio de selección automática sin tener que invocar skills con barra. AGENTS regla 13 lo incorpora: leer la guía pertinente, priorizar la copia compartida y mantener alcance/versiones/validación. La revisión de paquetes queda como recomendación en PREDEVELOPMENT.md, sin instalaciones. Compatibilidad exacta de Fusion con 6000.5.6f1 pendiente; no cambiar editor por suposición.
+
+## 2026-10-29 - Paquetes aceptados para instalación futura
+
+El autor aceptó Photon Fusion 2, Cinemachine, Animation Rigging y Memory Profiler y pidió conservar el plan para instalarlos después. Son decisiones aceptadas; instalación y versiones siguen pendientes según PREDEVELOPMENT.md. No se ejecuta la instalación en esta solicitud. Plugins revisados: conservar GitHub y Coplay para el flujo; no hace falta otra integración ahora. Figma queda como posibilidad futura, no decisión aceptada.
