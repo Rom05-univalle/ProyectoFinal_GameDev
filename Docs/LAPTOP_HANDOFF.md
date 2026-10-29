@@ -26,7 +26,7 @@ Si ya existe el clon, revisa primero git status y, estando limpio, usa git pull 
 6. Ctrl+Shift+M en Unity: HTTP Local, 127.0.0.1:8080; configurar el uvx local si hace falta. Iniciar servidor/conectar y verificar Session Active para este Game. Debug Logging y Log Record apagados. Probar antes de activar autoarranque.
 7. Codex: codex mcp add unityMCP --url http://127.0.0.1:8080/mcp. Conservar otras conexiones. Si ya existe, inspeccionarla antes de volver a añadirla.
 8. Antigravity App: integrar la entrada unityMCP de MCP_SETUP.md en su archivo global local, conservando servidores existentes. No reemplazar todo el JSON ni copiar archivos secretos de la PC. Recargar clientes y probar lectura mediante sus agentes.
-9. Verificar diez skills disponibles y reglas compartidas. Si solo se pueden leer por ruta, distinguirlo de descubrimiento automático y documentar el pendiente.
+9. Verificar catorce skills disponibles y reglas compartidas. Si solo se pueden leer por ruta, distinguirlo de descubrimiento automático y documentar el pendiente.
 10. Hacer una build Windows local y ejecutarla. La build de la PC no viaja en Git. Registrar resultado, backend y advertencias. No instalar Fusion todavía: Photon Fusion 2 está confirmado, pero su integración corresponde a H1.
 
 La importación de Unity puede escribir assets y ajustes estándar. Revisar el diff antes de commit; no descartar ni incluir cambios ajenos por rutina. Actualizar TOOLS, STATE y Tests con evidencia de laptop; no modificar el GDD para registrar instalaciones.
@@ -38,7 +38,7 @@ Estamos preparando la laptop para continuar ProyectoFinal_GameDev; la PC ya tien
 
 Primero comprueba Git, rama y cambios locales. Actualiza desde origin solo si el checkout está limpio y permite fast-forward. Confirma que el GDD y su PDF están disponibles para presentar.
 
-Ejecuta SET-02 y SET-06: comprueba Unity 6000.5.6f1, prepara runtime/servidor Coplay 10.3.0 y configura MCP local para Codex y Antigravity conservando sus otras conexiones. Las diez skills vienen versionadas: verifica su descubrimiento, no instales otra colección. No copies rutas ni secretos de la PC. Si necesitas autenticación o un paso físico mío, indícame el paso concreto y continúa con comprobaciones independientes.
+Ejecuta SET-02 y SET-06: comprueba Unity 6000.5.6f1, prepara runtime/servidor Coplay 10.3.0 y configura MCP local para Codex y Antigravity conservando sus otras conexiones. Las catorce skills vienen versionadas: verifica su descubrimiento, no instales otra colección. No copies rutas ni secretos de la PC. Si necesitas autenticación o un paso físico mío, indícame el paso concreto y continúa con comprobaciones independientes.
 
 Prueba lectura del editor correcto mediante MCP y una build Windows de la plantilla fuera del editor. Registra solo resultados ejecutados. No implementes gameplay ni instales Fusion: está confirmado Photon Fusion 2 para H1. Un agente controla Unity a la vez. Actualiza estado/evidencias, revisa diff, haz commit y push de la preparación validada. No uses emojis.
 ```

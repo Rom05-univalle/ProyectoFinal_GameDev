@@ -6,7 +6,7 @@ Actualizado: 2026-10-29, America/La_Paz. Hito activo: H0, diseño y preparación
 
 GDD v0.3, briefing de cuatro rondas, calendario de revisiones, checklists, reglas de agentes, setup, registro de herramientas, banco de ideas y exportador mantenido a PDF. Repositorio privado: https://github.com/Rom05-univalle/ProyectoFinal_GameDev.
 
-El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 está instalado y configurado en PC y laptop, con autoarranque desde Unity, prueba de protocolo y llamadas nativas de Antigravity verificadas; Codex queda registrado y habilitado en ambos equipos. Las diez skills compartidas en .agents/skills están validadas estáticamente en ambos equipos, descubiertas en los catálogos de Codex y Antigravity, y leídas explícitamente por ambos agentes (SET-05 completado). Primera build Windows Mono generada y ejecutada fuera del editor tanto en PC como en laptop (SET-02, SET-06 y SET-07 completados). Photon Fusion 2 confirmado para H1, todavía no instalado. La primera entrevista está cerrada; sus pendientes no son decisiones.
+El autor creó la plantilla Unity URP en Game/; base publicada en ba885b4 y GDD v0.2 en 7cba2ab. No hay gameplay propio implementado. Coplay MCP 10.3.0 está instalado y configurado en PC y laptop, con autoarranque desde Unity, prueba de protocolo y llamadas nativas de Antigravity verificadas; Codex queda registrado y habilitado en ambos equipos. La base inicial de diez skills compartidas en .agents/skills está validada estáticamente en ambos equipos, descubiertas en los catálogos de Codex y Antigravity, y leídas explícitamente por ambos agentes (SET-05 completado). Primera build Windows Mono generada y ejecutada fuera del editor tanto en PC como en laptop (SET-02, SET-06 y SET-07 completados). Photon Fusion 2 confirmado para H1, todavía no instalado. La primera entrevista está cerrada; sus pendientes no son decisiones.
 
 ## Confirmado por el autor
 
@@ -58,3 +58,7 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 Revisión posterior de Codex en laptop: [H0-LAPTOP-REVIEW](Tests/H0-LAPTOP-REVIEW.md). Confirma llamada MCP nativa, proyecto y versión correctos, escena guardada e informe de build exitoso; registra discrepancias documentales y distingue las pruebas de Antigravity de las repetidas por Codex.
 
 Leer AGENTS y la checklist del hito activo; comprobar rama, cambios locales y remoto antes de editar. Consultar GDD como fuente de diseño. Cerrar cada tarea con evidencias técnicas, prueba humana pendiente y siguiente paso. No asumir sincronización con laptop por haber creado un repositorio o un commit local.
+
+## Ampliación de guías de desarrollo (2026-10-29)
+
+Catorce skills compartidas: se añaden unity-developer, unity-animator, unity-timeline y unity-cinemachine comunitarias adaptadas; las diez anteriores se conservan. Fuente, licencia y límites en SKILLS.md; prueba estática local en Tests/SET-08.md. Descubrimiento de las cuatro nuevas en ambos clientes pendiente de recarga. No se instaló Cinemachine, otro puente ni paquetes Unity. GDD/PDF actualizados sin cambiar el diseño v0.3.

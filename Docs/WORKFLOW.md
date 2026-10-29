@@ -46,7 +46,7 @@ Registrar versiones de Unity, paquetes, MCP y skills. Instalar herramientas loca
 
 ## Skills y calidad visual
 
-Hay diez skills de proyecto en .agents/skills: siete del plugin oficial adaptadas a Coplay y tres específicas del juego. SKILLS.md registra procedencia, licencia, selección y límites. Comprobar catálogo en un chat recargado; no instalar otra colección global ni otro puente de editor para satisfacer sus referencias.
+Hay catorce skills de proyecto en .agents/skills: siete del plugin oficial, cuatro comunitarias adaptadas a Coplay y tres específicas del juego. SKILLS.md registra procedencia, licencia, selección y límites. Comprobar catálogo en un chat recargado; no instalar otra colección global ni otro puente de editor para satisfacer sus referencias.
 
 Separar cobertura técnica de UI de dirección artística: definir referencias, tipografía, colores, espaciado, estados de interacción y revisiones en resolución objetivo. Para game feel revisar movimiento, cámara, anticipación, impactos, audio y animaciones dentro del contexto multiplayer.
 

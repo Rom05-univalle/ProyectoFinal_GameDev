@@ -22,6 +22,8 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [x] SET-06: clonar/sincronizar en laptop y comprobar actualización de documentación, GDD/PDF y proyecto Game/. Evidencia en Tests/SET-06.md.
 - [x] SET-07: primera build Windows Mono de SampleScene exitosa y ejecutable renderizado fuera del editor en PC y laptop; advertencias registradas en Tests/SET-07.md.
 
+- [ ] SET-08: cuatro guías comunitarias adicionales adaptadas y validadas estáticamente; confirmar descubrimiento de las catorce en Codex y Antigravity tras recargar. Ver Tests/SET-08.md.
+
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
 - [ ] NET-01A: importar Fusion fijado y configurar App ID local con procedimiento documentado.

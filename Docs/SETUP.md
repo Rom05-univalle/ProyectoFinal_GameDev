@@ -112,7 +112,7 @@ Procedimiento por equipo:
 
 Primera selección a evaluar: uGUI/UI, audio/mixers, navegación, paquetes y URP/postprocesado. Shaders complejos se añaden cuando una función visual concreta los necesite. El paquete oficial no sustituye conocimientos de Photon Fusion; preparar referencias y una skill específica cuando exista un prototipo de red y decisiones reales.
 
-Los estándares de carpetas/código, autoridad de red, dirección visual, game feel y validación están descritos como necesidades. No se han creado todavía skills propias ni instalado colecciones comunitarias. Si se crean, deben tener instrucciones mantenidas y portables; no duplicar un mismo conjunto de reglas en múltiples clientes.
+El catálogo compartido actual tiene catorce skills: siete oficiales adaptadas, cuatro comunitarias adaptadas y tres propias. Ya están versionadas en .agents/skills; no repetir la instalación en cada cliente. SKILLS.md detalla función, fuente, licencia y límites. SET-05 conserva la validación histórica de diez; SET-08 registra la ampliación y el descubrimiento aún pendiente tras recargar.
 
 ## 7. Photon Fusion
 

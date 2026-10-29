@@ -451,10 +451,14 @@ Codex y Antigravity ayudan con diseño, código, revisión y uso de Unity por MC
 
 ### 13.3.1 Skills compartidas y procedencia
 
-Las diez skills ya están versionadas en `.agents/skills/` y disponibles para Codex y Antigravity. Son instrucciones de trabajo, no sistemas instalados dentro del juego. Su descubrimiento y validación estática se registran en Docs/Tests/SET-05.md. Ninguna autoriza ampliar el alcance ni sustituye la revisión humana.
+Las catorce skills ya están versionadas en `.agents/skills/` y disponibles para Codex y Antigravity. Son instrucciones de trabajo, no sistemas instalados dentro del juego. La base de diez tiene evidencia en Docs/Tests/SET-05.md; las cuatro incorporadas el 29 de octubre tienen validación estática local en Docs/Tests/SET-08.md, con descubrimiento en ambos clientes pendiente de recarga. Ninguna autoriza ampliar el alcance ni sustituye la revisión humana.
 
 | Skill | Para qué se usa | Procedencia |
 | --- | --- | --- |
+| unity-developer | Base Unity/C#, ciclo de vida, assets, rendimiento y buenas prácticas | sickn33, comunitaria adaptada |
+| unity-animator | Controllers, estados, parámetros, capas y animaciones de personajes | Besty0728, comunitaria adaptada |
+| unity-timeline | Cinemáticas breves, pistas, clips, bindings y retorno al juego | Besty0728, comunitaria adaptada |
+| unity-cinemachine | Seguimiento, composición, blends y cámaras de secuencias | Besty0728, comunitaria adaptada |
 | gamedev-architecture | Carpetas, responsabilidades C# y separación de simulación, presentación y red | Propia del proyecto |
 | gamedev-game-feel | Movimiento, cámara, animación y respuesta audiovisual | Propia del proyecto |
 | gamedev-visual-review | Dirección visual, jerarquía, legibilidad y revisión renderizada | Propia del proyecto |
@@ -467,6 +471,8 @@ Las diez skills ya están versionadas en `.agents/skills/` y disponibles para Co
 | validate-urp-render-graph-renderer-feature | Revisar features y recursos de Render Graph en URP | Unity Technologies, adaptada |
 
 Las siete guías de Unity proceden de [Unity Technologies, unity-agent-plugin](https://github.com/Unity-Technologies/unity-agent-plugin/tree/3831ddbf8d2f4b7c58d2f53474cfe99b812c77c6/skills), commit fijado `3831ddbf8d2f4b7c58d2f53474cfe99b812c77c6`, con Unity Companion License conservada en `.agents/UNITY_LICENSE.md`. Se adaptaron a AGENTS y Coplay sin instalar otra colección ni otro puente. Las tres guías propias fueron creadas para las necesidades del proyecto con skill-creator. Docs/SKILLS.md contiene procedencia, adaptaciones y límites. Tener guías para varios frameworks no decide mezclarlos.
+
+Las cuatro guías comunitarias se incorporaron el 2026-10-29: [unity-developer de sickn33](https://github.com/sickn33/antigravity-awesome-skills/tree/753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b/skills/unity-developer), commit `753c5f7bb64650b7d3ac0ab84d9b24892d7aed8b`, y [módulos de Besty0728](https://github.com/Besty0728/Unity-Skills/tree/af92763137c5c85674e97474ca32e2a70bcf7a14/SkillsForUnity/unity-skills~/skills), commit `af92763137c5c85674e97474ca32e2a70bcf7a14`. Licencias MIT conservadas por carpeta. No son oficiales: se adaptaron al proyecto y a Coplay, retirando instrucciones de otro puente. No se instaló ese servidor ni paquetes Unity. Timeline 1.8.12 ya está en el proyecto; Cinemachine no está instalado. Las guías propias se conservan como complemento específico. Docs/SKILLS.md detalla cambios y límites.
 
 ### 13.3.2 Puente del editor: Coplay MCP
 
@@ -534,3 +540,5 @@ El autor aportó tres capturas de World War Z como referencia: encuadre normal c
 0.2 - 2026-10-28: incorpora cámara, movilidad completa, cuerpo a cuerpo, misiones mixtas y fluidez. Cuatro rondas de entrevista: sala con personajes visibles; jugar solo; historia breve; equipo inicial más hallazgos; personajes con especialidad propia; checkpoints normales y reinicio difícil. Registra Unity, entrega y revisiones. Perks, esquiva, modalidad cuerpo a cuerpo, bots y consecuencias económicas siguen abiertos.
 
 0.3 - 2026-10-29: título provisional Línea de Ruptura; campaña de avance, checkpoints y aguante como eje, con perks persistentes y extracción ocasional. Primera misión propuesta Abrir paso; Recuperar núcleo pasa a variante secundaria. Catálogo de diez skills con función/procedencia y Coplay MCP documentados. Pendientes de revisión académica y decisiones de balance.
+
+Actualización documental de v0.3 (2026-10-29): catálogo ampliado a catorce skills con cuatro guías comunitarias adaptadas; sin cambios de diseño ni paquetes Unity.
