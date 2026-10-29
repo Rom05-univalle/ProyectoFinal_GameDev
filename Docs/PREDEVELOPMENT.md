@@ -91,3 +91,5 @@ La instrucción anterior de diferir instalaciones queda sustituida por la solici
 5. Recargar agentes para comprobar Blender nativo y skills; preparar el otro equipo mediante Git y herramientas locales, sin copiar configuración secreta.
 
 No hacen falta más colecciones de skills o sistemas genéricos para empezar. Los paquetes instalados son infraestructura: la primera cámara, rig jugable y captura de memoria se validarán en sus tareas.
+
+Seguimiento del autor (2026-10-29): la red de la universidad bloquea el sitio Photon. Fusion queda pendiente de ALTA PRIORIDAD; descargar desde una red permitida cuando sea posible, sin eludir el bloqueo. No hay SDK descargado/importado. Consulta adicional por Coplay confirmó Game en Unity 6000.5.6f1, sin compilación/importación ni Play Mode activos, SampleScene con tres raíces y los tres paquetes UPM registrados. No se repitió la build.

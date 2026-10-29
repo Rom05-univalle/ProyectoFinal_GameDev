@@ -30,3 +30,5 @@ GDD/PDF actualizado, 22 páginas; reapertura con pypdf y presencia de proveedore
 ## Fuentes y continuación
 
 Fuentes: registro oficial packages.unity.com, página Photon SDK y manuales/licencias de los proveedores enlazados en PREDEVELOPMENT y GENERATIVE_ASSETS. Paso necesario del autor: descarga autenticada Fusion; después importar y validar. Para IA: seleccionar proveedor/cuenta y coste por tarea sin compartir claves en chat/Git.
+
+Seguimiento del autor (2026-10-29): la red de la universidad bloquea el sitio Photon. Fusion queda pendiente de ALTA PRIORIDAD; descargar desde una red permitida cuando sea posible, sin eludir el bloqueo. No hay SDK descargado/importado. Consulta adicional por Coplay confirmó Game en Unity 6000.5.6f1, sin compilación/importación ni Play Mode activos, SampleScene con tres raíces y los tres paquetes UPM registrados. No se repitió la build.

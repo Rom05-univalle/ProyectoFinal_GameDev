@@ -30,7 +30,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
-- [ ] NET-01A: comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado.
+- [ ] NET-01A (ALTA PRIORIDAD; bloqueada por red universitaria para descargar SDK): comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado.
 - [ ] NET-02A: crear/unirse a sala; mostrar participantes y errores de conexión.
 - [ ] MOV-01A: movimiento y cámara de dos jugadores sin controlar al compañero.
 - [ ] CAM-01A: encuadre sobre el hombro y acercamiento suave al apuntar; comprobar paredes y obstrucción de disparo.

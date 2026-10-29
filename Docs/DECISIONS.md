@@ -94,3 +94,7 @@ El autor autorizó instalar herramientas/skills para crear modelos y animaciones
 ## 2026-10-29 - Instalación solicitada y producción con IA 3D
 
 El autor solicitó instalar ahora los cuatro paquetes aceptados (Fusion 2, Cinemachine, Animation Rigging, Memory Profiler). Los tres UPM se resolvieron y comprobaron en editor, Play Mode y build Windows; evidencia SET-10. Fusion requiere descarga autenticada: el enlace oficial devolvió Sign in to download. El autor exige usar skills en toda operación Blender y confirmó apoyo de Tripo/Meshy/Hunyuan3D. GENERATIVE_ASSETS.md detalla el flujo y qué acceso falta; no se realizaron compras ni generaciones.
+
+## 2026-10-29 - Fusion pendiente de alta prioridad por red
+
+El autor confirmó que la red universitaria bloquea Photon y pidió dejar la descarga pendiente de alta prioridad. No intentar eludir restricciones ni sustituir Fusion. Retomar desde una red permitida cuando esté disponible; después importar y validar según NET-01A.
