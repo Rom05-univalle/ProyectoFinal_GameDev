@@ -73,3 +73,5 @@ No confundir paquete Unity (código del proyecto), skill (instrucciones del agen
 No hace falta añadir plugins para comenzar H1. Figma fue encontrado en el catálogo como no instalado: opción futura si se decide diseñar pantallas y revisar composiciones allí. No se recomienda contratarlo ni conectarlo ahora para suplir la UI nativa de Unity. Un plugin de búsqueda documental tampoco sustituye documentación oficial y APIs de la versión instalada. No añadir Superpowers u otra colección completa solo por ampliar catálogo: ya hay guías y flujo de validación.
 
 Se usó la guía plugin-management para buscar integraciones; no se instalaron plugins ni se cambiaron permisos, conexiones o credenciales. No se inspeccionó el inventario global de Antigravity.
+
+Investigación adicional, todavía propuesta: [Blender para agentes](BLENDER_RESEARCH.md), con herramientas de modelado, rigging, animación y exportación Unity. No se instaló ninguna integración Blender.
