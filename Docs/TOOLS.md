@@ -20,7 +20,7 @@ Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detecta
 | Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | 2.28.1; unityMCP operativo con llamadas nativas de lectura, escritura, Play Mode y build | Verificado en PC y laptop; ver Tests/SET-04.md |
 | Skills Unity | 7 oficiales adaptadas y 3 propias en .agents/skills | 10 skills descubiertas en catálogo, leídas y validadas con quick_validate | Catálogo, validación estática y lectura verificados en ambos clientes y equipos; ver SKILLS.md y Tests/SET-05.md |
 | Obsidian | Opcional; sin inspección | Opcional; sin inspección | Abrir Docs como vault |
-| Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Docs/GDD.md y output/pdf/GDD_Zona_de_Recuperacion.pdf verificados en disco | PDF disponible en ambos equipos; ver Tools/requirements-docs.txt |
+| Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Docs/GDD.md y output/pdf/GDD_Linea_de_Ruptura.pdf verificados en disco | PDF disponible en ambos equipos; ver Tools/requirements-docs.txt |
 
 Plantilla creada por el autor: Universal 3D/URP, SampleScene con cámara, luz y volumen. Importación y compilación registradas en ambos equipos; entrada/salida de Play Mode comprobadas. Console mostró cero errores C# y cero advertencias de compilación. Existen mensajes informativos NoSubscription del servicio generativo de Unity; no se instalaron ni retiraron paquetes durante esta revisión. Unity AI incluido en la plantilla no equivale a Coplay MCP configurado. En laptop se verificó en Windows 11 con GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU (Direct3D 12).
 

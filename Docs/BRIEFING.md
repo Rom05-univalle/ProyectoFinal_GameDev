@@ -57,7 +57,7 @@ Esta ronda de entrevista queda cerrada. Los asuntos pendientes se retomarán seg
 Priorizar por su efecto en el primer prototipo, sin preguntar todo a la vez:
 
 - Regla de checkpoints: reaparición, reinicio de etapa o fracaso de misión.
-- Peso de cada estructura de misión y posibilidad de abandonar voluntariamente.
+- Posibilidad de abandonar voluntariamente; peso ya aclarado: campaña de avance/aguante principal y extracción ocasional.
 - Condiciones de derrota, pago parcial y destino de hallazgos temporales.
 - Ventajas/perks concretos; relación personaje/especialidad ya confirmada como propia de cada personaje.
 - Ambientación, antagonistas, tono y tratamiento de historia.
@@ -66,3 +66,9 @@ Priorizar por su efecto en el primer prototipo, sin preguntar todo a la vez:
 - Criterio académico de duración y condiciones de demostración.
 
 Después de cada ronda actualizar GDD, decisiones, checklists y estado solo donde la respuesta cierre o cambie una decisión. No sustituir respuestas abiertas por una opción recomendada sin indicarlo como propuesta.
+
+## 2026-10-29 - Campaña, aguante y perks como eje
+
+El autor aclaró que las extracciones deben ser pocas y no constituir lo principal. La dirección confirmada prioriza una campaña de avance entre lugares, checkpoints, puntos de aguante y progresión/perks, tomando como referencia la estructura de campaña de World War Z. Recuperación y extracción quedan como variantes ocasionales. Esta aclaración sustituye el peso equivalente de las dos estructuras de la propuesta anterior; no fija número de capítulos, porcentaje de extracciones, ambientación ni perks concretos.
+
+Por solicitud de sustituir el título anterior, Codex propone Línea de Ruptura como título provisional, sujeto a valoración del autor. Primera misión propuesta: Abrir paso [MIS-AV-01], centrada en avance, aguante y llegada. Recuperar núcleo [MIS-REC-01] deja de ser el prototipo principal y queda secundaria, sin autorización de implementación. GDD v0.3 y CHECKLISTS reflejan el cambio. Se incorporan al GDD las diez skills con función/procedencia y el MCP elegido. REV-01 y REV-02 siguen pendientes; no se implementó gameplay.

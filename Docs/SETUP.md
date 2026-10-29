@@ -151,7 +151,7 @@ Antes del primer lote de binarios grandes, definir patrones LFS y confirmar cuot
 
 ## 11. GDD para el docente y exportación
 
-`Docs/GDD.md` es la fuente editable. `output/pdf/GDD_Zona_de_Recuperacion.pdf` es una copia para revisión humana. Modificar primero Markdown y regenerar PDF; no mantener dos diseños distintos.
+`Docs/GDD.md` es la fuente editable. `output/pdf/GDD_Linea_de_Ruptura.pdf` es una copia para revisión humana. Modificar primero Markdown y regenerar PDF; no mantener dos diseños distintos.
 
 Herramienta mantenida: `Tools/export_gdd.py`. Requiere Python y ReportLab. Instalación opcional para quien vaya a exportar, usando un entorno local externo al repositorio o ignorado:
 

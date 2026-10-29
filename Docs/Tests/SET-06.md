@@ -23,3 +23,5 @@ Fecha: 2026-10-28. Agente: Antigravity. Estado: validado.
 ## Resultado
 
 La laptop cuenta con el repositorio limpio y sincronizado, GDD y PDF disponibles para presentación, proyecto `Game/` importado localmente sin copiar `Library/` ni credenciales de la PC, y flujo de transferencia por Git comprobado.
+
+Nota de continuidad (2026-10-29): la ruta PDF citada arriba corresponde a la evidencia histórica. El documento vigente se publica como `output/pdf/GDD_Linea_de_Ruptura.pdf` desde v0.3; ver DOC-003.md.

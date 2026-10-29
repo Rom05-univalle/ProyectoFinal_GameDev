@@ -14,7 +14,7 @@ git lfs pull
 git status --short
 ```
 
-Si ya existe el clon, revisa primero git status y, estando limpio, usa git pull --ff-only en vez de clonar otra vez. No clonar dentro de Game. El GDD editable está en Docs/GDD.md y el PDF para presentar en output/pdf/GDD_Zona_de_Recuperacion.pdf. No necesitas Unity, Obsidian ni el exportador para abrir ese PDF.
+Si ya existe el clon, revisa primero git status y, estando limpio, usa git pull --ff-only en vez de clonar otra vez. No clonar dentro de Game. El GDD editable está en Docs/GDD.md y el PDF para presentar en output/pdf/GDD_Linea_de_Ruptura.pdf. No necesitas Unity, Obsidian ni el exportador para abrir ese PDF.
 
 ## Preparación técnica
 

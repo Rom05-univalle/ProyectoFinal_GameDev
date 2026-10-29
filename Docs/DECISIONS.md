@@ -68,3 +68,9 @@ El autor autorizó instalar/configurar MCP for Unity de Coplay para Codex y Anti
 ## 2026-10-28 - Preparación H0 y Photon Fusion 2
 
 El autor autorizó completar comprobaciones, seleccionar/configurar skills, primera build y preparación de laptop. Confirmó Photon Fusion 2 para multiplayer, con integración en H1; Host Mode y SDK concreto siguen por validar. Se eligieron siete skills oficiales adaptadas a Coplay y tres del proyecto, versionadas en .agents/skills (SKILLS.md). No se instaló otro puente de editor ni el SDK de Fusion. El autor dispone físicamente de la laptop, pero esta sesión no tiene acceso remoto; LAPTOP_HANDOFF.md permite ejecutar allí la preparación sin depender del chat.
+
+## 2026-10-29 - Campaña, aguante y perks como eje
+
+El autor aclaró que las extracciones deben ser pocas y no constituir lo principal. La dirección confirmada prioriza una campaña de avance entre lugares, checkpoints, puntos de aguante y progresión/perks, tomando como referencia la estructura de campaña de World War Z. Recuperación y extracción quedan como variantes ocasionales. Esta aclaración sustituye el peso equivalente de las dos estructuras de la propuesta anterior; no fija número de capítulos, porcentaje de extracciones, ambientación ni perks concretos.
+
+Por solicitud de sustituir el título anterior, Codex propone Línea de Ruptura como título provisional, sujeto a valoración del autor. Primera misión propuesta: Abrir paso [MIS-AV-01], centrada en avance, aguante y llegada. Recuperar núcleo [MIS-REC-01] deja de ser el prototipo principal y queda secundaria, sin autorización de implementación. GDD v0.3 y CHECKLISTS reflejan el cambio. Se incorporan al GDD las diez skills con función/procedencia y el MCP elegido. REV-01 y REV-02 siguen pendientes; no se implementó gameplay.

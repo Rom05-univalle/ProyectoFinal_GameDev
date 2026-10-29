@@ -74,7 +74,7 @@ class GDDDocument(BaseDocTemplate):
         self.gdd_version = version
         super().__init__(str(destination), pagesize=A4, rightMargin=20 * mm,
                          leftMargin=20 * mm, topMargin=20 * mm, bottomMargin=19 * mm,
-                         title=f'Zona de Recuperación - GDD v{version}',
+                         title=f'Línea de Ruptura - GDD v{version}',
                          author='ProyectoFinal_GameDev')
         frame = Frame(self.leftMargin, self.bottomMargin, self.width, self.height,
                       leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
@@ -92,11 +92,11 @@ class GDDDocument(BaseDocTemplate):
         canvas.setFillColor(MUTED)
         canvas.setFont('Vera', 8)
         canvas.drawString(self.leftMargin, 12 * mm,
-                          f'ProyectoFinal_GameDev | GDD v{self.gdd_version} | 28.10.2026')
+                          f'ProyectoFinal_GameDev | GDD v{self.gdd_version} | 29.10.2026')
         canvas.drawRightString(A4[0] - self.rightMargin, 12 * mm, str(doc.page))
         if doc.page > 1:
             canvas.setFont('Vera', 8)
-            canvas.drawString(self.leftMargin, A4[1] - 13 * mm, 'ZONA DE RECUPERACIÓN')
+            canvas.drawString(self.leftMargin, A4[1] - 13 * mm, 'LÍNEA DE RUPTURA')
             canvas.drawRightString(A4[0] - self.rightMargin, A4[1] - 13 * mm,
                                   'Propuesta para revisión')
         canvas.restoreState()
@@ -146,9 +146,9 @@ def export(source: Path, destination: Path):
     styles = make_styles()
     destination.parent.mkdir(parents=True, exist_ok=True)
     document = GDDDocument(destination, version)
-    story = [Spacer(1, 38 * mm), Paragraph('ZONA DE<br/>RECUPERACIÓN', styles['GCoverTitle']),
+    story = [Spacer(1, 38 * mm), Paragraph('LÍNEA DE<br/>RUPTURA', styles['GCoverTitle']),
              Spacer(1, 12 * mm), Paragraph('Documento de diseño del juego', styles['GCover']),
-             Paragraph(f'Versión {version} | 28 de octubre de 2026', styles['GCover']),
+             Paragraph(f'Versión {version} | 29 de octubre de 2026', styles['GCover']),
              Spacer(1, 17 * mm),
              Paragraph('Acción cooperativa 3D por misiones<br/>Windows | Unity 6', styles['GCover']),
              Spacer(1, 24 * mm),
@@ -205,7 +205,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=ROOT / 'Docs' / 'GDD.md')
     parser.add_argument('--output', type=Path,
-                        default=ROOT / 'output' / 'pdf' / 'GDD_Zona_de_Recuperacion.pdf')
+                        default=ROOT / 'output' / 'pdf' / 'GDD_Linea_de_Ruptura.pdf')
     args = parser.parse_args()
     export(args.source, args.output)
     print(f'PDF: {args.output}')

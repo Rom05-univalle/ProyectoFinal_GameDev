@@ -25,8 +25,8 @@ El objetivo del 5 de noviembre es una primera ruta jugable, no toda la lista de 
 
 ## Límites y recortes explícitos
 
-El GDD describe un objetivo amplio. Antes de producir tres sectores, cuatro familias de contrato y múltiples árboles de perks, medir el esfuerzo de una misión completa y acordar la selección final. Una misión pequeña pulida no demuestra por sí sola contenido para un día: resolver la rúbrica con el docente cuanto antes.
+El GDD describe un objetivo amplio. Antes de producir varios mapas de campaña y variantes de misión y múltiples árboles de perks, medir el esfuerzo de una misión completa y acordar la selección final. Una misión pequeña pulida no demuestra por sí sola contenido para un día: resolver la rúbrica con el docente cuanto antes.
 
-Si el avance no sostiene el objetivo, proponer recortar cantidad de mapas, variantes de armas, ventajas, diálogos o efectos. Mantener la identidad aceptada: cámara, movilidad, cooperación, misiones mixtas y respuesta. No retirar requisitos confirmados silenciosamente ni añadir refugio jugable, bots aliados o sistemas de supervivencia por interés aislado.
+Si el avance no sostiene el objetivo, proponer recortar cantidad de mapas, variantes de armas, ventajas, diálogos o efectos. Mantener la identidad aceptada: cámara, movilidad, cooperación, campaña de avance/aguante, checkpoints, perks y respuesta. No retirar requisitos confirmados silenciosamente ni añadir refugio jugable, bots aliados o sistemas de supervivencia por interés aislado.
 
 Reservar del 24 de noviembre en adelante principalmente para correcciones, pruebas y entrega. Registrar cualquier excepción y su coste. Historia breve con inicio/cierre y algunas escenas básicas confirmada. Jugar solo es requisito; bots aliados por evaluar. Personajes con especialidad propia y checkpoints normales/reinicio difícil en recorridos confirmados; perks concretos aún abiertos.

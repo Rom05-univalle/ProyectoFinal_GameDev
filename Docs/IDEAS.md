@@ -4,8 +4,8 @@ Este archivo conserva alternativas y ampliaciones; no autoriza su implementació
 
 ## Direcciones exploradas
 
-- Zona de Recuperación: nombre provisional; la dirección actual mezcla recuperación y misiones por etapas. La extracción no es la única estructura.
-- Último Turno: incidentes, reparación bajo presión y tensión. Se combina con la anterior como base propuesta.
+- Zona de Recuperación: nombre y eje anteriores, sustituidos el 2026-10-29. Línea de Ruptura prioriza campaña de avance/aguante y perks; recuperación/extracción quedan secundarias.
+- Último Turno: incidentes, reparación bajo presión y tensión. Referencia histórica de incidentes y tensión, sin fijar el título actual.
 - Gremio de Expedicionarios: posible cambio a fantasía, ruinas y reliquias.
 - Brigada de Contención: procedimientos y anomalías cooperativas.
 - Reserva Perdida: rastreo/captura/caza de animales o dinosaurios; mayor riesgo de assets y animación.
@@ -21,7 +21,7 @@ Industrial de suspense como referencia de trabajo; terror, oscuridad, neón/cybe
 - Comprar operadores visuales, árbol de armas, habilidades activas, cosméticos y más especialidades son ampliaciones.
 - Misiones de llegar a un punto o sobrevivir pueden convertirse en contratos si aportan decisiones distintas.
 
-Actualización de entrevista: el autor confirmó recorridos de avance/defensa por etapas como parte del diseño mixto. Ya no son solo una idea opcional; su definición vigente está en GDD.md.
+Actualización de entrevista: el autor priorizó el 2026-10-29 recorridos de avance/defensa por etapas como eje de campaña. Ya no son solo una idea opcional; su definición vigente está en GDD.md.
 
 ## Sala y animaciones sociales
 

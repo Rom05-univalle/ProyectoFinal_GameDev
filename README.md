@@ -1,13 +1,13 @@
 # ProyectoFinal_GameDev
 
-Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Zona de Recuperación**. Combina recorridos por etapas, defensa y recuperación con progresión; referencia principal de cámara y jugabilidad: World War Z, sin fijar ambientación.
+Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Línea de Ruptura**. Campaña centrada en avanzar por mapas, checkpoints y puntos de aguante, con perks persistentes y extracciones ocasionales; referencia principal de cámara y jugabilidad: World War Z, sin fijar ambientación.
 
 Estado: preproducción. Hay GDD, documentación y una plantilla Unity URP en `Game/`, creada por el autor. Todavía no hay gameplay propio implementado. Repositorio privado: [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
 
 ## Para el docente
 
-- [GDD editable v0.2](Docs/GDD.md): diseño, requisitos y propuestas abiertas.
-- [GDD en PDF](output/pdf/GDD_Zona_de_Recuperacion.pdf): copia para lectura y presentación.
+- [GDD editable v0.3](Docs/GDD.md): diseño, requisitos y propuestas abiertas.
+- [GDD en PDF](output/pdf/GDD_Linea_de_Ruptura.pdf): copia para lectura y presentación.
 - [Checklists](Docs/CHECKLISTS.md): hitos y aceptación sin Trello/Miro.
 
 Las cifras de base son propuestas para revisar, no funciones ya implementadas. Entrega confirmada: **1 de diciembre de 2026**; revisiones martes y jueves. Faltan rúbrica y significado de contenido para un día. La entrevista sigue en [BRIEFING](Docs/BRIEFING.md).
@@ -25,9 +25,9 @@ Prompt recomendado:
 
 ## Crear Unity y preparar ambos equipos
 
-Seguir [SETUP.md](Docs/SETUP.md). Crear con Unity Hub un proyecto **Universal 3D (URP)** dentro de `Game/`. Abrir `Game/` en Unity y la raíz en los agentes. No crear otro Git dentro del proyecto Unity.
+Seguir [SETUP.md](Docs/SETUP.md). Abrir el proyecto **Universal 3D (URP)** existente en `Game/`. Abrir `Game/` en Unity y la raíz en los agentes. No crear otro Git dentro del proyecto Unity.
 
-Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Confirmar que la laptop use esa misma versión. No crear otro proyecto: abrir el existente en `Game/`.
+Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Versión comprobada también en laptop. No crear otro proyecto: abrir el existente en `Game/`.
 
 ## Mapa documental
 

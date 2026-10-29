@@ -1,6 +1,6 @@
 # Checklists de producción
 
-Las casillas indican verificación completa, no intención. Hito activo: H0. Los elementos de gameplay están pendientes. Referencia: GDD.md v0.2 y BRIEFING.md. Entrega: 1 de diciembre de 2026; revisiones martes/jueves, con objetivos intermedios propuestos en ROADMAP.md.
+Las casillas indican verificación completa, no intención. Hito activo: H0. Los elementos de gameplay están pendientes. Referencia: GDD.md v0.3 y BRIEFING.md. Entrega: 1 de diciembre de 2026; revisiones martes/jueves, con objetivos intermedios propuestos en ROADMAP.md.
 
 ## Cómo usar las tareas
 
@@ -8,7 +8,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 ## H0 - Diseño y preparación
 
-- [x] DOC-01: redactar GDD inicial; actualizar a v0.2 con las decisiones de entrevista confirmadas.
+- [x] DOC-01: redactar GDD inicial; actualizar a v0.3 con campaña de avance/aguante, perks y herramientas documentadas.
 - [x] DOC-02: documentar reglas, continuidad y estructura del repositorio.
 - [x] DOC-03: preparar guía de instalación por equipo y registro de herramientas.
 - [ ] REV-01: autor revisa GDD, cámara y alcance de primera misión.
@@ -36,21 +36,21 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [ ] NET-02B: probar salida de cliente y host; mensajes y retorno al menú.
 - [ ] H1-QA: revisión humana de movimiento, cámara y claridad de sala.
 
-## H2 - Primera expedición [MIS-REC-01]
+## H2 - Primera misión de campaña [MIS-AV-01]
 
 - [ ] INT-01A: interacción con foco, progreso y cancelación.
 - [ ] MIS-02A: estado de misión compartido y reinicio limpio.
 - [ ] MIS-02B: objetivos encadenados de avance, defensa y salida; condiciones de cada etapa sincronizadas.
 - [ ] CHECK-01: retorno a checkpoint en normal y reinicio de misión en difícil; decidir antes intentos y recursos restaurados.
-- [ ] MIS-REC-01A: generador, acceso y núcleo transportable.
-- [ ] INT-02A: recoger, soltar y recuperar carga sin duplicación o pérdida fuera del nivel.
+- [ ] MIS-AV-01A: Abrir paso; inicio, avance al checkpoint, activación y aguante, nueva ruta y punto de enlace final.
+- [ ] INT-02A: transporte para una variante secundaria futura; fuera de H2 y sin implementación hasta autorizar esa misión.
 - [ ] AI-01A: un enemigo humanoide con navegación y ataque.
 - [ ] COM-01A: arma, daño y recarga autoritativos.
 - [ ] COM-02A: cuerpo a cuerpo inicial tras decidir su modalidad; ventana de impacto única, reacción y retorno al control.
 - [ ] COOP-01A: incapacitación, ayuda y fracaso del equipo.
-- [ ] EXT-01A: activar/cancelar extracción y comprobar carga/jugadores presentes.
-- [ ] MIS-REC-01B: objetivo opcional y decisión de continuar o regresar.
-- [ ] H2-QA: dos jugadores completan éxito y fracaso desde build; resultado correcto.
+- [ ] EXT-01A: extracción ocasional para variante secundaria futura; fuera de H2 y pendiente de autorización.
+- [ ] MIS-AV-01B: desvío opcional compatible con el recorrido, sin bloquear avance ni exigir extracción.
+- [ ] H2-QA: misión viable solo y con dos jugadores desde build; avance/aguante/llegada, éxito, checkpoint normal y reinicio difícil con resultado correcto.
 
 ## H3 - Progresión [PROG-01, ECON-01, SAVE-01]
 
