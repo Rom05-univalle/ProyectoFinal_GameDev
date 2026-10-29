@@ -28,6 +28,8 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 - [ ] SET-10: instalar/validar paquetes pendientes; Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 ya resueltos y Play Mode comprobado, build Windows Succeeded, cero errores y 485 advertencias; Fusion pendiente de descarga autenticada. Ver Tests/SET-10.md.
 
+- [ ] SET-11: instalar y validar DOTween gratuito desde Asset Store; bloqueado en inicio de sesión de Unity, sin descarga/importación. Fusion mantiene la prioridad de NET-01A. Ver Tests/SET-11.md.
+
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
 - [ ] NET-01A (ALTA PRIORIDAD; bloqueada por red universitaria para descargar SDK): comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado.

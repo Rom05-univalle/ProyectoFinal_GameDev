@@ -48,6 +48,8 @@ Entrevista: cuatro rondas respondidas y registradas en BRIEFING.md. No volver a 
 
 ## Siguiente paso
 
+Solicitud de plugins Asset Store: DOTween gratuito autorizado junto a Fusion ya confirmado. SET-11 bloqueado en inicio de sesión de Unity al pulsar Add to My Assets; todavía no instalado. El autor debe iniciar sesión y adquirir el asset gratuito en su cuenta del editor. Fusion sigue bloqueado por red y con alta prioridad. Ver Tests/SET-11.md; ninguna prueba anterior valida estos dos plugins.
+
 1. Autor revisa GDD v0.3 y BRIEFING.md; la primera entrevista está cerrada (REV-01). Retomar solo pendientes que afecten la tarea siguiente.
 2. Presentar GDD al docente el jueves 29 de octubre; precisar rúbrica y definición de duración (REV-02). Entrega final fijada para el 1 de diciembre.
 3. Completar la enumeración pendiente de SET-04 cuando el puente esté disponible, y confirmar las cuatro nuevas skills en Antigravity (SET-08); Codex ya muestra las catorce.
