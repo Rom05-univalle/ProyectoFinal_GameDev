@@ -1,31 +1,31 @@
 # Registro de herramientas por equipo
 
-Fecha de inspección inicial: 2026-10-28. Detectado no significa validado en este proyecto. Completar la columna de laptop cuando se prepare realmente.
+Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detectado no significa validado en este proyecto; la tabla distingue lo instalado y lo comprobado en cada equipo.
 
-| Componente | PC de esta sesión | Laptop | Estado/acción |
+| Componente | PC | Laptop | Estado/acción |
 | --- | --- | --- | --- |
-| Git | 2.53.0.windows.2 | Pendiente | PC disponible |
-| Git LFS | 3.7.1 | Pendiente | Fijar patrones antes de assets grandes |
-| GitHub | Cuenta Rom05-univalle; autenticación Git existente | Pendiente | Repositorio privado creado |
-| Unity instalado | 6000.5.6f1; editor abierto inspeccionado | Pendiente | Confirmar laptop |
-| Unity del proyecto | 6000.5.6f1 (0e0577a1a2ac) | Pendiente | Confirmado por Game/ProjectSettings/ProjectVersion.txt |
-| Render pipeline | URP 17.5.0 | Pendiente | Manifest y GraphicsSettings revisados |
-| Input System | 1.20.0, activo | Pendiente | Manifest y activeInputHandler revisados |
-| Build Windows | StandaloneWindows64, Mono, Succeeded | Pendiente | Ejecutable probado; 487 advertencias, ver Tests/SET-07.md |
-| Photon Fusion 2 | Confirmado, no instalado en proyecto | Pendiente | SDK/topología y App ID se resuelven en H1 |
-| MCP for Unity | Paquete 10.3.0 y servidor 10.3.0, HTTP local | Pendiente | Instalado, compilado, lectura/escritura y Play Mode verificados; ver MCP_SETUP.md |
-| Python de usuario | Ejecutable C:\Python314\python.exe detectado | Pendiente | Verificar runtime elegido para MCP |
-| uv | 0.13.6, instalado con WinGet | Pendiente | uvx configurado localmente en Unity |
-| Codex | unityMCP registrado y enabled, HTTP | Pendiente | Probar herramientas en chat nuevo/recargar cliente; esta sesión era previa a la configuración |
-| Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | Pendiente | Lectura desde su agente satisfactoria según respuesta compartida por el autor; ver Tests/SET-04.md |
-| Skills Unity | 7 oficiales adaptadas y 3 propias en .agents/skills | Pendiente | Versionadas y catálogo Antigravity comprobado; catálogo Codex confirmado tras recarga y arquitectura leída; ver SKILLS.md |
-| Obsidian | Opcional; sin inspección | Pendiente | Abrir Docs como vault |
-| Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Opcional | Ver Tools/requirements-docs.txt |
+| Git | 2.53.0.windows.2 | 2.53.0.windows.1 | Disponible y verificado en ambos equipos |
+| Git LFS | 3.7.1 | 3.7.1 | Inicializado en ambos equipos; fijar patrones antes de assets grandes |
+| GitHub | Cuenta Rom05-univalle; autenticación Git existente | Clon sincronizado con origin/main | Repositorio privado operativo en ambos equipos |
+| Unity instalado | 6000.5.6f1; editor abierto inspeccionado | 6000.5.6f1 (0e0577a1a2ac); módulo windowsstandalonesupport Mono | Coincidencia de versión y soporte Windows Mono comprobada (SET-02) |
+| Unity del proyecto | 6000.5.6f1 (0e0577a1a2ac) | 6000.5.6f1 (0e0577a1a2ac) | Confirmado por Game/ProjectSettings/ProjectVersion.txt |
+| Render pipeline | URP 17.5.0 | URP 17.5.0 | Importado y compilado sin errores C# en ambos equipos |
+| Input System | 1.20.0, activo | 1.20.0, activo | Importado y activo en ambos equipos |
+| Build Windows | StandaloneWindows64, Mono, Succeeded | StandaloneWindows64, Mono, Succeeded | Ejecutables locales generados y probados fuera del editor (487 advertencias en PC, 485 en laptop); ver Tests/SET-07.md |
+| Photon Fusion 2 | Confirmado, no instalado en proyecto | Confirmado, no instalado en proyecto | SDK/topología y App ID se resuelven en H1 |
+| MCP for Unity | Paquete 10.3.0 y servidor 10.3.0, HTTP local | Paquete 10.3.0 y servidor 10.3.0, HTTP local | Instalado, autoarranque, lectura/escritura, Play Mode y build verificados en ambos equipos; ver MCP_SETUP.md |
+| Python de usuario | Ejecutable C:\Python314\python.exe (3.14.3) | Python 3.12.10 | Runtime local de cada equipo verificado para MCP |
+| uv | 0.13.6, instalado con WinGet | 0.13.1, en directorio local de usuario (.local/bin) | uvx local configurado en EditorPrefs de cada equipo |
+| Codex | unityMCP registrado y enabled, HTTP | App 26.1023.6621.0 / CLI 0.165.0-alpha.1.2; unityMCP registrado y enabled, HTTP | Configurado en ambos equipos conservando servidores previos; pendiente llamada nativa desde un chat nuevo de Codex |
+| Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | 2.28.1; unityMCP operativo con llamadas nativas de lectura, escritura, Play Mode y build | Verificado en PC y laptop; ver Tests/SET-04.md |
+| Skills Unity | 7 oficiales adaptadas y 3 propias en .agents/skills | 10 skills descubiertas en catálogo, leídas y validadas con quick_validate | Catálogo, validación estática y lectura verificados en ambos clientes y equipos; ver SKILLS.md y Tests/SET-05.md |
+| Obsidian | Opcional; sin inspección | Opcional; sin inspección | Abrir Docs como vault |
+| Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Docs/GDD.md y output/pdf/GDD_Zona_de_Recuperacion.pdf verificados en disco | PDF disponible en ambos equipos; ver Tools/requirements-docs.txt |
 
-Plantilla creada por el autor: Universal 3D/URP, SampleScene con cámara, luz y volumen. Importación y compilación registradas; entrada/salida de Play Mode comprobadas. Console mostró cero errores y cero advertencias. Existen mensajes informativos NoSubscription del servicio generativo de Unity; no se instalaron ni retiraron paquetes durante esta revisión. Unity AI incluido en la plantilla no equivale a Coplay MCP configurado.
+Plantilla creada por el autor: Universal 3D/URP, SampleScene con cámara, luz y volumen. Importación y compilación registradas en ambos equipos; entrada/salida de Play Mode comprobadas. Console mostró cero errores C# y cero advertencias de compilación. Existen mensajes informativos NoSubscription del servicio generativo de Unity; no se instalaron ni retiraron paquetes durante esta revisión. Unity AI incluido en la plantilla no equivale a Coplay MCP configurado. En laptop se verificó en Windows 11 con GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU (Direct3D 12).
 
-No copiar rutas locales de esta tabla a comandos de configuración de otro equipo. La ruta de Python es un dato de inspección, no un requisito portable. Ninguna credencial debe anotarse aquí.
+No copiar rutas locales de esta tabla a comandos de configuración de otro equipo. Las rutas locales de Python y uvx son datos de inspección por máquina, no requisitos portables. Ninguna credencial debe anotarse aquí.
 
 ## Registro de validación
 
-Para cada herramienta anotar versión, equipo, fecha, comprobación y resultado. Cambiar la versión fijada requiere una decisión documentada y repetir las pruebas afectadas. No marcar verificaciones de laptop desde la PC.
+Para cada herramienta anotar versión, equipo, fecha, comprobación y resultado. Cambiar la versión fijada requiere una decisión documentada y repetir las pruebas afectadas. No marcar verificaciones de un equipo desde el otro.

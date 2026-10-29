@@ -15,12 +15,12 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [x] BRF-01: primera entrevista de cuatro rondas registrada; respuestas cerradas y pendientes diferenciadas en BRIEFING.md.
 - [ ] REV-02: docente revisa concepto, rúbrica y definición de duración [REQ-03].
 - [x] SET-01: crear proyecto Universal 3D en `Game/` y registrar `ProjectVersion.txt` (6000.5.6f1; URP 17.5.0).
-- [ ] SET-02: comprobar coincidencia de versión de Unity y módulos en ambos equipos.
-- [x] SET-03: Coplay 10.3.0 instalado y puente verificado por MCP; lectura/escritura/Play Mode, Antigravity Ready. Evidencia SET-03.md.
-- [ ] SET-04: ejecutar prompt de lectura desde agentes Codex/Antigravity después de recargar; Antigravity verificado según evidencia del autor, Codex pendiente; ver Tests/SET-04.md. Un controlador de editor a la vez.
-- [ ] SET-05: diez skills fijadas y validadas estáticamente; catálogos de ambos clientes comprobados y arquitectura leída en Codex; falta lectura de skill por Antigravity. Ver SKILLS.md y Tests/SET-05.md.
-- [ ] SET-06: clonar en laptop y comprobar actualización de documentación y assets.
-- [x] SET-07: primera build Windows Mono de SampleScene exitosa y ejecutable renderizado fuera del editor; advertencias registradas en Tests/SET-07.md.
+- [x] SET-02: comprobar coincidencia de versión de Unity y módulos en ambos equipos. Evidencia en Tests/SET-02.md.
+- [x] SET-03: Coplay 10.3.0 instalado y puente verificado por MCP en PC y laptop; lectura/escritura/Play Mode y autoarranque comprobados. Evidencia SET-03.md.
+- [ ] SET-04: ejecutar prompt de lectura desde agentes Codex/Antigravity después de recargar; Antigravity verificado en PC y con ejecución nativa en laptop, Codex configurado en ambos equipos con llamada nativa en chat nuevo pendiente; ver Tests/SET-04.md. Un controlador de editor a la vez.
+- [x] SET-05: diez skills fijadas y validadas estáticamente en PC y laptop; catálogos de ambos clientes comprobados, arquitectura leída en Codex y las diez skills leídas en Antigravity. Ver SKILLS.md y Tests/SET-05.md.
+- [x] SET-06: clonar/sincronizar en laptop y comprobar actualización de documentación, GDD/PDF y proyecto Game/. Evidencia en Tests/SET-06.md.
+- [x] SET-07: primera build Windows Mono de SampleScene exitosa y ejecutable renderizado fuera del editor en PC y laptop; advertencias registradas en Tests/SET-07.md.
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 

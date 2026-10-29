@@ -1,6 +1,6 @@
 # Instalación e inicio en PC y laptop
 
-Actualizado: 2026-10-28. Esta guía describe la preparación; no afirma que todas las herramientas estén instaladas. El proyecto ya existe en Game/ y ProjectVersion.txt confirma Unity 6000.5.6f1. Manifest confirma URP 17.5.0 e Input System 1.20.0. Falta comprobar laptop.
+Actualizado: 2026-10-28. Esta guía describe la preparación y verificación entre equipos. El proyecto existe en Game/ y ProjectVersion.txt confirma Unity 6000.5.6f1 (0e0577a1a2ac) en PC y laptop. Manifest confirma URP 17.5.0, Input System 1.20.0 y Coplay MCP 10.3.0 comprobados en ambos equipos.
 
 ## 1. Estructura y qué carpeta abrir
 
@@ -77,7 +77,7 @@ Las cachés se reconstruyen localmente. No sincronizar `Library/` ni compartir p
 
 ## 5. Configurar MCP for Unity de Coplay
 
-La documentación consultada indica Unity 2021.3 LTS a 6.x y Python 3.10 o superior mediante uv. En la PC ya quedó instalado Coplay 10.3.0; [MCP_SETUP.md](MCP_SETUP.md) registra conexión, pruebas y pasos de recarga. La laptop sigue pendiente. Revisar requisitos de la versión fijada antes de repetir la instalación.
+La documentación consultada indica Unity 2021.3 LTS a 6.x y Python 3.10 o superior mediante uv. En PC y laptop ya quedó instalado y verificado Coplay 10.3.0; [MCP_SETUP.md](MCP_SETUP.md) registra conexión, pruebas y pasos de recarga en ambos equipos. Revisar requisitos de la versión fijada antes de repetir la instalación en otro entorno.
 
 1. Instalar uv desde la fuente oficial en cada equipo. En Windows, la documentación ofrece `winget install --id=astral-sh.uv -e` como opción. Reabrir terminal y comprobar `uv --version`.
 2. En Unity Package Manager, añadir el paquete por URL Git. Versión de referencia publicada consultada:
@@ -178,10 +178,10 @@ Guías específicas: [skills](SKILLS.md) y [preparación/traspaso a laptop](LAPT
 
 Este orden es una recomendación operativa, no una autorización para instalar paquetes o implementar gameplay adicional.
 
-1. Completar SET-04 en PC: Antigravity ya realizó lectura de proyecto, escena y Console según la evidencia compartida por el autor; falta la llamada nativa desde un chat nuevo de Codex. Comprobar también el autoarranque al reabrir Unity.
-2. Resolver SET-05 en PC: comparar las colecciones candidatas, revisar instrucciones y licencia, fijar versiones y elegir una base coherente. Cubrir arquitectura/C#, flujo de assets/escenas, UI, animación/game feel y pruebas; red al introducir Fusion. Verificar descubrimiento y aplicación en ambos clientes. Dirección visual y aceptación jugable siguen requiriendo referencias y revisión humana. No hace falta instalar todos los shaders ni toda una colección antes de comenzar.
-3. Ejecutar SET-07: primera build Windows de la plantilla y arranque fuera del editor; documentar módulos/backend y resultado.
-4. Replicar lo comprobado en laptop: clonar o actualizar Git, misma versión Unity, dependencias fijadas, herramientas locales y skills seleccionadas; probar MCP con cada cliente, build y flujo de cambio de equipo (SET-02/SET-06). No copiar cachés, rutas de usuario ni credenciales.
+1. Completar SET-04 en Codex: Antigravity ya realizó lectura y operaciones MCP en PC y laptop; falta únicamente la llamada nativa desde un chat nuevo de Codex con Unity abierto. El autoarranque al reabrir Unity ya quedó comprobado en ambos equipos.
+2. SET-05 completado en PC y laptop: diez skills versionadas en `.agents/skills`, validadas con `quick_validate`, descubiertas en catálogos de Codex y Antigravity y leídas por ambos agentes. Dirección visual y aceptación jugable siguen requiriendo referencias y revisión humana.
+3. SET-07 completado en PC y laptop: builds Windows `StandaloneWindows64` Mono generadas y ejecutadas fuera del editor en ambos equipos; advertencias registradas en `Tests/SET-07.md`.
+4. SET-02 y SET-06 completados en laptop: repositorio sincronizado, `GDD.md` y PDF presentes, misma versión `6000.5.6f1 (0e0577a1a2ac)` y soporte Windows Mono verificados, y servidor Coplay MCP 10.3.0 operativo sin copiar cachés, rutas de usuario ni credenciales de la PC.
 5. Antes del controlador multiplayer, revisar compatibilidad/topología de Fusion, fijar SDK, configurar App ID local y realizar la prueba mínima con dos clientes de H1. Esta instalación es parte de H1; no requiere decidir todo el contenido final.
 
 Preparación suficiente para empezar la base del juego: reglas/contexto compartido, herramientas comprobadas, build ejecutable, skills mínimas seleccionadas y tarea H1 con alcance y aceptación. La laptop puede prepararse en paralelo temporal al trabajo individual en PC; debe estar lista antes de validar conexiones entre equipos. Las decisiones sobre perks, bots, historia detallada y catálogo completo de armas no bloquean esta base.

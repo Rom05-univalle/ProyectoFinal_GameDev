@@ -1,6 +1,6 @@
 # Preparar la laptop y continuar el proyecto
 
-Estado: procedimiento listo; ejecución en laptop pendiente. Fecha: 28 de octubre de 2026. Esta PC no tiene conexión remota a la laptop. El agente que se ejecute allí registrará sus propias comprobaciones.
+Estado: ejecutado y verificado en laptop el 28 de octubre de 2026 (SET-02, SET-04 en Antigravity, SET-05, SET-06 y SET-07 completados). Se conserva este documento como guía de referencia para traspaso entre equipos.
 
 ## Tener el GDD disponible para la presentación
 

@@ -18,6 +18,16 @@ La llamada MCP de build perdió respuesta durante la recarga/bloqueo del editor.
 
 Unity serializó cambios de migración del perfil URP, prefiltrado de shaders, runtime settings y ajustes de player al construir. Diff revisado. Se conservó UnityConnectSettings deshabilitado como estaba antes de la tarea; no se habilitaron servicios cloud.
 
+## Evidencia en laptop (Antigravity, 2026-10-28)
+
+- Equipo: Laptop Windows 11 Core 64-bit (`10.0.22621`), NVIDIA GeForce RTX 3050 6GB Laptop GPU, Unity `6000.5.6f1 (0e0577a1a2ac)`.
+- Generación mediante herramienta nativa `manage_build(action="build", target="windows64", output_path="Builds/Windows/Game.exe")` (`job_id: build-84dc5121fb`), seguida de `manage_build(action="status", job_id="build-84dc5121fb")`.
+- Resultado del informe de build en laptop: `result: succeeded`, `errors: 0`, `warnings: 485`, `total_size_mb: 125.85` (`Game.exe` de `671032` bytes junto con `Game_Data/`, `MonoBleedingEdge/`, `UnityPlayer.dll` y `UnityCrashHandler64.exe`), `duration_seconds: 245.269338`.
+- Las 485 advertencias corresponden a los mismos shaders `Hidden/Sentis` de `com.unity.ai.inference` en `d3d11` observados en la PC (sin las 2 advertencias de desconexión WebSocket en compilación de scripts).
+- Ejecución fuera del editor en laptop: se lanzó `Game/Builds/Windows/Game.exe` en modo ventana (`1280x720`), comprobando proceso activo (`PID 19560`, `MainWindowHandle` válido y `Responding: True`) y cierre limpio con `CloseMainWindow()`.
+- El registro `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Game\Player.log` confirmó la inicialización de Direct3D 12 en `NVIDIA GeForce RTX 3050 6GB Laptop GPU`, Mono, PhysX `4.1.2` e Input System, con el mismo aviso `d3d12: failed to query info queue interface (0x80004002)` previo al render normal.
+- Los cambios transitorios escritos por Unity en `ProjectSettings.asset` y `UnityConnectSettings.asset` al construir fueron revertidos tras la prueba para conservar la configuración versionada sin habilitar servicios cloud.
+
 ## Repetición manual
 
-Abrir Game/Builds/Windows/Game.exe en esta PC y confirmar la misma imagen. Para laptop generar otra build local; no copiar este resultado como prueba de ese equipo. Las advertencias de shaders deberán revisarse al decidir qué paquetes de la plantilla se utilizarán realmente.
+Abrir `Game/Builds/Windows/Game.exe` en PC o laptop y confirmar la ventana renderizada de `SampleScene`. Las advertencias de shaders de `com.unity.ai.inference` se revisarán cuando se decida qué paquetes de plantilla se conservan.

@@ -1,6 +1,6 @@
 # MCP for Unity: configuración y comprobación
 
-Fecha: 2026-10-28. Alcance: PC de esta sesión. La laptop todavía no está preparada. Hito H0, tareas SET-03 y SET-04. No se instalaron Photon, skills adicionales ni dependencias opcionales de herramientas.
+Fecha: 2026-10-28. Alcance: PC y laptop preparadas y verificadas. Hito H0, tareas SET-03 y SET-04. No se instalaron Photon, skills adicionales ni dependencias opcionales de herramientas.
 
 ## Componentes fijados
 
@@ -8,7 +8,8 @@ Fecha: 2026-10-28. Alcance: PC de esta sesión. La laptop todavía no está prep
 - URL en manifest: `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0`.
 - Commit resuelto en packages-lock: `aa5fc638d623f56178d50329d9ad8c541a57fe66`.
 - Servidor Python: `mcpforunityserver==10.3.0`.
-- uv de esta PC: 0.13.6, instalado desde WinGet. Python de usuario: 3.14.3.
+- uv en PC: 0.13.6, instalado desde WinGet. Python de usuario en PC: 3.14.3.
+- uv en laptop: 0.13.1, instalado en directorio local de usuario (`.local/bin`). Python de usuario en laptop: 3.12.10.
 - Transporte: HTTP local, servidor `http://127.0.0.1:8080`, endpoint MCP `http://127.0.0.1:8080/mcp`.
 
 No se expuso el servidor en LAN, no se abrió un puerto del router y no se añadió un servicio remoto de terceros. Cada computadora tendrá su propio servidor local. Que ambos clientes estén configurados no autoriza dos agentes escribiendo al mismo editor.
@@ -85,15 +86,24 @@ El filtro de read_console del paquete puede inferir severidad por el texto del m
 
 El paquete de terceros puede emitir sus propios mensajes de inicio y diagnóstico. Las reglas sin logs rutinarios/coloreados siguen aplicándose al código propio. Debug Logging y Log Record del MCP quedan apagados.
 
-## Repetir en laptop
+## Preparación y verificación en laptop
 
-El procedimiento integrado y el prompt del agente están en [LAPTOP_HANDOFF.md](LAPTOP_HANDOFF.md).
+El procedimiento de [LAPTOP_HANDOFF.md](LAPTOP_HANDOFF.md) se ejecutó en la laptop el 2026-10-28:
+
+1. Se verificó el clon limpio en `main`, Git 2.53.0.windows.1, Git LFS 3.7.1 y Unity 6000.5.6f1 (`0e0577a1a2ac`) con soporte `windowsstandalonesupport` Mono.
+2. Unity importó `Game/` y resolvió `com.coplaydev.unity-mcp@da7b9ae4aeeb` (10.3.0) sin errores C#.
+3. Se comprobó Python 3.12.10 y `uv 0.13.1`, y se instaló `mcpforunityserver==10.3.0` mediante `uv tool install --python python mcpforunityserver==10.3.0`.
+4. Se configuraron las preferencias locales de `EditorPrefs` para la ruta local de `uvx.exe`, transporte HTTP local `http://127.0.0.1:8080`, `AutoStartOnLoad` activado y `DebugLogs` / `LogRecordEnabled` desactivados. Se comprobó que al iniciar Unity sin servidor externo previo, el propio editor lanza el proceso local en segundo plano y conecta la sesión `Game@c9a511863acc5f62`.
+5. Se registró `unityMCP` en Codex (`26.1023.6621.0` / CLI `0.165.0-alpha.1.2`) con `codex mcp add unityMCP --url http://127.0.0.1:8080/mcp`, conservando `codex_app`, `cua_repl` y `node_repl`, y guardando respaldo local en `LocalConfig/` (ignorado por Git).
+6. En Antigravity 2.28.1 se verificó `unityMCP` activo en `~/.gemini/config/mcp_config.json` (con respaldo en `LocalConfig/`) y el agente ejecutó directamente recursos y herramientas nativas: enumeración y selección de `Game@c9a511863acc5f62`, lectura de `mcpforunity://project/info` y `mcpforunity://editor/state`, inspección de `SampleScene` (`Main Camera`, `Directional Light`, `Global Volume`), lectura de Console, prueba reversible en escena (`McpLaptopCheck` creado, movido y eliminado, escena guardada limpia con `rootCount: 3`), entrada/salida de Play Mode y build Windows `StandaloneWindows64` Mono.
+
+Pasos de referencia para futuras reinstalaciones:
 
 1. Clonar/actualizar el repositorio y abrir Game con Unity 6000.5.6f1.
 2. Dejar que Package Manager resuelva exactamente el paquete fijado.
 3. Instalar Git, Python compatible y uv; comprobar sus versiones y rutas locales.
 4. Abrir el panel del paquete con Ctrl+Shift+M o desde Window > MCP for Unity.
-5. En Advanced, seleccionar el uvx real de la laptop si no se detecta. No copiar la ruta de usuario de la PC.
+5. En Advanced, seleccionar el uvx real del equipo si no se detecta. No copiar la ruta de usuario de otro equipo.
 6. Usar HTTP Local, 127.0.0.1:8080. Arrancar servidor, conectar y comprobar Session Active (Game).
 7. Configurar solo Codex y Antigravity, conservando sus conexiones existentes. Evitar Configure All Detected Clients si no se desea modificar otros clientes.
 8. Recargar cada cliente y ejecutar el prompt de lectura. Activar autoarranque cuando la comprobación funcione.
