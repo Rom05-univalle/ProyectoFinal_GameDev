@@ -38,6 +38,16 @@ Recomendación inicial: alternar equipos y agentes, con una sola línea activa d
 
 Si se trabaja en paralelo: checkouts/ramas separados, tareas con archivos independientes y un responsable de integrar. Cada editor modifica su propio checkout. Un archivo de estado o una marca de tarea no constituye un bloqueo distribuido confiable.
 
+## Orden de tareas y reparto sin choques
+
+Antes de asignar implementación, publicar un orden topológico: cada tarea declara dependencias por ID y todas deben aparecer antes. Prohibidos ciclos y dependencias hacia tareas posteriores; renumerar/reordenar al cambiar el grafo. El número de presentación y el ID estable pueden ser distintos. Una tarea está lista cuando sus dependencias estén validadas; una rama independiente no depende de otra solo por aparecer debajo.
+
+Ficha mínima: ID, orden, requisito GDD, objetivo y exclusiones, dependencias, entregable, aceptación, prueba, rutas que puede modificar, contratos de entrada/salida, responsable, estado y commit/evidencia. Dividir preparación/contratos, implementación, integración y validación cuando sus dependencias difieran. Al cambiar una dependencia, revisar consumidores y orden antes de seguir.
+
+Las tareas paralelas necesitan checkout/rama separados, rutas sin solapamiento y contratos acordados; designar integrador. Escenas, prefabs, manifest/lock, ProjectSettings y estado compartido tienen un responsable de edición a la vez. Un agente puede preparar código/datos aislados mientras otro usa Unity, pero no controlar la misma instancia ni modificar sus assets simultáneamente. Los responsables anotados no son un bloqueo distribuido. Esta regla no autoriza lanzar agentes sin una tarea solicitada.
+
+La checklist granular del MVP se prepara después de aprobar su alcance; PRE_MVP_REVIEW.md contiene un borrador de bloques, no una implementación autorizada ni calendario garantizado.
+
 ## Portabilidad
 
 Versionar fuentes, documentación, ajustes y manifiestos necesarios; preservar `.meta`. Configurar Git LFS para assets pesados cuando se conozca el conjunto real, antes de incorporarlos al historial. Excluir cachés como Library, Temp y Logs cuando exista el proyecto Unity.

@@ -9,7 +9,7 @@ Preparadas el 28 de octubre de 2026 para Unity 6000.5.6f1, URP/Shader Graph 17.5
 | unity-developer | Base general C#, ciclo de vida, assets, rendimiento y buenas prácticas; comunitaria adaptada |
 | unity-animator | Controllers, parámetros, estados, capas, clips y validación de animaciones; comunitaria adaptada |
 | unity-timeline | Cinemáticas breves, pistas, bindings y retorno al gameplay; comunitaria adaptada |
-| unity-cinemachine | Encuadre, seguimiento, blends y cámaras de secuencias; comunitaria adaptada, paquete no instalado |
+| unity-cinemachine | Encuadre, seguimiento, blends y cámaras de secuencias; comunitaria adaptada; paquete 3.1.7 instalado, cámara propia pendiente |
 | gamedev-architecture | Carpetas por funcionalidad, C#, responsabilidades y preparación de autoridad con Fusion 2 |
 | gamedev-game-feel | Cámara, movimiento, animación y feedback audiovisual |
 | gamedev-visual-review | Dirección visual, HUD, estados y revisión del resultado renderizado |

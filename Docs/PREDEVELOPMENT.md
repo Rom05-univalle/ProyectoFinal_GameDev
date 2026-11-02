@@ -86,6 +86,8 @@ La instrucción anterior de diferir instalaciones queda sustituida por la solici
 
 ## Prioridades de preparación restantes
 
+Actualización 2026-11-02: Photon respondió HTTP 200 desde la nueva red; retomar instalación como prioridad técnica 1, sin confundir acceso web con clientes conectados. Obsidian solicitado para abrir Docs como vault, pendiente OBS-01; no condiciona el ejecutable. Objetivo actual: MVP para el 3 de noviembre; pendientes, decisiones y orden propuesto en PRE_MVP_REVIEW.md. Coplay respondió por protocolo; Blender nativo no conectó. Evidencia Tests/H0-MVP-REVIEW.md.
+
 1. Descargar Fusion con sesión Photon y completar su importación/compilación en Unity fijo; App ID y dos clientes antes de implementar red extensa.
 2. Configurar acceso local a un proveedor IA elegido cuando haya una tarea de asset, sin activar los tres por rutina ni gastar créditos sin acuerdo. Para HY3D, comprobar GPU/VRAM y licencia antes de instalar dependencias/pesos.
 3. Elegir un humanoide/licencia y un set mínimo de animaciones; verificar importación en Unity y estilo, no producir un catálogo completo antes de esa muestra.

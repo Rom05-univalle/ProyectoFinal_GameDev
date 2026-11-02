@@ -102,3 +102,7 @@ El autor confirmó que la red universitaria bloquea Photon y pidió dejar la des
 ## 2026-10-29 - Plugins Asset Store para UI y herramientas de editor
 
 El autor autorizó instalar plugins pertinentes al proyecto y confirmó por separado aceptar los términos de DOTween gratuito y NaughtyAttributes. Se importaron versiones 1.3.045 y 2.1.6 desde My Assets, conservando la base Animator/Animation Rigging, Timeline/Cinemachine y uGUI. No se incorporó Animancer Lite ni otro framework completo. No se compraron plugins ni se seleccionaron clips/modelos por instalar herramientas. UNITY_PLUGINS.md registra propósito, skills y límites; SET-11 contiene las pruebas reales.
+
+## 2026-11-02 - Preparación del MVP y orden de dependencias
+
+El autor desea presentar el MVP el martes 3 de noviembre y confirma Obsidian como herramienta que quiere instalar para consultar Docs. Photon sigue siendo primera prioridad técnica; su página ya respondió HTTP 200 desde la nueva red, sin descarga/importación todavía. El autor exige que la checklist posterior tenga dependencias solo hacia tareas anteriores y fronteras claras para distintos agentes. WORKFLOW.md incorpora el criterio; PRE_MVP_REVIEW.md separa pendientes, decisiones de campaña/personajes/gráficos y propuesta de MVP aún no aprobada. No se cerró una nueva dirección artística ni se autorizó por silencio recortar requisitos del GDD. No se implementó gameplay ni se instalaron herramientas en esta revisión.

@@ -4,9 +4,16 @@ Las casillas indican verificación completa, no intención. Hito activo: H0. Los
 
 ## Cómo usar las tareas
 
+La lista actual agrupa hitos y aún no constituye el orden completo de ejecución. Antes de repartir implementaciones, descomponerlas con dependencias explícitas hacia tareas anteriores según WORKFLOW.md. Cruces y borrador en PRE_MVP_REVIEW.md; alcance MVP pendiente de aprobar.
+
 Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente, en curso, bloqueada, implementada pendiente de prueba humana, validada. Registrar el estado concreto de la tarea activa en `STATE.md`. Una casilla se marca cuando se cumple su criterio; no marcar jugabilidad solo por compilar.
 
 ## H0 - Diseño y preparación
+
+- [x] DOC-05: auditar pendientes, puentes y acceso Photon tras cambio de red; Tests/H0-MVP-REVIEW.md y PRE_MVP_REVIEW.md.
+- [ ] MVP-PLAN-01: aprobar alcance y criterios de demostración para el MVP deseado del martes 3 de noviembre; aclarar rúbrica y separar funciones posteriores.
+- [ ] PLAN-DEP-01: descomponer la checklist con dependencias hacia tareas anteriores, responsables, rutas/contratos, aceptación y coordinación; corregir cruces entre hitos sin cambiar requisitos por silencio.
+- [ ] OBS-01: instalar Obsidian y abrir Docs como vault, conservar documentación única y excluir configuración personal cuando corresponda. Petición confirmada el 2 de noviembre; independiente de Fusion y del ejecutable.
 
 - [x] DOC-01: redactar GDD inicial; actualizar a v0.3 con campaña de avance/aguante, perks y herramientas documentadas.
 - [x] DOC-02: documentar reglas, continuidad y estructura del repositorio.
@@ -32,7 +39,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
-- [ ] NET-01A (ALTA PRIORIDAD; bloqueada por red universitaria para descargar SDK): comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado.
+- [ ] NET-01A (ALTA PRIORIDAD; página accesible desde nueva red, SDK aún pendiente): comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado. HTTP 200 comprobado el 2 de noviembre; sin descargar ni probar conexión Photon.
 - [ ] NET-02A: crear/unirse a sala; mostrar participantes y errores de conexión.
 - [ ] MOV-01A: movimiento y cámara de dos jugadores sin controlar al compañero.
 - [ ] CAM-01A: encuadre sobre el hombro y acercamiento suave al apuntar; comprobar paredes y obstrucción de disparo.

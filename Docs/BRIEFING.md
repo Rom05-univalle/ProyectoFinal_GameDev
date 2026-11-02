@@ -54,6 +54,8 @@ Esta ronda de entrevista queda cerrada. Los asuntos pendientes se retomarán seg
 
 ## Próximas decisiones de entrevista
 
+Seguimiento 2026-11-02: el autor desea MVP para la revisión del martes 3 de noviembre y confirma que quiere instalar Obsidian para organizar Docs. Pide concretar campaña, personajes y gráficos; no están cerrados por mencionarlos. Exige checklist posterior con dependencias solo hacia tareas anteriores y fronteras para repartir trabajo sin choques. Pendientes y propuesta en PRE_MVP_REVIEW.md; aún no se aprobó una reducción concreta del GDD.
+
 Priorizar por su efecto en el primer prototipo, sin preguntar todo a la vez:
 
 - Regla de checkpoints: reaparición, reinicio de etapa o fracaso de misión.
