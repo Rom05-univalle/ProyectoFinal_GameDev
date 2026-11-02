@@ -4,6 +4,8 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+Obsidian: exclusiones del vault raíz configuradas por Codex en OBS-02 (Game/Library y patrón de temporales/builds/logs/UserSettings/LocalConfig/tmp). Reglas locales persistidas y documentación preservada; evidencia en Tests/OBS-02.md. Mantener el vault raíz es una elección válida del autor.
+
 El autor desea presentar el MVP el martes 3 de noviembre de 2026. Aún no hay gameplay propio: falta cerrar alcance demostrable, instalar/configurar Fusion y ejecutar el prototipo con sus pruebas. Pendientes, decisiones y borrador de dependencias en [PRE_MVP_REVIEW.md](PRE_MVP_REVIEW.md). Rúbrica específica pendiente; no se prometió completar todo el GDD para esa fecha. Obsidian 1.14.5 ya quedó instalado y abierto como vault en laptop, con `.obsidian/` excluido en `.gitignore` (OBS-01 completado; ver Tests/OBS-01.md).
 
 Coplay responde por SDK MCP en el proyecto correcto y versión fija; DOTween/NaughtyAttributes y paquetes principales cargados. En Antigravity (laptop) ya quedaron verificados el catálogo completo de 28 skills (SET-08 completado), `env_report.py`, el autoarranque de Blender 5.2.3 LTS en `127.0.0.1:9876` y las llamadas MCP nativas `get_addon_status` y `get_scene_info` (SET-09 actualizado; en H0-MVP-REVIEW no había conectado solo por estar Blender cerrado). Photon respondió HTTP 200 desde la laptop tras cambiar de red; no se reprodujo el bloqueo anterior de su página. Faltan sesión/descarga/importación/App ID y prueba de dos clientes. Evidencia: Tests/H0-MVP-REVIEW.md, SET-08.md, SET-09.md y OBS-01.md. Las comprobaciones de octubre conservadas abajo son históricas.

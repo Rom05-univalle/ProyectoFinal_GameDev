@@ -28,6 +28,8 @@ No copiar rutas locales de esta tabla a comandos de configuración de otro equip
 
 ## Registro de validación
 
+Obsidian laptop: configuración adicional de exclusiones nativas en el vault raíz aplicada y comprobada el 2 de noviembre; ver Tests/OBS-02.md. No se movieron documentos ni se instaló un plugin adicional. Las preferencias quedan locales e ignoradas por Git.
+
 Plugins Asset Store añadidos en laptop: DOTween 1.3.045 y NaughtyAttributes 2.1.6, adquiridos en My Assets con aceptación explícita del autor e importados en Game/. Configuración, alcance y fuentes en UNITY_PLUGINS.md; pruebas y límites en Tests/SET-11.md. Instalación en la otra PC no comprobada.
 
 Para cada herramienta anotar versión, equipo, fecha, comprobación y resultado. Cambiar la versión fijada requiere una decisión documentada y repetir las pruebas afectadas. No marcar verificaciones de un equipo desde el otro.
