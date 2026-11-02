@@ -1,6 +1,6 @@
 # SET-08 - Especialización Unity compartida
 
-Fecha: 2026-10-29. Codex. Estado: validación estática local completada; descubrimiento automático nuevo pendiente.
+Fecha: 2026-10-29 (actualizado 2026-11-02). Codex y Antigravity. Estado: validado en ambos agentes.
 
 ## Alcance ejecutado
 
@@ -20,4 +20,4 @@ En el próximo turno o chat que recargue catálogo, comprobar las catorce skills
 
 ## Seguimiento de catálogo (2026-10-29)
 
-El catálogo del siguiente turno Codex expuso las catorce skills compartidas. Se leyeron unity-developer, unity-animator, unity-timeline y unity-cinemachine desde .agents/skills; la ruta distingue la copia global. Queda pendiente la ampliación en Antigravity; no se infiere desde Codex.
+El catálogo del siguiente turno Codex expuso las catorce skills compartidas y se leyeron `unity-developer`, `unity-animator`, `unity-timeline` y `unity-cinemachine` desde `.agents/skills`, distinguiendo la ruta compartida de la copia global. El 2026-11-02, tras recargar Antigravity en laptop, su catálogo nativo descubrió automáticamente las cuatro nuevas skills compartidas (junto con las diez previas y las catorce de Blender) y el agente leyó explícitamente los cuatro archivos `SKILL.md`. Con ambos clientes confirmados, `SET-08` queda validado.

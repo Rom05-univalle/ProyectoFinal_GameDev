@@ -1,6 +1,6 @@
 # SET-09 - Blender, MCP y skills de assets
 
-Fecha: 2026-10-29. Equipo: laptop. Codex. Estado: instalación y pruebas técnicas locales completadas; llamada nativa/descubrimiento tras recarga en ambos agentes y round-trip Unity pendientes.
+Fecha: 2026-10-29 (actualizado 2026-11-02). Equipo: laptop. Codex y Antigravity. Estado: instalación, autoarranque, catálogo de 28 skills y llamadas MCP nativas verificadas en Antigravity en laptop; pendiente llamada nativa con Blender abierto en Codex, preparación de la otra PC y round-trip de asset real en Unity.
 
 ## Pruebas ejecutadas
 
@@ -31,3 +31,13 @@ El instalador copió el addon pero falló al imprimir una flecha en cp1252; repe
 Recargar agentes y comprobar servidor/skills en un chat nuevo de Codex y Antigravity. Probar autoarranque tras guardar/reabrir Blender normalmente; no se reinició la escena sin guardar. El PC requiere su preparación local: no se afirma instalación remota. Validación del primer modelo real, deformación humanoide, importación/Avatar/clips y aspecto URP siguen pendientes de una tarea de contenido. No se prometen calidad artística o rigs finales por esta prueba técnica.
 
 Corrección de empaquetado: la excepción amplia de .gitignore para skills permitió incluir 6 cachés .pyc en el primer commit. Se retiraron del seguimiento y se añadieron exclusiones posteriores específicas; permanecen locales. La corrección no cambia scripts ni resultados de prueba.
+
+## Verificación nativa en Antigravity y autoarranque (laptop, 2026-11-02)
+
+- Catálogo de sesión en Antigravity (laptop): descubre automáticamente las **28 skills compartidas** en `.agents/skills/` (las 14 de Unity más las 14 de Blender). Siguiendo `AGENTS.md` regla 14, se seleccionaron y leyeron `blender-core/SKILL.md` y `blender-scene-setup/SKILL.md` antes de operar.
+- Ejecución de `blender-core/scripts/env_report.py` mediante `run_in_blender.py --user-prefs`: devolvió `ok: true`, `blender: "5.2.3 LTS"`, `python: "3.13.13"`, `addons_enabled` con `blender_mcp` y `rigify`, `rigify_available: true`, sistema métrico escala `1.0` y detección de `NVIDIA GeForce RTX 3050 6GB Laptop GPU`.
+- Comprobación de autoarranque de Blender MCP: iniciando `blender.exe` desde cero en una instancia limpia, el complemento `blender_mcp` abrió automáticamente el listener en `127.0.0.1:9876` sin intervención manual. (En `H0-MVP-REVIEW.md`, `get_addon_status` desde Codex no había conectado porque `blender.exe` estaba cerrado en ese momento).
+- Llamadas MCP nativas ejecutadas desde Antigravity contra el servidor `blender`:
+  - `get_addon_status`: devolvió `blender_version: "5.2.3 LTS"`, `up_to_date: true`, `protocol_version: 15`, `addon_version: [1, 8]`, `telemetry_consent: false`, bibliotecas (`polyhaven`, `sketchfab`, `polypizza`) en `off` y generadores (`tripo`, `hunyuan3d`, `hyper3d`, `meshy`) en `off`.
+  - `get_scene_info`: devolvió la escena inicial sin guardar (`Cube`, `Light`, `Camera`, motor `BLENDER_EEVEE`, escala `1.0`) sin modificarla, cerrando después la instancia temporal lanzada para la prueba.
+- Sigue pendiente únicamente ejecutar una llamada nativa al servidor `blender` desde Codex manteniendo Blender abierto, preparar el entorno local en la otra PC si se usa Blender allí y validar el primer humanoide/prop real con round-trip en Unity.

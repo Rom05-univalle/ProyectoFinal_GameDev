@@ -13,7 +13,7 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [x] DOC-05: auditar pendientes, puentes y acceso Photon tras cambio de red; Tests/H0-MVP-REVIEW.md y PRE_MVP_REVIEW.md.
 - [ ] MVP-PLAN-01: aprobar alcance y criterios de demostración para el MVP deseado del martes 3 de noviembre; aclarar rúbrica y separar funciones posteriores.
 - [ ] PLAN-DEP-01: descomponer la checklist con dependencias hacia tareas anteriores, responsables, rutas/contratos, aceptación y coordinación; corregir cruces entre hitos sin cambiar requisitos por silencio.
-- [ ] OBS-01: instalar Obsidian y abrir Docs como vault, conservar documentación única y excluir configuración personal cuando corresponda. Petición confirmada el 2 de noviembre; independiente de Fusion y del ejecutable.
+- [x] OBS-01: Obsidian 1.14.5 instalado en laptop y abierto como vault conservando documentación única; configuración local `.obsidian/` excluida en `.gitignore`. Ver Tests/OBS-01.md.
 
 - [x] DOC-01: redactar GDD inicial; actualizar a v0.3 con campaña de avance/aguante, perks y herramientas documentadas.
 - [x] DOC-02: documentar reglas, continuidad y estructura del repositorio.
@@ -29,9 +29,9 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 - [x] SET-06: clonar/sincronizar en laptop y comprobar actualización de documentación, GDD/PDF y proyecto Game/. Evidencia en Tests/SET-06.md.
 - [x] SET-07: primera build Windows Mono de SampleScene exitosa y ejecutable renderizado fuera del editor en PC y laptop; advertencias registradas en Tests/SET-07.md.
 
-- [ ] SET-08: cuatro guías comunitarias adicionales adaptadas y validadas estáticamente; catálogo Codex de catorce confirmado; confirmar ampliación en Antigravity tras recargar. Ver Tests/SET-08.md.
+- [x] SET-08: cuatro guías comunitarias adicionales adaptadas y validadas estáticamente; catálogos y lectura explícita de las catorce skills Unity confirmados en Codex y Antigravity. Ver Tests/SET-08.md.
 
-- [ ] SET-09: Blender/MCP/Rigify y 14 skills adicionales instalados y probados técnicamente en laptop; completar descubrimiento y llamada nativa en ambos agentes, autoarranque y preparación del otro equipo según BLENDER_SETUP.md.
+- [ ] SET-09: Blender/MCP/Rigify y 14 skills adicionales instalados y probados en laptop; catálogo de 28 skills en Codex/Antigravity, autoarranque y llamadas MCP nativas en Antigravity verificados; pendiente llamada nativa con Blender abierto en Codex y preparación del otro equipo según BLENDER_SETUP.md. Ver Tests/SET-09.md.
 
 - [ ] SET-10: instalar/validar paquetes pendientes; Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 ya resueltos y Play Mode comprobado, build Windows Succeeded, cero errores y 485 advertencias; Fusion pendiente de descarga autenticada. Ver Tests/SET-10.md.
 

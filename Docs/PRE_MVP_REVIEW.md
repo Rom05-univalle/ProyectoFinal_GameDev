@@ -12,9 +12,9 @@ Esta lista expresa prioridad de atención, no dependencias de ejecución. Obsidi
 | 2 / MVP-PLAN-01 | Cerrar alcance demostrable y fecha del MVP | Lista explícita de incluido/excluido, ruta de demostración y aceptación del autor; confirmar expectativas del docente |
 | 3 / REV-01 | Concretar primera misión, personajes y reglas necesarias | Ficha de primera misión, personaje inicial, enemigo inicial y reglas de fracaso/checkpoint suficientes para implementar sin inventar decisiones |
 | 4 / ART-01A | Aprobar dirección visual y un humanoide/animaciones de muestra | Referencias coherentes, licencia, rig/Avatar y clips importados, revisión visual en Unity. La selección final de todo el catálogo no bloquea un primer personaje provisional |
-| 5 / OBS-01 | Instalar Obsidian y abrir Docs como vault | Aplicación abre los documentos existentes y sus enlaces sin crear otra copia de la documentación; revisar qué configuración local excluir de Git. Petición del autor confirmada, no descartarla por ser herramienta auxiliar |
+| 5 / OBS-01 | Obsidian instalado y abierto como vault (completado en laptop) | Obsidian 1.14.5 verificado abriendo los documentos existentes sin duplicarlos y `.obsidian/` excluido en `.gitignore` (ver Tests/OBS-01.md) |
 | 6 / PLAN-DEP-01 | Convertir los hitos en tareas ejecutables ordenadas | Dependencias explícitas hacia tareas anteriores, sin ciclos, con aceptación, archivos y responsables definidos según WORKFLOW.md |
-| 7 / SET-04, SET-08, SET-09 | Completar comprobaciones de agentes y Blender | Distinguir lectura nativa de herramientas del uso del SDK MCP; confirmar skills y conexión Blender en cada cliente/equipo cuando se utilicen |
+| 7 / SET-04, SET-09 | Completar comprobaciones restantes en Codex y otro equipo | SET-08 ya quedó cerrado y Antigravity verificó las 28 skills y Blender MCP nativo con autoarranque en laptop; queda llamada nativa Blender con `blender.exe` abierto en Codex y enumeración SET-04 |
 | 8 / PKG-CAM, PKG-IK, UI-03A | Integrar herramientas en contenido real | Cámara, animación y primera UI probadas sobre una tarea autorizada; instalar paquetes no las implementó |
 | 9 / REL-01, QA-01A | Preparar demostración del MVP | Build identificada, ruta de juego repetible, éxito/fracaso/reinicio y prueba humana; dos clientes para la parte de red |
 

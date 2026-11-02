@@ -42,8 +42,8 @@ Coplay sigue controlando Unity. El puente Blender es independiente. No se habili
 
 1. Guardar el trabajo y recargar Codex/Antigravity para cargar el servidor blender y las nuevas skills. No reiniciar Blender ni descartar su escena sin guardar por rutina: el addon ya funciona en la sesión actual.
 2. Confirmar 28 skills de workspace y el servidor blender habilitado. Que el archivo esté configurado no demuestra una llamada nativa del chat.
-3. Desde un chat nuevo, consultar estado del addon/escena por MCP, confirmar Blender 5.2.3 y archivo esperado, sin modificarlo. Registrar la llamada de cada cliente.
-4. Autoarranque del complemento queda habilitado por defecto; el reinicio de Blender no se probó para proteger la escena sin guardar. Comprobar al guardar y reabrir normalmente.
+3. Desde un chat nuevo, consultar estado del addon/escena por MCP, confirmar Blender 5.2.3 y archivo esperado, sin modificarlo. Verificado nativamente en Antigravity el 2026-11-02 (`get_addon_status` y `get_scene_info`; ver Tests/SET-09.md); pendiente llamada nativa desde Codex con Blender abierto.
+4. Autoarranque del complemento verificado en laptop el 2026-11-02: al abrir una instancia limpia de Blender 5.2.3 LTS, `blender_mcp` inició automáticamente el listener en `127.0.0.1:9876`.
 
 ## Preparar otro equipo
 

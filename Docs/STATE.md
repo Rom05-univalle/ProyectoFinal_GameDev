@@ -4,9 +4,9 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
-El autor desea presentar el MVP el martes 3 de noviembre de 2026. Aún no hay gameplay propio: falta cerrar alcance demostrable, instalar/configurar Fusion y ejecutar el prototipo con sus pruebas. Pendientes, decisiones y borrador de dependencias en [PRE_MVP_REVIEW.md](PRE_MVP_REVIEW.md). Rúbrica específica pendiente; no se prometió completar todo el GDD para esa fecha. Obsidian solicitado para abrir Docs como vault (OBS-01), sin instalar en esta revisión.
+El autor desea presentar el MVP el martes 3 de noviembre de 2026. Aún no hay gameplay propio: falta cerrar alcance demostrable, instalar/configurar Fusion y ejecutar el prototipo con sus pruebas. Pendientes, decisiones y borrador de dependencias en [PRE_MVP_REVIEW.md](PRE_MVP_REVIEW.md). Rúbrica específica pendiente; no se prometió completar todo el GDD para esa fecha. Obsidian 1.14.5 ya quedó instalado y abierto como vault en laptop, con `.obsidian/` excluido en `.gitignore` (OBS-01 completado; ver Tests/OBS-01.md).
 
-Coplay responde por SDK MCP en el proyecto correcto y versión fija; DOTween/NaughtyAttributes y paquetes principales cargados. Blender MCP nativo no pudo conectar. Photon respondió HTTP 200 desde la laptop tras cambiar de red; no se reprodujo el bloqueo anterior de su página. Faltan sesión/descarga/importación/App ID y prueba de dos clientes. Evidencia: Tests/H0-MVP-REVIEW.md. Las comprobaciones de octubre conservadas abajo son históricas.
+Coplay responde por SDK MCP en el proyecto correcto y versión fija; DOTween/NaughtyAttributes y paquetes principales cargados. En Antigravity (laptop) ya quedaron verificados el catálogo completo de 28 skills (SET-08 completado), `env_report.py`, el autoarranque de Blender 5.2.3 LTS en `127.0.0.1:9876` y las llamadas MCP nativas `get_addon_status` y `get_scene_info` (SET-09 actualizado; en H0-MVP-REVIEW no había conectado solo por estar Blender cerrado). Photon respondió HTTP 200 desde la laptop tras cambiar de red; no se reprodujo el bloqueo anterior de su página. Faltan sesión/descarga/importación/App ID y prueba de dos clientes. Evidencia: Tests/H0-MVP-REVIEW.md, SET-08.md, SET-09.md y OBS-01.md. Las comprobaciones de octubre conservadas abajo son históricas.
 
 ## Qué existe
 
@@ -58,7 +58,7 @@ Plugins Asset Store instalados en laptop: DOTween 1.3.045 y NaughtyAttributes 2.
 
 1. Autor revisa GDD v0.3 y BRIEFING.md; la primera entrevista está cerrada (REV-01). Retomar solo pendientes que afecten la tarea siguiente.
 2. Confirmar resultados de revisión docente y rúbrica/duración (REV-02). El 29 de octubre era objetivo de calendario, no evidencia de presentación. MVP deseado para el 3 de noviembre; entrega final fijada para el 1 de diciembre.
-3. Completar la enumeración pendiente de SET-04 cuando el puente esté disponible, y confirmar las cuatro nuevas skills en Antigravity (SET-08); Codex ya muestra las catorce.
+3. Completar la enumeración explícita de instancias en Codex (SET-04) y la llamada nativa a Blender con `blender.exe` abierto desde Codex (SET-09) cuando corresponda; las 28 skills y Blender MCP nativo ya quedaron confirmados en Antigravity (SET-08 completado).
 4. Con preparación base comprobada y paquetes adicionales en SET-10, completar la descarga/importación autenticada de Photon Fusion 2 y probando conexión entre dos clientes y controlador/cámara según ROADMAP.md.
 
 ## Al retomar
@@ -69,7 +69,7 @@ Leer AGENTS y la checklist del hito activo; comprobar rama, cambios locales y re
 
 ## Preparación actual de herramientas y contenido
 
-- 28 skills compartidas: 14 Unity y 14 Blender; catálogo de este chat ya enumera las 28. Descubrimiento en Antigravity y llamada nativa Blender de cada cliente siguen pendientes, sin inferirlos desde la prueba de protocolo.
+- 28 skills compartidas: 14 Unity y 14 Blender; catálogos de Codex y Antigravity ya enumeran las 28 (SET-08 completado). En laptop, Antigravity ya verificó autoarranque de Blender 5.2.3 LTS y llamadas MCP nativas (`get_addon_status`, `get_scene_info`); queda pendiente la llamada nativa desde Codex con Blender abierto y la preparación en la otra PC.
 - Blender 5.2.3 LTS existente, MCP for Blender 2.2.6 y Rigify preparados en laptop; prueba de protocolo, generación de rig, deformación simple, FBX/reimportación y renders en SET-09. No se validó un humanoide final ni importación de ese asset en Unity. El otro PC requiere preparación local.
 - Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 resueltos por UPM y confirmados en Unity 6000.5.6f1; importación/compilación terminada y Play Mode comprobado. Build Windows completada: Succeeded, cero errores y 485 advertencias; evidencia SET-10. No hay cámara Cinemachine, rig de gameplay o informe de memoria implementados por instalar paquetes.
 - Fusion 2: pendiente de ALTA PRIORIDAD; bloqueo universitario histórico del 29 de octubre no reproducido desde la nueva red (HTTP 200 el 2 de noviembre). El enlace oficial de Fusion 2.1.3 Stable Build 2390 además exige sesión. Completar descarga autenticada en la red disponible y comunicar la ruta local del .unitypackage. Compatibilidad exacta con 6000.5.6f1 y App ID quedan pendientes; no se cambió el editor.

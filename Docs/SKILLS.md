@@ -60,15 +60,15 @@ No se instaló el servidor de Besty ni ningún paquete de Unity. Timeline 1.8.12
 
 Para desarrollo: unity-developer aporta la base, gamedev-architecture aplica las fronteras del proyecto. Para personajes: unity-animator más gamedev-game-feel. Para escenas narrativas: unity-timeline y, si se autoriza e instala el paquete, unity-cinemachine. gamedev-visual-review mantiene la revisión del resultado visible. No se añadió una colección completa ni se sustituyó una guía útil solo por ser propia.
 
-Las cuatro nuevas guías tienen lectura y validación estática local; descubrimiento confirmado en el catálogo actual de Codex y pendiente de comprobar los cuatro nombres en Antigravity. Las comprobaciones anteriores de diez skills siguen siendo históricas. Al recargar, verificar 14 skills de workspace y confirmar que unity-developer resuelve a `.agents/skills/unity-developer/SKILL.md`, pues Codex también dispone de una copia global con el mismo nombre. La copia compartida es la referencia del proyecto.
+Las cuatro nuevas guías tienen lectura, validación estática local y descubrimiento confirmado en los catálogos de Codex y Antigravity (SET-08 completado). Las comprobaciones anteriores de diez skills siguen siendo históricas. En ambos clientes `unity-developer` resuelve a `.agents/skills/unity-developer/SKILL.md`, que es la referencia del proyecto frente a cualquier copia global.
 
 ## Selección automática por tarea
 
-AGENTS, regla 13, exige que los agentes elijan y lean las skills útiles sin esperar una invocación manual. La barra es una opción del usuario, no un requisito. El 2026-10-29 el catálogo de este chat Codex ya enumera las catorce skills compartidas, incluidas las cuatro nuevas; se leyeron las cuatro por su ruta del repositorio. Antigravity sigue pendiente de comprobación tras recarga. No se confunde selección por criterio con cargar todas las guías.
+AGENTS, regla 13, exige que los agentes elijan y lean las skills útiles sin esperar una invocación manual. La barra es una opción del usuario, no un requisito. Tanto Codex como Antigravity ya enumeran en sus catálogos de sesión las 28 skills compartidas del repositorio y leyeron las cuatro guías Unity nuevas desde `.agents/skills/` (SET-08 completado). No se confunde selección por criterio con cargar todas las guías.
 
 ## Blender incorporado (SET-09)
 
-Catorce guías comunitarias Blender adicionales están versionadas, con recursos y licencia MIT, desde EL4CTEO/blender-skills commit 71d031dab8bc6729504d11a78cbe91945401045f. Inventario completo, adaptación, configuración y criterios en [BLENDER_SETUP.md](BLENDER_SETUP.md). La tabla anterior describe las catorce Unity; el total actual es 28. Todas pasan validación estática local; descubrimiento de las nuevas Blender en ambos agentes pendiente de recarga. No se instalaron todas las 22 upstream ni otro puente Unity. Para tareas Blender elegir blender-core y guía específica por criterio.
+Catorce guías comunitarias Blender adicionales están versionadas, con recursos y licencia MIT, desde EL4CTEO/blender-skills commit 71d031dab8bc6729504d11a78cbe91945401045f. Inventario completo, adaptación, configuración y criterios en [BLENDER_SETUP.md](BLENDER_SETUP.md). La tabla anterior describe las catorce Unity; el total actual es 28. Todas pasan validación estática local y su descubrimiento automático está confirmado en los catálogos de Codex y Antigravity (2026-11-02). No se instalaron todas las 22 upstream ni otro puente Unity. Para tareas Blender elegir blender-core y guía específica por criterio.
 
 ## Obligatoriedad en Blender
 

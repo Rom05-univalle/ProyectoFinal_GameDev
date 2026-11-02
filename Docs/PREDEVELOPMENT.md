@@ -46,7 +46,7 @@ No hace falta otra colección de skills ni sistemas de producción adicionales p
 
 ## Estado real de agentes
 
-Codex ya descubre las catorce skills en este chat y puede leer sus instrucciones. Antigravity tiene comprobada la base histórica de diez; falta confirmar las cuatro nuevas tras recargar. AGENTS regla 13 exige selección autónoma por criterio y tarea. El uso de una guía no demuestra una animación o cámara implementada.
+Codex y Antigravity ya descubren las 28 skills compartidas (14 Unity y 14 Blender) y pueden leer sus instrucciones (SET-08 completado). AGENTS reglas 13 y 14 exigen selección autónoma por criterio y tarea. El uso de una guía no demuestra una animación o cámara implementada.
 
 La lectura nativa MCP previa de Codex en laptop está registrada en Tests/H0-LAPTOP-REVIEW.md. SET-04 conserva pendiente la enumeración explícita del recurso de instancias. El turno actual no expone Unity MCP: no se ejecutó una nueva prueba de conexión, ni se debe asumir que el editor esté cerrado o el servidor averiado por esa ausencia.
 
@@ -86,13 +86,13 @@ La instrucción anterior de diferir instalaciones queda sustituida por la solici
 
 ## Prioridades de preparación restantes
 
-Actualización 2026-11-02: Photon respondió HTTP 200 desde la nueva red; retomar instalación como prioridad técnica 1, sin confundir acceso web con clientes conectados. Obsidian solicitado para abrir Docs como vault, pendiente OBS-01; no condiciona el ejecutable. Objetivo actual: MVP para el 3 de noviembre; pendientes, decisiones y orden propuesto en PRE_MVP_REVIEW.md. Coplay respondió por protocolo; Blender nativo no conectó. Evidencia Tests/H0-MVP-REVIEW.md.
+Actualización 2026-11-02: Photon respondió HTTP 200 desde la nueva red; retomar instalación como prioridad técnica 1, sin confundir acceso web con clientes conectados. Obsidian 1.14.5 instalado y abierto como vault en laptop, con `.obsidian/` excluido en `.gitignore` (OBS-01 completado; ver Tests/OBS-01.md). Objetivo actual: MVP para el 3 de noviembre; pendientes, decisiones y orden propuesto en PRE_MVP_REVIEW.md. Coplay respondió por protocolo; en Antigravity se verificaron las 28 skills, el autoarranque de Blender 5.2.3 LTS y llamadas MCP nativas (`get_addon_status`, `get_scene_info`). Evidencia Tests/H0-MVP-REVIEW.md, SET-08.md, SET-09.md y OBS-01.md.
 
 1. Descargar Fusion con sesión Photon y completar su importación/compilación en Unity fijo; App ID y dos clientes antes de implementar red extensa.
 2. Configurar acceso local a un proveedor IA elegido cuando haya una tarea de asset, sin activar los tres por rutina ni gastar créditos sin acuerdo. Para HY3D, comprobar GPU/VRAM y licencia antes de instalar dependencias/pesos.
 3. Elegir un humanoide/licencia y un set mínimo de animaciones; verificar importación en Unity y estilo, no producir un catálogo completo antes de esa muestra.
 4. Confirmar rúbrica/duración con docente, primer tramo de Abrir paso y una primera ventaja/perk al llegar a progresión.
-5. Recargar agentes para comprobar Blender nativo y skills; preparar el otro equipo mediante Git y herramientas locales, sin copiar configuración secreta.
+5. En laptop ya se comprobaron en Antigravity las 28 skills, autoarranque de Blender y llamadas MCP nativas; queda comprobar llamada nativa a Blender desde Codex con `blender.exe` abierto y preparar el otro equipo mediante Git y herramientas locales, sin copiar configuración secreta.
 
 No hacen falta más colecciones de skills o sistemas genéricos para empezar. Los paquetes instalados son infraestructura: la primera cámara, rig jugable y captura de memoria se validarán en sus tareas.
 

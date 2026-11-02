@@ -24,9 +24,7 @@
 .DS_Store
 Thumbs.db
 Desktop.ini
-**/.obsidian/workspace.json
-**/.obsidian/workspaces.json
-**/.obsidian/cache/
+**/.obsidian/
 /.vscode/
 
 # Secrets and machine-specific configuration

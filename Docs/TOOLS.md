@@ -18,8 +18,8 @@ Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detecta
 | uv | 0.13.6, instalado con WinGet | 0.13.1, en directorio local de usuario (.local/bin) | uvx local configurado en EditorPrefs de cada equipo |
 | Codex | unityMCP registrado y enabled, HTTP | App 26.1023.6621.0 / CLI 0.165.0-alpha.1.2; unityMCP registrado y enabled, HTTP | Configurado en ambos equipos; lectura nativa Codex en laptop registrada en H0-LAPTOP-REVIEW; enumeración SET-04 pendiente |
 | Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | 2.28.1; unityMCP operativo con llamadas nativas de lectura, escritura, Play Mode y build | Verificado en PC y laptop; ver Tests/SET-04.md |
-| Skills Unity | Base histórica de 10 comprobada; ampliación compartida por Git | 14 skills con validación estática local y catálogo Codex confirmado; ampliación Antigravity pendiente | 7 oficiales adaptadas, 4 comunitarias adaptadas y 3 propias; ver SKILLS.md, SET-05 y SET-08 |
-| Obsidian | Opcional; sin inspección | Opcional; sin inspección | Abrir Docs como vault |
+| Skills Unity y Blender | Base histórica de 10 comprobada en PC; 28 compartidas por Git | 28 skills (14 Unity + 14 Blender) descubiertas en Codex y Antigravity, con validación estática y lectura | 7 oficiales adaptadas, 4 comunitarias Unity, 3 propias y 14 comunitarias Blender; ver SKILLS.md, SET-05, SET-08 y SET-09 |
+| Obsidian | Opcional; sin inspección | 1.14.5 instalado y abierto como vault en laptop | `.obsidian/` excluido en `.gitignore`; ver Tests/OBS-01.md |
 | Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Docs/GDD.md y output/pdf/GDD_Linea_de_Ruptura.pdf verificados en disco | PDF disponible en ambos equipos; ver Tools/requirements-docs.txt |
 
 Plantilla creada por el autor: Universal 3D/URP, SampleScene con cámara, luz y volumen. Importación y compilación registradas en ambos equipos; entrada/salida de Play Mode comprobadas. Console mostró cero errores C# y cero advertencias de compilación. Existen mensajes informativos NoSubscription del servicio generativo de Unity; no se instalaron ni retiraron paquetes durante esta revisión. Unity AI incluido en la plantilla no equivale a Coplay MCP configurado. En laptop se verificó en Windows 11 con GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU (Direct3D 12).
@@ -36,7 +36,7 @@ Recomendaciones de paquetes actuales: PREDEVELOPMENT.md. Esta tabla conserva ver
 
 ## Blender añadido en laptop (2026-10-29)
 
-Blender 5.2.3 LTS (e13b728c6880), servidor mcp-for-blender 2.2.6, addon 1.8/protocolo 15 y Rigify activos. STDIO blender en Codex/Antigravity y socket local 127.0.0.1:9876 comprobados por protocolo. Catorce skills Blender añadidas: total 28, validación estática local; recarga y llamada nativa en ambos agentes pendiente. No se verificó instalación en PC. Ver BLENDER_SETUP.md y Tests/SET-09.md.
+Blender 5.2.3 LTS (e13b728c6880), servidor mcp-for-blender 2.2.6, addon 1.8/protocolo 15 y Rigify activos. STDIO blender en Codex/Antigravity, autoarranque en 127.0.0.1:9876, `env_report.py` y llamadas MCP nativas (`get_addon_status`, `get_scene_info`) verificadas en Antigravity; llamada nativa con Blender abierto en Codex pendiente. Catorce skills Blender añadidas: total 28 confirmadas en catálogos de ambos clientes. No se verificó instalación en PC. Ver BLENDER_SETUP.md y Tests/SET-09.md.
 
 ## Paquetes adicionales solicitados (SET-10)
 
