@@ -10,6 +10,8 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 ## H0 - Diseño y preparación
 
+Actualización del 2026-11-02: [MVP_PLAN.md](MVP_PLAN.md) contiene el alcance principal aceptado, IDs, dependencias, rutas, responsables y pruebas. Movilidad completa, equipo, armas recogibles y cinemáticas siguen dentro del MVP. Presentación individual en laptop; no valida red. MVP-PLAN-01 y PLAN-DEP-01 siguen abiertos por reglas concretas y subdivisión de bloques pendientes. Sin gameplay nuevo.
+
 - [x] DOC-05: auditar pendientes, puentes y acceso Photon tras cambio de red; Tests/H0-MVP-REVIEW.md y PRE_MVP_REVIEW.md.
 - [ ] MVP-PLAN-01: aprobar alcance y criterios de demostración para el MVP deseado del martes 3 de noviembre; aclarar rúbrica y separar funciones posteriores.
 - [ ] PLAN-DEP-01: descomponer la checklist con dependencias hacia tareas anteriores, responsables, rutas/contratos, aceptación y coordinación; corregir cruces entre hitos sin cambiar requisitos por silencio.

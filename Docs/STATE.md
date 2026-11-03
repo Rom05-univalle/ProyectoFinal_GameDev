@@ -4,6 +4,8 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+Actualización posterior del autor: misión corta de acceso industrial, puerta, aguante y llegada aceptada. Movilidad completa, selección de equipo, armas recogibles, cinemáticas y contenido dentro del MVP; no se aceptó el aplazamiento general. Presentación individual en laptop con internet el 3 de noviembre; red sigue en el proyecto. Preferencia por infectados, diseño pendiente. Plan y reparto en [MVP_PLAN.md](MVP_PLAN.md). MVP-PLAN-01 parcialmente cerrado y PLAN-DEP-01 redactado con reglas/bloques pendientes. Próximo paso: cerrar esquiva y personaje del primer incremento, después contratos y encargo MVP-02 a Antigravity. Sin gameplay nuevo ni encargos despachados.
+
 Caveman incorporada como skill compartida número 29, con licencia y uso por defecto para todos los agentes en AGENTS regla 15. Comprobación estática realizada; descubrimiento dinámico verificado en OpenCode, pendiente en una sesión nueva de Codex y Antigravity. No se midió ahorro de tokens.
 
 OpenCode de escritorio quedó configurado como apoyo: descubre las 29 skills sin colecciones adicionales y su entrada MCP `unityMCP` responde contra la instancia `Game@c9a511863acc5f62` del proyecto correcto. La comprobación fue de lectura; no se modificaron escenas, paquetes, gameplay ni Blender. CLI npm 1.19.5 sigue desinstalado. Su primer encargo acotado, el servidor Blender opcional y la preparación del otro equipo siguen pendientes. Caveman ya estaba global en Codex; RTK sigue como candidato sin instalar ni medir. Reparto y pruebas en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md); evidencia en [Tests/OPENCODE-01.md](Tests/OPENCODE-01.md).

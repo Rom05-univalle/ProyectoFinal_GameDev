@@ -1,5 +1,7 @@
 # Pendientes antes del MVP
 
+Actualización posterior del 2026-11-02: misión industrial de puerta/aguante aceptada; el autor confirma movilidad completa, equipo, armas recogibles, cinemáticas y contenido dentro del MVP. No aceptó aplazarlos. Presentación individual en laptop con internet; enemigo tipo infectado por concretar. Plan vigente en [MVP_PLAN.md](MVP_PLAN.md); esta actualización prevalece sobre propuestas anteriores conservadas abajo.
+
 Revisión: 2026-11-02, America/La_Paz. Fuente de diseño: GDD.md v0.3. Objetivo comunicado por el autor: MVP para la revisión del martes 3 de noviembre de 2026. Es una fecha deseada, sin rúbrica concreta confirmada ni garantía de terminar todas las funciones del GDD. No se implementó gameplay en esta revisión.
 
 ## Prioridades

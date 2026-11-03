@@ -1,5 +1,7 @@
 # Continuación en chats nuevos y reparto de agentes
 
+Continuación actual: leer [MVP_PLAN.md](MVP_PLAN.md). Misión aceptada con movilidad completa, equipo, armas recogibles y cinemáticas. Presentación individual en laptop. Cerrar reglas del primer incremento, después contratos y encargos pequeños. Codex integra; Antigravity y OpenCode reciben prompts delimitados del autor. Todavía no se despacharon encargos.
+
 Actualizado: 2026-11-02. Abrir la raíz ProyectoFinal_GameDev en el agente; Unity abre Game/. No hace falta arrastrar toda la conversación ni leer todos los archivos del repositorio para cada tarea: empezar por reglas/estado y ampliar solo lo pertinente. Los documentos y commits son la memoria compartida; la configuración local de cuentas no viaja por Git.
 
 ## Responsabilidades aceptadas por el autor
