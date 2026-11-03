@@ -2,6 +2,10 @@
 
 Fecha: 2026-11-03. Fuente de alcance: GDD.md y MVP_PLAN.md. Documento de despacho; no implica que los agentes ya hayan empezado.
 
+## Inicio autorizado y encargo vigente
+
+El autor ya pidió comenzar. Antigravity debe ejecutar **MVP-02C**, leyendo Docs/Tasks/MVP-02C.md, para crear maniquíes grises propios en Blender; el prompt de investigación MVP-02 conservado abajo ya no es la primera tarea. OpenCode conserva el prompt MVP-02B de este documento. Codex redactó contrato inicial en Docs/Contracts/MVP.md y creó Mission01_Blockout estática; control del checkout vuelve al autor tras el commit de esta entrega. Para misma raíz, ejecutar OpenCode y luego Antigravity secuencialmente; devolver sus commits para integrar antes de que Codex modifique de nuevo. No se enviaron encargos automáticamente.
+
 ## Reparto confirmado
 
 | Agente / modelo solicitado | Responsabilidad |

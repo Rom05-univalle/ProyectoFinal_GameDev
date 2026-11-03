@@ -4,6 +4,10 @@ Actualizado: 2026-11-03, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+Inicio autorizado. Primera entrega Codex: contrato inicial Docs/Contracts/MVP.md y escena estática persistente Assets/_Project/Scenes/Mission01_Blockout.unity (83 objetos industriales, cinco materiales, cámara/luces). Render revisado y escena guardada; importación/compilación sin actividad. Sin controlador/misión funcional todavía. Coplay HTTP comprobado contra Game 6000.5.6f1; no reinstalaciones. Errores de servicios Unity existentes registrados en Tests/MVP-SCENE-01.md, sin declarar Console vacía.
+
+Encargo actual Antigravity/Argon: Docs/Tasks/MVP-02C.md, dos maniquíes propios grises con rig/pesos, fuente y FBX + QA, sin Unity. OpenCode/DeepSeek: MVP-02B en MVP_ASSIGNMENTS.md. No se enviaron mensajes a los clientes. Mismo checkout: OpenCode y Antigravity por turnos; devolver commits a Codex para integrar. Sin iniciar agentes simultáneamente en esta raíz. Las notas anteriores de esperar autorización o no haber escena quedan superadas por esta entrada.
+
 Última instrucción: priorizar assets propios para el proyecto; recursos provisionales/grayboxing del MVP aún por acordar. MVP-02 debe proponer producción y alternativas, no seleccionar packs finales por defecto. Coplay se comprobará cuando el autor indique empezar; no se verifica ahora ni se implementa gameplay. Contratos son trabajo de Codex, no preguntas de diseño pendientes para el autor.
 
 Alcance del primer incremento suficientemente definido para preparar el MVP. Ver resumen vigente en MVP_PLAN.md y encargos listos en [MVP_ASSIGNMENTS.md](MVP_ASSIGNMENTS.md). Las cuatro rondas están incorporadas en GDD/PDF; decisiones históricas en BRIEFING/DECISIONS. No hay gameplay propio.
