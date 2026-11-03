@@ -67,3 +67,7 @@ __pycache__/
 
 # Unity IDE recommendations are generated locally.
 /Game/.vscode/
+
+# Local build output of standalone logic tests.
+/Tools/Tests/**/bin/
+/Tools/Tests/**/obj/

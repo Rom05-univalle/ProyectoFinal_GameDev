@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Equipment.Tests</AssemblyName>
+    <RootNamespace>LineaDeRuptura.Equipment.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Game\Assets\_Project\Equipment\Scripts\LoadoutRules.cs" Link="LoadoutRules.cs" />
+  </ItemGroup>
+
+</Project>
