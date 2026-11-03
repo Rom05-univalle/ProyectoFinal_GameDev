@@ -4,6 +4,8 @@ Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0
 
 ## Alcance confirmado y límites
 
+Ronda 3 (2026-11-03): prioridad al primer incremento sin habilidades propias ni árbol de perks por instrucción del autor; mejoras por personaje se concretarán después. MVP-03 y movimiento no dependen de elegir una habilidad. MVP-15 permanece pendiente para el alcance completo; revisar su inclusión/cierre con el autor después del incremento, sin eliminar requisitos. Recoger reemplaza equipada y deja anterior recuperable; stamina regenera tras pausa; machete agotado golpea lento/débil.
+
 Seguimiento ronda 2 (2026-11-03): carga MVP pistola/machete, dos espacios compartidos, fusil cercano sustituye una de ellas; correr/esquivar/machete gastan stamina, esquiva reduce parcialmente daño y cancela recarga. Primera misión cruza zona infestada hacia punto seguro, con cinemáticas inicial/final sin doblaje. GDD/PDF sincronizados. Cuerpo a cuerpo y recursos de checkpoint normal solo ya están resueltos; las menciones anteriores de pendiente se limitan ahora a balance, cooperación y reglas restantes.
 
 Seguimiento 2026-11-03: autor acepta personaje principal prácticamente humano y probar desplazamiento corto para la esquiva. Interrupciones, invulnerabilidad y balance siguen abiertos. Cuatro referencias candidatas preservadas en [References/Visual/README.md](References/Visual/README.md). Entrevista por rondas en [DESIGN_INTERVIEW.md](DESIGN_INTERVIEW.md); no se implementa gameplay durante la definición.

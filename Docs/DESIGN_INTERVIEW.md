@@ -66,3 +66,10 @@ Estado: decisiones registradas para continuidad; falta integrar esta ronda en la
 - Cinemáticas breves al inicio y al final con texto/subtítulos, sin doblaje inicial. Guion, duración y posibilidad de saltar pendientes.
 
 Ambas rondas integradas en GDD.md y PDF en esta actualización; esta nota resuelve el pendiente de sincronización de la ronda 1. No se implementó gameplay.
+
+
+## 2026-11-03 - Ronda 3: armas, agotamiento y progresión aplazada
+
+Recoger reemplaza el arma equipada y deja la anterior en el suelo para recuperarla. Stamina regenera tras una pausa sin correr, esquivar ni atacar; valores pendientes de prueba. Machete sin stamina permite golpes más lentos y débiles; correr/esquivar requieren recuperar recurso suficiente.
+
+El autor no quiere implementar habilidades propias ni árbol de perks ahora: avanzar primero con combate normal. Mejoras dependerán de cada personaje; no seleccionó primera compra y no se impone mejora genérica. Se entiende la referencia al árbol en contexto de progresión/perks, no como autorización para crear mascotas. El contenido final del árbol sigue abierto. Esta pausa no borra requisitos del juego completo ni cierra alcance de progresión del MVP definitivo. Sin gameplay implementado.

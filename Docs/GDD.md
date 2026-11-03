@@ -136,7 +136,7 @@ Dos jugadores preparan sus personajes, perks y equipo para Abrir paso. Salen de 
 
 ### 4.1 Movimiento [MOV-01]
 
-Caminar, correr, agacharse, saltar, esquivar, orientar cámara y apuntar forman parte del alcance inicial del controlador. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador supera pequeños desniveles; salto y esquiva no deben atravesar paredes ni salir del área jugable. Se probará esquiva de desplazamiento corto con consumo de stamina, cancelación de recarga y reducción parcial de daño durante el desplazamiento. Correr y atacar cuerpo a cuerpo también consumen stamina. Costes, regeneración, tiempos y porcentaje de protección requieren prueba; no se aprobó invulnerabilidad.
+Caminar, correr, agacharse, saltar, esquivar, orientar cámara y apuntar forman parte del alcance inicial del controlador. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador supera pequeños desniveles; salto y esquiva no deben atravesar paredes ni salir del área jugable. Se probará esquiva de desplazamiento corto con consumo de stamina, cancelación de recarga y reducción parcial de daño durante el desplazamiento. Correr y atacar cuerpo a cuerpo también consumen stamina. La stamina se regenera tras dejar de correr, esquivar o atacar durante una pausa. Sin stamina, correr y esquivar quedan bloqueados hasta recuperar la necesaria; el machete permite golpes más lentos y débiles. Costes, pausa, regeneración, penalizaciones y porcentaje de protección requieren prueba; no se aprobó invulnerabilidad.
 
 Agacharse cambia altura y animación; comprobar espacio sobre el personaje antes de levantarse. El salto necesita despegue, fase aérea y aterrizaje legibles, sin cortes bruscos. La esquiva cancela recarga; interrupciones de apuntado e interacción siguen pendientes de concretar al probar el controlador. El escenario inicial debe permitir evaluar estas acciones, no impedirlas por falta de espacio.
 
@@ -235,7 +235,7 @@ La antigua propuesta Recuperar núcleo [MIS-REC-01] se conserva como variante se
 
 El autor eligió personajes con especialidad y habilidades propias. Cada personaje referencia su conjunto de habilidades/perks; no se puede asignar cualquier especialidad a cualquier personaje. Equipamiento es otro sistema: armas/herramientas elegidas o encontradas, con restricciones por clase pendientes. Las variantes cosméticas no implican habilidades nuevas. Esta decisión reemplaza la propuesta anterior de operador y especialidad independientes.
 
-El juego tiene varios personajes humanos con clases y no un protagonista único. Para el MVP se acepta un humanoide provisional con identificación por jugador; combatiente es el candidato más probable, aún por concretar su habilidad. El foco es combatir con armas, no improvisar herramientas como actividad central. Catálogo y desbloqueo de personajes dependerán de assets y tiempo; validar un conjunto de habilidades antes de multiplicar árboles.
+El juego tiene varios personajes humanos con clases y no un protagonista único. Para el MVP se acepta un humanoide provisional con identificación por jugador; combatiente es el candidato más probable, sin implementar todavía habilidades propias ni árbol de perks. Se retoman después; no se elimina el requisito del juego completo. El foco es combatir con armas, no improvisar herramientas como actividad central. Catálogo y desbloqueo de personajes dependerán de assets y tiempo; validar un conjunto de habilidades antes de multiplicar árboles.
 
 ### 6.2 Especialidades [CLASS-01]
 
@@ -249,7 +249,7 @@ Ninguna composición debe ser requisito para completar un contrato básico. La m
 
 ### 6.3 Equipamiento [GEAR-01]
 
-El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. El MVP empieza con pistola y machete equipable; un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Cómo elegir qué arma reemplazar y si la sustituida cae al suelo sigue pendiente. La selección de equipo permanece en el alcance; para el MVP la carga inicial acordada es pistola y machete. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
+El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. El MVP empieza con pistola y machete equipable; un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance; para el MVP la carga inicial acordada es pistola y machete. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
 
 Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, mayor alcance frente a manejo reducido, o herramienta especializada frente a menos usos. No se incluyen rarezas aleatorias, cientos de piezas, inventario por cuadrícula ni fabricación extensa en la base.
 
@@ -290,6 +290,8 @@ Marcadores contextuales de objetivo, peligro, ayuda y extracción. Los estados e
 ## 8. Progresión, economía y guardado
 
 ### 8.1 Progresión [PROG-01]
+
+Decisión del 2026-11-03: las mejoras dependen de cada personaje; no se elige por ahora una mejora genérica de stamina o munición. Habilidades propias y árbol de perks quedan aplazados durante el primer incremento jugable. El autor quiere avanzar primero con el combate normal. Contenido y momento de introducir progresión se decidirán después; esta decisión no elimina progresión del juego completo ni aprueba automáticamente omitirla del MVP completo.
 
 El autor quiere progreso persistente de personaje/perks que se lleva a cualquier partida. La propuesta usa moneda del juego para desbloqueos y puntos o experiencia para ventajas; los nombres y la relación entre estas recompensas siguen abiertos. Se propone un catálogo pequeño determinista, sin compras reales. Los desbloqueos muestran su efecto antes de gastar.
 
@@ -588,3 +590,6 @@ Actualización técnica v0.3 (2026-11-02): Fusion 2.1.3 Build 2390 instalado y c
 
 
 Actualización de decisiones v0.3 (2026-11-03): varios personajes humanos/clases, combatiente probable para MVP; infectado lento y resistente; esquiva corta con stamina, cancelación de recarga y reducción parcial de daño; correr y machete consumen stamina; dos espacios compartidos, inicio pistola/machete y fusil cercano; checkpoint solo normal con restauración y reinicio de etapa; misión industrial hacia lugar seguro y cinemáticas de inicio/cierre sin doblaje. Valores, habilidades, cooperación y progreso siguen abiertos.
+
+
+Seguimiento de decisiones v0.3 (2026-11-03, ronda 3): recoger sustituye arma equipada y deja anterior recuperable; stamina regenera tras pausa sin acciones consumidoras; machete agotado sigue con golpes lentos/débiles; habilidades y árbol de perks aplazados por ahora; mejoras específicas de cada personaje, sin primera compra seleccionada.

@@ -4,6 +4,8 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+Último seguimiento (ronda 3, 2026-11-03): recogida sustituye arma equipada y deja anterior recuperable; stamina regenera tras pausa; machete agotado sigue con golpes lentos/débiles. Autor aplaza habilidades y árbol de perks por ahora: primero combate normal; mejoras dependerán de personaje y no hay primera compra elegida. No seguir bloqueando contratos/movimiento por elegir habilidad. Progresión del producto se conserva; su entrada al MVP completo queda pendiente. GDD/PDF se sincronizan con esta ronda.
+
 Actualización más reciente, ronda 2 del 2026-11-03: dos espacios compartidos, inicio pistola/machete y fusil cercano; stamina para correr/esquivar/machete; reducción parcial de daño al esquivar. Misión industrial hacia punto seguro; cinemáticas inicio/cierre sin doblaje. Ambas rondas ya integradas en GDD y PDF; resuelto el pendiente de sincronización anotado más abajo. Sin gameplay nuevo. Siguiente: resolver recogida/agotamiento y primera habilidad/perk; contratos técnicos pueden prepararse con decisiones ya aceptadas.
 
 2026-11-03: cuatro referencias visuales candidatas guardadas con copias verificadas en References/Visual. Autor acepta personaje principal prácticamente humano y probar esquiva de desplazamiento corto, sin cerrar reglas de balance. Entrevista de decisiones pendientes en [DESIGN_INTERVIEW.md](DESIGN_INTERVIEW.md), ronda 1 pendiente de respuesta. Sin gameplay nuevo; no repetir instalaciones. GDD/PDF conservan diseño vigente: esta sesión registra referencias y una prueba futura, no declara una modalidad final validada.
