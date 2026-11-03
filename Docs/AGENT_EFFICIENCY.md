@@ -2,6 +2,8 @@
 
 Actualizado: 2026-11-02. Complementa WORKFLOW.md y CHAT_HANDOFF.md.
 
+Cambio posterior del autor: usar OpenCode de escritorio. Se desinstaló exclusivamente el paquete global npm `opencode-ai`; npm confirmó eliminación de tres paquetes y listado global vacío para ese nombre. Las pruebas CLI descritas abajo son históricas. La captura aportada muestra selección de modelos en escritorio, no prueba MCP ni aplicación de skills. Configuración pendiente a cargo de OpenCode, sin reinstalar CLI por defecto.
+
 ## Reparto y práctica compartida
 
 El autor solicita incorporar OpenCode como apoyo para reducir consumo en Codex y Antigravity. Codex mantiene coordinación e integración. OpenCode puede recibir inventarios, revisión de enlaces, propuestas documentales o cambios pequeños con contrato definido. Usar la plantilla de CHAT_HANDOFF.md indicando OpenCode como destinatario. No ejecutar encargos automáticamente ni compartir el control de Unity. El ahorro depende de evitar trabajo duplicado y de la calidad de la entrega; otro cliente usando la misma cuota no debe asumirse como cuota independiente.

@@ -4,7 +4,7 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
-OpenCode CLI 1.19.5 instalado como apoyo solicitado en laptop; descubre las 28 skills del repositorio y un modelo gratuito respondió una prueba mínima fuera del proyecto. Sin tareas Unity ni MCP configurado. Caveman ya estaba global en Codex; RTK queda como candidato sin instalar ni medir. Reparto y pruebas en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md).
+OpenCode se usará desde escritorio por decisión del autor; CLI npm 1.19.5 desinstalado. Sus pruebas anteriores de descubrimiento de 28 skills y respuesta mínima quedan como históricas; configuración de escritorio y MCP pendientes de revisar por OpenCode. Caveman ya estaba global en Codex; RTK sigue como candidato sin instalar ni medir. Reparto y pruebas en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md).
 
 Instalación Fusion cerrada técnicamente en laptop. El siguiente chat debe comenzar por alcance MVP, no por reinstalar SDK. El autor eligió Codex como principal para requisitos/planificación/red/integración y Antigravity para tareas acotadas; protocolo y prompts en CHAT_HANDOFF.md.
 
