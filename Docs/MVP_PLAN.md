@@ -4,6 +4,8 @@ Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0
 
 ## Alcance confirmado y límites
 
+Aclaración de producción posterior: prioridad a assets propios con Blender y apoyos por evaluar; grayboxing o recursos provisionales del MVP son propuestas aún no elegidas. MVP-02 debe entregar plan de producción y alternativas provisionales separadas. No asumir packs finales comprados. Coplay se comprueba al recibir orden de empezar, sin repetir instalaciones.
+
 Estado consolidado al 2026-11-03; sustituye los pendientes resueltos de las rondas de entrevista. Referencia de decisiones: GDD.md y DECISIONS.md.
 
 - Misión industrial corta: avanzar, activar puerta una vez, sobrevivir mientras abre y alcanzar punto seguro. 3–5 minutos totales y unos 45 segundos de defensa siguen siendo valores propuestos para probar.
@@ -38,7 +40,7 @@ Cada dependencia aparece exclusivamente en una fila anterior. Las pruebas indica
 | ID / relación checklist | Depende de | Responsable / archivos permitidos | Entrega, aceptación y prueba |
 | --- | --- | --- | --- |
 | MVP-01 / MVP-PLAN-01, REV-01 | Ninguna | Codex + autor; Docs/MVP_PLAN.md, Docs/DECISIONS.md | Cerrar reglas abiertas necesarias para cada incremento y distinguir alcance final del MVP y corte de revisión. Registrar respuestas; revisión documental del autor. Preparación del primer incremento habilitada por las cuatro rondas aceptadas. Reglas de fases posteriores siguen abiertas; no bloquean MVP-02, MVP-02B ni MVP-03. |
-| MVP-02 / ART-01A | MVP-01 | Antigravity / Argon; Docs/Assets/MVP_CANDIDATES.md | Lista corta de humanoide, clips de movilidad/combate y entorno industrial: origen, licencia, coste, rig, clips faltantes. Sin comprar, descargar ni instalar. Aceptación: candidato realizable aprobado por autor; verificar fuentes y faltantes. Enemigo final puede esperar a MVP-08. |
+| MVP-02 / ART-01A | MVP-01 | Antigravity / Argon; Docs/Assets/MVP_CANDIDATES.md | Propuesta de producción propia de humanoide, clips y entorno industrial; opciones provisionales separadas. Documentar origen, licencia, coste y faltantes cuando intervengan bases externas. Sin comprar, descargar ni instalar. Aceptación: candidato realizable aprobado por autor; verificar fuentes y faltantes. Enemigo final puede esperar a MVP-08. |
 | MVP-02B / H1-QA | MVP-01 | OpenCode / DeepSeek; Docs/Tests/MVP_MOVEMENT_CASES.md | Transcribir doce casos acordados de movimiento/cámara/stamina a guion manual; numeración y expectativas completas, sin inventar cifras ni resultados. Encargo exacto en MVP_ASSIGNMENTS.md. |
 | MVP-03 / PLAN-DEP-01 | MVP-01 | Codex; Docs/Contracts/MVP.md | Contratos exactos de input, estado, autoridad, equipo, misión y presentación; rutas/clases antes de encargos de código. Revisar productores/consumidores, solo y dos clientes. No codificar sistemas en esta tarea. |
 | MVP-04 / ART-01A, ANIM-01B | MVP-02, MVP-03 | Codex; Game/Assets/_Project/Art/, Animations/, Prefabs/Characters/, Docs/Tests/MVP-04.md | Importar humanoide/clips autorizados, Avatar y prefab persistente. Probar escala, rig, transiciones disponibles y licencia en Unity; registrar faltantes, sin afirmar animación final. |

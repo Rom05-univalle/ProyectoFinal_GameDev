@@ -4,6 +4,8 @@ Actualizado: 2026-11-03, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+Última instrucción: priorizar assets propios para el proyecto; recursos provisionales/grayboxing del MVP aún por acordar. MVP-02 debe proponer producción y alternativas, no seleccionar packs finales por defecto. Coplay se comprobará cuando el autor indique empezar; no se verifica ahora ni se implementa gameplay. Contratos son trabajo de Codex, no preguntas de diseño pendientes para el autor.
+
 Alcance del primer incremento suficientemente definido para preparar el MVP. Ver resumen vigente en MVP_PLAN.md y encargos listos en [MVP_ASSIGNMENTS.md](MVP_ASSIGNMENTS.md). Las cuatro rondas están incorporadas en GDD/PDF; decisiones históricas en BRIEFING/DECISIONS. No hay gameplay propio.
 
 Reparto solicitado: Codex tareas complejas/contratos/red/integración; Antigravity con Argon tareas medias; OpenCode con DeepSeek tareas simples/mecánicas. Modelos no comprobados en esos clientes. Preparados MVP-02 (assets) y MVP-02B (guion de movimiento); Codex sigue con MVP-03 (contratos). Sin encargos despachados ni worktrees creados. Misma carpeta: secuencial; simultáneo: checkouts separados.

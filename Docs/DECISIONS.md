@@ -164,3 +164,10 @@ Estas decisiones se integran en GDD/PDF y plan. Sin gameplay nuevo; las cifras d
 ## 2026-11-03 - Reparto por complejidad y encargos iniciales
 
 El autor pide Codex para tareas complejas e integración, Antigravity con Argon para medias y OpenCode con DeepSeek para simples/mecánicas. Preferencias registradas, sin verificar modelos ni enviar encargos a otros clientes. MVP_ASSIGNMENTS.md prepara prompts completos MVP-02 y MVP-02B; Codex conserva MVP-03. Alcance suficiente para preparación, sin otra entrevista general; pendientes técnicos y decisiones posteriores permanecen explícitos. Mismo checkout secuencial, paralelismo solo con checkouts separados. Sin gameplay nuevo. GDD/PDF no cambian en esta tarea de coordinación.
+
+
+## 2026-11-03 - Assets propios y comprobación al iniciar
+
+El autor prioriza crear assets propios para el proyecto, con Blender y posible apoyo de servicios de modelos/animación. No hay selección final de proveedores, assets o modalidad de grayboxing. Un MVP con recursos provisionales es posibilidad, no decisión aceptada. No se autoriza compra, consumo de créditos ni instalación por mencionar Mixamo, Motion o Tripo. La identidad exacta de «Motion» se aclara si se decide usar ese servicio. No se presume que una base externa modificada sea de autoría íntegramente propia: registrar procedencia y aportación del equipo.
+
+Codex verificará Coplay cuando el autor indique empezar; cada agente comprobará su acceso solo cuando su encargo lo requiera y sin controlar la misma instancia simultáneamente. En esta tarea no se probó el puente ni se lanzó producción. MVP-02 cambia de elegir packs finales a proponer producción propia y opciones provisionales separadas; contratos siguen a cargo de Codex, sin necesitar otra decisión general del autor.

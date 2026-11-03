@@ -12,6 +12,10 @@ Fecha: 2026-11-03. Fuente de alcance: GDD.md y MVP_PLAN.md. Documento de despach
 
 Los modelos son preferencia del autor; no se ha comprobado su selección o disponibilidad en los otros clientes ni se han enviado mensajes a ellos. El autor transmite los encargos. Codex revisa resultados antes de integrarlos.
 
+## Aclaración vigente sobre assets
+
+El autor prioriza assets propios para el proyecto. MVP-02 propone cómo producirlos y qué alternativa provisional permitiría probar el MVP; no decide comprar/importar packs finales. Grayboxing puro o híbrido todavía son propuestas. No ejecutar generación, Blender ni créditos en esta tarea documental. Coplay se comprobará cuando el autor indique empezar; no en esta preparación.
+
 ## Qué puede empezar ahora
 
 El alcance necesario para el primer incremento está aceptado (MVP-01 para preparación). No hace falta elegir habilidad, perk o economía ahora. MVP-01 completo conserva reglas de fases posteriores pendientes. Pueden ejecutarse estas tres tareas independientes, todas con dependencia solo de ese alcance:
@@ -35,15 +39,15 @@ Cada agente comprobará Git al iniciar, leerá AGENTS, Caveman, STATE, H0 de CHE
 ## Prompt para Antigravity / Argon
 
 ```text
-Trabaja como apoyo de ProyectoFinal_GameDev. Tarea MVP-02: candidatos de assets para el primer incremento. Usa Argon si está disponible; si no, informa qué modelo usas. Lee AGENTS.md, .agents/skills/caveman/SKILL.md, Docs/STATE.md, H0 de Docs/CHECKLISTS.md y Docs/MVP_ASSIGNMENTS.md. Comprueba Git antes de editar. Alcance aceptado en a0231d3 y documentos actuales; no necesitas que MVP-03 termine para investigar candidatos.
+Trabaja como apoyo de ProyectoFinal_GameDev. Tarea MVP-02: propuesta de producción de assets propios y alternativas provisionales para el primer incremento. Usa Argon si está disponible; si no, informa qué modelo usas. Lee AGENTS.md, .agents/skills/caveman/SKILL.md, Docs/STATE.md, H0 de Docs/CHECKLISTS.md y Docs/MVP_ASSIGNMENTS.md. Comprueba Git antes de editar. Alcance aceptado en a0231d3 y documentos actuales; no necesitas que MVP-03 termine para investigar candidatos.
 
 Único archivo editable: Docs/Assets/MVP_CANDIDATES.md. No edites STATE, GDD, CHECKLISTS, referencias existentes ni Game/. No uses Unity o Blender, no descargues, compres, generes ni instales nada. Para trabajo simultáneo necesitas checkout separado; de otro modo espera transferencia de control del checkout.
 
 Lee gamedev-visual-review y unity-animator para evaluar coherencia visual y cobertura de clips. Fuentes: secciones 4, 6, 7 y 10 del GDD, y Docs/References/Visual/README.md. Busca fuentes originales del proveedor y verifica condiciones actuales. No des por hecho compatibilidad URP o licencia por una captura de tienda.
 
-Salida: máximo dos combinaciones viables de humanoide y animaciones para caminar/correr/agacharse/saltar/esquiva corta/apuntar/disparar/recargar/machete. Añade un entorno industrial modular y un infectado humanoide lento/resistente candidatos. Dirección semirrealista, proporciones humanas y detalle moderado. No se exige un pack que contenga todo: enumera explícitamente clips/elementos faltantes.
+Salida: plan breve de producción propia en Blender (entorno modular/puerta/props y humanoides), distinguiendo trabajo del equipo, posibles bases externas y clips. No presentes packs de terceros como assets finales decididos. Compara una opción provisional híbrida con grayboxing puro, sin seleccionar ninguna por el autor. Como alternativas provisionales, máximo dos combinaciones viables de humanoide y animaciones para caminar/correr/agacharse/saltar/esquiva corta/apuntar/disparar/recargar/machete. Añade un entorno industrial modular y un infectado humanoide lento/resistente candidatos. Dirección semirrealista, proporciones humanas y detalle moderado. No se exige un pack que contenga todo: enumera explícitamente clips/elementos faltantes.
 
-Por candidato incluye URL original, autor, licencia y fuente exacta de condiciones, precio observado/fecha o gratuito, restricciones conocidas, formato, rig/Avatar y compatibilidad URP demostrada o pendiente. Incluye referencias candidatas de pistola/fusil/machete si el pack no los contiene, sin ampliar el catálogo. Identifica incertidumbres; no inventes verificaciones de importación. Recomienda una combinación inicial y una alternativa, con motivos breves y trabajo de adaptación. Si solo encuentras parte, entrega el faltante claro. Pago/descarga/selección requieren revisión del autor; este encargo solo investiga.
+Por candidato incluye URL original, autor, licencia y fuente exacta de condiciones, precio observado/fecha o gratuito, restricciones conocidas, formato, rig/Avatar y compatibilidad URP demostrada o pendiente. Incluye referencias candidatas de pistola/fusil/machete si el pack no los contiene, sin ampliar el catálogo. Identifica incertidumbres; no inventes verificaciones de importación. Recomienda una ruta de producción y una alternativa provisional, con motivos breves y trabajo de adaptación. La decisión queda con el autor. Si solo encuentras parte, entrega el faltante claro. Pago/descarga/selección requieren revisión del autor; este encargo solo investiga.
 
 Aceptación: se puede decidir qué importar y qué clips faltan sin repetir la búsqueda completa. Comprueba que URLs/condiciones soportan lo escrito y revisa tu diff. Haz commit solo de tu archivo. Devuelve commit, candidatos recomendados, licencias/costes y bloqueos. No ejecutes pruebas Unity ni declares assets listos para producción.
 ```
