@@ -4,6 +4,8 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+Caveman incorporada como skill compartida número 29, con licencia y uso por defecto para todos los agentes en AGENTS regla 15. Comprobación estática realizada; descubrimiento dinámico por cliente pendiente de sesión nueva. No se midió ahorro de tokens.
+
 OpenCode se usará desde escritorio por decisión del autor; CLI npm 1.19.5 desinstalado. Sus pruebas anteriores de descubrimiento de 28 skills y respuesta mínima quedan como históricas; configuración de escritorio y MCP pendientes de revisar por OpenCode. Caveman ya estaba global en Codex; RTK sigue como candidato sin instalar ni medir. Reparto y pruebas en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md).
 
 Instalación Fusion cerrada técnicamente en laptop. El siguiente chat debe comenzar por alcance MVP, no por reinstalar SDK. El autor eligió Codex como principal para requisitos/planificación/red/integración y Antigravity para tareas acotadas; protocolo y prompts en CHAT_HANDOFF.md.

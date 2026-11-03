@@ -15,7 +15,7 @@ El autor solicita incorporar OpenCode como apoyo para reducir consumo en Codex y
 
 ## Herramientas
 
-**Caveman:** skill global ya presente en Codex; leída en esta revisión. Fuente: https://github.com/JuliusBrussee/caveman. Orienta respuestas concisas; no comprime imágenes, contexto histórico ni llamadas MCP. No está añadida a las 28 skills compartidas ni se verificó en Antigravity. Las prácticas anteriores son portables sin instalar otra colección.
+**Caveman:** añadida por petición posterior del autor a `.agents/skills/caveman/`, desde la copia global revisada, con licencia Apache-2.0 conservada. Fuente: https://github.com/JuliusBrussee/caveman. AGENTS regla 15 exige leerla y usarla por defecto en todos los agentes; el usuario puede pedir más detalle o desactivarla. Ahora hay 29 skills compartidas. Verificados archivo, licencia y regla; descubrimiento dinámico en sesiones nuevas de cada cliente pendiente. Orienta respuestas concisas; no comprime imágenes, contexto histórico ni llamadas MCP.
 
 **RTK (Rust Token Killer):** candidato para filtrar salida de comandos. Fuente: https://www.rtk-ai.app/docs/getting-started/installation/. No instalado ni medido. Evaluarlo con comandos representativos conservando acceso a salida original. Confirmar integración antes de habilitar hooks globales. El ahorro de terminal no equivale al de toda una sesión ni comprime automáticamente MCP o capturas.
 

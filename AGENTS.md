@@ -25,6 +25,8 @@ Al iniciar una sesión, leer `Docs/STATE.md` y el hito activo de `Docs/CHECKLIST
 
 14. Blender se usa obligatoriamente con skills: antes de cualquier operación, leer y aplicar blender-core y las guías específicas pertinentes (modelado, rigging, animación, exportación y QA). Esto incluye MCP y bpy/background. No sustituirlas por comandos improvisados ni esperar invocación manual. Si no están disponibles, resolver su acceso antes de modificar assets. Mantener fuentes editables y verificar el resultado en Blender y Unity según la tarea.
 
+15. Usar Caveman por defecto en la comunicación de todos los agentes: leer `.agents/skills/caveman/SKILL.md` al comenzar y aplicar respuestas breves, directas y en el idioma del usuario, sin invocación manual. Conservar claridad, decisiones, errores, pruebas y pendientes. No abreviar código ni documentación técnica para imitar el estilo. El usuario puede pedir más detalle o desactivarlo. Reducir también lecturas repetidas y salidas de herramientas según Docs/AGENT_EFFICIENCY.md; no omitir validación ni prometer porcentajes de ahorro.
+
 Las skills compartidas están en .agents/skills; consultar Docs/SKILLS.md cuando corresponda a la tarea. Usar Coplay MCP como puente del editor. No instalar Unity CLI/Pipeline ni otro puente para satisfacer ejemplos de una skill. Photon Fusion 2 está confirmado para H1.
 
 ## Assets Blender
