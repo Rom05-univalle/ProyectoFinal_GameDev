@@ -10,6 +10,8 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 ## H0 - Diseño y preparación
 
+Preparación habilitada (2026-11-03): alcance inicial suficiente para MVP-02, MVP-02B y MVP-03. Encargos con rutas/aceptación en MVP_ASSIGNMENTS.md. MVP-PLAN-01 completo sigue abierto por reglas de fases posteriores; PLAN-DEP-01 completo espera contratos/subdivisiones, sin bloquear esos encargos iniciales.
+
 Actualización del 2026-11-02: [MVP_PLAN.md](MVP_PLAN.md) contiene el alcance principal aceptado, IDs, dependencias, rutas, responsables y pruebas. Movilidad completa, equipo, armas recogibles y cinemáticas siguen dentro del MVP. Presentación individual en laptop; no valida red. MVP-PLAN-01 y PLAN-DEP-01 siguen abiertos por reglas concretas y subdivisión de bloques pendientes. Sin gameplay nuevo.
 
 - [x] DOC-05: auditar pendientes, puentes y acceso Photon tras cambio de red; Tests/H0-MVP-REVIEW.md y PRE_MVP_REVIEW.md.

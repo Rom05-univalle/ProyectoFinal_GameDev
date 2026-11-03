@@ -159,3 +159,8 @@ El autor no quiere implementar habilidades propias ni árbol de perks ahora: ava
 El autor elige activar el mecanismo una vez y sobrevivir mientras termina de abrir la puerta. No se pide interacción mantenida ni defensa de la salud del mecanismo. Curación mediante botiquines recogibles usados manualmente; capacidad, cantidad curada, tiempo y cancelación pendientes. Primera muestra visual semirrealista: proporciones humanas, entorno creíble y detalle moderado, no promesa de acabado fotorrealista.
 
 Estas decisiones se integran en GDD/PDF y plan. Sin gameplay nuevo; las cifras de balance se proponen como ajustes de prueba, sin hacer otra entrevista para cada valor. Próxima preparación: contratos MVP-03 y selección acotada de assets MVP-02 con licencia/coste claros. No se han despachado otros agentes.
+
+
+## 2026-11-03 - Reparto por complejidad y encargos iniciales
+
+El autor pide Codex para tareas complejas e integración, Antigravity con Argon para medias y OpenCode con DeepSeek para simples/mecánicas. Preferencias registradas, sin verificar modelos ni enviar encargos a otros clientes. MVP_ASSIGNMENTS.md prepara prompts completos MVP-02 y MVP-02B; Codex conserva MVP-03. Alcance suficiente para preparación, sin otra entrevista general; pendientes técnicos y decisiones posteriores permanecen explícitos. Mismo checkout secuencial, paralelismo solo con checkouts separados. Sin gameplay nuevo. GDD/PDF no cambian en esta tarea de coordinación.

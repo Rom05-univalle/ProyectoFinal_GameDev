@@ -4,23 +4,20 @@ Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0
 
 ## Alcance confirmado y límites
 
-Ronda 4 (2026-11-03): activación única de puerta y supervivencia hasta apertura; botiquines recogibles de uso manual; muestra visual semirrealista. Incluir estado de curación en MVP-03 y subdividir su implementación dentro de MVP-08 antes de despachar. MVP-02 debe buscar proporciones humanas y entorno industrial creíble con detalle moderado. No usar el criterio anterior de industrial estilizado como dirección aprobada. Duraciones/cantidades y reglas de uso de botiquín aún por proponer/validar.
+Estado consolidado al 2026-11-03; sustituye los pendientes resueltos de las rondas de entrevista. Referencia de decisiones: GDD.md y DECISIONS.md.
 
-Ronda 3 (2026-11-03): prioridad al primer incremento sin habilidades propias ni árbol de perks por instrucción del autor; mejoras por personaje se concretarán después. MVP-03 y movimiento no dependen de elegir una habilidad. MVP-15 permanece pendiente para el alcance completo; revisar su inclusión/cierre con el autor después del incremento, sin eliminar requisitos. Recoger reemplaza equipada y deja anterior recuperable; stamina regenera tras pausa; machete agotado golpea lento/débil.
+- Misión industrial corta: avanzar, activar puerta una vez, sobrevivir mientras abre y alcanzar punto seguro. 3–5 minutos totales y unos 45 segundos de defensa siguen siendo valores propuestos para probar.
+- Varios personajes humanos/clases; combatiente probable para MVP. Sin habilidades propias ni árbol de perks durante el primer incremento, por decisión del autor. Mejoras por personaje pendientes para una fase posterior; no se eliminan del producto.
+- Movilidad completa, cámara hombro/apuntado, agachado, salto y esquiva corta. Correr/esquivar/machete consumen stamina; regenera tras pausa. Esquiva cancela recarga y reduce parcialmente daño. Sin stamina no corre/esquiva; machete golpea más lento y débil. Cifras e interrupciones restantes pendientes de prueba.
+- Dos espacios compartidos. Inicio pistola/machete, fusil cercano. Recoger sustituye equipada y deja anterior recuperable. Selección de equipo y armas recogibles permanecen en alcance.
+- Primer infectado lento y resistente; arte/origen pendientes. Botiquines recogibles/manuales; tiempo/cantidad/capacidad/cancelación por concretar antes de implementarlos.
+- Normal solo: checkpoint restaura salud/munición inicial y reinicia enemigos/objetivos de etapa. Difícil: reinicio completo. Intentos y detalle cooperativo abiertos.
+- Muestra semirrealista, entorno creíble, proporciones humanas y detalle moderado. Referencias candidatas en References/Visual/README.md; assets/licencias por aprobar antes de importar.
+- Cinemáticas breves inicio/final, texto/subtítulos y sin doblaje inicial. Guion, duración y salto pendientes; contenido adicional no cuantificado.
 
-Seguimiento ronda 2 (2026-11-03): carga MVP pistola/machete, dos espacios compartidos, fusil cercano sustituye una de ellas; correr/esquivar/machete gastan stamina, esquiva reduce parcialmente daño y cancela recarga. Primera misión cruza zona infestada hacia punto seguro, con cinemáticas inicial/final sin doblaje. GDD/PDF sincronizados. Cuerpo a cuerpo y recursos de checkpoint normal solo ya están resueltos; las menciones anteriores de pendiente se limitan ahora a balance, cooperación y reglas restantes.
+La presentación deseada del martes 3 de noviembre es individual en laptop con internet, sin exigir mostrar multiplayer. El producto conserva Fusion/cooperación; presentación individual no valida red. No se garantiza completar todo el alcance en esa fecha. Hora/rúbrica pendientes; no bloquean preparar el primer incremento.
 
-Seguimiento 2026-11-03: autor acepta personaje principal prácticamente humano y probar desplazamiento corto para la esquiva. Interrupciones, invulnerabilidad y balance siguen abiertos. Cuatro referencias candidatas preservadas en [References/Visual/README.md](References/Visual/README.md). Entrevista por rondas en [DESIGN_INTERVIEW.md](DESIGN_INTERVIEW.md); no se implementa gameplay durante la definición.
-
-El autor acepta una misión corta de avance, activación de puerta, aguante y llegada, en acceso industrial. Confirma para el MVP movilidad completa (agachado, salto y esquiva), selección de equipo, armas recogibles, cinemáticas y contenido. No se aprueba el aplazamiento general propuesto anteriormente. La cámara sobre el hombro, combate y presentación básica forman parte del recorrido aceptado. La movilidad está confirmada en diseño, no implementada.
-
-La presentación deseada del martes 3 de noviembre será en solitario, en laptop con internet; no exige mostrar multiplayer. El juego completo conserva Fusion y cooperación. Presentar una build individual no valida multiplayer. No existe garantía de completar este alcance para esa fecha: se entregará evidencia del incremento realmente terminado, identificando pendientes.
-
-La misión tendrá un escenario compacto y una secuencia de avance/aguante/llegada. Duración total de 3–5 minutos y defensa de unos 45 segundos siguen siendo valores propuestos para probar. No se fija cantidad adicional de mapas o enemigos bajo la palabra «contenido».
-
-Amenaza pendiente: preferencia por algo parecido a zombis/infectados; Resident Evil e infectados por cordyceps son referencias, no autorización para copiar personajes, arte o historia. Robots no aprobados. Las referencias visuales adicionales llegarán después; «watcher» requiere aclaración antes de interpretarlo como un asset concreto.
-
-Falta confirmar antes de sus tareas: forma de esquiva e interrupciones; modalidad cuerpo a cuerpo; incapacitación/checkpoint y recursos; primer personaje/habilidad; recompensa/perk/guardado; contenido y duración de cinemáticas. No se considera aprobado quitar estas funciones por aceptar el resto del alcance. Hora y rúbrica de revisión no comunicadas.
+Ya puede empezar la preparación: contratos, selección de assets y guiones de prueba. Ver [MVP_ASSIGNMENTS.md](MVP_ASSIGNMENTS.md) para los encargos listos. MVP-01 tiene alcance suficiente validado para esas tareas; no representa cierre de todas las reglas del juego completo.
 
 ## Base existente
 
@@ -28,7 +25,7 @@ Unity 6000.5.6f1, URP y paquetes documentados instalados. Fusion 2.1.3 Build 239
 
 ## Reglas de ejecución y contratos
 
-Todas las tareas siguientes están pendientes. Solo se inicia una cuando sus dependencias están validadas y sus decisiones abiertas están resueltas. Cada ID MVP descompone IDs existentes, no marca estos últimos como completados. Cada entrega incluye commit y evidencia; Codex mantiene STATE, CHECKLISTS y DECISIONS. El autor prueba jugabilidad después del commit técnico.
+Estado: alcance de MVP-01 validado para preparación del primer incremento; implementación y entregables de las otras tareas pendientes. Solo se inicia una cuando sus dependencias están validadas y sus decisiones abiertas están resueltas. Cada ID MVP descompone IDs existentes, no marca estos últimos como completados. Cada entrega incluye commit y evidencia; Codex mantiene STATE, CHECKLISTS y DECISIONS. El autor prueba jugabilidad después del commit técnico.
 
 Rutas de la tabla relativas a la raíz. Base de assets propia: `Game/Assets/_Project/`. Se permiten los `.meta` correspondientes. Las rutas propuestas aún no existen salvo Tests/Fusion; Codex confirma convenciones en MVP-03 antes de crear código. No modificar SDK, paquetes ni configuración secreta. Cada agente modifica solo rutas de su encargo. Antigravity y OpenCode no controlan Unity hasta transferencia expresa. Trabajo simultáneo: checkouts separados, sin superponer archivos; integración secuencial por Codex. No se han lanzado ni despachado agentes.
 
@@ -40,8 +37,9 @@ Cada dependencia aparece exclusivamente en una fila anterior. Las pruebas indica
 
 | ID / relación checklist | Depende de | Responsable / archivos permitidos | Entrega, aceptación y prueba |
 | --- | --- | --- | --- |
-| MVP-01 / MVP-PLAN-01, REV-01 | Ninguna | Codex + autor; Docs/MVP_PLAN.md, Docs/DECISIONS.md | Cerrar reglas abiertas necesarias para cada incremento y distinguir alcance final del MVP y corte de revisión. Registrar respuestas; revisión documental del autor. Alcance principal registrado; reglas abiertas pendientes. |
-| MVP-02 / ART-01A | MVP-01 | Antigravity; Docs/Assets/MVP_CANDIDATES.md | Lista corta de humanoide, clips de movilidad/combate y entorno industrial: origen, licencia, coste, rig, clips faltantes. Sin comprar, descargar ni instalar. Aceptación: candidato realizable aprobado por autor; verificar fuentes y faltantes. Enemigo final puede esperar a MVP-08. |
+| MVP-01 / MVP-PLAN-01, REV-01 | Ninguna | Codex + autor; Docs/MVP_PLAN.md, Docs/DECISIONS.md | Cerrar reglas abiertas necesarias para cada incremento y distinguir alcance final del MVP y corte de revisión. Registrar respuestas; revisión documental del autor. Preparación del primer incremento habilitada por las cuatro rondas aceptadas. Reglas de fases posteriores siguen abiertas; no bloquean MVP-02, MVP-02B ni MVP-03. |
+| MVP-02 / ART-01A | MVP-01 | Antigravity / Argon; Docs/Assets/MVP_CANDIDATES.md | Lista corta de humanoide, clips de movilidad/combate y entorno industrial: origen, licencia, coste, rig, clips faltantes. Sin comprar, descargar ni instalar. Aceptación: candidato realizable aprobado por autor; verificar fuentes y faltantes. Enemigo final puede esperar a MVP-08. |
+| MVP-02B / H1-QA | MVP-01 | OpenCode / DeepSeek; Docs/Tests/MVP_MOVEMENT_CASES.md | Transcribir doce casos acordados de movimiento/cámara/stamina a guion manual; numeración y expectativas completas, sin inventar cifras ni resultados. Encargo exacto en MVP_ASSIGNMENTS.md. |
 | MVP-03 / PLAN-DEP-01 | MVP-01 | Codex; Docs/Contracts/MVP.md | Contratos exactos de input, estado, autoridad, equipo, misión y presentación; rutas/clases antes de encargos de código. Revisar productores/consumidores, solo y dos clientes. No codificar sistemas en esta tarea. |
 | MVP-04 / ART-01A, ANIM-01B | MVP-02, MVP-03 | Codex; Game/Assets/_Project/Art/, Animations/, Prefabs/Characters/, Docs/Tests/MVP-04.md | Importar humanoide/clips autorizados, Avatar y prefab persistente. Probar escala, rig, transiciones disponibles y licencia en Unity; registrar faltantes, sin afirmar animación final. |
 | MVP-05 / NET-02A, SOLO-01 | MVP-03 | Codex; Game/Assets/_Project/Scripts/Session/, Scenes/Boot.unity, Prefabs/Session/, Docs/Tests/MVP-05.md | Arranque individual y ciclo de sesión reutilizable, sin exigir segundo jugador. Probar inicio/salida/reinicio; si modifica conexión, dos procesos. No usar GUI de diagnóstico como menú final. |
@@ -71,7 +69,9 @@ Si el martes llega antes del incremento completo, Codex crea una tarea de build 
 
 ## Primer reparto preparado
 
-Todavía no hay encargos de implementación listos: MVP-01 necesita resolver las reglas que afecten al primer incremento y MVP-03 debe fijar contratos. Después, Antigravity recibe MVP-02; OpenCode puede preparar la revisión documental MVP-17 cuando existan sus entradas. Codex lleva contratos, Unity e integración. Los prompts usan CHAT_HANDOFF.md con IDs, commits y rutas exactas; el autor los transmite a los otros clientes. No asignar STATE.md simultáneamente.
+Encargos ejecutables en [MVP_ASSIGNMENTS.md](MVP_ASSIGNMENTS.md): MVP-02 para Antigravity/Argon y MVP-02B para OpenCode/DeepSeek. Codex conserva MVP-03, networking e integración. Son tareas independientes que dependen solo del alcance inicial ya aceptado. Modelos solicitados por el autor, disponibilidad/selección no comprobadas en esos clientes. No se han despachado encargos.
+
+En un checkout compartido se ejecutan secuencialmente con transferencia de control. Para paralelismo usar ramas/checkouts separados. Unity sigue teniendo un controlador por instancia. Contratos exactos y assets aprobados son prerrequisitos de las tareas de implementación consumidoras, no de estos dos encargos documentales.
 
 ## Validación de este plan
 
