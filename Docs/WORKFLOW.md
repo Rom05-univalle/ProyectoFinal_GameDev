@@ -34,6 +34,8 @@ Si una tarea queda incompleta y no pasa validación, documentar el estado y cons
 
 ## Alternancia y paralelismo
 
+Aplicar [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md): lecturas dirigidas, salidas breves y encargos sin investigación duplicada, conservando la validación necesaria. Incluye preparación de OpenCode como apoyo.
+
 Reparto elegido por el autor el 2 de noviembre: Codex es agente principal para planificación técnica, requisitos, complejidad e integración; Antigravity recibe tareas más acotadas con contratos/archivos delimitados. El autor conserva decisiones de diseño y prueba humana. Prompts y protocolo de continuación en CHAT_HANDOFF.md. No duplicar investigaciones ni controlar el mismo editor para ahorrar tokens.
 
 Recomendación inicial: alternar equipos y agentes, con una sola línea activa de implementación. No abrir el mismo proyecto Unity sobre una carpeta sincronizada en vivo por dos equipos.

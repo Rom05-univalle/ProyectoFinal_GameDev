@@ -1,5 +1,7 @@
 # Registro de herramientas por equipo
 
+Actualización 2026-11-02: OpenCode CLI 1.19.5 instalado y probado mínimamente en laptop; Caveman global existente en Codex; RTK evaluado como candidato, sin instalar. Evidencias y límites en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md).
+
 Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detectado no significa validado en este proyecto; la tabla distingue lo instalado y lo comprobado en cada equipo.
 
 | Componente | PC | Laptop | Estado/acción |

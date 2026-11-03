@@ -4,6 +4,8 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+OpenCode CLI 1.19.5 instalado como apoyo solicitado en laptop; descubre las 28 skills del repositorio y un modelo gratuito respondió una prueba mínima fuera del proyecto. Sin tareas Unity ni MCP configurado. Caveman ya estaba global en Codex; RTK queda como candidato sin instalar ni medir. Reparto y pruebas en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md).
+
 Instalación Fusion cerrada técnicamente en laptop. El siguiente chat debe comenzar por alcance MVP, no por reinstalar SDK. El autor eligió Codex como principal para requisitos/planificación/red/integración y Antigravity para tareas acotadas; protocolo y prompts en CHAT_HANDOFF.md.
 
 Obsidian: exclusiones del vault raíz configuradas por Codex en OBS-02 (Game/Library y patrón de temporales/builds/logs/UserSettings/LocalConfig/tmp). Reglas locales persistidas y documentación preservada; evidencia en Tests/OBS-02.md. Mantener el vault raíz es una elección válida del autor.
