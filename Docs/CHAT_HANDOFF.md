@@ -1,6 +1,6 @@
 # Continuación en chats nuevos y reparto de agentes
 
-Continuación actual: leer MVP_PLAN.md consolidado y [MVP_ASSIGNMENTS.md](MVP_ASSIGNMENTS.md). Preparación del primer incremento habilitada: MVP-02 Antigravity/Argon, MVP-02B OpenCode/DeepSeek y MVP-03 Codex. Los primeros dos prompts están completos. No volver a cerrar decisiones ya respondidas. No se despacharon encargos. En el mismo checkout, trabajo secuencial; simultáneo requiere checkouts separados. Codex conserva integración y documentos centrales.
+Continuación actual: **pausa explícita del autor para apagar el equipo**. Leer Docs/MVP_RESUME.md y STATE antes de tocar nada. Prototipo Single implementado y comprobado parcialmente en editor; faltan build/dos clientes/revisión humana, reinicios y QA. No reenviar encargos MVP-02B/02C/09A: ya entregados e integrados. No continuar automáticamente durante pausa.
 
 Actualizado: 2026-11-02. Abrir la raíz ProyectoFinal_GameDev en el agente; Unity abre Game/. No hace falta arrastrar toda la conversación ni leer todos los archivos del repositorio para cada tarea: empezar por reglas/estado y ampliar solo lo pertinente. Los documentos y commits son la memoria compartida; la configuración local de cuentas no viaja por Git.
 

@@ -1,6 +1,6 @@
 # MVP-03 - Contratos del primer incremento
 
-Fecha: 2026-11-03. Responsable: Codex. Estado: contrato inicial definido; implementación y validación Unity pendientes. Fuente: GDD v0.3 y decisiones de las cuatro rondas. No es código instalado.
+Fecha: 2026-11-03. Responsable: Codex. Estado: contrato con implementación inicial en Mission01; validación integrada incompleta, pausa del autor. Fuente: GDD v0.3 y decisiones de las cuatro rondas. Ver fuentes Player/Networking/Combat/Missions/Equipment/UI y MVP_RESUME.md para el estado real.
 
 ## Límites
 
@@ -27,7 +27,7 @@ Nombres anteriores son vocabulario de contrato, no firmas compiladas ni exigenci
 - Esquiva corta cancela recarga y reduce parcialmente daño durante desplazamiento. Sin invulnerabilidad. Integración define y prueba interrupciones restantes antes de cerrar controlador.
 - Salud modificada solo por simulación autorizada. Botiquín recogible/manual; capacidad, tiempo, cancelación y cantidad son decisiones pendientes antes del módulo de curación.
 - Etapas: Advance, Hold, Exit; resultado None, Success o Failure. Activar una vez lleva a Hold; al terminar apertura lleva a Exit; llegada válida da Success. No mantener interacción ni defender integridad del mecanismo.
-- Checkpoint antes de Hold. En normal solo: restaurar salud/munición inicial y enemigos/objetivos de etapa. Difícil reinicia misión. Autoridad de reset única, limpia disparos/objetos temporales que correspondan; detalle de restaurar equipo recogido pendiente antes de implementar checkpoint.
+- Checkpoint antes de Hold. En normal: restaurar instantánea al llegar (equipo, salud, munición, stamina, botiquines y posición); enemigos/objetivos de etapa se reinician. Difícil reinicia misión. Autoridad de reset única, limpia disparos/objetos temporales que correspondan; equipo recogido se conserva según la instantánea, no según una carga inicial fija.
 - Cinemáticas inicial/final sin doblaje; bloquean entrada del jugador local mientras se muestran, sin detener simulación de red. Sin árbol de perks/habilidades durante primer incremento.
 
 ## Contrato de arte para MVP-02C

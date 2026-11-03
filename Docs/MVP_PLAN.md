@@ -2,6 +2,10 @@
 
 Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0.3. Complementa CHECKLISTS.md; no sustituye el plan del juego completo.
 
+## Pausa y estado real de implementación
+
+El autor pidió parar para apagar el equipo. Ver MVP_RESUME.md: prototipo Single implementado en Mission01, pruebas controladas alcanzaron éxito/fracaso/checkpoint; aún sin build ni pruebas de dos clientes o aceptación humana. La tabla inferior conserva el plan por dependencias, no implica que todos los bloques sigan sin código o estén validados. MVP-09A integrado, maniquíes importados, sesión/controlador/combate/misión/UI/Timeline iniciales presentes; algunos bloques contienen pendientes de pulido y cobertura. No ejecutar nuevos trabajos durante esta pausa.
+
 ## Alcance confirmado y límites
 
 Inicio autorizado por el autor: maniquíes grises propios decentes para jugador/enemigo y escenario industrial con geometría propia sin assets externos. Contrato inicial MVP-03 redactado y bloque MVP-03S estático creado. MVP-02C sustituye búsqueda de packs como primer encargo artístico; no equivale a modelos ya hechos. Ver Docs/Tasks/MVP-02C.md y Tests/MVP-SCENE-01.md.
@@ -15,7 +19,7 @@ Estado consolidado al 2026-11-03; sustituye los pendientes resueltos de las rond
 - Movilidad completa, cámara hombro/apuntado, agachado, salto y esquiva corta. Correr/esquivar/machete consumen stamina; regenera tras pausa. Esquiva cancela recarga y reduce parcialmente daño. Sin stamina no corre/esquiva; machete golpea más lento y débil. Cifras e interrupciones restantes pendientes de prueba.
 - Dos espacios compartidos. Inicio pistola/machete, fusil cercano. Recoger sustituye equipada y deja anterior recuperable. Selección de equipo y armas recogibles permanecen en alcance.
 - Primer infectado lento y resistente; arte/origen pendientes. Botiquines recogibles/manuales; tiempo/cantidad/capacidad/cancelación por concretar antes de implementarlos.
-- Normal solo: checkpoint restaura salud/munición inicial y reinicia enemigos/objetivos de etapa. Difícil: reinicio completo. Intentos y detalle cooperativo abiertos.
+- Normal solo: checkpoint restaura instantánea del estado al llegar (equipo/recursos/posición) y reinicia enemigos/objetivos de etapa. Difícil: reinicio completo. Intentos y detalle cooperativo abiertos.
 - Muestra semirrealista, entorno creíble, proporciones humanas y detalle moderado. Referencias candidatas en References/Visual/README.md; assets/licencias por aprobar antes de importar.
 - Cinemáticas breves inicio/final, texto/subtítulos y sin doblaje inicial. Guion, duración y salto pendientes; contenido adicional no cuantificado.
 

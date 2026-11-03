@@ -1,0 +1,76 @@
+[
+  {
+    "case": "pickup-setup",
+    "observed": "Pistol"
+  },
+  {
+    "case": "rifle-replacement",
+    "observed": {
+      "equipped": "Rifle",
+      "mag": 30,
+      "pistolOnGround": true
+    }
+  },
+  {
+    "case": "medkit-setup",
+    "observed": true
+  },
+  {
+    "case": "manual-medkit-pickup",
+    "observed": {
+      "medkits": 1
+    }
+  },
+  {
+    "case": "damage",
+    "observed": 70.0
+  },
+  {
+    "case": "healing",
+    "observed": {
+      "health": 100.0,
+      "medkits": 0
+    }
+  },
+  {
+    "case": "fire-setup",
+    "observed": {
+      "enemy": 90.0,
+      "mag": 30
+    }
+  },
+  {
+    "case": "fire-hit",
+    "observed": {
+      "shots": 13,
+      "mag": 17,
+      "hit": false,
+      "enemies": [
+        0.0,
+        90.0
+      ]
+    }
+  },
+  {
+    "case": "reload",
+    "observed": {
+      "mag": 30,
+      "reserve": 70
+    }
+  },
+  {
+    "case": "switch-machete",
+    "observed": "Machete"
+  },
+  {
+    "case": "exhausted-setup",
+    "observed": true
+  },
+  {
+    "case": "exhausted-melee",
+    "observed": {
+      "melee": 2,
+      "stamina": 14.65625
+    }
+  }
+]

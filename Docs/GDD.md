@@ -219,7 +219,7 @@ La salida anticipada sin completar el principal se realiza en esa misma zona, co
 
 - Inicio seguro con explicación breve del destino y tutorial contextual. El equipo atraviesa una zona infestada para alcanzar un punto seguro. Acceso industrial confirmado para esta misión.
 - Primer tramo de avance y combate hasta un acceso bloqueado.
-- Punto de control normal antes de la etapa de aguante; en solitario restaura salud y munición inicial y reinicia enemigos/objetivos de esa etapa.
+- Punto de control normal antes de la etapa de aguante; en solitario restaura la instantánea del estado al llegar (equipo, salud, munición, stamina y botiquines) y reinicia enemigos/objetivos de esa etapa.
 - Activar el mecanismo una sola vez y sobrevivir hasta que termine de abrir la puerta. No exige mantener pulsado ni permanecer junto al mecanismo; no se ha definido un objetivo de proteger su integridad. Duración y presión por validar; no fijar cinco minutos por defecto.
 - Señal clara de etapa completada, reagrupación y nuevo tramo de avance.
 - Alcanzar el punto de enlace final para completar la misión, sin extracción ni carga obligatoria.
@@ -283,7 +283,7 @@ Se confirma curación mediante botiquines recogibles de uso manual. Cantidad tra
 
 Al llegar a cero de salud el jugador queda incapacitado y puede ser reanimado. Ventana inicial propuesta: 45 segundos; interacción de ayuda: 5 segundos. Ambos valores son por validar. Quien ayuda se expone y debe mantener la interacción. La interfaz muestra tiempo y distancia al compañero.
 
-Si vence la ventana, la propuesta deja al jugador fuera de la etapa, observando a un compañero. En recorridos normales, si todo el equipo cae, se vuelve al último checkpoint; en difícil se reinicia la misión completa. Para normal en solitario, el autor confirma volver al checkpoint con salud y munición inicial; enemigos y objetivos de la etapa se reinician. En difícil se conserva reinicio completo. Intentos, recursos restaurados en cooperativo y pago al abandonar siguen abiertos. No se presupone bot ni reanimación gratuita. La derrota de recuperación requiere su regla específica; no aplicar checkpoints a todos los contratos por suposición. El observador puede abrir opciones y salir.
+Si vence la ventana, la propuesta deja al jugador fuera de la etapa, observando a un compañero. En recorridos normales, si todo el equipo cae, se vuelve al último checkpoint; en difícil se reinicia la misión completa. Decisión posterior del autor: en normal se recupera la instantánea del estado al llegar al checkpoint, incluyendo equipo y recursos tal como estaban; esto sustituye la restauración genérica inicial propuesta antes. Enemigos y objetivos de la etapa se reinician. En difícil se conserva reinicio completo. Intentos, recursos restaurados en cooperativo y pago al abandonar siguen abiertos. No se presupone bot ni reanimación gratuita. La derrota de recuperación requiere su regla específica; no aplicar checkpoints a todos los contratos por suposición. El observador puede abrir opciones y salir.
 
 ### 7.4 Comunicación [COOP-02]
 
@@ -553,7 +553,7 @@ La prueba técnica precede al commit de implementación; después el autor eval�
 - ¿Se exige IA dentro del juego o basta documentar su uso en desarrollo?
 - ¿Se acepta el alcance de la campaña por etapas y el máximo propuesto de cuatro jugadores?
 - ¿Qué costes/regeneración de stamina, porcentaje de protección e interrupciones restantes tendrá la esquiva corta? ¿Cómo se equilibrará el machete equipable?
-- ¿Cuántos intentos permiten los checkpoints y qué recursos se restauran en cooperativo? En normal solo ya se confirmó salud/munición inicial y reinicio de etapa.
+- ¿Cuántos intentos permiten los checkpoints y qué recursos se restauran en cooperativo? En normal ya se confirmó instantánea de equipo/recursos al llegar y reinicio de enemigos/objetivos de etapa.
 - ¿Qué se cobra al fracasar/abandonar y qué ocurre con hallazgos temporales?
 - ¿Cómo se obtienen armas y qué permanece al completar o perder una misión?
 - ¿Qué ambientación sustituirá la referencia industrial de trabajo?
@@ -598,3 +598,6 @@ Seguimiento de decisiones v0.3 (2026-11-03, ronda 3): recoger sustituye arma equ
 
 
 Seguimiento de decisiones v0.3 (2026-11-03, ronda 4): puerta activada una vez, sobrevivir mientras abre; botiquines recogibles de uso manual; primera muestra semirrealista con proporciones humanas, entorno creíble y detalle moderado. Balance y assets por validar.
+
+
+Aclaración de checkpoint durante implementación (2026-11-03): el autor pide «el estado que esté al llegar al checkpoint». Se guarda instantánea de equipo, recursos y posición; esta aclaración prevalece sobre restaurar siempre munición inicial. Sin cambios en reinicio completo de difícil.

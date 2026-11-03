@@ -9,3 +9,6 @@ Se crearon diez clips provisionales propios editables (.anim), un controller y c
 Prueba de muestreo de clip en editor: primer clip solo con brazos mostró desplazamiento vertical incorrecto; se corrigió añadiendo pose corporal de referencia y todos los músculos base. Muestra de pie derecho antes (0.10,0.09,-0.02), después (0.10,0.11,-0.01). Diferencia aproximada de dos centímetros: revisión jugable pendiente. Captura de Play de jugador y enemigos con controller en Evidence/MVP-PLAY-01/gameplay.png; no se atribuye fluidez por haber creado clips.
 
 Importación/compilación terminaron. No errores propios de importación observados; Console conserva NoSubscription de Unity AI en las entradas de Play. Se documentan por separado los scripts de sesión/combat/escena aún en desarrollo. Pendiente: revisión humana de proporciones, pies y deformación durante todas las acciones, refinar movimiento agachado y clips de acciones. Estos maniquíes son contenido provisional para demostrar gameplay.
+
+
+Seguimiento: añadido CrouchWalk Humanoid y estado correspondiente al controller, once clips en total. La comparación específica de marcha agachada y pies queda pendiente de revisión humana.

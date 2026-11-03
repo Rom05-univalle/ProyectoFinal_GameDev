@@ -1,6 +1,6 @@
 # Checklists de producción
 
-Las casillas indican verificación completa, no intención. Hito activo: H0. Los elementos de gameplay están pendientes. Referencia: GDD.md v0.3 y BRIEFING.md. Entrega: 1 de diciembre de 2026; revisiones martes/jueves, con objetivos intermedios propuestos en ROADMAP.md.
+Las casillas indican verificación completa, no intención. Hito activo: H1, validación de base jugable. Hay implementación inicial de primera misión; ver STATE y MVP_RESUME para distinguir implementado de validado. Referencia: GDD.md v0.3 y BRIEFING.md. Entrega: 1 de diciembre de 2026; revisiones martes/jueves, con objetivos intermedios propuestos en ROADMAP.md.
 
 ## Cómo usar las tareas
 
@@ -46,6 +46,8 @@ Actualización del 2026-11-02: [MVP_PLAN.md](MVP_PLAN.md) contiene el alcance pr
 - [x] SET-11: DOTween 1.3.045 y NaughtyAttributes 2.1.6 instalados desde Asset Store en laptop; setup, compilación, prueba DOFade en Play Mode y build Windows ejecutada. La integración en pantallas/inspectores propios y el otro equipo siguen pendientes. Fusion mantiene la prioridad de NET-01A. Ver Tests/SET-11.md.
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
+
+Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlador/cámara presentes en Mission01; Single comprobado parcialmente, dos clientes con gameplay y prueba humana pendientes. No marcar casillas de multiplayer ni fluidez como verificadas. Primera misión, equipo, enemigo, HUD, checkpoint y Timeline implementados inicialmente; evidencia MVP-PLAY-01.md y pendientes MVP_RESUME.md.
 
 - [x] NET-01A: Fusion 2.1.3 Build 2390 importado, compatibilidad empírica con 6000.5.6f1, App ID configurado localmente, build Windows y conexión Host/Client editor+ejecutable comprobadas en laptop. Sin gameplay; la prueba PC/laptop de NET-01B sigue pendiente. Ver Tests/NET-01A.md y PHOTON_SETUP.md.
 - [ ] NET-02A: crear/unirse a sala; mostrar participantes y errores de conexión.

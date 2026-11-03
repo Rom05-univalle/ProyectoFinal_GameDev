@@ -1,18 +1,22 @@
 # Estado actual
 
-Actualizado: 2026-11-03, America/La_Paz. Hito activo: H0, diseño y preparación.
+Actualizado: 2026-11-03, America/La_Paz. Hito activo: H1, base jugable en validación; primera misión adelantada según plan MVP.
 
-## Prioridad actual: MVP
+## Prioridad actual: pausa solicitada por el autor
 
-Implementación completa autorizada por el autor. En curso: sesión Fusion solo/host/client, jugador/cámara, combate, enemigo, recogidas, checkpoint, HUD/resultados y cinemáticas. No declarar MVP terminado: faltan las pruebas integradas, build, red y prueba humana.
+El autor pidió detener desarrollo para apagar el equipo. No continuar implementación ni lanzar agentes durante esta pausa. Retomar cuando lo solicite. Handoff completo: [MVP_RESUME.md](MVP_RESUME.md).
 
-Maniquíes de Antigravity importados en Unity con Avatar válido/Humanoid para ambos. Diez clips Humanoid propios provisionales y materiales URP creados. Evidencia MVP-04.md. Módulo OpenCode 20df3a4 integrado por rutas en 42e8316; suite repetida 19 casos/184 comprobaciones y compilación Unity, sin confundir RED de archivo ausente con comportamiento.
+Estado: prototipo Single jugable en editor, NO MVP completo validado. Mission01 contiene sesión, jugador/cámara, combate/equipo, enemigo/NavMesh, botiquines, avance/aguante/salida, checkpoint, UI/resultados y cinemáticas provisionales. Código/escena persistentes. Once clips Humanoid propios provisionales; ambos Avatars importados válidos.
 
-Pruebas controladas de Play en curso: inicio Single/spawn, carrera/stamina/agachado, recogida de fusil y botiquín, daño/disparo, recarga y machete. Evidencias parciales en Tests/Evidence/MVP-PLAY-01, entradas simuladas para controlar condiciones; no prueba humana de game feel. Se corrigió acceso prematuro a propiedades de misión antes de Spawned. Estado jugable aún no entregado.
+Comprobaciones controladas: módulo de equipo 19 casos/184 comprobaciones; movimiento/stamina/agachado; recogida, curación/disparo/recarga; derrota y restauración de instantánea (salud73, fusil7/41, botiquín1); aguante real45s con enemigos activos -> Exit -> Success con salud76. Preparación incluyó teletransportes/recursos y entradas simuladas; no prueba humana de ruta desde menú. Evidencia: Tests/MVP-PLAY-01.md y JSON/imágenes. Últimos ajustes concretos de machete/cancelaciones necesitan revalidación dirigida.
 
-Nueva decisión de checkpoint: el autor pide instantánea del estado al llegar (equipo/recursos/posición), sustituyendo restauración genérica de munición inicial anterior. Enemigos/objetivos de la etapa se reinician. Actualizar GDD/PDF con esta respuesta antes del commit de checkpoint.
+Falta, en orden: revisión focal del código y últimos cambios; prueba humana/editor; reinicios difícil/éxito/salida/nueva sesión; dos clientes con gameplay; build Windows y prueba fuera del editor; QA visual720p/1080p/animación/audio y opciones. Reanimación/sala lista/selección de personajes no completas. Habilidades/perks/progreso siguen aplazados, no borrados del producto. No cerrar REL-01 ni QA por compilar.
 
-Delegación: OpenCode completó MVP-09A en checkout ../ProyectoFinal_GameDev_OpenCode, rama task/mvp-equipment, sin merge automático. Modelo efectivo informado DeepSeek V4.1 Flash Free, no High comprobado. Codex controla Unity y modelado. Antigravity Gemini 3.8 Flash High para encargos menores sin editores; Sonnet 5.5 solo análisis corto difícil. No hay encargo adicional despachado.
+Decisión vigente de checkpoint: instantánea al llegar (equipo/recursos/posición), superando restauración genérica de munición inicial. GDD/PDF sincronizados. Editor al cierre: Mission01 guardada, dirty=false, fuera de Play, cero runners, compiling/updating=false. Console final: cinco NoSubscription de Unity AI; sin errores propios nuevos en esa consulta.
+
+Commits previos de esta implementación: 0d73e16 contrato de equipo; 42e8316 integración de OpenCode; 53609c0 importación/animación provisional. Cierre agrega código/escena/evidencias/pendientes. Commits locales, sin push durante cierre.
+
+Delegación: OpenCode 20df3a4 integrado por rutas; checkout hermano ProyectoFinal_GameDev_OpenCode y rama task/mvp-equipment conservados, sin trabajo adicional despachado. Codex controla modelado/MCP. Antigravity Gemini3.8 Flash High para tareas menores sin editores; Sonnet5.5 análisis corto difícil. Registrar modelo efectivo, no asumir High; aplicar AGENTS16.
 
 Caveman incorporada como skill compartida número 29, con licencia y uso por defecto para todos los agentes en AGENTS regla 15. Comprobación estática realizada; descubrimiento dinámico verificado en OpenCode, pendiente en una sesión nueva de Codex y Antigravity. No se midió ahorro de tokens.
 

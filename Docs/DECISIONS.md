@@ -181,3 +181,13 @@ El autor autoriza comenzar con maniquíes humanoides grises propios para jugador
 ## 2026-11-03 - Ajuste de delegación tras entregas
 
 El autor informa poco ahorro con una tarea solo documental y exceso de iteraciones de Antigravity en modelado. Codex retoma modelado y operación MCP. Antigravity pasa a Gemini 3.8 Flash High para encargos menores, Sonnet 5.5 opcional para razonamiento difícil corto por cuota reducida. OpenCode/DeepSeek podrá recibir módulos de código más sustanciales; cada encargo especificará Default/Low/High/Max, recomendando High para primer módulo real. No se comprobó disponibilidad ni se cambiaron modelos automáticamente. AGENTS regla 16 limita iteración sin diagnóstico y exige informar sin entregable a veinte minutos. No rebajar QA necesario ni rehacer indefinidamente por pulido opcional.
+
+
+## 2026-11-03 - Checkpoint como instantánea
+
+Durante implementación el autor aclara: «como en los juegos, el estado que esté al llegar al checkpoint». Se restaura instantánea del equipo y recursos al llegar, en lugar de restauración genérica de salud/munición inicial acordada anteriormente. Enemigos/objetivos de la etapa se reinician; difícil mantiene reinicio completo. GDD/PDF y contrato se sincronizan con la aclaración.
+
+
+## 2026-11-03 - Pausa por apagado del equipo
+
+El autor pide detener desarrollo, revisar pendientes y dejar todo documentado/commiteado para continuar después. Se cierra la comprobación que ya estaba en ejecución y se sale de Play, sin ampliar implementación. Prototipo Single alcanzó Success en prueba controlada; no existe build nueva ni validación de dos clientes. MVP_RESUME.md conserva estado, limitaciones y próximo orden. No continuar hasta petición del autor.

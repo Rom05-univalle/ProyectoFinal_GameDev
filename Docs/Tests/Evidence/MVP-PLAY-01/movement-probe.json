@@ -1,0 +1,52 @@
+[
+  {
+    "case": "run-start",
+    "observed": "(4.00, 0.10, -4.00)"
+  },
+  {
+    "case": "run",
+    "observed": {
+      "position": "(4.00, 0.02, 6.64)",
+      "stamina": 71.5625
+    }
+  },
+  {
+    "case": "regeneration",
+    "observed": {
+      "stamina": 90.15625
+    }
+  },
+  {
+    "case": "crouch",
+    "observed": {
+      "crouched": true,
+      "height": 1.05
+    }
+  },
+  {
+    "case": "blocked-stand",
+    "observed": {
+      "crouched": true
+    }
+  },
+  {
+    "case": "stand",
+    "observed": {
+      "crouched": false
+    }
+  },
+  {
+    "case": "dodge",
+    "observed": {
+      "stamina": 76.125,
+      "dodging": false,
+      "velocity": "(0.00, 0.00, 0.00)"
+    }
+  },
+  {
+    "case": "no-stamina-dodge",
+    "observed": {
+      "dodging": false
+    }
+  }
+]

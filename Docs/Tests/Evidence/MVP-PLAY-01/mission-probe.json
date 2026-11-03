@@ -1,0 +1,104 @@
+[
+  {
+    "case": "startup",
+    "observed": {
+      "stage": "Advance",
+      "health": 100.0,
+      "enemies": 2
+    }
+  },
+  {
+    "case": "snapshot-setup",
+    "observed": true
+  },
+  {
+    "case": "checkpoint-active",
+    "observed": {
+      "active": true,
+      "health": 73.0,
+      "mag": 7,
+      "reserve": 41,
+      "position": "(2.00, 0.04, 14.20)"
+    }
+  },
+  {
+    "case": "failure",
+    "observed": {
+      "stage": "Failure",
+      "health": 0.0
+    }
+  },
+  {
+    "case": "checkpoint-restored",
+    "observed": {
+      "stage": "Advance",
+      "health": 73.0,
+      "medkits": 1,
+      "mag": 7,
+      "reserve": 41,
+      "weapon": "Rifle",
+      "position": "(2.00, 0.14, 14.20)"
+    }
+  },
+  {
+    "case": "hold-start",
+    "observed": {
+      "stage": "Hold",
+      "remaining": 42.53125
+    }
+  },
+  {
+    "case": "stage-change",
+    "observed": {
+      "stage": "Hold",
+      "remaining": 40.984375,
+      "x": -3.0,
+      "z": 21.5,
+      "hp": 100.0,
+      "stamina": 100.0,
+      "mag": 30,
+      "reserve": 90
+    }
+  },
+  {
+    "case": "stage-change",
+    "observed": {
+      "stage": "Exit",
+      "remaining": 0.0,
+      "x": 5.959987,
+      "z": 20.1950073,
+      "hp": 76.0,
+      "stamina": 100.0,
+      "mag": 1,
+      "reserve": 30
+    }
+  },
+  {
+    "case": "survival-end",
+    "observed": {
+      "stage": "Exit",
+      "remaining": 0.0,
+      "x": 5.959987,
+      "z": 20.1950073,
+      "hp": 76.0,
+      "stamina": 100.0,
+      "mag": 1,
+      "reserve": 30
+    }
+  },
+  {
+    "case": "destination",
+    "observed": {
+      "stage": "Success",
+      "health": 76.0,
+      "pos": "(0.56, 0.02, 28.66)"
+    }
+  },
+  {
+    "case": "result",
+    "observed": {
+      "stage": "Success",
+      "health": 76.0
+    }
+  }
+]
