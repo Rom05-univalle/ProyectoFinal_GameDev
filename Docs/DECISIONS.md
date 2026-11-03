@@ -176,3 +176,8 @@ Codex verificará Coplay cuando el autor indique empezar; cada agente comprobar�
 ## 2026-11-03 - Comienzo del MVP
 
 El autor autoriza comenzar con maniquíes humanoides grises propios para jugador/enemigo y escenario lo más cuidado posible sin assets externos. Codex redacta contratos y bloque industrial estático; Antigravity recibe encargo preparado de producción Blender MVP-02C y OpenCode conserva MVP-02B. Sin mensajes enviados automáticamente; control de checkout secuencial salvo worktrees separados. Assets provisionales no cierran arte final ni retiran dirección semirrealista.
+
+
+## 2026-11-03 - Ajuste de delegación tras entregas
+
+El autor informa poco ahorro con una tarea solo documental y exceso de iteraciones de Antigravity en modelado. Codex retoma modelado y operación MCP. Antigravity pasa a Gemini 3.8 Flash High para encargos menores, Sonnet 5.5 opcional para razonamiento difícil corto por cuota reducida. OpenCode/DeepSeek podrá recibir módulos de código más sustanciales; cada encargo especificará Default/Low/High/Max, recomendando High para primer módulo real. No se comprobó disponibilidad ni se cambiaron modelos automáticamente. AGENTS regla 16 limita iteración sin diagnóstico y exige informar sin entregable a veinte minutos. No rebajar QA necesario ni rehacer indefinidamente por pulido opcional.

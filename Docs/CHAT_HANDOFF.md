@@ -4,6 +4,10 @@ Continuación actual: leer MVP_PLAN.md consolidado y [MVP_ASSIGNMENTS.md](MVP_AS
 
 Actualizado: 2026-11-02. Abrir la raíz ProyectoFinal_GameDev en el agente; Unity abre Game/. No hace falta arrastrar toda la conversación ni leer todos los archivos del repositorio para cada tarea: empezar por reglas/estado y ampliar solo lo pertinente. Los documentos y commits son la memoria compartida; la configuración local de cuentas no viaja por Git.
 
+## Reparto actualizado, 2026-11-03
+
+Ver AGENT_EFFICIENCY.md: Codex retoma modelado y MCP; Antigravity Gemini 3.8 Flash High para encargos pequeños sin editores, Sonnet 5.5 para análisis difícil corto; OpenCode DeepSeek High para primer módulo puro de código. No usar Argon ni Max automáticamente. MVP-02B/02C ya entregados, no reenviarlos. Cada futuro prompt especifica modelo/nivel y aceptación mínima; aplicar AGENTS regla 16.
+
 ## Responsabilidades aceptadas por el autor
 
 OpenCode se incorpora como apoyo para encargos pequeños con esta misma plantilla y límites; preparación y límites en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md). Su MCP `unityMCP` ya se comprobó en lectura contra Game (Tests/OPENCODE-01.md), pero un primer encargo real y la calidad de una implementación siguen sin verificar.

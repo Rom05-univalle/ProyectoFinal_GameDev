@@ -4,6 +4,10 @@ Actualizado: 2026-11-03, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
+Revisión de entregas: 756c20e y 155843f ya en main, sin cherry-pick. MVP-02B aceptado documentalmente (12 casos, ejecución pendiente). MVP-02C candidato a integración: fuentes/FBX/evidencias presentes; Codex revisó comparación y poses de ambos personajes, sin repetir QA Blender ni validar Unity. Próxima tarea propia: importación/Avatar/escala/retargeting MVP-04. Sin clips en la entrega.
+
+Nuevo reparto: Codex modelado/MCP e integración; Antigravity Gemini 3.8 Flash High para tareas pequeñas sin editores, Sonnet 5.5 para análisis corto difícil; OpenCode DeepSeek High para próximo módulo puro de código con contrato/pruebas listos. No despachado aún. AGENTS regla 16 evita sobrediseño/bucles; modelo/nivel en cada encargo. Ver AGENT_EFFICIENCY. Recomendaciones anteriores de modelos quedan superadas.
+
 Inicio autorizado. Primera entrega Codex: contrato inicial Docs/Contracts/MVP.md y escena estática persistente Assets/_Project/Scenes/Mission01_Blockout.unity (83 objetos industriales, cinco materiales, cámara/luces). Render revisado y escena guardada; importación/compilación sin actividad. Sin controlador/misión funcional todavía. Coplay HTTP comprobado contra Game 6000.5.6f1; no reinstalaciones. Errores de servicios Unity existentes registrados en Tests/MVP-SCENE-01.md, sin declarar Console vacía.
 
 Encargo actual Antigravity/Argon: Docs/Tasks/MVP-02C.md, dos maniquíes propios grises con rig/pesos, fuente y FBX + QA, sin Unity. OpenCode/DeepSeek: MVP-02B en MVP_ASSIGNMENTS.md. No se enviaron mensajes a los clientes. Mismo checkout: OpenCode y Antigravity por turnos; devolver commits a Codex para integrar. Sin iniciar agentes simultáneamente en esta raíz. Las notas anteriores de esperar autorización o no haber escena quedan superadas por esta entrada.

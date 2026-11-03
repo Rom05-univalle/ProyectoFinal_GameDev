@@ -10,6 +10,8 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 ## H0 - Diseño y preparación
 
+Entregas de apoyo revisadas 2026-11-03: MVP-02B aceptado documentalmente (756c20e); MVP-02C entregado como candidato Blender/FBX (155843f), revisión visual de Codex realizada; importación/Avatar/clips Unity pendientes en MVP-04. Evidencia MVP-DELIVERIES-01.md. Reparto actualizado y regla antiiteración en AGENTS 16/AGENT_EFFICIENCY; no marcar gameplay por estas entregas.
+
 Inicio 2026-11-03: contrato inicial MVP-03 redactado y MVP-03S bloque espacial estático guardado/revisado, sin cerrar gameplay. Encargos listos MVP-02C (Antigravity, maniquíes Blender) y MVP-02B (OpenCode, casos de prueba). Detalles/pendientes en STATE y MVP_ASSIGNMENTS.
 
 Preparación habilitada (2026-11-03): alcance inicial suficiente para MVP-02, MVP-02B y MVP-03. Encargos con rutas/aceptación en MVP_ASSIGNMENTS.md. MVP-PLAN-01 completo sigue abierto por reglas de fases posteriores; PLAN-DEP-01 completo espera contratos/subdivisiones, sin bloquear esos encargos iniciales.

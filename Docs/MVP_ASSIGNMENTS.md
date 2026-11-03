@@ -2,6 +2,10 @@
 
 Fecha: 2026-11-03. Fuente de alcance: GDD.md y MVP_PLAN.md. Documento de despacho; no implica que los agentes ya hayan empezado.
 
+## Reparto revisado tras primeras entregas
+
+MVP-02B y MVP-02C entregados en 756c20e/155843f, ambos ya en main. No reenviar sus prompts. Codex revisó guion y tres láminas de imágenes; los modelos siguen pendientes de validación Unity. Ahora Codex conserva Blender/modelado/MCP; Antigravity usa Gemini 3.8 Flash High para tareas menores sin editores, Sonnet 5.5 solo análisis corto difícil según cuota del autor. OpenCode/DeepSeek High recibirá un módulo puro con contrato y pruebas cuando estén listos; no otra transcripción documental como principal ahorro. Modelo/nivel y reglas antiiteración en AGENT_EFFICIENCY.md. No hay nuevo encargo despachado. Los prompts anteriores se conservan como historial.
+
 ## Inicio autorizado y encargo vigente
 
 El autor ya pidió comenzar. Antigravity debe ejecutar **MVP-02C**, leyendo Docs/Tasks/MVP-02C.md, para crear maniquíes grises propios en Blender; el prompt de investigación MVP-02 conservado abajo ya no es la primera tarea. OpenCode conserva el prompt MVP-02B de este documento. Codex redactó contrato inicial en Docs/Contracts/MVP.md y creó Mission01_Blockout estática; control del checkout vuelve al autor tras el commit de esta entrega. Para misma raíz, ejecutar OpenCode y luego Antigravity secuencialmente; devolver sus commits para integrar antes de que Codex modifique de nuevo. No se enviaron encargos automáticamente.
