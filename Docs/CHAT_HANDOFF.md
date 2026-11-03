@@ -4,7 +4,7 @@ Actualizado: 2026-11-02. Abrir la raíz ProyectoFinal_GameDev en el agente; Unit
 
 ## Responsabilidades aceptadas por el autor
 
-OpenCode se incorpora como apoyo para encargos pequeños con esta misma plantilla y límites; preparación en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md). No asumir MCP listo ni calidad de implementación verificada por su prueba mínima.
+OpenCode se incorpora como apoyo para encargos pequeños con esta misma plantilla y límites; preparación y límites en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md). Su MCP `unityMCP` ya se comprobó en lectura contra Game (Tests/OPENCODE-01.md), pero un primer encargo real y la calidad de una implementación siguen sin verificar.
 
 - Codex: agente principal para decisiones técnicas, requisitos, dependencias, integración, networking, depuración compleja y revisión final. El autor aprueba diseño y prueba jugabilidad.
 - Antigravity: tareas acotadas que Codex y el autor delimiten: inventarios de assets/licencias, revisión documental, datos/configuración o módulos pequeños con contratos ya acordados. No limitarlo a documentación por regla: puede implementar tareas técnicas con alcance y validación claros.

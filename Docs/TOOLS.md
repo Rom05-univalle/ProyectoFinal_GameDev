@@ -1,6 +1,6 @@
 # Registro de herramientas por equipo
 
-Actualización 2026-11-02: OpenCode CLI 1.19.5 probado y posteriormente desinstalado a petición del autor; se usará escritorio, cuya configuración queda pendiente. Caveman global existente en Codex; RTK candidato sin instalar. Evidencias y límites en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md).
+Actualización 2026-11-02: OpenCode CLI 1.19.5 probado y posteriormente desinstalado a petición del autor; OpenCode de escritorio quedó configurado con descubrimiento de las 29 skills y MCP `unityMCP` de lectura contra Game. Caveman global existente en Codex; RTK candidato sin instalar. Evidencias y límites en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md) y [Tests/OPENCODE-01.md](Tests/OPENCODE-01.md).
 
 Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detectado no significa validado en este proyecto; la tabla distingue lo instalado y lo comprobado en cada equipo.
 
@@ -20,7 +20,8 @@ Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detecta
 | uv | 0.13.6, instalado con WinGet | 0.13.1, en directorio local de usuario (.local/bin) | uvx local configurado en EditorPrefs de cada equipo |
 | Codex | unityMCP registrado y enabled, HTTP | App 26.1023.6621.0 / CLI 0.165.0-alpha.1.2; unityMCP registrado y enabled, HTTP | Configurado en ambos equipos; lectura nativa Codex en laptop registrada en H0-LAPTOP-REVIEW; enumeración SET-04 pendiente |
 | Antigravity | 2.28.0; unityMCP Ready, 49 herramientas | 2.28.1; unityMCP operativo con llamadas nativas de lectura, escritura, Play Mode y build | Verificado en PC y laptop; ver Tests/SET-04.md |
-| Skills Unity y Blender | Base histórica de 10 comprobada en PC; 28 compartidas por Git | 28 skills (14 Unity + 14 Blender) descubiertas en Codex y Antigravity, con validación estática y lectura | 7 oficiales adaptadas, 4 comunitarias Unity, 3 propias y 14 comunitarias Blender; ver SKILLS.md, SET-05, SET-08 y SET-09 |
+| OpenCode | Escritorio; sin inspección de escritorio en PC | Escritorio: 29 skills descubiertas; MCP `unityMCP` de lectura contra `Game@c9a511863acc5f62` | Configuración MCP local en `~/.config/opencode/opencode.jsonc`; sin Blender MCP ni primer encargo; ver Tests/OPENCODE-01.md |
+| Skills Unity y Blender | Base histórica de 10 comprobada en PC; 29 compartidas por Git | 29 skills (14 Unity, 14 Blender y Caveman) validadas estáticamente; Codex y Antigravity enumeran 28 y OpenCode las 29 | 7 oficiales adaptadas, 4 comunitarias Unity, 3 propias, 14 comunitarias Blender y Caveman; ver SKILLS.md, SET-05, SET-08, SET-09 y OPENCODE-01 |
 | Obsidian | Opcional; sin inspección | 1.14.5 instalado y abierto como vault en laptop | `.obsidian/` excluido en `.gitignore`; ver Tests/OBS-01.md |
 | Exportación PDF | Python/ReportLab del entorno de trabajo del agente | Docs/GDD.md y output/pdf/GDD_Linea_de_Ruptura.pdf verificados en disco | PDF disponible en ambos equipos; ver Tools/requirements-docs.txt |
 

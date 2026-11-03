@@ -4,9 +4,9 @@ Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
-Caveman incorporada como skill compartida número 29, con licencia y uso por defecto para todos los agentes en AGENTS regla 15. Comprobación estática realizada; descubrimiento dinámico por cliente pendiente de sesión nueva. No se midió ahorro de tokens.
+Caveman incorporada como skill compartida número 29, con licencia y uso por defecto para todos los agentes en AGENTS regla 15. Comprobación estática realizada; descubrimiento dinámico verificado en OpenCode, pendiente en una sesión nueva de Codex y Antigravity. No se midió ahorro de tokens.
 
-OpenCode se usará desde escritorio por decisión del autor; CLI npm 1.19.5 desinstalado. Sus pruebas anteriores de descubrimiento de 28 skills y respuesta mínima quedan como históricas; configuración de escritorio y MCP pendientes de revisar por OpenCode. Caveman ya estaba global en Codex; RTK sigue como candidato sin instalar ni medir. Reparto y pruebas en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md).
+OpenCode de escritorio quedó configurado como apoyo: descubre las 29 skills sin colecciones adicionales y su entrada MCP `unityMCP` responde contra la instancia `Game@c9a511863acc5f62` del proyecto correcto. La comprobación fue de lectura; no se modificaron escenas, paquetes, gameplay ni Blender. CLI npm 1.19.5 sigue desinstalado. Su primer encargo acotado, el servidor Blender opcional y la preparación del otro equipo siguen pendientes. Caveman ya estaba global en Codex; RTK sigue como candidato sin instalar ni medir. Reparto y pruebas en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md); evidencia en [Tests/OPENCODE-01.md](Tests/OPENCODE-01.md).
 
 Instalación Fusion cerrada técnicamente en laptop. El siguiente chat debe comenzar por alcance MVP, no por reinstalar SDK. El autor eligió Codex como principal para requisitos/planificación/red/integración y Antigravity para tareas acotadas; protocolo y prompts en CHAT_HANDOFF.md.
 
@@ -77,7 +77,7 @@ Leer AGENTS y la checklist del hito activo; comprobar rama, cambios locales y re
 
 ## Preparación actual de herramientas y contenido
 
-- 28 skills compartidas: 14 Unity y 14 Blender; catálogos de Codex y Antigravity ya enumeran las 28 (SET-08 completado). En laptop, Antigravity ya verificó autoarranque de Blender 5.2.3 LTS y llamadas MCP nativas (`get_addon_status`, `get_scene_info`); queda pendiente la llamada nativa desde Codex con Blender abierto y la preparación en la otra PC.
+- 29 skills compartidas: 14 Unity, 14 Blender y Caveman; catálogos de Codex y Antigravity enumeran las 28 iniciales (SET-08) y OpenCode verificó las 29 con `unityMCP` de lectura en Tests/OPENCODE-01.md. En laptop, Antigravity ya verificó autoarranque de Blender 5.2.3 LTS y llamadas MCP nativas (`get_addon_status`, `get_scene_info`); queda pendiente la llamada nativa desde Codex con Blender abierto y la preparación en la otra PC.
 - Blender 5.2.3 LTS existente, MCP for Blender 2.2.6 y Rigify preparados en laptop; prueba de protocolo, generación de rig, deformación simple, FBX/reimportación y renders en SET-09. No se validó un humanoide final ni importación de ese asset en Unity. El otro PC requiere preparación local.
 - Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 resueltos por UPM y confirmados en Unity 6000.5.6f1; importación/compilación terminada y Play Mode comprobado. Build Windows completada: Succeeded, cero errores y 485 advertencias; evidencia SET-10. No hay cámara Cinemachine, rig de gameplay o informe de memoria implementados por instalar paquetes.
 - Fusion 2.1.3 Stable Build 2390: importado en Game/Assets/Photon, App ID local ignorado por Git, configuración compartida y escena/prefab técnicos persistentes. Build Windows Succeeded (0 errores, 485 advertencias), Host en editor y Client en ejecutable con dos jugadores; cierre de cliente comprobado. Sin gameplay ni prueba PC/laptop; ver NET-01A.

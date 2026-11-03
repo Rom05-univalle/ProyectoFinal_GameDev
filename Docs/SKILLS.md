@@ -4,7 +4,7 @@ Preparadas el 28 de octubre de 2026 para Unity 6000.5.6f1, URP/Shader Graph 17.5
 
 ## Selección actual: 29 skills (2026-11-02)
 
-Caveman se añade a las 28 guías Unity/Blender. Copia compartida en `.agents/skills/caveman/SKILL.md`, procedente de la versión local revisada de https://github.com/JuliusBrussee/caveman; licencia Apache-2.0 conservada en LICENSE.upstream. Uso obligatorio por defecto en comunicación según AGENTS regla 15, sin sacrificar claridad ni pruebas. La presencia de archivos no demuestra descubrimiento dinámico en cada cliente; comprobarlo al iniciar una sesión nueva.
+Caveman se añade a las 28 guías Unity/Blender. Copia compartida en `.agents/skills/caveman/SKILL.md`, procedente de la versión local revisada de https://github.com/JuliusBrussee/caveman; licencia Apache-2.0 conservada en LICENSE.upstream. Uso obligatorio por defecto en comunicación según AGENTS regla 15, sin sacrificar claridad ni pruebas. La presencia de archivos no demuestra descubrimiento dinámico en cada cliente; OpenCode ya enumeró las 29 y cargó Caveman el 2026-11-02 (Tests/OPENCODE-01.md); comprobar lo mismo al iniciar una sesión nueva en Codex y Antigravity.
 
 | Skill | Uso |
 | --- | --- |
