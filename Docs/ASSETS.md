@@ -8,6 +8,8 @@ Antes de incorporar: comprobar licencia, escala, materiales URP, presupuesto de 
 
 ## Assets generados o adaptados con IA 3D
 
+SDK técnico adicional (2026-11-02): Photon Fusion 2.1.3 Stable Build 2390, Photon Engine, descarga oficial del autor desde https://doc.photonengine.com/fusion/v2/getting-started/sdk-download . Archivos en Game/Assets/Photon, con avisos/licencias de terceros del proveedor conservados. No son modelos ni animaciones del juego; no se modificó el código del SDK. Se excluyeron instaladores anidados FusionDemos/FusionMenu. App settings locales fuera de Git; configuración y pruebas en PHOTON_SETUP.md y Tests/NET-01A.md. No redistribuir el instalador como recurso independiente ni asumir que el repositorio privado sustituye las condiciones del proveedor.
+
 Los plugins de terceros DOTween 1.3.045 (Demigiant) y NaughtyAttributes 2.1.6 (Denis Rizov), adquiridos gratuitamente en Asset Store el 2026-10-29, se registran con fuentes, licencia, ubicaciones y cambios de importación en UNITY_PLUGINS.md. No son modelos, clips ni arte final del juego. No se editaron sus algoritmos; se aplicó setup de DOTween y se excluyeron muestras/pruebas de NaughtyAttributes.
 
 Tripo, Meshy y Hunyuan3D forman parte del flujo autorizado de producción; ver GENERATIVE_ASSETS.md. Registrar proveedor/modelo/versión, fecha, origen de referencias, licencia/atribución, archivos fuente/exportación y validación Blender/Unity por cada asset. No hay assets de esos proveedores generados o integrados todavía. El uso de Blender requiere siempre sus skills (AGENTS regla 14).

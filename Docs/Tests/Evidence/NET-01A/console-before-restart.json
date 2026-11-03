@@ -1,0 +1,17 @@
+[
+  {
+    "type": "Error",
+    "message": "ScriptableSingleton already exists. Did you query the singleton in a constructor?",
+    "count": 3
+  },
+  {
+    "type": "Exception",
+    "message": "Error reason is 'NoSubscription' and no additional error information was provided (https://generators.ai.unity.com).",
+    "count": 5
+  },
+  {
+    "type": "Log",
+    "message": "RegionPingThreaded.ResolveHost() took: 172ms",
+    "count": 4
+  }
+]

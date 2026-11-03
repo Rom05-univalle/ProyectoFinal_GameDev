@@ -13,7 +13,7 @@ Selección para Línea de Ruptura, Unity 6000.5.6f1 y Windows. Revisión: 2026-1
 | uGUI / TextMesh Pro | uGUI 2.5.0 | Menús y HUD; ui, ui-ugui y gamedev-visual-review. Importar recursos TMP cuando la primera pantalla los necesite |
 | Memory Profiler | Unity Registry, 1.2.0 | Diagnóstico de memoria junto a Profiler/Frame Debugger; unity-developer |
 | AI Navigation | Unity Registry, 2.0.14 | Navegación de enemigos al llegar a su tarea autorizada |
-| Photon Fusion 2 | Asset Store / proveedor; aún no importado | Red de H1, prioridad alta; unity-developer y gamedev-architecture. Página accesible desde nueva red el 2 de noviembre; descarga/importación/App ID y pruebas pendientes. No sustituir por otro networking |
+| Photon Fusion 2 | Proveedor oficial, 2.1.3 Stable Build 2390; importado en laptop | Base técnica de H1; unity-developer y gamedev-architecture. App ID local, build y conexión Host/Client en dos procesos comprobados. Gameplay y prueba entre equipos pendientes; ver Tests/NET-01A.md |
 
 ## Fuentes y configuración de los nuevos plugins
 

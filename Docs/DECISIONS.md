@@ -106,3 +106,9 @@ El autor autorizó instalar plugins pertinentes al proyecto y confirmó por sepa
 ## 2026-11-02 - Preparación del MVP y orden de dependencias
 
 El autor desea presentar el MVP el martes 3 de noviembre y confirma Obsidian como herramienta que quiere instalar para consultar Docs. Photon sigue siendo primera prioridad técnica; su página ya respondió HTTP 200 desde la nueva red, sin descarga/importación todavía. El autor exige que la checklist posterior tenga dependencias solo hacia tareas anteriores y fronteras claras para distintos agentes. WORKFLOW.md incorpora el criterio; PRE_MVP_REVIEW.md separa pendientes, decisiones de campaña/personajes/gráficos y propuesta de MVP aún no aprobada. No se cerró una nueva dirección artística ni se autorizó por silencio recortar requisitos del GDD. No se implementó gameplay ni se instalaron herramientas en esta revisión.
+
+## 2026-11-02 - Fusion instalado y coordinación de agentes
+
+El autor descargó Fusion 2.1.3 Stable Build 2390, creó su aplicación Fusion 2 y configuró App ID local. SDK importado, build Windows y conexión Host/Client en dos procesos de laptop comprobados; evidencia NET-01A. Se conserva la versión elegida y Unity 6000.5.6f1, con compatibilidad empírica; no adoptar otra versión por la existencia de actualizaciones. App settings se excluyen de Git y se configuran por equipo. La escena/prefab de diagnóstico son persistentes y separados del gameplay; se conserva SampleScene.
+
+El autor elige Codex como principal para requisitos, decisiones técnicas, red, tareas complejas e integración; Antigravity recibirá tareas acotadas con fronteras claras para regular consumo de tokens. CHAT_HANDOFF.md contiene prompts de continuación y reparto. No se asignaron tareas a otro agente ni se creó un chat nuevo automáticamente: el autor pidió preparar cómo iniciarlos después de la instalación. No se aprobó todavía una reducción concreta del MVP.

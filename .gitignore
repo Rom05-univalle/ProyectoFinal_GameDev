@@ -36,6 +36,9 @@ Desktop.ini
 *.pem
 *.key
 /LocalConfig/
+# Photon account settings are configured separately on each machine.
+/Game/Assets/**/PhotonAppSettings.asset
+/Game/Assets/**/PhotonAppSettings.asset.meta
 /.mcp.json
 /.codex/config.toml
 /.agents/mcp.json

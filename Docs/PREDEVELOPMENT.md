@@ -1,6 +1,6 @@
 # Preparación antes del desarrollo
 
-Revisión: 2026-10-29. Hito H0. El autor solicitó ejecutar la instalación el 2026-10-29. Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 están fijados en manifest y resueltos en lock; compilación/importación, entrada/salida de Play Mode y build Windows verificadas en laptop. Fusion 2 sigue pendiente de descarga autenticada. No se presenta la instalación como funcionalidad jugable. La revisión inicial fue estática; SET-10 añade comprobaciones reales del editor y build.
+Revisión: 2026-10-29. Hito H0. El autor solicitó ejecutar la instalación el 2026-10-29. Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 están fijados en manifest y resueltos en lock; compilación/importación, entrada/salida de Play Mode y build Windows verificadas en laptop. Actualización 2026-11-02: Fusion 2.1.3 Build 2390 instalado, App ID local y conexión editor+build comprobados en Tests/NET-01A.md. No se presenta la instalación como funcionalidad jugable. La revisión inicial fue estática; SET-10 añade comprobaciones reales del editor y build.
 
 ## Paquetes y orden recomendado
 
@@ -8,7 +8,7 @@ La selección actual de plugins Asset Store, funciones y skills relacionadas est
 
 | Componente | Estado en el proyecto | Recomendación y momento |
 | --- | --- | --- |
-| Photon Fusion 2 | Confirmado, no instalado | Prioridad H1. Revisar SDK compatible con 6000.5.6f1, App ID y topología antes de importar; probar dos clientes antes de construir gameplay sobre red |
+| Photon Fusion 2.1.3 Build 2390 | Instalado en laptop; App ID local, build y conexión básica comprobados | Continuar H1 sobre la instalación fijada. Prueba entre equipos, sala/controlador y gameplay pendientes. Compatibilidad empírica, no certificación del proveedor; Tests/NET-01A.md |
 | Cinemachine 3.1.7 | Instalado; importación, Play Mode y build comprobados | Paquete instalado; implementar y probar cámara sobre el hombro, apuntado y blends. Usar la versión fijada en CAM-01A y probar cámara local; su instalación no implementa el comportamiento |
 | Animation Rigging 1.4.1 | Instalado; importación, Play Mode y build comprobados | Paquete instalado; aplicar al tener rig/animaciones y una necesidad de IK: manos sobre arma o apuntado. Comprobar orden de evaluación y autoridad; no resuelve por sí solo retargeting o malos clips |
 | Memory Profiler 1.2.0 | Instalado; importación, Play Mode y build comprobados | Paquete instalado; usar cuando haya assets y una pregunta de memoria medible; usar primero Unity Profiler/Frame Debugger ya incluidos en el editor |
@@ -22,9 +22,9 @@ La selección actual de plugins Asset Store, funciones y skills relacionadas est
 
 No se recomienda añadir ahora Addressables, DOTS/ECS, un contenedor DI, inventarios/quests genéricos, otro networking o frameworks completos de terceros. La base ya permite empezar un prototipo acotado cuando se resuelvan los requisitos de H1. Es una decisión de alcance para este proyecto, no una prohibición universal.
 
-### Compatibilidad de Photon pendiente
+### Compatibilidad de Photon: prueba empírica disponible
 
-La página SDK & Download consultada ofrece Fusion 2.1.3 estable y 2.0.13 estable; enumera Unity 2021.3.45, 2022.3.45, 6.0.x y 6.3.x. No enumera nuestra rama 6000.5.6f1. No se concluye incompatibilidad ni se cambia el editor por inferencia. En NET-01A se debe contrastar la versión elegida con notas/soporte del proveedor, y verificar importación, compilación, build y sesión con dos clientes en esta versión exacta. Registrar si la prueba es empírica o si hay confirmación oficial. La cuenta/App ID Fusion requiere intervención del autor si no existe.
+La página oficial enumera Unity 2021.3.45, 2022.3.45, 6.0.x y 6.3.x; no nuestra rama exacta 6000.5.6f1. El 2 de noviembre se importó Fusion 2.1.3 Build 2390 y se comprobaron compilación, build y conexión básica Host/Client en laptop: compatibilidad empírica, no certificación del proveedor. El autor creó aplicación/App ID local. Mantener SDK/editor fijados; prueba entre equipos y sistemas jugables pendientes. Versiones posteriores publicadas no autorizan actualizar por rutina.
 
 Pins actuales instalados: Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0. Manifest/lock y pruebas SET-10 registran la resolución efectiva.
 
@@ -86,9 +86,11 @@ La instrucción anterior de diferir instalaciones queda sustituida por la solici
 
 ## Prioridades de preparación restantes
 
+Estado posterior a las notas históricas siguientes: Fusion 2.1.3 Build 2390 instalado y conexión básica comprobada el 2 de noviembre; Obsidian también instalado/configurado (OBS-01/OBS-02). Preparación por equipo en PHOTON_SETUP.md y continuación en CHAT_HANDOFF.md. Los bloqueos anteriores de descarga se conservan como historia, ya superados.
+
 Actualización 2026-11-02: Photon respondió HTTP 200 desde la nueva red; retomar instalación como prioridad técnica 1, sin confundir acceso web con clientes conectados. Obsidian 1.14.5 instalado y abierto como vault en laptop, con `.obsidian/` excluido en `.gitignore` (OBS-01 completado; ver Tests/OBS-01.md). Objetivo actual: MVP para el 3 de noviembre; pendientes, decisiones y orden propuesto en PRE_MVP_REVIEW.md. Coplay respondió por protocolo; en Antigravity se verificaron las 28 skills, el autoarranque de Blender 5.2.3 LTS y llamadas MCP nativas (`get_addon_status`, `get_scene_info`). Evidencia Tests/H0-MVP-REVIEW.md, SET-08.md, SET-09.md y OBS-01.md.
 
-1. Descargar Fusion con sesión Photon y completar su importación/compilación en Unity fijo; App ID y dos clientes antes de implementar red extensa.
+1. Instalación Fusion y conexión básica completadas en laptop (NET-01A). Continuar con alcance MVP y H1; comprobar PC/laptop en NET-01B, sin atribuir gameplay a la escena técnica.
 2. Configurar acceso local a un proveedor IA elegido cuando haya una tarea de asset, sin activar los tres por rutina ni gastar créditos sin acuerdo. Para HY3D, comprobar GPU/VRAM y licencia antes de instalar dependencias/pesos.
 3. Elegir un humanoide/licencia y un set mínimo de animaciones; verificar importación en Unity y estilo, no producir un catálogo completo antes de esa muestra.
 4. Confirmar rúbrica/duración con docente, primer tramo de Abrir paso y una primera ventaja/perk al llegar a progresión.

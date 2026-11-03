@@ -1,0 +1,12 @@
+{
+  "playing": true,
+  "runners": [
+    {
+      "name": "Host",
+      "gameMode": "Host",
+      "running": true,
+      "players": 2,
+      "session": "LineaDeRupturaSDKCheck"
+    }
+  ]
+}

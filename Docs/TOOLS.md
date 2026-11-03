@@ -12,7 +12,7 @@ Fecha de inspección inicial en PC y preparación en laptop: 2026-10-28. Detecta
 | Render pipeline | URP 17.5.0 | URP 17.5.0 | Importado y compilado sin errores C# en ambos equipos |
 | Input System | 1.20.0, activo | 1.20.0, activo | Importado y activo en ambos equipos |
 | Build Windows | StandaloneWindows64, Mono, Succeeded | StandaloneWindows64, Mono, Succeeded | Ejecutables locales generados y probados fuera del editor (487 advertencias en PC, 485 en laptop); ver Tests/SET-07.md |
-| Photon Fusion 2 | Confirmado, no instalado en proyecto | Confirmado, no instalado en proyecto | SDK/topología y App ID se resuelven en H1 |
+| Photon Fusion 2 | Sin comprobación de esta instalación en PC | 2.1.3 Stable Build 2390 importado; App ID local | Build Windows y conexión Host/Client editor+ejecutable en laptop; Tests/NET-01A.md. Gameplay y prueba entre equipos pendientes |
 | MCP for Unity | Paquete 10.3.0 y servidor 10.3.0, HTTP local | Paquete 10.3.0 y servidor 10.3.0, HTTP local | Instalado, autoarranque, lectura/escritura, Play Mode y build verificados en ambos equipos; ver MCP_SETUP.md |
 | Python de usuario | Ejecutable C:\Python314\python.exe (3.14.3) | Python 3.12.10 | Runtime local de cada equipo verificado para MCP |
 | uv | 0.13.6, instalado con WinGet | 0.13.1, en directorio local de usuario (.local/bin) | uvx local configurado en EditorPrefs de cada equipo |

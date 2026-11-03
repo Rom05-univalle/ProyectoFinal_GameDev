@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha: 29 de octubre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026.
 
 Estado: propuesta inicial completa para revisión del autor y del docente. No representa funcionalidades implementadas. El título es provisional. Los requisitos confirmados se distinguen de las decisiones de diseño propuestas y de los valores que requieren pruebas.
 
@@ -513,7 +513,7 @@ La calidad se acepta después de revisar anatomía/silueta, topología, pesos, d
 
 Se usa [MCP for Unity de Coplay](https://github.com/CoplayDev/unity-mcp/releases/tag/v10.3.0), paquete `com.coplaydev.unity-mcp` y servidor `mcpforunityserver` fijados en 10.3.0. Conecta Codex y Antigravity con Unity mediante HTTP local en `127.0.0.1:8080/mcp`. Permite inspeccionar proyecto, escenas, jerarquía y Console, editar assets y ejecutar comprobaciones o builds. Un solo agente modifica cada editor a la vez; las escenas y prefabs siguen siendo assets persistentes.
 
-La preparación y pruebas de PC/laptop están registradas en Docs/MCP_SETUP.md y Docs/Tests/SET-03.md, SET-04.md y H0-LAPTOP-REVIEW.md. La configuración y credenciales son locales y no viajan por Git. MCP es una herramienta de desarrollo; no es el multiplayer del juego. Photon Fusion 2 está confirmado para H1 y aún no está instalado. No se instala Unity CLI/Pipeline para ejecutar ejemplos de skills.
+La preparación y pruebas de PC/laptop están registradas en Docs/MCP_SETUP.md y Docs/Tests/SET-03.md, SET-04.md y H0-LAPTOP-REVIEW.md. La configuración y credenciales son locales y no viajan por Git. MCP es una herramienta de desarrollo; no es el multiplayer del juego. Photon Fusion 2.1.3 Stable Build 2390 se importó y comprobó en laptop el 2 de noviembre: build Windows y conexión básica Host/Client entre editor y ejecutable, sin gameplay. Compatibilidad comprobada empíricamente con Unity 6000.5.6f1; falta la prueba entre equipos y los sistemas H1. Configuración local y evidencia en Docs/PHOTON_SETUP.md y Docs/Tests/NET-01A.md. No se instala Unity CLI/Pipeline para ejecutar ejemplos de skills.
 
 ### 13.4 Assets y licencias [ASSET-01]
 
@@ -581,3 +581,5 @@ Actualización documental de v0.3 (2026-10-29): catálogo ampliado a catorce ski
 Actualización de herramientas v0.3 (2026-10-29): Blender/MCP/Rigify preparados en laptop y catorce guías Blender adicionales, 28 totales. Sin nuevas mecánicas ni paquetes Unity.
 
 Actualización de producción v0.3 (2026-10-29): Blender obligatorio con skills; apoyo Tripo/Meshy/Hunyuan3D documentado. Tres paquetes Unity UPM añadidos y Fusion pendiente de descarga autenticada.
+
+Actualización técnica v0.3 (2026-11-02): Fusion 2.1.3 Build 2390 instalado y conexión básica comprobada en dos procesos de laptop; sin cambios de mecánicas ni aprobación de nuevos recortes de MVP. Codex coordina requisitos e integración, con tareas acotadas para Antigravity según Docs/CHAT_HANDOFF.md.

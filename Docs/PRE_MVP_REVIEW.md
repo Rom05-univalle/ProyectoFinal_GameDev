@@ -8,7 +8,7 @@ Esta lista expresa prioridad de atención, no dependencias de ejecución. Obsidi
 
 | Prioridad / ID | Pendiente | Criterio para cerrarlo |
 | --- | --- | --- |
-| 1 / NET-01A | Instalar Photon Fusion 2 y comprobar compatibilidad exacta | SDK identificado/importado con Unity 6000.5.6f1, compilación correcta, configuración local de App ID y prueba posterior con dos clientes. La descarga por sí sola no cierra la tarea |
+| 1 / NET-01A | Instalación técnica completada en laptop | SDK 2.1.3 Build 2390, App ID local, build Windows y conexión Host/Client en dos procesos comprobados. Prueba entre equipos pendiente de NET-01B; ver Tests/NET-01A.md |
 | 2 / MVP-PLAN-01 | Cerrar alcance demostrable y fecha del MVP | Lista explícita de incluido/excluido, ruta de demostración y aceptación del autor; confirmar expectativas del docente |
 | 3 / REV-01 | Concretar primera misión, personajes y reglas necesarias | Ficha de primera misión, personaje inicial, enemigo inicial y reglas de fracaso/checkpoint suficientes para implementar sin inventar decisiones |
 | 4 / ART-01A | Aprobar dirección visual y un humanoide/animaciones de muestra | Referencias coherentes, licencia, rig/Avatar y clips importados, revisión visual en Unity. La selección final de todo el catálogo no bloquea un primer personaje provisional |
@@ -18,7 +18,7 @@ Esta lista expresa prioridad de atención, no dependencias de ejecución. Obsidi
 | 8 / PKG-CAM, PKG-IK, UI-03A | Integrar herramientas en contenido real | Cámara, animación y primera UI probadas sobre una tarea autorizada; instalar paquetes no las implementó |
 | 9 / REL-01, QA-01A | Preparar demostración del MVP | Build identificada, ruta de juego repetible, éxito/fracaso/reinicio y prueba humana; dos clientes para la parte de red |
 
-Fusion tiene prioridad técnica, pero no impide redactar el alcance o elegir referencias artísticas. Obsidian es una tarea aceptada independiente y no una dependencia del ejecutable.
+La prioridad de instalación Fusion está resuelta técnicamente en laptop; ahora corresponde cerrar alcance y elegir las referencias necesarias para el MVP. Obsidian es una tarea aceptada independiente y no una dependencia del ejecutable.
 
 ## Decisiones de diseño abiertas
 
@@ -74,4 +74,4 @@ Photon Fusion es un SDK de red y también está distribuido oficialmente como pl
 
 ## Verificación de esta revisión
 
-Evidencia actual y límites en Tests/H0-MVP-REVIEW.md. No se instaló software, no se modificaron escenas ni se generó una build nueva para esta revisión documental. GDD y PDF conservan el diseño v0.3 porque las decisiones nuevas de alcance aún no se aprobaron.
+Evidencia actual y límites en Tests/H0-MVP-REVIEW.md. Esa auditoría fue documental. Después se completó instalación Fusion con escena técnica, build y conexión en NET-01A; no hay gameplay propio. GDD/PDF actualizan su estado técnico sin aprobar nuevas decisiones de alcance.

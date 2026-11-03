@@ -1,0 +1,13 @@
+{
+  "version": "6000.5.6f1",
+  "scene": "Assets/_Project/Tests/Fusion/FusionConnectionCheck.unity",
+  "dirty": false,
+  "roots": 3,
+  "playing": false,
+  "compiling": false,
+  "updating": false,
+  "cecil": "1.11.6",
+  "background": true,
+  "unsafeCode": true,
+  "serialization": "ForceText"
+}

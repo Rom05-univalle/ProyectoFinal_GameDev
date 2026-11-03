@@ -33,13 +33,13 @@ Antes de implementar elegir un ID, su alcance y aceptación. Estados: pendiente,
 
 - [ ] SET-09: Blender/MCP/Rigify y 14 skills adicionales instalados y probados en laptop; catálogo de 28 skills en Codex/Antigravity, autoarranque y llamadas MCP nativas en Antigravity verificados; pendiente llamada nativa con Blender abierto en Codex y preparación del otro equipo según BLENDER_SETUP.md. Ver Tests/SET-09.md.
 
-- [ ] SET-10: instalar/validar paquetes pendientes; Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 ya resueltos y Play Mode comprobado, build Windows Succeeded, cero errores y 485 advertencias; Fusion pendiente de descarga autenticada. Ver Tests/SET-10.md.
+- [x] SET-10: paquetes aceptados instalados y comprobados técnicamente en laptop. Cinemachine 3.1.7, Animation Rigging 1.4.1 y Memory Profiler 1.2.0 en Tests/SET-10.md; Fusion 2.1.3 Build 2390, App ID local y conexión básica en Tests/NET-01A.md. Instalación no equivale a sistemas jugables implementados.
 
 - [x] SET-11: DOTween 1.3.045 y NaughtyAttributes 2.1.6 instalados desde Asset Store en laptop; setup, compilación, prueba DOFade en Play Mode y build Windows ejecutada. La integración en pantallas/inspectores propios y el otro equipo siguen pendientes. Fusion mantiene la prioridad de NET-01A. Ver Tests/SET-11.md.
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
-- [ ] NET-01A (ALTA PRIORIDAD; página accesible desde nueva red, SDK aún pendiente): comprobar compatibilidad de SDK con Unity 6000.5.6f1, luego importar Fusion fijado y configurar App ID local con procedimiento documentado. HTTP 200 comprobado el 2 de noviembre; sin descargar ni probar conexión Photon.
+- [x] NET-01A: Fusion 2.1.3 Build 2390 importado, compatibilidad empírica con 6000.5.6f1, App ID configurado localmente, build Windows y conexión Host/Client editor+ejecutable comprobadas en laptop. Sin gameplay; la prueba PC/laptop de NET-01B sigue pendiente. Ver Tests/NET-01A.md y PHOTON_SETUP.md.
 - [ ] NET-02A: crear/unirse a sala; mostrar participantes y errores de conexión.
 - [ ] MOV-01A: movimiento y cámara de dos jugadores sin controlar al compañero.
 - [ ] CAM-01A: encuadre sobre el hombro y acercamiento suave al apuntar; comprobar paredes y obstrucción de disparo.
