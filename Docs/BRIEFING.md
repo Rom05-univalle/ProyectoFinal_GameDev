@@ -89,3 +89,15 @@ El autor pide conservar cuatro capturas como posibles referencias visuales; guar
 - Pareja elegida de armas iniciales: pistola y fusil. No cerrar todavía si se llevan ambas o solo una: la respuesta nombra la pareja, sin desarrollar ranuras ni sustitución por hallazgos.
 
 Estado: decisiones registradas para continuidad; falta integrar esta ronda en las secciones del GDD y regenerar/verificar su PDF conjuntamente. No considerar GDD/PDF actualizados con estas respuestas todavía. Sin implementación ni pruebas Unity.
+
+
+## 2026-11-03 - Respuestas de entrevista, ronda 2
+
+- Dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. Inicio MVP con pistola y machete; fusil cerca del inicio para reemplazar una de las dos armas. No hay tercer espacio para machete. Selección de equipo sigue dentro del alcance, con carga inicial MVP acordada. Destino del arma sustituida y selección de ranura pendientes.
+- Machete de alcance medio y ataques relativamente rápidos.
+- Stamina consumida por correr, esquivar y atacar cuerpo a cuerpo. Costes, regeneración y agotamiento por definir/probar.
+- Esquiva corta con reducción parcial de daño durante el desplazamiento y cancelación de recarga; no invulnerabilidad.
+- Primera misión: atravesar zona infestada hacia un punto seguro, abriendo acceso industrial y resistiendo.
+- Cinemáticas breves al inicio y al final con texto/subtítulos, sin doblaje inicial. Guion, duración y posibilidad de saltar pendientes.
+
+Ambas rondas integradas en GDD.md y PDF en esta actualización; esta nota resuelve el pendiente de sincronización de la ronda 1. No se implementó gameplay.

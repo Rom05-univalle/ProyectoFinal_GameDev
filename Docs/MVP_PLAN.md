@@ -4,6 +4,8 @@ Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0
 
 ## Alcance confirmado y límites
 
+Seguimiento ronda 2 (2026-11-03): carga MVP pistola/machete, dos espacios compartidos, fusil cercano sustituye una de ellas; correr/esquivar/machete gastan stamina, esquiva reduce parcialmente daño y cancela recarga. Primera misión cruza zona infestada hacia punto seguro, con cinemáticas inicial/final sin doblaje. GDD/PDF sincronizados. Cuerpo a cuerpo y recursos de checkpoint normal solo ya están resueltos; las menciones anteriores de pendiente se limitan ahora a balance, cooperación y reglas restantes.
+
 Seguimiento 2026-11-03: autor acepta personaje principal prácticamente humano y probar desplazamiento corto para la esquiva. Interrupciones, invulnerabilidad y balance siguen abiertos. Cuatro referencias candidatas preservadas en [References/Visual/README.md](References/Visual/README.md). Entrevista por rondas en [DESIGN_INTERVIEW.md](DESIGN_INTERVIEW.md); no se implementa gameplay durante la definición.
 
 El autor acepta una misión corta de avance, activación de puerta, aguante y llegada, en acceso industrial. Confirma para el MVP movilidad completa (agachado, salto y esquiva), selección de equipo, armas recogibles, cinemáticas y contenido. No se aprueba el aplazamiento general propuesto anteriormente. La cámara sobre el hombro, combate y presentación básica forman parte del recorrido aceptado. La movilidad está confirmada en diseño, no implementada.

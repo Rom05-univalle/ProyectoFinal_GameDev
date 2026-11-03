@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 3 de noviembre de 2026.
 
 Estado: propuesta inicial completa para revisión del autor y del docente. No representa funcionalidades implementadas. El título es provisional. Los requisitos confirmados se distinguen de las decisiones de diseño propuestas y de los valores que requieren pruebas.
 
@@ -56,7 +56,7 @@ Las identificaciones entre corchetes permiten relacionar diseño y tareas. Modif
 - [REQ-09] Incluir agacharse, salto y esquiva en el diseño de la primera versión; validar su respuesta y sincronización desde el controlador inicial.
 - [REQ-10] Campaña centrada en recorridos de avance y aguante, con puntos de control. Las extracciones son ocasionales y la recuperación es secundaria; no deben dominar la campaña.
 - [REQ-11] Sala inicial mediante menú con personajes visibles; refugio jugable y zona de práctica como ampliación.
-- [REQ-12] Priorizar animaciones fluidas y game feel; incluir combate cuerpo a cuerpo, con su modalidad pendiente de entrevista. Mantener progresión y equipo permanente entre misiones; las consecuencias económicas de la derrota requieren decisión.
+- [REQ-12] Priorizar animaciones fluidas y game feel; incluir combate cuerpo a cuerpo con arma equipable, primero machete. Mantener progresión y equipo permanente entre misiones; las consecuencias económicas de la derrota requieren decisión.
 - [REQ-13] Poder jugar solo; bots aliados por evaluar, sin depender de ellos.
 - [REQ-14] Historia breve con inicio/cierre y algunas escenas básicas.
 - [REQ-15] Equipo inicial elegible y hallazgos de armas; desbloqueos mediante moneda jugando, sin microtransacciones.
@@ -136,9 +136,9 @@ Dos jugadores preparan sus personajes, perks y equipo para Abrir paso. Salen de 
 
 ### 4.1 Movimiento [MOV-01]
 
-Caminar, correr, agacharse, saltar, esquivar, orientar cámara y apuntar forman parte del alcance inicial del controlador. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador supera pequeños desniveles; salto y esquiva no deben atravesar paredes ni salir del área jugable. La forma de esquiva, stamina, recarga e invulnerabilidad están pendientes; no se presupone una voltereta ni inmunidad al daño.
+Caminar, correr, agacharse, saltar, esquivar, orientar cámara y apuntar forman parte del alcance inicial del controlador. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador supera pequeños desniveles; salto y esquiva no deben atravesar paredes ni salir del área jugable. Se probará esquiva de desplazamiento corto con consumo de stamina, cancelación de recarga y reducción parcial de daño durante el desplazamiento. Correr y atacar cuerpo a cuerpo también consumen stamina. Costes, regeneración, tiempos y porcentaje de protección requieren prueba; no se aprobó invulnerabilidad.
 
-Agacharse cambia altura y animación; comprobar espacio sobre el personaje antes de levantarse. El salto necesita despegue, fase aérea y aterrizaje legibles, sin cortes bruscos. La esquiva debe definir cuándo interrumpe apuntado, recarga e interacción; esas reglas se concretarán al probar el controlador. El escenario inicial debe permitir evaluar estas acciones, no impedirlas por falta de espacio.
+Agacharse cambia altura y animación; comprobar espacio sobre el personaje antes de levantarse. El salto necesita despegue, fase aérea y aterrizaje legibles, sin cortes bruscos. La esquiva cancela recarga; interrupciones de apuntado e interacción siguen pendientes de concretar al probar el controlador. El escenario inicial debe permitir evaluar estas acciones, no impedirlas por falta de espacio.
 
 ### 4.1.1 Cámara sobre el hombro [CAM-01]
 
@@ -217,9 +217,9 @@ La salida anticipada sin completar el principal se realiza en esa misma zona, co
 
 ### 5.5 Primera misión propuesta: Abrir paso [MIS-AV-01]
 
-- Inicio seguro con explicación breve del destino y tutorial contextual.
+- Inicio seguro con explicación breve del destino y tutorial contextual. El equipo atraviesa una zona infestada para alcanzar un punto seguro. Acceso industrial confirmado para esta misión.
 - Primer tramo de avance y combate hasta un acceso bloqueado.
-- Punto de control normal antes de la etapa de aguante; restauración de recursos por definir.
+- Punto de control normal antes de la etapa de aguante; en solitario restaura salud y munición inicial y reinicia enemigos/objetivos de esa etapa.
 - Activar un mecanismo y proteger la posición mientras abre la ruta. Duración y presión por validar; no fijar cinco minutos por defecto.
 - Señal clara de etapa completada, reagrupación y nuevo tramo de avance.
 - Alcanzar el punto de enlace final para completar la misión, sin extracción ni carga obligatoria.
@@ -235,7 +235,7 @@ La antigua propuesta Recuperar núcleo [MIS-REC-01] se conserva como variante se
 
 El autor eligió personajes con especialidad y habilidades propias. Cada personaje referencia su conjunto de habilidades/perks; no se puede asignar cualquier especialidad a cualquier personaje. Equipamiento es otro sistema: armas/herramientas elegidas o encontradas, con restricciones por clase pendientes. Las variantes cosméticas no implican habilidades nuevas. Esta decisión reemplaza la propuesta anterior de operador y especialidad independientes.
 
-El prototipo puede usar un personaje provisional con identificación visual por jugador. Catálogo y desbloqueo de personajes dependerán de assets y tiempo; validar un conjunto de habilidades antes de multiplicar árboles.
+El juego tiene varios personajes humanos con clases y no un protagonista único. Para el MVP se acepta un humanoide provisional con identificación por jugador; combatiente es el candidato más probable, aún por concretar su habilidad. El foco es combatir con armas, no improvisar herramientas como actividad central. Catálogo y desbloqueo de personajes dependerán de assets y tiempo; validar un conjunto de habilidades antes de multiplicar árboles.
 
 ### 6.2 Especialidades [CLASS-01]
 
@@ -249,7 +249,7 @@ Ninguna composición debe ser requisito para completar un contrato básico. La m
 
 ### 6.3 Equipamiento [GEAR-01]
 
-El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Para probar se propone un arma de fuego y una opción cuerpo a cuerpo; reparación, escaneo y ayuda médica son herramientas candidatas.
+El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. El MVP empieza con pistola y machete equipable; un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Cómo elegir qué arma reemplazar y si la sustituida cae al suelo sigue pendiente. La selección de equipo permanece en el alcance; para el MVP la carga inicial acordada es pistola y machete. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
 
 Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, mayor alcance frente a manejo reducido, o herramienta especializada frente a menos usos. No se incluyen rarezas aleatorias, cientos de piezas, inventario por cuadrícula ni fabricación extensa en la base.
 
@@ -257,11 +257,11 @@ Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, m
 
 ### 7.1 Combate [COM-01]
 
-El combate usa apuntado, disparo, recarga, munición, salud y cuerpo a cuerpo. La autoridad valida impactos y daño. El tirador puede recibir feedback visual inmediato, pero la confirmación de daño depende del resultado autorizado. Fuego amigo desactivado inicialmente como propuesta. La modalidad cuerpo a cuerpo se está definiendo: ataque rápido de apoyo, arma equipable o ambas. La captura con motosierra es una referencia, no una selección obligatoria de arma.
+El combate usa apuntado, disparo, recarga, munición, salud y cuerpo a cuerpo. La autoridad valida impactos y daño. El tirador puede recibir feedback visual inmediato, pero la confirmación de daño depende del resultado autorizado. Fuego amigo desactivado inicialmente como propuesta. Se confirma arma cuerpo a cuerpo equipable para combatir; primero un machete, con alcance medio y ataques relativamente rápidos. Sus ataques consumen stamina; valores, combos y bloqueo siguen pendientes. La captura con motosierra es una referencia, no una selección obligatoria de arma.
 
 ### 7.1.1 Cuerpo a cuerpo [COM-02]
 
-Incluir al menos una acción cuerpo a cuerpo con anticipación, ventana de impacto, reacción y recuperación claras. Evitar daño repetido al mismo objetivo por múltiples detecciones de un solo golpe. Definir alcance y colisiones en autoridad, sincronizar la acción y conservar respuesta local. Combos, gasto de recurso, bloqueo y armas especiales quedan pendientes; no se presuponen.
+Incluir al menos una acción cuerpo a cuerpo con anticipación, ventana de impacto, reacción y recuperación claras. Evitar daño repetido al mismo objetivo por múltiples detecciones de un solo golpe. Definir alcance y colisiones en autoridad, sincronizar la acción y conservar respuesta local. Los ataques cuerpo a cuerpo consumen stamina. Costes, combos, bloqueo y armas especiales quedan pendientes; no se presuponen.
 
 El diseño debe permitir reconocer ataque, ventana de reacción y resultado. La dificultad aumenta mediante colocación, cooperación enemiga y presión de objetivos, además de ajustar valores. La predicción y compensación de latencia concretas requieren un prototipo de Fusion.
 
@@ -273,7 +273,7 @@ El diseño debe permitir reconocer ataque, ventana de reacción y resultado. La 
 | Hostigador | Ataca a distancia desde posiciones limitadas | Preparación de disparo reconocible y cobertura |
 | Interventor | Avanza para presionar a quien repara o transporta | Silueta distinta y aproximación anunciada |
 
-Un solo arquetipo en el prototipo. Los demás pueden compartir rig y clips siempre que su silueta, audio y comportamiento comuniquen su función. Robots bípedos, infectados o humanos hostiles son posibles interpretaciones artísticas, no facciones ya decididas.
+Primer enemigo confirmado para el MVP: infectado humanoide lento y resistente, que presiona y bloquea el paso. Origen de la infección, aspecto y valores de ataque siguen abiertos. Los arquetipos de la tabla son propuestas para contenido posterior; no se exige implementar sus comportamientos en este primer enemigo. Otros enemigos podrán compartir rig y clips si comunican su función.
 
 Estados mínimos: patrullar, investigar, perseguir, atacar, reaccionar y morir. Navegación y decisiones autoritativas evitan que cada cliente simule un enemigo distinto. No se requiere aprendizaje automático.
 
@@ -281,7 +281,7 @@ Estados mínimos: patrullar, investigar, perseguir, atacar, reaccionar y morir. 
 
 Al llegar a cero de salud el jugador queda incapacitado y puede ser reanimado. Ventana inicial propuesta: 45 segundos; interacción de ayuda: 5 segundos. Ambos valores son por validar. Quien ayuda se expone y debe mantener la interacción. La interfaz muestra tiempo y distancia al compañero.
 
-Si vence la ventana, la propuesta deja al jugador fuera de la etapa, observando a un compañero. En recorridos normales, si todo el equipo cae, se vuelve al último checkpoint; en difícil se reinicia la misión completa. Intentos, salud/munición restauradas y pago al abandonar siguen abiertos. Un jugador solo usa la misma regla, sin presuponer bot ni reanimación gratuita. La derrota de recuperación requiere su regla específica; no aplicar checkpoints a todos los contratos por suposición. El observador puede abrir opciones y salir.
+Si vence la ventana, la propuesta deja al jugador fuera de la etapa, observando a un compañero. En recorridos normales, si todo el equipo cae, se vuelve al último checkpoint; en difícil se reinicia la misión completa. Para normal en solitario, el autor confirma volver al checkpoint con salud y munición inicial; enemigos y objetivos de la etapa se reinician. En difícil se conserva reinicio completo. Intentos, recursos restaurados en cooperativo y pago al abandonar siguen abiertos. No se presupone bot ni reanimación gratuita. La derrota de recuperación requiere su regla específica; no aplicar checkpoints a todos los contratos por suposición. El observador puede abrir opciones y salir.
 
 ### 7.4 Comunicación [COOP-02]
 
@@ -345,9 +345,11 @@ Validación propuesta: registrar duración de sesiones, contratos completados, d
 
 ### 10.1 Imagen [ART-01]
 
-Ambientación pendiente. Referencia de trabajo: industrial estilizado, siluetas claras, materiales sencillos y vocabulario visual limitado. La elección de Unity no impone gráficos básicos; el acabado se ajustará a assets, iluminación, tiempo y rendimiento. La prioridad del autor es que jugar se sienta bien. URP ya está instalado en el proyecto. Los colores definitivos requieren una lámina de referencia aprobada.
+Acceso industrial confirmado para el MVP; ambientación global y grado de realismo siguen pendientes. Referencia de trabajo propuesta: industrial estilizado, siluetas claras, materiales sencillos y vocabulario visual limitado. La elección de Unity no impone gráficos básicos; el acabado se ajustará a assets, iluminación, tiempo y rendimiento. La prioridad del autor es que jugar se sienta bien. URP ya está instalado en el proyecto. Los colores definitivos requieren una lámina de referencia aprobada.
 
 Oscuridad debe producir tensión sin ocultar sistemáticamente objetivos o enemigos. Neón y cyberpunk son alternativas; se decide una dirección antes de mezclar paquetes incompatibles. No se presupone arte final generado por IA listo para usar sin revisión.
+
+Para el MVP se confirman cinemáticas breves al inicio y al final, con texto o subtítulos y sin doblaje inicial. Guion, duración y posibilidad de saltar siguen por definir. Las cuatro capturas del autor se conservan como referencias candidatas en Docs/References/Visual/README.md; no aprueban un globo mundial, PvP ni copia de interfaz.
 
 ### 10.2 Assets y animaciones [ANIM-01]
 
@@ -546,13 +548,13 @@ La prueba técnica precede al commit de implementación; después el autor eval�
 - ¿Cuál es la rúbrica completa? La fecha ya está confirmada para el 1 de diciembre de 2026.
 - ¿Se exige IA dentro del juego o basta documentar su uso en desarrollo?
 - ¿Se acepta el alcance de la campaña por etapas y el máximo propuesto de cuatro jugadores?
-- ¿Qué forma de esquiva y de cuerpo a cuerpo prefiere el autor?
-- ¿Cuántos intentos permiten los checkpoints normales y qué recursos se restauran?
+- ¿Qué costes/regeneración de stamina, porcentaje de protección e interrupciones restantes tendrá la esquiva corta? ¿Cómo se equilibrará el machete equipable?
+- ¿Cuántos intentos permiten los checkpoints y qué recursos se restauran en cooperativo? En normal solo ya se confirmó salud/munición inicial y reinicio de etapa.
 - ¿Qué se cobra al fracasar/abandonar y qué ocurre con hallazgos temporales?
 - ¿Cómo se obtienen armas y qué permanece al completar o perder una misión?
 - ¿Qué ambientación sustituirá la referencia industrial de trabajo?
 - ¿Qué assets y presupuesto están disponibles?
-- ¿Qué condiciones de red y equipos tendrá la demostración?
+- ¿Cuál es la hora/rúbrica de revisión? Presentación individual en laptop con internet confirmada para el MVP; red del producto sigue pendiente de validar entre equipos.
 
 ## 15. Referencias y cambios
 
@@ -583,3 +585,6 @@ Actualización de herramientas v0.3 (2026-10-29): Blender/MCP/Rigify preparados 
 Actualización de producción v0.3 (2026-10-29): Blender obligatorio con skills; apoyo Tripo/Meshy/Hunyuan3D documentado. Tres paquetes Unity UPM añadidos y Fusion pendiente de descarga autenticada.
 
 Actualización técnica v0.3 (2026-11-02): Fusion 2.1.3 Build 2390 instalado y conexión básica comprobada en dos procesos de laptop; sin cambios de mecánicas ni aprobación de nuevos recortes de MVP. Codex coordina requisitos e integración, con tareas acotadas para Antigravity según Docs/CHAT_HANDOFF.md.
+
+
+Actualización de decisiones v0.3 (2026-11-03): varios personajes humanos/clases, combatiente probable para MVP; infectado lento y resistente; esquiva corta con stamina, cancelación de recarga y reducción parcial de daño; correr y machete consumen stamina; dos espacios compartidos, inicio pistola/machete y fusil cercano; checkpoint solo normal con restauración y reinicio de etapa; misión industrial hacia lugar seguro y cinemáticas de inicio/cierre sin doblaje. Valores, habilidades, cooperación y progreso siguen abiertos.

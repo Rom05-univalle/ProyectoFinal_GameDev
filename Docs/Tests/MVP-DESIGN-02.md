@@ -1,0 +1,9 @@
+# MVP-DESIGN-02 - Sincronización de entrevista y GDD
+
+Fecha: 2026-11-03. Agente: Codex. Tipo: revisión documental, sin Unity.
+
+Ambas rondas de entrevista se integraron en GDD.md, decisiones, briefing y continuidad. Se mantuvieron abiertos costes/regeneración de stamina, porcentaje de reducción, habilidades, progreso, cooperación y reglas de sustitución de armas. Dos espacios compartidos y carga inicial pistola/machete no implican un tercer espacio ni selección libre ya implementada.
+
+Se regeneró output/pdf/GDD_Linea_de_Ruptura.pdf mediante Tools/export_gdd.py con el runtime Python disponible. PDF reabierto con pypdf: 23 páginas; extracción comprobó dos espacios, machete, reducción parcial, ausencia de doblaje y enemigo lento/resistente. Se renderizaron todas las páginas con Poppler y revisaron en tres hojas de contacto: sin recortes ni superposiciones visibles. Después de corregir REQ-12 se regeneró y revisó de nuevo la página 4 afectada. Los avisos de fuentes del render quedaron en el log local ignorado; no impidieron revisar las imágenes.
+
+Revisión del diff y git diff --check sin errores de whitespace; Git avisa normalización CRLF/LF. No se ejecutaron compilación, build ni pruebas jugables: esta tarea solo cambia documentos y PDF. Los valores y sensaciones requieren implementación/prueba posterior del autor.
