@@ -1,8 +1,10 @@
 # Estado actual
 
-Actualizado: 2026-11-02, America/La_Paz. Hito activo: H0, diseño y preparación.
+Actualizado: 2026-11-03, America/La_Paz. Hito activo: H0, diseño y preparación.
 
 ## Prioridad actual: MVP
+
+Última ronda (4, 2026-11-03): activar puerta una vez y sobrevivir hasta abrir; botiquines recogibles/manuales; muestra semirrealista. Balance, reglas de uso de botiquín y selección de assets pendientes. GDD/PDF sincronizados; sin gameplay nuevo. Próximo trabajo de preparación: MVP-03 contratos y encargo acotado MVP-02 a Antigravity; OpenCode revisará créditos/guion con entradas disponibles. No se despacharon agentes.
 
 Último seguimiento (ronda 3, 2026-11-03): recogida sustituye arma equipada y deja anterior recuperable; stamina regenera tras pausa; machete agotado sigue con golpes lentos/débiles. Autor aplaza habilidades y árbol de perks por ahora: primero combate normal; mejoras dependerán de personaje y no hay primera compra elegida. No seguir bloqueando contratos/movimiento por elegir habilidad. Progresión del producto se conserva; su entrada al MVP completo queda pendiente. GDD/PDF se sincronizan con esta ronda.
 

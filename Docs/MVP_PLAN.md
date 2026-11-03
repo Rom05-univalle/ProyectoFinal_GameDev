@@ -4,6 +4,8 @@ Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0
 
 ## Alcance confirmado y límites
 
+Ronda 4 (2026-11-03): activación única de puerta y supervivencia hasta apertura; botiquines recogibles de uso manual; muestra visual semirrealista. Incluir estado de curación en MVP-03 y subdividir su implementación dentro de MVP-08 antes de despachar. MVP-02 debe buscar proporciones humanas y entorno industrial creíble con detalle moderado. No usar el criterio anterior de industrial estilizado como dirección aprobada. Duraciones/cantidades y reglas de uso de botiquín aún por proponer/validar.
+
 Ronda 3 (2026-11-03): prioridad al primer incremento sin habilidades propias ni árbol de perks por instrucción del autor; mejoras por personaje se concretarán después. MVP-03 y movimiento no dependen de elegir una habilidad. MVP-15 permanece pendiente para el alcance completo; revisar su inclusión/cierre con el autor después del incremento, sin eliminar requisitos. Recoger reemplaza equipada y deja anterior recuperable; stamina regenera tras pausa; machete agotado golpea lento/débil.
 
 Seguimiento ronda 2 (2026-11-03): carga MVP pistola/machete, dos espacios compartidos, fusil cercano sustituye una de ellas; correr/esquivar/machete gastan stamina, esquiva reduce parcialmente daño y cancela recarga. Primera misión cruza zona infestada hacia punto seguro, con cinemáticas inicial/final sin doblaje. GDD/PDF sincronizados. Cuerpo a cuerpo y recursos de checkpoint normal solo ya están resueltos; las menciones anteriores de pendiente se limitan ahora a balance, cooperación y reglas restantes.

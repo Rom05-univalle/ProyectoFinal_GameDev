@@ -108,3 +108,10 @@ Ambas rondas integradas en GDD.md y PDF en esta actualización; esta nota resuel
 Recoger reemplaza el arma equipada y deja la anterior en el suelo para recuperarla. Stamina regenera tras una pausa sin correr, esquivar ni atacar; valores pendientes de prueba. Machete sin stamina permite golpes más lentos y débiles; correr/esquivar requieren recuperar recurso suficiente.
 
 El autor no quiere implementar habilidades propias ni árbol de perks ahora: avanzar primero con combate normal. Mejoras dependerán de cada personaje; no seleccionó primera compra y no se impone mejora genérica. Se entiende la referencia al árbol en contexto de progresión/perks, no como autorización para crear mascotas. El contenido final del árbol sigue abierto. Esta pausa no borra requisitos del juego completo ni cierra alcance de progresión del MVP definitivo. Sin gameplay implementado.
+
+
+## 2026-11-03 - Ronda 4: aguante, curación y muestra visual
+
+El autor elige activar el mecanismo una vez y sobrevivir mientras termina de abrir la puerta. No se pide interacción mantenida ni defensa de la salud del mecanismo. Curación mediante botiquines recogibles usados manualmente; capacidad, cantidad curada, tiempo y cancelación pendientes. Primera muestra visual semirrealista: proporciones humanas, entorno creíble y detalle moderado, no promesa de acabado fotorrealista.
+
+Estas decisiones se integran en GDD/PDF y plan. Sin gameplay nuevo; las cifras de balance se proponen como ajustes de prueba, sin hacer otra entrevista para cada valor. Próxima preparación: contratos MVP-03 y selección acotada de assets MVP-02 con licencia/coste claros. No se han despachado otros agentes.

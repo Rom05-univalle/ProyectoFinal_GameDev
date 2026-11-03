@@ -220,7 +220,7 @@ La salida anticipada sin completar el principal se realiza en esa misma zona, co
 - Inicio seguro con explicación breve del destino y tutorial contextual. El equipo atraviesa una zona infestada para alcanzar un punto seguro. Acceso industrial confirmado para esta misión.
 - Primer tramo de avance y combate hasta un acceso bloqueado.
 - Punto de control normal antes de la etapa de aguante; en solitario restaura salud y munición inicial y reinicia enemigos/objetivos de esa etapa.
-- Activar un mecanismo y proteger la posición mientras abre la ruta. Duración y presión por validar; no fijar cinco minutos por defecto.
+- Activar el mecanismo una sola vez y sobrevivir hasta que termine de abrir la puerta. No exige mantener pulsado ni permanecer junto al mecanismo; no se ha definido un objetivo de proteger su integridad. Duración y presión por validar; no fijar cinco minutos por defecto.
 - Señal clara de etapa completada, reagrupación y nuevo tramo de avance.
 - Alcanzar el punto de enlace final para completar la misión, sin extracción ni carga obligatoria.
 - Resultados, progreso y acceso a una primera mejora/perk; regreso a preparación.
@@ -278,6 +278,8 @@ Primer enemigo confirmado para el MVP: infectado humanoide lento y resistente, q
 Estados mínimos: patrullar, investigar, perseguir, atacar, reaccionar y morir. Navegación y decisiones autoritativas evitan que cada cliente simule un enemigo distinto. No se requiere aprendizaje automático.
 
 ### 7.3 Salud e incapacitación [COOP-01]
+
+Se confirma curación mediante botiquines recogibles de uso manual. Cantidad transportable, salud restaurada, duración y cancelación del uso siguen por definir; no se añade regeneración automática de salud ni reanimación mediante botiquín por suposición. La ubicación de estos objetos se diseña en la misión persistente.
 
 Al llegar a cero de salud el jugador queda incapacitado y puede ser reanimado. Ventana inicial propuesta: 45 segundos; interacción de ayuda: 5 segundos. Ambos valores son por validar. Quien ayuda se expone y debe mantener la interacción. La interfaz muestra tiempo y distancia al compañero.
 
@@ -347,7 +349,7 @@ Validación propuesta: registrar duración de sesiones, contratos completados, d
 
 ### 10.1 Imagen [ART-01]
 
-Acceso industrial confirmado para el MVP; ambientación global y grado de realismo siguen pendientes. Referencia de trabajo propuesta: industrial estilizado, siluetas claras, materiales sencillos y vocabulario visual limitado. La elección de Unity no impone gráficos básicos; el acabado se ajustará a assets, iluminación, tiempo y rendimiento. La prioridad del autor es que jugar se sienta bien. URP ya está instalado en el proyecto. Los colores definitivos requieren una lámina de referencia aprobada.
+Acceso industrial confirmado para el MVP. El autor elige explorar acabado semirrealista para la primera muestra: proporciones humanas, entorno creíble y detalle moderado. Ambientación global, paleta y assets concretos siguen pendientes; mantener siluetas claras y vocabulario visual coherente. La elección de Unity no impone gráficos básicos; el acabado se ajustará a assets, iluminación, tiempo y rendimiento. La prioridad del autor es que jugar se sienta bien. URP ya está instalado en el proyecto. Los colores definitivos requieren una lámina de referencia aprobada.
 
 Oscuridad debe producir tensión sin ocultar sistemáticamente objetivos o enemigos. Neón y cyberpunk son alternativas; se decide una dirección antes de mezclar paquetes incompatibles. No se presupone arte final generado por IA listo para usar sin revisión.
 
@@ -593,3 +595,6 @@ Actualización de decisiones v0.3 (2026-11-03): varios personajes humanos/clases
 
 
 Seguimiento de decisiones v0.3 (2026-11-03, ronda 3): recoger sustituye arma equipada y deja anterior recuperable; stamina regenera tras pausa sin acciones consumidoras; machete agotado sigue con golpes lentos/débiles; habilidades y árbol de perks aplazados por ahora; mejoras específicas de cada personaje, sin primera compra seleccionada.
+
+
+Seguimiento de decisiones v0.3 (2026-11-03, ronda 4): puerta activada una vez, sobrevivir mientras abre; botiquines recogibles de uso manual; primera muestra semirrealista con proporciones humanas, entorno creíble y detalle moderado. Balance y assets por validar.
