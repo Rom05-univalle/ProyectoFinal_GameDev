@@ -1,0 +1,45 @@
+# Entrevista de cierre de diseño
+
+Fecha: 2026-11-03. Relacionada con MVP-01 y REV-01. Fuente: GDD.md, BRIEFING.md y respuestas actuales del autor. Las preguntas no son decisiones ni autorización para ampliar alcance. Responder por rondas; no es necesario resolver el juego completo antes del primer incremento.
+
+## Confirmaciones actuales
+
+Personaje principal prácticamente humano; se acepta un humanoide provisional. Probar desplazamiento corto como esquiva; no implica elegir definitivamente su balance, invulnerabilidad o interrupciones. Referencias candidatas guardadas en References/Visual/README.md. Misión industrial de puerta/aguante aceptada, movimiento completo, equipo/armas recogibles y cinemáticas incluidos. Presentación individual en laptop no elimina multiplayer del producto.
+
+## Qué falta concretar en el GDD
+
+El documento contiene visión y sistemas, pero varias bases siguen propuestas. Falta convertir en reglas verificables:
+
+- Identidad: premisa, protagonista/especialidad, amenaza, motivo de la misión, inicio y cierre de historia.
+- Acciones: velocidad/respuesta, esquiva, stamina, interrupciones, apuntado, cuerpo a cuerpo, armas y curación.
+- Misión: duración de defensa, enemigos simultáneos, condición para abrir puerta y llegar, checkpoint y recursos restaurados.
+- Derrota y cooperación: caída solo, incapacitación/reanimación, fracaso del equipo y consecuencias de abandono.
+- Equipo/progreso: selección inicial, hallazgos temporales, primer perk con efecto concreto, moneda/recompensas y qué guarda el perfil.
+- Contenido: número y duración de misiones medidos, variedad y alcance concreto de cinemáticas. «Contenido para un día» sigue requiriendo aclaración docente.
+- Presentación: grado de realismo viable, lenguaje visual propio, primera muestra de sala/HUD, audio y accesibilidad.
+- Técnica/evaluación: topología/controlador Fusion a cerrar técnicamente, requisitos de conectividad, equipo de rendimiento y rúbrica/hora de revisión. Codex propone la solución técnica; el autor decide sus implicaciones de producto.
+
+## Qué falta en el proyecto
+
+No falta repetir instalaciones: faltan assets elegidos con licencia, contratos, implementación de gameplay, escenas/prefabs persistentes, UI/audio/animación integrados y pruebas de ruta. La conexión técnica Fusion no verifica movimiento, combate u objetivos. Faltan pruebas de red entre equipos y rendimiento con contenido real. Inventario y orden de trabajo en MVP_PLAN.md; sin gameplay nuevo durante esta entrevista.
+
+## Ronda 1: decisiones para poder jugar la primera misión
+
+1. ¿Qué hace interesante al protagonista: combatiente, técnico que abre accesos o superviviente improvisado? ¿Qué habilidad propia tendría? Propuesta para discutir: técnico, sin cerrar su habilidad todavía.
+2. ¿Prefieres infectados rápidos y agresivos, lentos y resistentes o una mezcla? Para el primer enemigo, elegir solo un comportamiento. Origen de la infección puede esperar.
+3. Para la esquiva corta, ¿aceptas probar sin invulnerabilidad, con espera breve entre usos y sin stamina inicialmente? ¿Puede cancelar recarga o interacción? Todo esto es propuesta de prueba, no regla aprobada.
+4. ¿Cuerpo a cuerpo rápido con arma de apoyo o arma equipable? ¿Empuja para ganar espacio o sirve principalmente para matar?
+5. Si caes solo, ¿reinicias desde checkpoint o tienes oportunidad de levantarte? Propuesta: checkpoint antes de defender, restaura salud y munición inicial y reinicia enemigos/puerta de esa etapa; repetir sin límite para probar. No cambia el reinicio completo confirmado para difícil.
+6. Para la primera build, ¿aceptas seleccionar entre dos armas iniciales y recoger una sustituta durante la misión? ¿Qué tipos quieres: pistola, escopeta o fusil? Cantidades y tipos pendientes de aceptación.
+
+## Ronda 2: misión y presentación
+
+Definir por qué se abre la puerta y qué hay al otro lado; cuánto dura el aguante; cómo escala amenaza sin exigir multitudes; cuándo se reúne el equipo; guion breve de inicio/cierre; cuál referencia visual priorizar y grado de acabado realista o estilizado. Aprobar una muestra de sala y HUD antes de ampliar pantallas. Aclarar qué significa «watcher» si vuelve a usarse como nombre de asset o referencia.
+
+## Ronda 3: progreso y juego completo
+
+Definir primera habilidad y perk, efecto verificable, recompensa por victoria/fracaso, persistencia de compras y hallazgos. Acordar cantidad de misiones tras medir una; reglas de cooperación, máximo de jugadores, conexión requerida, opciones/accesibilidad y evaluación docente. No volver a preguntar Windows, Fusion, campaña de avance/aguante, juego solo o movilidad confirmados.
+
+## Método
+
+Registrar cada respuesta aceptada en DECISIONS y BRIEFING, actualizar las secciones afectadas del GDD y regenerar/verificar su PDF cuando cambie el diseño. Mantener propuestas identificadas. MVP_PLAN se ajusta después; no despachar tareas de implementación con reglas incompatibles o abiertas que afecten su resultado.

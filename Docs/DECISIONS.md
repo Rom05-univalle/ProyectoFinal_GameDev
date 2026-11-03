@@ -118,3 +118,7 @@ El autor elige Codex como principal para requisitos, decisiones técnicas, red, 
 El autor acepta la misión corta industrial de avance, activar puerta, resistir y llegar. Confirma movilidad completa, selección de equipo, armas recogibles, cinemáticas y contenido para el MVP; no acepta su aplazamiento general. La demostración deseada del 3 de noviembre será individual en laptop con internet, sin exigir mostrar multiplayer. El producto conserva Fusion y cooperación; una presentación individual no acredita red.
 
 Preferencia por enemigos parecidos a zombis/infectados, con referencias de Resident Evil o cordyceps; amenaza y arte no cerrados. Desarrollo incremental y encargos pequeños para Codex, Antigravity y OpenCode; Codex coordina e integra. Plan en MVP_PLAN.md. Reglas de esquiva, fracaso/checkpoint, personaje/progreso y guion siguen abiertas. No se garantiza terminar todo el alcance para el martes ni se implementó gameplay al planificar.
+
+## 2026-11-03 - Referencias candidatas y primera prueba de personaje
+
+El autor pide conservar cuatro capturas como posibles referencias visuales; guardadas en Docs/References/Visual con índice y límites de uso. Acepta personaje principal prácticamente humano y probar esquiva de desplazamiento corto. No aprueba por ello invulnerabilidad, stamina, tiempos ni interrupciones. Tampoco se cierra enemigo, dirección artística o interfaz final. Solicita entrevista crítica sobre decisiones pendientes: DESIGN_INTERVIEW.md organiza tres rondas. No se implementó gameplay ni se cambió el diseño definitivo del GDD/PDF.

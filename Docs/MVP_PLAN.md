@@ -4,6 +4,8 @@ Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0
 
 ## Alcance confirmado y límites
 
+Seguimiento 2026-11-03: autor acepta personaje principal prácticamente humano y probar desplazamiento corto para la esquiva. Interrupciones, invulnerabilidad y balance siguen abiertos. Cuatro referencias candidatas preservadas en [References/Visual/README.md](References/Visual/README.md). Entrevista por rondas en [DESIGN_INTERVIEW.md](DESIGN_INTERVIEW.md); no se implementa gameplay durante la definición.
+
 El autor acepta una misión corta de avance, activación de puerta, aguante y llegada, en acceso industrial. Confirma para el MVP movilidad completa (agachado, salto y esquiva), selección de equipo, armas recogibles, cinemáticas y contenido. No se aprueba el aplazamiento general propuesto anteriormente. La cámara sobre el hombro, combate y presentación básica forman parte del recorrido aceptado. La movilidad está confirmada en diseño, no implementada.
 
 La presentación deseada del martes 3 de noviembre será en solitario, en laptop con internet; no exige mostrar multiplayer. El juego completo conserva Fusion y cooperación. Presentar una build individual no valida multiplayer. No existe garantía de completar este alcance para esa fecha: se entregará evidencia del incremento realmente terminado, identificando pendientes.
