@@ -122,3 +122,14 @@ Preferencia por enemigos parecidos a zombis/infectados, con referencias de Resid
 ## 2026-11-03 - Referencias candidatas y primera prueba de personaje
 
 El autor pide conservar cuatro capturas como posibles referencias visuales; guardadas en Docs/References/Visual con índice y límites de uso. Acepta personaje principal prácticamente humano y probar esquiva de desplazamiento corto. No aprueba por ello invulnerabilidad, stamina, tiempos ni interrupciones. Tampoco se cierra enemigo, dirección artística o interfaz final. Solicita entrevista crítica sobre decisiones pendientes: DESIGN_INTERVIEW.md organiza tres rondas. No se implementó gameplay ni se cambió el diseño definitivo del GDD/PDF.
+
+## 2026-11-03 - Respuestas de entrevista, ronda 1
+
+- El juego tiene varios personajes humanos con clases, sin un protagonista único. Para el MVP, el autor considera combatiente la opción más probable, no un elenco final cerrado. El foco es combatir con armas, no improvisar herramientas como actividad central. La relación personaje/especialidad previamente confirmada se conserva; no se aprobó intercambiar clases libremente.
+- Primer infectado lento y resistente, que presiona y bloquea el paso. Origen y arte pendientes.
+- Esquiva de desplazamiento corto consume stamina y cancela recarga. Se interpreta «histamina» en el contexto de la opción de stamina; confirmar si el autor quiso otro recurso. Protección leve es posibilidad, no decisión aceptada. Coste, regeneración e interrupción de interacción pendientes.
+- Cuerpo a cuerpo mediante arma equipable para combatir. Arma concreta, daño y reglas de cambio pendientes.
+- En normal, al caer solo se vuelve al checkpoint con salud y munición inicial; enemigos y objetivos de la etapa se reinician. Difícil conserva reinicio completo. Intentos y reglas de caída cooperativa siguen abiertos.
+- Pareja elegida de armas iniciales: pistola y fusil. No cerrar todavía si se llevan ambas o solo una: la respuesta nombra la pareja, sin desarrollar ranuras ni sustitución por hallazgos.
+
+Estado: decisiones registradas para continuidad; falta integrar esta ronda en las secciones del GDD y regenerar/verificar su PDF conjuntamente. No considerar GDD/PDF actualizados con estas respuestas todavía. Sin implementación ni pruebas Unity.

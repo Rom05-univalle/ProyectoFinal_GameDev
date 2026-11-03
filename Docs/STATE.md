@@ -89,3 +89,7 @@ Leer AGENTS y la checklist del hito activo; comprobar rama, cambios locales y re
 - Producción asistida con Tripo, Meshy y Hunyuan3D confirmada por el autor; flujo en GENERATIVE_ASSETS.md. Servicios/credenciales no conectados ni probados, sin gastos ni generaciones. Revisar licencia/créditos/hardware y validar cada asset en Blender y Unity.
 
 Los documentos Tests conservan resultados históricos. PREDEVELOPMENT.md y BLENDER_SETUP.md describen preparación; GDD sigue siendo la fuente de diseño. No se implementó gameplay en esta tarea.
+
+## Seguimiento entrevista 2026-11-03
+
+Ronda 1 respondida y registrada en DECISIONS, BRIEFING y DESIGN_INTERVIEW. Varios humanos/clases; combatiente probable para MVP; infectado lento/resistente; esquiva con stamina y cancelación de recarga; protección aún propuesta; arma cuerpo a cuerpo equipable; checkpoint solo normal restaura salud/munición inicial y etapa; pareja pistola/fusil. Ranuras y reglas finas pendientes. GDD y PDF requieren actualización conjunta posterior, no realizada en esta ronda. Sin gameplay nuevo.
