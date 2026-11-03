@@ -4,23 +4,15 @@ Actualizado: 2026-11-03, America/La_Paz. Hito activo: H0, diseño y preparación
 
 ## Prioridad actual: MVP
 
-Revisión de entregas: 756c20e y 155843f ya en main, sin cherry-pick. MVP-02B aceptado documentalmente (12 casos, ejecución pendiente). MVP-02C candidato a integración: fuentes/FBX/evidencias presentes; Codex revisó comparación y poses de ambos personajes, sin repetir QA Blender ni validar Unity. Próxima tarea propia: importación/Avatar/escala/retargeting MVP-04. Sin clips en la entrega.
+Implementación completa autorizada por el autor. En curso: sesión Fusion solo/host/client, jugador/cámara, combate, enemigo, recogidas, checkpoint, HUD/resultados y cinemáticas. No declarar MVP terminado: faltan las pruebas integradas, build, red y prueba humana.
 
-Nuevo reparto: Codex modelado/MCP e integración; Antigravity Gemini 3.8 Flash High para tareas pequeñas sin editores, Sonnet 5.5 para análisis corto difícil; OpenCode DeepSeek High para próximo módulo puro de código con contrato/pruebas listos. No despachado aún. AGENTS regla 16 evita sobrediseño/bucles; modelo/nivel en cada encargo. Ver AGENT_EFFICIENCY. Recomendaciones anteriores de modelos quedan superadas.
+Maniquíes de Antigravity importados en Unity con Avatar válido/Humanoid para ambos. Diez clips Humanoid propios provisionales y materiales URP creados. Evidencia MVP-04.md. Módulo OpenCode 20df3a4 integrado por rutas en 42e8316; suite repetida 19 casos/184 comprobaciones y compilación Unity, sin confundir RED de archivo ausente con comportamiento.
 
-Inicio autorizado. Primera entrega Codex: contrato inicial Docs/Contracts/MVP.md y escena estática persistente Assets/_Project/Scenes/Mission01_Blockout.unity (83 objetos industriales, cinco materiales, cámara/luces). Render revisado y escena guardada; importación/compilación sin actividad. Sin controlador/misión funcional todavía. Coplay HTTP comprobado contra Game 6000.5.6f1; no reinstalaciones. Errores de servicios Unity existentes registrados en Tests/MVP-SCENE-01.md, sin declarar Console vacía.
+Pruebas controladas de Play en curso: inicio Single/spawn, carrera/stamina/agachado, recogida de fusil y botiquín, daño/disparo, recarga y machete. Evidencias parciales en Tests/Evidence/MVP-PLAY-01, entradas simuladas para controlar condiciones; no prueba humana de game feel. Se corrigió acceso prematuro a propiedades de misión antes de Spawned. Estado jugable aún no entregado.
 
-Encargo actual Antigravity/Argon: Docs/Tasks/MVP-02C.md, dos maniquíes propios grises con rig/pesos, fuente y FBX + QA, sin Unity. OpenCode/DeepSeek: MVP-02B en MVP_ASSIGNMENTS.md. No se enviaron mensajes a los clientes. Mismo checkout: OpenCode y Antigravity por turnos; devolver commits a Codex para integrar. Sin iniciar agentes simultáneamente en esta raíz. Las notas anteriores de esperar autorización o no haber escena quedan superadas por esta entrada.
+Nueva decisión de checkpoint: el autor pide instantánea del estado al llegar (equipo/recursos/posición), sustituyendo restauración genérica de munición inicial anterior. Enemigos/objetivos de la etapa se reinician. Actualizar GDD/PDF con esta respuesta antes del commit de checkpoint.
 
-Última instrucción: priorizar assets propios para el proyecto; recursos provisionales/grayboxing del MVP aún por acordar. MVP-02 debe proponer producción y alternativas, no seleccionar packs finales por defecto. Coplay se comprobará cuando el autor indique empezar; no se verifica ahora ni se implementa gameplay. Contratos son trabajo de Codex, no preguntas de diseño pendientes para el autor.
-
-Alcance del primer incremento suficientemente definido para preparar el MVP. Ver resumen vigente en MVP_PLAN.md y encargos listos en [MVP_ASSIGNMENTS.md](MVP_ASSIGNMENTS.md). Las cuatro rondas están incorporadas en GDD/PDF; decisiones históricas en BRIEFING/DECISIONS. No hay gameplay propio.
-
-Reparto solicitado: Codex tareas complejas/contratos/red/integración; Antigravity con Argon tareas medias; OpenCode con DeepSeek tareas simples/mecánicas. Modelos no comprobados en esos clientes. Preparados MVP-02 (assets) y MVP-02B (guion de movimiento); Codex sigue con MVP-03 (contratos). Sin encargos despachados ni worktrees creados. Misma carpeta: secuencial; simultáneo: checkouts separados.
-
-Pendiente antes de implementar: contratos exactos, selección/licencias de assets y acceso Coplay al editor correcto. El catálogo de herramientas de esta sesión no expone Unity MCP actualmente; no se probó editor. No reinstalar SDK/paquetes por ello. No falta otra entrevista general para empezar preparación; balance, botiquín, cinemáticas, cooperación y progresión se concretan al abordar sus tareas. Habilidades/perks aplazados por ahora, sin retirarlos del juego completo.
-
-Presentación individual deseada hoy 3 de noviembre en laptop con internet. No demuestra multiplayer ni garantiza alcance completo; fecha final del proyecto 1 de diciembre se conserva. Git al iniciar: main limpio, siete commits locales por delante de origin/main según referencia local; no se hizo fetch/push ni se garantiza sincronización remota.
+Delegación: OpenCode completó MVP-09A en checkout ../ProyectoFinal_GameDev_OpenCode, rama task/mvp-equipment, sin merge automático. Modelo efectivo informado DeepSeek V4.1 Flash Free, no High comprobado. Codex controla Unity y modelado. Antigravity Gemini 3.8 Flash High para encargos menores sin editores; Sonnet 5.5 solo análisis corto difícil. No hay encargo adicional despachado.
 
 Caveman incorporada como skill compartida número 29, con licencia y uso por defecto para todos los agentes en AGENTS regla 15. Comprobación estática realizada; descubrimiento dinámico verificado en OpenCode, pendiente en una sesión nueva de Codex y Antigravity. No se midió ahorro de tokens.
 
