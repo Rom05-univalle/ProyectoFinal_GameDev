@@ -10,12 +10,16 @@ namespace LineaDeRuptura.Equipment
         [Networked] public int Magazine { get; set; }
         [Networked] public int Reserve { get; set; }
         [Networked] public NetworkBool IsMedkit { get; set; }
-        public string Label => IsMedkit ? "Botiquín" : Weapon == WeaponId.Rifle ? "Fusil" : Weapon == WeaponId.Pistol ? "Pistola" : "Machete";
+        public bool Ready { get; private set; }
+        public string Label => !Ready ? string.Empty : IsMedkit ? "Botiquín" : Weapon == WeaponId.Rifle ? "Fusil" : Weapon == WeaponId.Pistol ? "Pistola" : "Machete";
+
+        public override void Spawned() => Ready = true;
+        public override void Despawned(NetworkRunner runner, bool hasState) => Ready = false;
 
         public bool TryTake(PlayerCombat player, out WeaponState dropped)
         {
             dropped = default;
-            if (!HasStateAuthority || !player.GetComponent<PlayerVitals>().Alive ||
+            if (!Ready || !HasStateAuthority || !player.GetComponent<PlayerVitals>().Alive ||
                 Vector3.Distance(transform.position, player.transform.position) > 2.3f) return false;
             if (IsMedkit)
             {
@@ -27,6 +31,7 @@ namespace LineaDeRuptura.Equipment
                 if (!LoadoutRules.TryReplaceEquipped(ref state, new WeaponState(Weapon, Magazine, Reserve), out dropped)) return false;
                 player.RestoreLoadout(state);
             }
+            Ready = false;
             Runner.Despawn(Object);
             return true;
         }

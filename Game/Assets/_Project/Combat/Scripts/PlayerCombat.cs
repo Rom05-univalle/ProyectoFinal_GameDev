@@ -23,6 +23,9 @@ namespace LineaDeRuptura.Combat
         [Networked] public NetworkBool HitConfirmed { get; set; }
         [Networked] private TickTimer ReloadTimer { get; set; }
         [Networked] private TickTimer AttackTimer { get; set; }
+        [Networked] private TickTimer MeleeImpactTimer { get; set; }
+        [Networked] private float MeleeDamage { get; set; }
+        [Networked] private float MeleeYaw { get; set; }
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         private PlayerMotor motor;
         private PlayerVitals vitals;
@@ -51,11 +54,17 @@ namespace LineaDeRuptura.Combat
             PreviousButtons = input.Buttons;
             if (mission != null && mission.Finished) return;
             var loadout = Loadout;
+            if (MeleeImpactTimer.IsRunning && MeleeImpactTimer.Expired(Runner))
+            {
+                MeleeImpactTimer = default;
+                Melee(MeleeDamage, MeleeYaw);
+            }
             bool switching = pressed.IsSet(PlayerButton.Slot0) || pressed.IsSet(PlayerButton.Slot1);
             if (switching)
             {
                 LoadoutRules.TryEquip(ref loadout, pressed.IsSet(PlayerButton.Slot0) ? 0 : 1);
                 ReloadTimer = default;
+                MeleeImpactTimer = default;
                 RestoreLoadout(loadout);
             }
             if (motor.Dodging) ReloadTimer = default;
@@ -79,9 +88,11 @@ namespace LineaDeRuptura.Combat
             {
                 bool rested = motor.SpendStamina(18);
                 MeleeExhausted = !rested;
-                AttackTimer = TickTimer.CreateFromSeconds(Runner, rested ? 0.65f : 1.1f);
+                AttackTimer = TickTimer.CreateFromSeconds(Runner, rested ? 0.9f : 1.3f);
+                MeleeImpactTimer = TickTimer.CreateFromSeconds(Runner, rested ? 0.27f : 0.4f);
+                MeleeDamage = rested ? 30 : 14;
+                MeleeYaw = input.Yaw;
                 MeleeSerial++;
-                Melee(rested ? 30 : 14, input.Yaw);
             }
             else if (LoadoutRules.TryConsumeRound(ref loadout))
             {
@@ -142,5 +153,11 @@ namespace LineaDeRuptura.Combat
         }
 
         public static int Capacity(WeaponId id) => id == WeaponId.Rifle ? 30 : id == WeaponId.Pistol ? 12 : 0;
+
+        public void ResetActions()
+        {
+            if (!HasStateAuthority) return;
+            ReloadTimer = AttackTimer = MeleeImpactTimer = default;
+        }
     }
 }

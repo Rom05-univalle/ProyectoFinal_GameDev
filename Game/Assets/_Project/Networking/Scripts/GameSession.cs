@@ -113,9 +113,9 @@ namespace LineaDeRuptura.Networking
         private void Shutdown(NetworkRunner source, ShutdownReason reason)
         {
             input.Capture(false);
-            Status = "Sesión finalizada: " + reason;
+            if (!Busy) Status = "Sesión finalizada: " + reason;
             if (runner == source) runner = null;
-            if (!leaving && !destroying && Application.isPlaying) StartCoroutine(ReloadAfterShutdown());
+            if (!Busy && !leaving && !destroying && Application.isPlaying) StartCoroutine(ReloadAfterShutdown());
         }
 
         private System.Collections.IEnumerator ReloadAfterShutdown()

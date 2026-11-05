@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "message": "Build Succeeded.",
+  "data": {
+    "job_id": "build-bc04b726f7",
+    "result": "succeeded",
+    "platform": "StandaloneWindows64",
+    "output_path": "Builds/MVP/LineaDeRuptura.exe",
+    "started_at": "2026-11-05T13:00:15.3787146Z",
+    "duration_seconds": 161.4209099,
+    "completed_at": "2026-11-05T13:02:56.7996245Z",
+    "total_size_mb": 192.36,
+    "errors": 0,
+    "warnings": 500
+  }
+}

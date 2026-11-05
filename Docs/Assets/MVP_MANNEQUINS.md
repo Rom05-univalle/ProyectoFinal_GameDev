@@ -1,5 +1,8 @@
 # Maniquíes humanoides grises del MVP (MVP-02C)
 
+Actualización de Codex, 2026-11-05: originales descritos abajo conservados. Unity ahora usa variantes propias facetadas *_LowPoly.blend/FBX, generadas con Tools/Art/export_lowpoly_mannequins.py, manteniendo GUID de los FBX importados. Avatars válidos y retargeting con biblioteca externa CC0; procedencia separada en QUATERNIUS_ANIMATIONS.md. QA/round-trip/vistas en Tests/Evidence/ART-LOWPOLY-01; integración y límites en Tests/MVP-FIX-01. La importación ya no está pendiente; fluidez/poses humanas sí.
+
+
 Fecha: 2026-11-03. Responsable: Antigravity (Argon). Estado: fuentes Blender, exportaciones FBX y QA geométrico/visual completados; pendiente importación y validación de Avatar Humanoid en Unity por Codex.
 
 ## Procedencia y licencia

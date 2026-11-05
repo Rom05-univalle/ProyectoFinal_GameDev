@@ -1,0 +1,85 @@
+[
+  {
+    "case": "intro-0",
+    "observed": {
+      "playing": true,
+      "position": "(6.94, 3.97, -4.89)",
+      "angles": "(7.93, 341.09, 0.00)"
+    }
+  },
+  {
+    "case": "intro-1",
+    "observed": {
+      "playing": true,
+      "position": "(6.38, 3.75, -3.97)",
+      "angles": "(7.64, 341.99, 0.01)"
+    }
+  },
+  {
+    "case": "intro-2",
+    "observed": {
+      "playing": true,
+      "position": "(5.99, 3.60, -3.31)",
+      "angles": "(7.50, 342.41, 0.01)"
+    }
+  },
+  {
+    "case": "intro-3",
+    "observed": {
+      "playing": true,
+      "position": "(5.56, 3.42, -2.60)",
+      "angles": "(7.36, 342.83, 0.01)"
+    }
+  },
+  {
+    "case": "intro-4",
+    "observed": {
+      "playing": true,
+      "position": "(5.13, 3.25, -1.88)",
+      "angles": "(7.21, 343.26, 0.01)"
+    }
+  },
+  {
+    "case": "walk",
+    "observed": {
+      "walk": false,
+      "speed": 0.0
+    }
+  },
+  {
+    "case": "walk",
+    "observed": {
+      "walk": false,
+      "speed": 3.20019531
+    }
+  },
+  {
+    "case": "walk",
+    "observed": {
+      "walk": true,
+      "speed": 3.20019531
+    }
+  },
+  {
+    "case": "run",
+    "observed": {
+      "run": true,
+      "speed": 5.40046024,
+      "upper": 0.0
+    }
+  },
+  {
+    "case": "jump",
+    "observed": {
+      "y": 0.0249999762,
+      "grounded": true
+    }
+  },
+  {
+    "case": "enemy-death",
+    "observed": {
+      "minY": 0.00841939449,
+      "root": "(0.67, 0.08, 1.00)"
+    }
+  }
+]

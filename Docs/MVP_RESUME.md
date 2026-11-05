@@ -1,59 +1,48 @@
-# Reanudar MVP después de la pausa
+# Prueba jugable y continuación del MVP
 
-Fecha de cierre: 2026-11-03, America/La_Paz. El autor pidió detener desarrollo para apagar el equipo. No seguir implementando hasta que indique retomar. Estado: prototipo jugable en editor, validación/entrega incompletas; no MVP completo aprobado.
+Actualizado: 2026-11-05. La pausa del 3 de noviembre fue revocada por el autor. Codex controla Unity e integra. Estado: correcciones implementadas para prueba; no se declara MVP completo ni calidad visual aprobada por compilar.
 
-## Qué ya existe
+## Qué está instalado
 
-| Parte | Implementación | Validación real y límite |
-| --- | --- | --- |
-| Maniquíes | Fuentes propias Blender, FBX importados, Avatar Humanoid válido en ambos, materiales grises | Importación y render de Play revisados; game feel/deformación humana pendientes. Once clips provisionales editables, incluido agachado en movimiento. |
-| Sesión | Fusion Single/Host/Client, UI crear/unirse, spawn y control local, argumentos de arranque | Single inicia y genera jugador/objetos de misión. Host/Client todavía NO probados con gameplay propio en dos procesos. NET-01A anterior solo verificaba SDK. |
-| Movimiento/cámara | WASD, correr/stamina, agachado/techo, salto, esquiva corta, apuntado y cámara Cinemachine con obstáculos | Entradas simuladas en Play comprobaron carrera, recurso/regeneración, agachado/techo y rechazo de esquiva sin recurso. Salto/colisión de cámara, reducción exacta de daño y fluidez aún sin aceptación específica. |
-| Equipo | Dos espacios compartidos, pistola/machete, fusil recogible que deja arma equipada recuperable | Módulo de OpenCode: 19 casos/184 comprobaciones repetidos por Codex + compilación Unity. En Play se recogió fusil dejando pistola y se cambió a machete. No hay catálogo/clases final. |
-| Combate/salud | Disparo autoritativo, rayos desde mira/cañón, daño, recarga, machete normal/agotado y botiquines manuales | Disparo consumió munición y mató enemigo, recarga y curación 70 a 100 consumiendo botiquín comprobadas. Machete agotado ejecutó ataque; último ajuste de su regeneración/cadencia necesita repetir caso concreto. No se aprobó balance. |
-| Enemigo | Humanoide lento/resistente con NavMesh, persecución, anticipación/ataque, daño y muerte | Rutas completas y velocidad observadas; enemigos dañaron al jugador durante aguante. Reanimación/variedad no implementadas. |
-| Misión | Avance -> activación única -> aguante 45 s -> puerta abierta -> destino -> resultado | Prueba controlada alcanzó Success con salud 76. Preparación incluyó teletransportes/recursos de prueba; no equivale a jugar ruta desde inicio con teclado/ratón. Durante el aguante no se rellenó salud, enemigos activos. |
-| Checkpoint | Instantánea al cruzar: equipo/recursos/posición; fracaso/reintento y difícil con reinicio completo implementado | Se restauraron salud 73, un botiquín, fusil 7/41 y posición de checkpoint. Difícil y nueva misión tras éxito NO ejecutados aún. |
-| Presentación | Menú/preparación con maniquí, HUD, resultados, sonidos propios provisionales, Timeline intro/outro con subtítulos | Render de gameplay y resultado revisados; intro permitió retorno a cámara y se llegó a panel final. Revisar encuadres y ambas secuencias manualmente. Menú inicial se recortaba con Game View panorámico; se ajustó CanvasScaler a altura. Falta revisión 720p/1080p completa. |
+Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7 y Blender 5.2.3 ya comprobados. No repetir instalaciones. Coplay es el puente Unity. Blender MCP no estaba disponible en esta sesión; se usó el runner background de blender-core, conservando cualquier escena abierta. Git LFS inicializado localmente; ejecutar git lfs pull al sincronizar otro equipo.
 
-## Escena y forma de probar al retomar
+## Qué está implementado
 
-1. Git antes de editar; leer AGENTS, STATE, este documento y tareas pertinentes. No reinstalar Fusion/Unity/paquetes ni repetir exportación/modelado ya entregados sin fallo concreto.
-2. Abrir `Game/` con Unity 6000.5.6f1. Comprobar Coplay/instancia del proyecto, importación/compilación y Console.
-3. Abrir `Assets/_Project/Scenes/Mission01.unity`, escena de arranque actual en EditorBuildSettings. `Mission01_Blockout.unity` conserva bloque original, no la misión funcional.
-4. Play, Jugar solo. Equipo inicial pistola/machete; casilla permite empezar con machete en mano. Es una elección de arma equipada, no catálogo libre completo. Difícil reinicia todo. Esc libera cursor y muestra menú.
-5. WASD/ratón; Shift correr, Ctrl agacharse, Espacio saltar, Alt esquiva corta; botón derecho apuntar/izquierdo disparar o machete; 1/2 cambiar, R recargar, E recoger/activar, H botiquín. Controles/balance provisionales para probar.
-6. Ir por la abertura de la partición inicial; fusil en banco a la derecha, botiquines en ruta; checkpoint marca z=14; mecanismo junto a puerta. Activar, sobrevivir y cruzar hasta marca verde. No declarar probado lo que solo se lea aquí.
+Mission01 persistente: Single/Host/Client, jugador con movilidad/stamina/cámara, dos espacios compartidos, pistola/machete iniciales, fusil intercambiable, disparo/recarga, botiquines manuales, infectado lento, NavMesh, activación única, defensa de 45 s, puerta/salida, checkpoint/resultados y cinemáticas breves subtituladas.
 
-## Prioridad al volver (no ejecutar durante pausa)
+Correcciones del 5 de noviembre: guardia de ciclo de vida de pickups; offsets de Timeline; modelos propios facetados derivados de fuentes originales; clips CC0 de Quaternius para sustituir animación provisional; carrera separada de caminar; torso por capas, agarres y mano secundaria del fusil; muerte con altura de raíz bloqueada; impacto diferido del machete; reinicio de acciones/índice de spawns; conservación del error de inicio de sesión.
 
-1. **Revisión focal del código nuevo y ciclo de vida Fusion.** Validar los últimos ajustes: no regenerar stamina durante recuperación de machete, cancelar recarga solo con esquiva válida, enemigos detenidos después de resultado, limpieza de sesión. Repetir únicamente casos afectados.
-2. **Prueba humana corta en editor.** Movimiento/apuntado, salto, colisiones, machete normal/agotado, arma junto a paredes, animación de recarga/curación, claridad de objetivo y recogida. Ajustar defectos visibles antes de contenido nuevo.
-3. **Cerrar matriz de reinicios.** Difícil vuelve al comienzo; éxito -> nueva misión limpia; abandonar -> menú -> nueva sesión; fallo antes/después de checkpoint. Revisar `spawnIndex`, timers/seriales, pickups y recursos del mundo al resetear. No hay prueba exhaustiva de repetición aún.
-4. **Dos clientes reales para cambios de red.** Build+editor en laptop; ownership, entrada/cámara independiente, daño/objetivos/pickups únicos, salida cliente y host. PC/laptop se hará cuando estén disponibles. Esta es una validación obligatoria pendiente, no cerrada por Single.
-5. **Build Windows Mono de este gameplay.** Crear salida ignorada `Game/Builds/MVP/`, arrancar fuera del editor y probar ruta. No existe todavía esa build. Argumentos explícitos implementados pero pendientes: `--mvp-mode=solo|host|client --mvp-room=NombreSala`.
-6. **QA visual y entrega.** Menú/HUD/errores/resultado a 1280x720 y 1920x1080, audio, sensibilidad/opciones/accesibilidad, funcionamiento/cortes/retorno de Timeline. Identificar build por commit y registrar tu prueba humana.
+Fuentes originales de maniquíes conservadas; variantes *_LowPoly.blend editables y exportadores reutilizables en Tools/Art. Biblioteca externa, licencia y versión en Assets/QUATERNIUS_ANIMATIONS.md. El acabado low-poly de prueba no sustituye silenciosamente la dirección semirrealista final del GDD.
 
-## Pendientes funcionales y límites de alcance
+## Qué se comprobó
 
-- No hay habilidades, árbol de perks, compras/economía/guardado por decisión de aplazarlos; siguen requisitos del juego completo. MVP-15 no se cierra ni se borra.
-- No hay reanimación/ayuda al compañero ni sala de preparación multiplayer con lista/listos y selección de personajes terminada. Acordar/implementar su entrada al MVP cooperativo; no afirmar cooperación completa.
-- No hay campaña adicional, historia final, armas/modelos finales, variedad enemiga ni catálogo de personajes. La primera misión es muestra semirrealista con contenido provisional.
-- Botiquín implementado con valores de prueba: capacidad 2, cura 45, uso 2 s; daño/disparo o esquiva pueden interrumpir. Revisar comportamiento/cancelación exactos y aceptación; no se presentan esas cifras como decisiones de diseño aprobadas.
-- La derrota y llegada cooperativas requieren revisión: implementación actual finaliza cuando no queda nadie vivo y permite éxito al llegar un jugador vivo. No había regla de presencia final cerrada; no convertirla en decisión aceptada sin revisión.
-- No se implementaron opciones completas de audio/cámara/remapeo. UI utiliza textos de arma del enum en inglés; localizar durante pulido. Feedback/audio/animaciones son mínimos provisionales.
-- Build, rendimiento y red con gameplay no medidos; no prometer FPS ni ausencia de correcciones de red. No hay independencia de review comprobada: revisión de Codex sobre su propio código.
+Ver Tests/MVP-FIX-01.md y su evidencia. Normal recupera instantánea al llegar: salud 73, fusil 7/41 y un botiquín. Difícil vuelve al inicio con pistola/salud 100. Éxito preparado -> nueva misión con dos enemigos y tres pickups. Abandonar -> menú -> segundo Single funcionó. Sala inexistente mantiene GameNotFound.
 
-## Evidencias, Git y agentes
+Muestreo por frames en sesión limpia: salto maxY=1.08447, fase aérea y aterrizaje; esquiva activa, stamina mínima72, recarga cancelada y daño reducido10->6. Caminar/correr usan estados diferentes a 3.2/5.4 m/s; carrera libera brazos de capa de apuntado. Muerte muestreada: mínimo de malla jugador 0.0058 m y enemigo 0.0084 m sobre el suelo. Estos datos no aceptan fluidez humana ni balance.
 
-Evidencia en `Docs/Tests/Evidence/MVP-PLAY-01/`: movimiento, combate y misión en JSON, imágenes menu/gameplay/failure/result. Menú capturado antes de reajuste, conservar como incidencia; no usarlo como muestra final aprobada. Pruebas detalladas en MVP-PLAY-01.md. Modelo/animación en MVP-04.md y lógica de equipo en MVP-09A.md.
+La prueba antigua de aguante completo con enemigos activos permanece en Tests/MVP-PLAY-01.md. No se repite por rutina ni se presenta como una ruta humana nueva. Los nuevos casos usan preparación/entradas simuladas; límites detallados en el registro.
 
-OpenCode entregó 20df3a4 en `task/mvp-equipment`; contenido integrado por rutas en 42e8316 sin merge de trabajo ajeno. Checkout hermano `ProyectoFinal_GameDev_OpenCode` conservado, no debe abrir Unity mientras Codex usa la instancia principal. No hay encargo nuevo en ejecución conocido. No lanzar otros agentes al retomar sin tarea delimitada.
+Una build Windows local del gameplay está disponible en Game/Builds/MVP/LineaDeRuptura.exe: 0 errores, 500 advertencias. Arranque gráfico/intro/retorno a personaje observados; dos procesos Host/Client conectados, propiedad/movimiento/pickup del host y desconexión del cliente comprobados parcialmente. No se completó cooperación desde ambos lados. La prueba humana del ejecutable quedó al control del autor. Ver registro antes de repetir builds.
 
-Antes de esta pausa ya existían 0d73e16 (contrato equipo), 42e8316 (equipo integrado) y 53609c0 (importación/animación provisional). El commit de cierre agrega implementación restante y este handoff. Commits locales; no se hizo push durante el cierre. No confundir con sincronización remota.
+## Cómo probar
 
-Editor al cerrar: fuera de Play, cero runners, sin importación/compilación, Mission01 guardada (dirty=false). Console final consultada: cinco NoSubscription de Unity AI, sin errores propios nuevos en esa consulta. Se encontró/corrigió durante desarrollo una carrera de acceso a misión antes de Spawned; consta en pruebas. No cerrar sesión/cuenta ni instalar cosas por esos errores de servicios.
+1. Abrir Game con la versión fija y Assets/_Project/Scenes/Mission01.unity. Esperar importación/compilación. Play y Jugar solo; esperar los 3.2 s de introducción.
+2. WASD/ratón; Shift correr, Ctrl agacharse, Espacio salto, Alt esquiva, clic derecho apuntar/izquierdo disparar o machete; 1/2 cambiar, R recargar, E recoger/activar, H botiquín, Esc menú.
+3. Fusil sobre banco derecho cerca del inicio: acercarse por un lateral, recogerlo y recuperar la pistola dejada. Dos espacios compartidos, no tres.
+4. Seguir marcas naranjas, cruzar checkpoint, activar mecanismo junto a puerta, resistir y cruzar hasta salida verde. Comprobar derrota/reintento y nueva misión.
+5. Revisar primero encuadre/cinemáticas, diferencia caminar/correr, esquiva, brazos/agarres, recarga/machete y muerte. Informar acción, arma, posición aproximada y resultado.
 
-## Prompt de continuación
+## Pendiente sin retirar requisitos
 
-> Retoma ProyectoFinal_GameDev tras la pausa del 3 de noviembre. Revisa Git, AGENTS, STATE y Docs/MVP_RESUME.md. No rehagas assets ni instalaciones. Valida primero los últimos ajustes y la matriz de reinicios de Mission01, después dos clientes/build y QA humana. Usa Coplay, preserva escenas/prefabs persistentes y cambios ajenos. El checkpoint restaura la instantánea al llegar. Habilidades/perks aplazados. No declares MVP completo por compilar ni por la prueba controlada Single. Delega código solo con contrato y modelo/nivel explícitos.
+- Aceptación humana de cámara, animaciones, sensibilidad, balance, duración y dificultad. Esquiva sigue siendo desplazamiento corto provisional, sin invulnerabilidad.
+- QA completo de menús/HUD a 720p/1080p, opciones de audio/sensibilidad/inversión y accesibilidad/remapeo. Clips genéricos de pistola/espada adaptados; rifle, curación y agarres requieren evaluación humana específica.
+- Reanimación, sala con participantes/listos y selección completa de personajes no terminadas. Cliente no reinicia misión compartida: lo hace host; puede volver al menú. Regla cooperativa definitiva de llegada/derrota por cerrar.
+- Habilidades/perks/compras/progreso aplazados por el autor; siguen requisitos del juego completo. No cerrar MVP-15 por esta muestra.
+- Migración de host no implementada. Prueba PC/laptop pendiente aunque se prueben dos procesos en laptop.
+- Modelos de armas, escenario, audio, variedad enemiga, historia y personajes finales pendientes. El prototipo usa geometría propia provisional y animaciones externas con licencia.
+
+## Agentes
+
+OpenCode 20df3a4 integrado en 42e8316; pruebas de equipo19 casos/184 comprobaciones documentadas. No repetir sin cambios del módulo. Checkout hermano/rama task/mvp-equipment conservados; no abrir su Unity en paralelo.
+
+Revisión de Antigravity/Sonnet 5.5 contrastada en Tests/MVP-REVIEW-02.md. No convertir riesgos de configuración en fallos reproducidos. Codex conserva modelado/MCP/integración. Antigravity/Gemini 3.8 Flash High: encargos pequeños sin editores; Sonnet 5.5: revisión corta difícil. OpenCode/DeepSeek High recomendado; registrar modelo efectivo. AGENTS 16: dos intentos sin evidencia nueva obligan a cambiar enfoque, sin reconstrucciones interminables.

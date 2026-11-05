@@ -2,9 +2,9 @@
 
 Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0.3. Complementa CHECKLISTS.md; no sustituye el plan del juego completo.
 
-## Pausa y estado real de implementación
+## Estado real de implementación
 
-El autor pidió parar para apagar el equipo. Ver MVP_RESUME.md: prototipo Single implementado en Mission01, pruebas controladas alcanzaron éxito/fracaso/checkpoint; aún sin build ni pruebas de dos clientes o aceptación humana. La tabla inferior conserva el plan por dependencias, no implica que todos los bloques sigan sin código o estén validados. MVP-09A integrado, maniquíes importados, sesión/controlador/combate/misión/UI/Timeline iniciales presentes; algunos bloques contienen pendientes de pulido y cobertura. No ejecutar nuevos trabajos durante esta pausa.
+Actualización 2026-11-05: pausa revocada por el autor. Mission01 tiene prototipo funcional y correcciones de cámara/animación/pickups/reinicio; build Windows del gameplay generada una vez y prueba parcial de dos procesos en laptop. Estado y límites en MVP_RESUME.md y Tests/MVP-FIX-01.md. No declarar MVP completo ni tareas de la tabla validadas por existir código. La tabla conserva dependencias/contratos originales; las reglas abiertas del producto siguen pendientes. Pruebas habituales en Play Mode, sin build por cada prueba.
 
 ## Alcance confirmado y límites
 

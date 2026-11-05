@@ -79,7 +79,7 @@ namespace LineaDeRuptura.Missions
             {
                 if (agent.isOnNavMesh) agent.isStopped = true;
                 body.enabled = false;
-                DespawnTimer = TickTimer.CreateFromSeconds(Runner, 2);
+                DespawnTimer = TickTimer.CreateFromSeconds(Runner, 4);
             }
         }
 

@@ -1,5 +1,8 @@
 # Continuación en chats nuevos y reparto de agentes
 
+Actualización vigente 2026-11-05: el autor autorizó continuar la implementación y correcciones. Leer primero STATE, MVP_RESUME y Tests/MVP-FIX-01; no reiniciar entrevista de alcance ni seguir la pausa histórica. Probar en Play Mode habitualmente; no generar builds en cada prueba. Los prompts anteriores de preparación conservan contexto histórico, no bloquean trabajo ya autorizado.
+
+
 Continuación actual: **pausa explícita del autor para apagar el equipo**. Leer Docs/MVP_RESUME.md y STATE antes de tocar nada. Prototipo Single implementado y comprobado parcialmente en editor; faltan build/dos clientes/revisión humana, reinicios y QA. No reenviar encargos MVP-02B/02C/09A: ya entregados e integrados. No continuar automáticamente durante pausa.
 
 Actualizado: 2026-11-02. Abrir la raíz ProyectoFinal_GameDev en el agente; Unity abre Game/. No hace falta arrastrar toda la conversación ni leer todos los archivos del repositorio para cada tarea: empezar por reglas/estado y ampliar solo lo pertinente. Los documentos y commits son la memoria compartida; la configuración local de cuentas no viaja por Git.

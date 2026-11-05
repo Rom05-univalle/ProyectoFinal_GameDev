@@ -17,17 +17,22 @@ namespace LineaDeRuptura.Player
         private PlayerMotor motor;
         private PlayerCombat combat;
         private PlayerVitals vitals;
+        private Fusion.NetworkCharacterController controller;
         private int previousShot;
         private int previousMelee;
         private string animationState;
         private float actionUntil;
         private float traceUntil;
+        private float landUntil;
+        private float airborneSince;
+        private bool wasGrounded = true;
 
         private void Awake()
         {
             motor = GetComponent<PlayerMotor>();
             combat = GetComponent<PlayerCombat>();
             vitals = GetComponent<PlayerVitals>();
+            controller = GetComponent<Fusion.NetworkCharacterController>();
         }
 
         private void LateUpdate()
@@ -49,23 +54,38 @@ namespace LineaDeRuptura.Player
             if (combat.MeleeSerial != previousMelee)
             {
                 previousMelee = combat.MeleeSerial;
-                actionUntil = Time.time + (combat.MeleeExhausted ? 1 : 0.5f);
+                actionUntil = Time.time + (combat.MeleeExhausted ? 1.3f : 0.9f);
+                animator.CrossFadeInFixedTime("Melee", 0.06f, 0, 0);
+                animationState = "Melee";
                 audioSource.PlayOneShot(meleeSound, 0.35f);
             }
             tracer.enabled = Time.time < traceUntil;
-            string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" : vitals.Healing ? "Heal" :
-                Time.time < actionUntil ? "Melee" : combat.Reloading ? "Reload" :
-                !GetComponent<Fusion.NetworkCharacterController>().Grounded ? "Jump" :
+            bool grounded = controller.Grounded;
+            if (!grounded && wasGrounded) airborneSince = Time.time;
+            if (grounded && !wasGrounded) landUntil = Time.time + 0.18f;
+            wasGrounded = grounded;
+            string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
+                Time.time < actionUntil ? "Melee" : !grounded ? (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
                 motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
-                motor.Aiming ? "Aim" : "Idle";
+                "Idle";
+            if (next == "Walk" && motor.Velocity.magnitude > 4) next = "Run";
             if (next != animationState)
             {
-                animator.CrossFadeInFixedTime(next, 0.12f);
+                animator.CrossFadeInFixedTime(next, next == "Dodge" ? 0.04f : 0.12f);
                 animationState = next;
             }
-            animator.speed = next == "CrouchWalk" ? Mathf.Clamp(motor.Velocity.magnitude / 1.6f, 0.5f, 1.5f) :
-                next == "Walk" ? Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 2) :
-                next == "Melee" && combat.MeleeExhausted ? 0.6f : 1;
+            animator.SetFloat("MoveRate", next == "Run" ? Mathf.Clamp(motor.Velocity.magnitude / 5.4f, 0.8f, 1.25f) :
+                next == "CrouchWalk" ? Mathf.Clamp(motor.Velocity.magnitude / 1.6f, 0.6f, 1.4f) :
+                Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
+            animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
+            animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
+            bool fullBody = next == "Down" || next == "Melee" || next == "Dodge" || next == "Run";
+            animator.SetLayerWeight(1, fullBody ? 0 : 1);
+            string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
+                weapon == WeaponId.Machete ? "SwordHold" : motor.Aiming || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
+            int upperHash = Animator.StringToHash(upper);
+            if (!animator.GetCurrentAnimatorStateInfo(1).IsName(upper) && !animator.IsInTransition(1))
+                animator.CrossFadeInFixedTime(upperHash, 0.12f, 1);
         }
     }
 }

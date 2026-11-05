@@ -82,7 +82,7 @@ namespace LineaDeRuptura.Missions
                     {
                         checkpointPickups.Clear();
                         foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
-                            if (pickup.Object != null && pickup.Object.IsValid)
+                            if (pickup.Ready)
                                 checkpointPickups.Add(new PickupSnapshot { Position = pickup.transform.position,
                                     Weapon = new WeaponState(pickup.Weapon, pickup.Magazine, pickup.Reserve), Medkit = pickup.IsMedkit });
                     }
@@ -120,7 +120,7 @@ namespace LineaDeRuptura.Missions
             float distance = 2.3f;
             foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
             {
-                if (pickup.Object == null || !pickup.Object.IsValid) continue;
+                if (!pickup.Ready) continue;
                 float candidate = Vector3.Distance(player.transform.position, pickup.transform.position);
                 if (candidate < distance) { nearest = pickup; distance = candidate; }
             }
@@ -175,6 +175,7 @@ namespace LineaDeRuptura.Missions
         public void RPC_Retry(RpcInfo info = default)
         {
             if (!Finished) return;
+            // The host owns the shared retry; clients keep a working return-to-menu action.
             if (info.Source != PlayerRef.None && info.Source != Runner.LocalPlayer) return;
             bool useCheckpoint = Stage == MissionStage.Failure && CheckpointActive && !HardDifficulty;
             foreach (var enemy in enemies) if (enemy != null && enemy.IsValid) Runner.Despawn(enemy);
@@ -192,10 +193,11 @@ namespace LineaDeRuptura.Missions
                     resume ? state.Rotation : Quaternion.identity);
                 obj.GetComponent<PlayerVitals>().Restore(state.Health, state.Medkits);
                 obj.GetComponent<PlayerCombat>().RestoreLoadout(state.Loadout);
+                obj.GetComponent<PlayerCombat>().ResetActions();
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
             Stage = MissionStage.Advance;
-            HoldTimer = default; WaveTimer = default; waveCount = 0;
+            HoldTimer = default; WaveTimer = default; waveCount = 0; spawnIndex = 0;
             if (useCheckpoint)
             {
                 foreach (var item in checkpointPickups)

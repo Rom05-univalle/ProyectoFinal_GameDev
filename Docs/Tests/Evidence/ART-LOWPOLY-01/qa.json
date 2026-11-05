@@ -1,0 +1,252 @@
+[
+  {
+    "name": "Player",
+    "dimensions": [
+      1.770752191543579,
+      0.3163047730922699,
+      1.8010889291763306
+    ],
+    "geometry": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "ground_z": -0.0006,
+      "zfighting": [],
+      "floating": [],
+      "back_to_back": [],
+      "enclosed": [],
+      "objects": {
+        "SM_MVP_Player_Body": {
+          "verts": 1207,
+          "faces": 2410,
+          "tris": 2410,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "unweighted_verts": 0,
+          "verts_over_4_influences": 0,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 24.9
+        }
+      }
+    },
+    "rig": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "bones": 23,
+      "deform_bones": 22,
+      "profile": {
+        "humanoid_map": {
+          "Hips": "Hips",
+          "Spine": "Spine",
+          "Head": "Head",
+          "LeftUpperLeg": "UpperLeg.L",
+          "LeftLowerLeg": "LowerLeg.L",
+          "LeftFoot": "Foot.L",
+          "RightUpperLeg": "UpperLeg.R",
+          "RightLowerLeg": "LowerLeg.R",
+          "RightFoot": "Foot.R",
+          "LeftUpperArm": "UpperArm.L",
+          "LeftLowerArm": "LowerArm.L",
+          "LeftHand": "Hand.L",
+          "RightUpperArm": "UpperArm.R",
+          "RightLowerArm": "LowerArm.R",
+          "RightHand": "Hand.R"
+        }
+      },
+      "skin": {
+        "SM_MVP_Player_Body": {
+          "verts": 1207,
+          "unweighted": 0,
+          "over_4": 0,
+          "not_normalized": 0,
+          "weights_on_root": 0,
+          "weights_on_nondeform": 0,
+          "groups_without_bone": [],
+          "asymmetric_verts_sampled": 0,
+          "deform_bones_without_group": 0
+        }
+      },
+      "fixed": false
+    },
+    "review": {
+      "ok": true,
+      "sheet": "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Player.png",
+      "views": [
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Player_front.png",
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Player_right.png",
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Player_back.png",
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Player_three_quarter.png"
+      ],
+      "layout": "2x2",
+      "order": [
+        "front",
+        "right",
+        "back",
+        "three_quarter"
+      ]
+    },
+    "export": {
+      "ok": true,
+      "preset": "unity_skeletal",
+      "format": "fbx",
+      "files": [
+        {
+          "file": "C:\\Universidad\\ProyectoFinal_GameDev\\ArtSource\\Exports\\MVP_Player_LowPoly.fbx",
+          "ok": true,
+          "kb": 282.9,
+          "objects": [
+            "SK_MVP_Player",
+            "SM_MVP_Player_Body"
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "Enemy",
+    "dimensions": [
+      1.9499999284744263,
+      0.4082830846309662,
+      1.8417233228683472
+    ],
+    "geometry": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "ground_z": -0.0001,
+      "zfighting": [],
+      "floating": [],
+      "back_to_back": [],
+      "enclosed": [],
+      "objects": {
+        "SM_MVP_Enemy_Body": {
+          "verts": 1274,
+          "faces": 2544,
+          "tris": 2544,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "unweighted_verts": 0,
+          "verts_over_4_influences": 0,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 28.0
+        }
+      }
+    },
+    "rig": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "bones": 23,
+      "deform_bones": 22,
+      "profile": {
+        "humanoid_map": {
+          "Hips": "Hips",
+          "Spine": "Spine",
+          "Head": "Head",
+          "LeftUpperLeg": "UpperLeg.L",
+          "LeftLowerLeg": "LowerLeg.L",
+          "LeftFoot": "Foot.L",
+          "RightUpperLeg": "UpperLeg.R",
+          "RightLowerLeg": "LowerLeg.R",
+          "RightFoot": "Foot.R",
+          "LeftUpperArm": "UpperArm.L",
+          "LeftLowerArm": "LowerArm.L",
+          "LeftHand": "Hand.L",
+          "RightUpperArm": "UpperArm.R",
+          "RightLowerArm": "LowerArm.R",
+          "RightHand": "Hand.R"
+        }
+      },
+      "skin": {
+        "SM_MVP_Enemy_Body": {
+          "verts": 1274,
+          "unweighted": 0,
+          "over_4": 0,
+          "not_normalized": 0,
+          "weights_on_root": 0,
+          "weights_on_nondeform": 0,
+          "groups_without_bone": [],
+          "asymmetric_verts_sampled": 0,
+          "deform_bones_without_group": 0
+        }
+      },
+      "fixed": false
+    },
+    "review": {
+      "ok": true,
+      "sheet": "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Enemy.png",
+      "views": [
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Enemy_front.png",
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Enemy_right.png",
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Enemy_back.png",
+        "C:\\Universidad\\ProyectoFinal_GameDev\\Docs\\Tests\\Evidence\\ART-LOWPOLY-01\\Enemy_three_quarter.png"
+      ],
+      "layout": "2x2",
+      "order": [
+        "front",
+        "right",
+        "back",
+        "three_quarter"
+      ]
+    },
+    "export": {
+      "ok": true,
+      "preset": "unity_skeletal",
+      "format": "fbx",
+      "files": [
+        {
+          "file": "C:\\Universidad\\ProyectoFinal_GameDev\\ArtSource\\Exports\\MVP_Enemy_LowPoly.fbx",
+          "ok": true,
+          "kb": 295.4,
+          "objects": [
+            "SK_MVP_Enemy",
+            "SM_MVP_Enemy_Body"
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  }
+]

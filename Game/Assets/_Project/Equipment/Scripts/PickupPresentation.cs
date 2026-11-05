@@ -12,7 +12,7 @@ namespace LineaDeRuptura.Equipment
         private void Awake() => pickup = GetComponent<WorldPickup>();
         private void LateUpdate()
         {
-            if (pickup.Object == null || !pickup.Object.IsValid) return;
+            if (!pickup.Ready) return;
             pistol.SetActive(!pickup.IsMedkit && pickup.Weapon == WeaponId.Pistol);
             rifle.SetActive(!pickup.IsMedkit && pickup.Weapon == WeaponId.Rifle);
             machete.SetActive(!pickup.IsMedkit && pickup.Weapon == WeaponId.Machete);

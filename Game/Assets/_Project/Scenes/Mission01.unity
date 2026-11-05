@@ -1901,7 +1901,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: a2aab561ae2c39a4b89cbbfc14a2a85d, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: ce442591cb458df4bb347a38e54ca7d1, type: 2}
+      objectReference: {fileID: 9100000, guid: b7f0b5c8ff1da5644bdfd993f976bfec, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

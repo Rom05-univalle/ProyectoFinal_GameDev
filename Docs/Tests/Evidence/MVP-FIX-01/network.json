@@ -1,0 +1,63 @@
+{
+  "pair": {
+    "success": true,
+    "message": "Code executed successfully.",
+    "data": {
+      "result": {
+        "players": 2,
+        "objects": [
+          {
+            "owner": "[Player:1]",
+            "local": true,
+            "pos": "(3.00, 0.02, -0.81)",
+            "health": 100
+          },
+          {
+            "owner": "[Player:2]",
+            "local": false,
+            "pos": "(0.00, 0.02, -4.00)",
+            "health": 100
+          }
+        ]
+      },
+      "compiler": "codedom"
+    }
+  },
+  "pickup": {
+    "success": true,
+    "message": "Code executed successfully.",
+    "data": {
+      "result": {
+        "players": 2,
+        "weapons": [
+          {
+            "owner": "[Player:1]",
+            "weapon": "Rifle"
+          },
+          {
+            "owner": "[Player:2]",
+            "weapon": "Pistol"
+          }
+        ],
+        "pickups": [
+          "Botiquín",
+          "Pistola",
+          "Botiquín"
+        ]
+      },
+      "compiler": "codedom"
+    }
+  },
+  "disconnect": {
+    "success": true,
+    "message": "Code executed successfully.",
+    "data": {
+      "result": {
+        "players": 1,
+        "objects": 1
+      },
+      "compiler": "codedom"
+    }
+  },
+  "method": "Editor Host + Windows batchmode/nographics Client, same laptop. Host input supplied through reader; setup teleports and frozen enemies. Client disconnected by terminating only test process. This is not a full cooperative playthrough."
+}

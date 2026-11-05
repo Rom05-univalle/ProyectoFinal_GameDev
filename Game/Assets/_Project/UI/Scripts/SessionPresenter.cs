@@ -95,8 +95,11 @@ namespace LineaDeRuptura.UI
                 mission.Stage == MissionStage.Advance && Vector3.Distance(player.transform.position, mission.ObjectivePosition) < 2.5f)
                 interaction.text = "E · Activar el mecanismo de la puerta";
             foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
+            {
+                if (!pickup.Ready) continue;
                 if (Vector3.Distance(pickup.transform.position, player.transform.position) < 2.3f)
                 { interaction.text = "E · Recoger " + pickup.Label + (pickup.IsMedkit ? "\nH · Usar botiquín" : "\nSe sustituye el arma equipada"); break; }
+            }
         }
     }
 }

@@ -1,0 +1,68 @@
+[
+  {
+    "file": "ArtSource/Exports/MVP_Player_LowPoly.fbx",
+    "rigs": 1,
+    "scale": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "bones": [
+      23
+    ],
+    "dimensions": [
+      [
+        1.7707526683807373,
+        0.3163047432899475,
+        1.8010892868041992
+      ]
+    ],
+    "actions": 0
+  },
+  {
+    "file": "ArtSource/Exports/MVP_Enemy_LowPoly.fbx",
+    "rigs": 1,
+    "scale": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "bones": [
+      23
+    ],
+    "dimensions": [
+      [
+        1.9499999284744263,
+        0.4082833230495453,
+        1.8417234420776367
+      ]
+    ],
+    "actions": 0
+  },
+  {
+    "file": "Game/Assets/ThirdParty/Quaternius/AnimationLibrary_Standard.fbx",
+    "rigs": 1,
+    "scale": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "bones": [
+      53
+    ],
+    "dimensions": [
+      [
+        1.9444546699523926,
+        0.3695986270904541,
+        1.82871675491333
+      ]
+    ],
+    "actions": 23
+  }
+]

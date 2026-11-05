@@ -47,6 +47,8 @@ Actualización del 2026-11-02: [MVP_PLAN.md](MVP_PLAN.md) contiene el alcance pr
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
+Actualización 2026-11-05: correcciones de presentación/ciclo de vida y primera build Windows del gameplay comprobadas técnicamente. Dos procesos en laptop conectan con autoridades distintas; movimiento/pickup del host y desconexión del cliente comprobados parcialmente. No se cierra cooperación completa, red entre equipos ni aceptación humana. Ver Tests/MVP-FIX-01.md y MVP_RESUME.md. Pruebas habituales en Play Mode; sin build por cada ajuste.
+
 Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlador/cámara presentes en Mission01; Single comprobado parcialmente, dos clientes con gameplay y prueba humana pendientes. No marcar casillas de multiplayer ni fluidez como verificadas. Primera misión, equipo, enemigo, HUD, checkpoint y Timeline implementados inicialmente; evidencia MVP-PLAY-01.md y pendientes MVP_RESUME.md.
 
 - [x] NET-01A: Fusion 2.1.3 Build 2390 importado, compatibilidad empírica con 6000.5.6f1, App ID configurado localmente, build Windows y conexión Host/Client editor+ejecutable comprobadas en laptop. Sin gameplay; la prueba PC/laptop de NET-01B sigue pendiente. Ver Tests/NET-01A.md y PHOTON_SETUP.md.

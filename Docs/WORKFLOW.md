@@ -25,6 +25,7 @@ Obsidian puede abrir `Docs` como vault en cada equipo. Los archivos Markdown se 
 
 1. Implementar una tarea pequeña. Solo un agente controla el editor.
 2. Esperar compilación/importación y revisar errores; ejecutar una prueba breve pertinente. Los cambios de networking requieren la verificación de clientes necesaria para el comportamiento modificado.
+   Preferencia del autor (2026-11-05): pruebas habituales en Play Mode. No hacer una build Windows por cada prueba o ajuste. Construir para entrega, un defecto propio del ejecutable o una validación de procesos que la requiera; reutilizar una build compatible cuando permita comprobar el cambio.
 3. Actualizar estado y decisiones. Registrar las pruebas ejecutadas y las pendientes, sin presentar lo pendiente como aprobado.
 4. Revisar el diff y hacer commit de los cambios propios. No crear commits normales de funcionalidades que no compilan.
 5. Dar al usuario pasos concretos de prueba. La prueba del usuario ocurre después del commit técnico y puede originar un nuevo commit de corrección.
