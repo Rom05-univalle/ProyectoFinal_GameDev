@@ -35,3 +35,5 @@ Codex: modelo/MCP/red/integración. Antigravity Gemini 3.8 Flash High: tareas pe
 GDD.md y su PDF son fuente de diseño; DESIGN es mapa. MVP_PLAN/Contracts/Tasks definen trabajo, CHECKLISTS conserva aceptación. Fecha deseada de muestra 3 de noviembre ya pasó; entrega final 1 de diciembre de 2026. Rúbrica/revisión docente pendientes. No prometer todo el GDD para una muestra.
 
 Evidencia anterior de misión controlada completa: Tests/MVP-PLAY-01.md. Setup en PC/laptop, Fusion básico, Obsidian y plugins están documentados en sus registros; no convertir instalaciones en gameplay validado ni repetirlas por rutina. Git LFS local habilitado: en otro equipo obtener objetos LFS antes de abrir Unity. No se hizo push durante estas correcciones.
+
+Continuación: corrección dirigida de locomoción enemiga entre ticks y orientación de muñeca del fusil; sin build. Encargo Antigravity Gemini 3.8 Flash High preparado en Tasks/MVP-AG-03.md, con contexto, rutas y aceptación. Probar cambios recientes en editor; ejecutable existente anterior a ellos.

@@ -21,7 +21,8 @@ namespace LineaDeRuptura.Player
                 !motor.Dodging && !combat.MeleeRecovering && motor.Velocity.magnitude < 4;
             bool rifle = holding && combat.Equipped.Id == WeaponId.Rifle;
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, rifle ? 1 : 0);
-            animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, rifle ? 0.8f : 0);
+            // Preserve the retargeted wrist orientation; the foregrip only places the palm.
+            animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0);
             if (rifle)
             {
                 animator.SetIKPosition(AvatarIKGoal.LeftHand, rifleForegrip.position);

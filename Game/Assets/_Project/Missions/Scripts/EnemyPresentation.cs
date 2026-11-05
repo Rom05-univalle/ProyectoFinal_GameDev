@@ -10,6 +10,7 @@ namespace LineaDeRuptura.Missions
         private float attackUntil;
         private string state;
         private Vector3 previousPosition;
+        private float movingUntil;
 
         private void Awake()
         {
@@ -25,7 +26,11 @@ namespace LineaDeRuptura.Missions
                 attackSerial = enemy.AttackSerial;
                 attackUntil = Time.time + 0.5f;
             }
-            bool moving = (transform.position - previousPosition).sqrMagnitude > 0.000001f;
+            // Network ticks can leave several render frames at the same position.
+            // Keep locomotion active between ticks instead of restarting its blend.
+            if ((transform.position - previousPosition).sqrMagnitude > 0.000001f)
+                movingUntil = Time.time + 0.2f;
+            bool moving = Time.time < movingUntil;
             previousPosition = transform.position;
             string next = !enemy.Alive ? "Down" : Time.time < attackUntil ? "Melee" : moving ? "Walk" : "Idle";
             if (next != state)
