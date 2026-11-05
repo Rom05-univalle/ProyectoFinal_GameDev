@@ -36,4 +36,4 @@ GDD.md y su PDF son fuente de diseño; DESIGN es mapa. MVP_PLAN/Contracts/Tasks 
 
 Evidencia anterior de misión controlada completa: Tests/MVP-PLAY-01.md. Setup en PC/laptop, Fusion básico, Obsidian y plugins están documentados en sus registros; no convertir instalaciones en gameplay validado ni repetirlas por rutina. Git LFS local habilitado: en otro equipo obtener objetos LFS antes de abrir Unity. No se hizo push durante estas correcciones.
 
-Continuación: corrección dirigida de locomoción enemiga entre ticks y orientación de muñeca del fusil; sin build. Encargo Antigravity Gemini 3.8 Flash High preparado en Tasks/MVP-AG-03.md, con contexto, rutas y aceptación. Probar cambios recientes en editor; ejecutable existente anterior a ellos.
+Continuación: revisión visual completada en MVP-AG-03 (Docs/Tests/MVP-AG-03.md) por Antigravity (Gemini 3.8 Flash High). Locomoción enemiga continua y agarre de fusil sin torsión verificados en Play Mode con cero errores C#; código y prefabs confirmados sin defectos. Siguiente paso propuesto: incremento acotado de opciones/UI (sensibilidad de ratón, inversión Y, volumen).
