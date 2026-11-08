@@ -14,7 +14,7 @@ Aclaración de producción posterior: prioridad a assets propios con Blender y a
 
 Estado consolidado al 2026-11-03; sustituye los pendientes resueltos de las rondas de entrevista. Referencia de decisiones: GDD.md y DECISIONS.md.
 
-- Misión industrial corta: avanzar, activar puerta una vez, sobrevivir mientras abre y alcanzar punto seguro. 3–5 minutos totales y unos 45 segundos de defensa siguen siendo valores propuestos para probar.
+- La misión industrial corta fue el alcance inicial del MVP. El autor amplió su sucesora, Nivel 1, a acceso, galería de bombas, patio y evacuación. Objetivo de 10–15 minutos por partida, pendiente de cronometrar y equilibrar. Ver GDD 5.5.
 - Varios personajes humanos/clases; combatiente probable para MVP. Sin habilidades propias ni árbol de perks durante el primer incremento, por decisión del autor. Mejoras por personaje pendientes para una fase posterior; no se eliminan del producto.
 - Movilidad completa, cámara hombro/apuntado, agachado, salto y esquiva corta. Correr/esquivar/machete consumen stamina; regenera tras pausa. Esquiva cancela recarga y reduce parcialmente daño. Sin stamina no corre/esquiva; machete golpea más lento y débil. Cifras e interrupciones restantes pendientes de prueba.
 - Dos espacios compartidos. Inicio pistola/machete, fusil cercano. Recoger sustituye equipada y deja anterior recuperable. Selección de equipo y armas recogibles permanecen en alcance.

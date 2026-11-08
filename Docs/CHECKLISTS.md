@@ -148,3 +148,5 @@ Copiar por tarea en `Docs/Tests/` cuando comiencen las implementaciones: ID; fec
 - [ ] PKG-MEM: Memory Profiler 1.2.0 instalado y base validada en SET-10; medir una escena representativa.
 
 Aceptadas por el autor el 2026-10-29; instalación UPM completada y pruebas específicas de uso aún pendientes. Fusion 2 mantiene su tarea NET-01A. PREDEVELOPMENT.md conserva condiciones y orden; estas casillas no autorizan adelantar la implementación del hito activo.
+
+Actualización del 2026-11-08 para MIS-AV-01A y AI-01A. Nivel 1 ampliado con galería, patio y evacuación. La prueba controlada completó los estados y verificó navegación y reintento de patio. Pendientes cronometraje de 10–15 minutos, balance de una partida completa y cooperación. Ver Tests/NIVEL1-02.md.

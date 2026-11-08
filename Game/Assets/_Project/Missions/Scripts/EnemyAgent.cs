@@ -24,8 +24,17 @@ namespace LineaDeRuptura.Missions
         {
             agent = GetComponent<NavMeshAgent>();
             body = GetComponent<Collider>();
-            agent.enabled = HasStateAuthority;
-            if (HasStateAuthority) Health = 90;
+            var spawnPosition = transform.position;
+            agent.enabled = false;
+            // Let navigation advance independently. Fusion publishes the root once per tick.
+            agent.updatePosition = false;
+            agent.updateRotation = false;
+            if (!HasStateAuthority) return;
+            agent.enabled = true;
+            // A pooled runner object can still be bound to its old NavMesh position.
+            agent.Warp(spawnPosition);
+            transform.position = spawnPosition;
+            Health = 90;
         }
 
         public override void FixedUpdateNetwork()
@@ -36,6 +45,8 @@ namespace LineaDeRuptura.Missions
                 if (DespawnTimer.Expired(Runner)) Runner.Despawn(Object);
                 return;
             }
+            if (!agent.isOnNavMesh) return;
+            transform.position = agent.nextPosition;
             PlayerVitals target = null;
             PlayerRef targetRef = PlayerRef.None;
             float closest = float.MaxValue;
@@ -46,9 +57,13 @@ namespace LineaDeRuptura.Missions
                 float distance = (candidate.transform.position - transform.position).sqrMagnitude;
                 if (candidate.Alive && distance < closest) { target = candidate; targetRef = player; closest = distance; }
             }
-            if (!agent.isOnNavMesh) return;
             if (target == null) { agent.isStopped = true; return; }
             agent.isStopped = closest < 1.35f * 1.35f || WindupTimer.IsRunning;
+            var heading = agent.isStopped ? target.transform.position - transform.position : agent.desiredVelocity;
+            heading.y = 0;
+            if (heading.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(heading),
+                    agent.angularSpeed * Runner.DeltaTime);
             if (!agent.isStopped && PathTimer.ExpiredOrNotRunning(Runner))
             {
                 var destination = target.transform.position;

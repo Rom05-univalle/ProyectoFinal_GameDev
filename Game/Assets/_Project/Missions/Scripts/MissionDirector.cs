@@ -6,7 +6,10 @@ using UnityEngine;
 
 namespace LineaDeRuptura.Missions
 {
-    public enum MissionStage { Advance, Hold, Exit, Success, Failure }
+    public enum MissionStage
+    {
+        Advance, Hold, Exit, Success, Failure, PowerA, PowerB, PumpHold, Yard, ExtractionHold, Evacuate
+    }
 
     public sealed class MissionDirector : NetworkBehaviour
     {
@@ -14,11 +17,20 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private NetworkObject pickupPrefab;
         [SerializeField] private Transform[] enemySpawns;
         [SerializeField] private Transform weaponPoint;
+        [SerializeField] private Transform[] reserveWeaponPoints;
         [SerializeField] private Transform[] medkitPoints;
         [SerializeField] private Transform mechanism;
         [SerializeField] private Transform destination;
         [SerializeField] private Transform checkpoint;
         [SerializeField] private Transform gate;
+        [SerializeField] private Transform pumpA;
+        [SerializeField] private Transform pumpB;
+        [SerializeField] private Transform yardGate;
+        [SerializeField] private Transform extractionPanel;
+        [SerializeField] private Transform extractionGate;
+        [SerializeField] private Transform evacuationPoint;
+        [SerializeField] private Transform[] gallerySpawns;
+        [SerializeField] private Transform[] yardSpawns;
         [SerializeField] private float holdDuration = 45;
         [Networked] public MissionStage Stage { get; set; }
         [Networked] public TickTimer HoldTimer { get; set; }
@@ -26,6 +38,9 @@ namespace LineaDeRuptura.Missions
         [Networked] public NetworkBool CheckpointActive { get; set; }
         [Networked] public NetworkBool HardDifficulty { get; set; }
         private Vector3 closedGatePosition;
+        private Vector3 closedYardGatePosition;
+        private Vector3 closedExtractionGatePosition;
+        private MissionStage checkpointStage;
         private readonly List<NetworkObject> enemies = new List<NetworkObject>();
         private readonly Dictionary<PlayerRef, CheckpointSnapshot> snapshots = new Dictionary<PlayerRef, CheckpointSnapshot>();
         private readonly List<PickupSnapshot> checkpointPickups = new List<PickupSnapshot>();
@@ -35,7 +50,23 @@ namespace LineaDeRuptura.Missions
         private TickTimer entranceDelay;
         public bool Finished => Stage == MissionStage.Success || Stage == MissionStage.Failure;
         public float Remaining => HoldTimer.RemainingTime(Runner) ?? 0;
-        public Vector3 ObjectivePosition => Stage == MissionStage.Exit ? destination.position : mechanism.position;
+        public Vector3 ObjectivePosition => Stage switch
+        {
+            MissionStage.Exit => destination.position,
+            MissionStage.PowerA => pumpA.position,
+            MissionStage.PowerB or MissionStage.PumpHold => pumpB.position,
+            MissionStage.Yard or MissionStage.ExtractionHold => extractionPanel.position,
+            MissionStage.Evacuate => evacuationPoint.position,
+            _ => mechanism.position
+        };
+        public string InteractionLabel => Stage switch
+        {
+            MissionStage.Advance => "Activar la compuerta",
+            MissionStage.PowerA => "Restablecer la bomba A",
+            MissionStage.PowerB => "Arrancar la bomba B",
+            MissionStage.Yard => "Abrir la salida de carga",
+            _ => null
+        };
 
         private struct CheckpointSnapshot
         {
@@ -57,6 +88,8 @@ namespace LineaDeRuptura.Missions
         public override void Spawned()
         {
             closedGatePosition = gate.position;
+            closedYardGatePosition = yardGate.position;
+            closedExtractionGatePosition = extractionGate.position;
             if (!HasStateAuthority) return;
             var session = FindFirstObjectByType<Networking.GameSession>();
             HardDifficulty = session != null && session.HardDifficulty;
@@ -76,32 +109,26 @@ namespace LineaDeRuptura.Missions
                 var vitals = obj.GetComponent<PlayerVitals>();
                 if (!vitals.Alive) continue;
                 alive++;
-                if (entranceEnemies == 0 && obj.transform.position.z >= 2.3f)
+                if (Stage == MissionStage.Advance && entranceEnemies == 0 && obj.transform.position.z >= 2.3f &&
+                    entranceDelay.ExpiredOrNotRunning(Runner))
                 {
-                    SpawnEnemy(0);
-                    entranceEnemies = 1;
-                    entranceDelay = TickTimer.CreateFromSeconds(Runner, 1.4f);
+                    bool spawned = TrySpawnEnemy(enemySpawns, 0, 2);
+                    if (spawned) entranceEnemies = 1;
+                    entranceDelay = TickTimer.CreateFromSeconds(Runner, spawned ? 1.4f : 0.6f);
                 }
                 if (!snapshots.ContainsKey(player) && obj.transform.position.z >= checkpoint.position.z)
                 {
-                    if (!CheckpointActive)
-                    {
-                        checkpointPickups.Clear();
-                        foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
-                            if (pickup.Ready)
-                                checkpointPickups.Add(new PickupSnapshot { Position = pickup.transform.position,
-                                    Weapon = new WeaponState(pickup.Weapon, pickup.Magazine, pickup.Reserve), Medkit = pickup.IsMedkit });
-                    }
-                    snapshots[player] = new CheckpointSnapshot
-                    {
-                        Loadout = obj.GetComponent<PlayerCombat>().Loadout,
-                        Health = vitals.Health, Medkits = vitals.Medkits,
-                        Stamina = obj.GetComponent<Player.PlayerMotor>().Stamina,
-                        Position = obj.transform.position, Rotation = obj.transform.rotation
-                    };
-                    CheckpointActive = true;
+                    if (!CheckpointActive) SaveWorldCheckpoint(MissionStage.Advance);
+                    SavePlayerCheckpoint(player, obj);
                 }
                 if (Stage == MissionStage.Exit && Vector3.Distance(obj.transform.position, destination.position) < 2.5f)
+                {
+                    BeginStage(MissionStage.PowerA);
+                    SaveTeamCheckpoint(MissionStage.PowerA);
+                }
+                if (Stage == MissionStage.Yard && checkpointStage != MissionStage.Yard && obj.transform.position.z >= 89)
+                    SaveTeamCheckpoint(MissionStage.Yard);
+                if (Stage == MissionStage.Evacuate && Vector3.Distance(obj.transform.position, evacuationPoint.position) < 2.5f)
                 {
                     Stage = MissionStage.Success;
                     StopEnemies();
@@ -109,24 +136,91 @@ namespace LineaDeRuptura.Missions
                 }
             }
             if (present > 0 && alive == 0) { Stage = MissionStage.Failure; StopEnemies(); return; }
-            if (entranceEnemies == 1 && entranceDelay.Expired(Runner))
+            if (entranceEnemies == 1 && Stage == MissionStage.Advance && entranceDelay.Expired(Runner))
             {
-                SpawnEnemy(1);
-                entranceEnemies = 2;
+                if (TrySpawnEnemy(enemySpawns, 0, 2)) entranceEnemies = 2;
+                else entranceDelay = TickTimer.CreateFromSeconds(Runner, 0.6f);
             }
-            if (Stage != MissionStage.Hold) return;
-            if (HoldTimer.Expired(Runner)) { Stage = MissionStage.Exit; return; }
+            if (HoldTimer.IsRunning && HoldTimer.Expired(Runner))
+            {
+                BeginStage(Stage == MissionStage.Hold ? MissionStage.Exit :
+                    Stage == MissionStage.PumpHold ? MissionStage.Yard : MissionStage.Evacuate);
+            }
+            var spawnPool = Stage switch
+            {
+                MissionStage.Hold => enemySpawns,
+                MissionStage.PowerA or MissionStage.PowerB or MissionStage.PumpHold => gallerySpawns,
+                MissionStage.Yard or MissionStage.ExtractionHold => yardSpawns,
+                _ => null
+            };
+            if (spawnPool == null) return;
             if (WaveTimer.ExpiredOrNotRunning(Runner))
             {
                 enemies.RemoveAll(e => e == null || !e.IsValid);
-                if (enemies.Count < 5 && waveCount < 12) { SpawnEnemy(2 + spawnIndex++ % (enemySpawns.Length - 2)); waveCount++; }
-                WaveTimer = TickTimer.CreateFromSeconds(Runner, 4.5f);
+                int first = spawnPool == enemySpawns ? 2 : 0;
+                int limit = HoldTimer.IsRunning ? 16 : 5;
+                bool spawned = enemies.Count < 5 && waveCount < limit &&
+                    TrySpawnEnemy(spawnPool, first, spawnPool.Length - first);
+                if (spawned) waveCount++;
+                WaveTimer = TickTimer.CreateFromSeconds(Runner, spawned ? 6 : 1.25f);
             }
+        }
+
+        private void BeginStage(MissionStage stage, float defenseSeconds = 0)
+        {
+            Stage = stage;
+            waveCount = 0;
+            HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
+            WaveTimer = TickTimer.CreateFromSeconds(Runner, 2);
+        }
+
+        private void SaveWorldCheckpoint(MissionStage stage)
+        {
+            checkpointStage = stage;
+            CheckpointActive = true;
+            checkpointPickups.Clear();
+            foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
+                if (pickup.Ready)
+                    checkpointPickups.Add(new PickupSnapshot { Position = pickup.transform.position,
+                        Weapon = new WeaponState(pickup.Weapon, pickup.Magazine, pickup.Reserve), Medkit = pickup.IsMedkit });
+        }
+
+        private void SaveTeamCheckpoint(MissionStage stage)
+        {
+            snapshots.Clear();
+            SaveWorldCheckpoint(stage);
+            foreach (var player in Runner.ActivePlayers)
+                if (Runner.TryGetPlayerObject(player, out var obj) && obj.GetComponent<PlayerVitals>().Alive)
+                    SavePlayerCheckpoint(player, obj);
+        }
+
+        private void SavePlayerCheckpoint(PlayerRef player, NetworkObject obj)
+        {
+            var vitals = obj.GetComponent<PlayerVitals>();
+            snapshots[player] = new CheckpointSnapshot
+            {
+                Loadout = obj.GetComponent<PlayerCombat>().Loadout,
+                Health = vitals.Health, Medkits = vitals.Medkits,
+                Stamina = obj.GetComponent<Player.PlayerMotor>().Stamina,
+                Position = obj.transform.position, Rotation = obj.transform.rotation
+            };
         }
 
         public void TryInteract(PlayerCombat player)
         {
             if (!HasStateAuthority || Finished) return;
+            // Supplies near a panel must never block its interaction when inventory is full.
+            if (InteractionLabel != null && Vector3.Distance(player.transform.position, ObjectivePosition) < 2.5f)
+            {
+                switch (Stage)
+                {
+                    case MissionStage.Advance: BeginStage(MissionStage.Hold, holdDuration); break;
+                    case MissionStage.PowerA: BeginStage(MissionStage.PowerB); break;
+                    case MissionStage.PowerB: BeginStage(MissionStage.PumpHold, 105); break;
+                    case MissionStage.Yard: BeginStage(MissionStage.ExtractionHold, 85); break;
+                }
+                return;
+            }
             WorldPickup nearest = null;
             float distance = 2.3f;
             foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
@@ -141,17 +235,13 @@ namespace LineaDeRuptura.Missions
                     SpawnWeapon(player.transform.position + player.transform.right * 0.75f + Vector3.up * 0.3f, dropped);
                 return;
             }
-            if (Stage == MissionStage.Advance && Vector3.Distance(player.transform.position, mechanism.position) < 2.5f)
-            {
-                Stage = MissionStage.Hold;
-                HoldTimer = TickTimer.CreateFromSeconds(Runner, holdDuration);
-                WaveTimer = TickTimer.CreateFromSeconds(Runner, 1);
-            }
         }
 
         private void SpawnSupplies()
         {
             SpawnWeapon(weaponPoint.position, new WeaponState(WeaponId.Rifle, 30, 90));
+            foreach (var point in reserveWeaponPoints)
+                SpawnWeapon(point.position, new WeaponState(WeaponId.Rifle, 30, 120));
             foreach (var point in medkitPoints)
                 Runner.Spawn(pickupPrefab, point.position, Quaternion.identity, null,
                     (r, obj) => obj.GetComponent<WorldPickup>().IsMedkit = true);
@@ -166,9 +256,36 @@ namespace LineaDeRuptura.Missions
             });
         }
 
-        private void SpawnEnemy(int index)
+        private bool TrySpawnEnemy(Transform[] points, int first, int count)
         {
-            enemies.Add(Runner.Spawn(enemyPrefab, enemySpawns[index % enemySpawns.Length].position, Quaternion.identity));
+            for (int offset = 0; offset < count; offset++)
+            {
+                int index = (spawnIndex + offset) % count;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(points[first + index].position, out var hit, 1.1f,
+                    UnityEngine.AI.NavMesh.AllAreas) || !HiddenFromPlayers(hit.position)) continue;
+                if (enemies.Exists(e => e != null && e.IsValid && (e.transform.position - hit.position).sqrMagnitude < 4)) continue;
+                enemies.Add(Runner.Spawn(enemyPrefab, hit.position, points[first + index].rotation));
+                spawnIndex = index + 1;
+                return true;
+            }
+            return false;
+        }
+
+        private bool HiddenFromPlayers(Vector3 position)
+        {
+            foreach (var player in Runner.ActivePlayers)
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj) || !obj.GetComponent<PlayerVitals>().Alive) continue;
+                var motor = obj.GetComponent<Player.PlayerMotor>();
+                var eye = obj.transform.position + Vector3.up * (motor.Crouching ? 0.9f : 1.55f);
+                var toward = position + Vector3.up - eye;
+                if (toward.sqrMagnitude < 81) return false;
+                var look = Quaternion.Euler(motor.ViewPitch, motor.ViewYaw, 0) * Vector3.forward;
+                if (Vector3.Dot(look, toward.normalized) > 0.38f &&
+                    !Physics.Linecast(eye, position + Vector3.up * 1.55f, 1, QueryTriggerInteraction.Ignore))
+                    return false;
+            }
+            return true;
         }
 
         private void StopEnemies()
@@ -207,7 +324,7 @@ namespace LineaDeRuptura.Missions
                 obj.GetComponent<PlayerCombat>().ResetActions();
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
-            Stage = MissionStage.Advance;
+            Stage = useCheckpoint ? checkpointStage : MissionStage.Advance;
             HoldTimer = default; WaveTimer = default; waveCount = 0; spawnIndex = 0;
             entranceEnemies = useCheckpoint ? 2 : 0;
             entranceDelay = default;
@@ -220,7 +337,7 @@ namespace LineaDeRuptura.Missions
                             (r, obj) => obj.GetComponent<WorldPickup>().IsMedkit = true);
                     else SpawnWeapon(item.Position, item.Weapon);
                 }
-                SpawnEnemy(2); SpawnEnemy(3);
+                if (Stage == MissionStage.Advance) entranceEnemies = 0;
             }
             else
             {
@@ -231,8 +348,14 @@ namespace LineaDeRuptura.Missions
 
         public override void Render()
         {
-            float target = Stage == MissionStage.Exit || Stage == MissionStage.Success ? 4.2f : 0;
-            gate.position = Vector3.MoveTowards(gate.position, closedGatePosition + Vector3.up * target, Time.deltaTime * 2);
+            MoveGate(gate, closedGatePosition, Stage is MissionStage.Exit or MissionStage.PowerA or MissionStage.PowerB
+                or MissionStage.PumpHold or MissionStage.Yard or MissionStage.ExtractionHold or MissionStage.Evacuate or MissionStage.Success);
+            MoveGate(yardGate, closedYardGatePosition, Stage is MissionStage.Yard or MissionStage.ExtractionHold
+                or MissionStage.Evacuate or MissionStage.Success);
+            MoveGate(extractionGate, closedExtractionGatePosition, Stage is MissionStage.Evacuate or MissionStage.Success);
         }
+
+        private static void MoveGate(Transform leaf, Vector3 closed, bool open) =>
+            leaf.position = Vector3.MoveTowards(leaf.position, closed + Vector3.up * (open ? 4.6f : 0), Time.deltaTime * 2);
     }
 }

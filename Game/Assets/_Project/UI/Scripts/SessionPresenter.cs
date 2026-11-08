@@ -84,16 +84,34 @@ namespace LineaDeRuptura.UI
                 (combat.Reloading ? "\nRecargando..." : vitals.Healing ? "\nUsando botiquín..." : "");
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
-                objective.text = mission.Stage == MissionStage.Hold ? "Resiste mientras abre la puerta  ·  " + Mathf.CeilToInt(mission.Remaining) + " s" :
-                    mission.Stage == MissionStage.Exit ? "Cruza la puerta y alcanza el punto seguro" : "Avanza y activa el mecanismo";
+                string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
+                objective.text = mission.Stage switch
+                {
+                    MissionStage.Hold => "01 / ACCESO · Resiste mientras abre la compuerta" + countdown,
+                    MissionStage.Exit => "01 / ACCESO · Cruza al corredor de servicio",
+                    MissionStage.PowerA => "02 / GALERÍA · Restablece la bomba A",
+                    MissionStage.PowerB => "02 / GALERÍA · Arranca la bomba B",
+                    MissionStage.PumpHold => "02 / GALERÍA · Defiende la sala de bombas" + countdown,
+                    MissionStage.Yard => "03 / PATIO · Llega al control de salida",
+                    MissionStage.ExtractionHold => "03 / PATIO · Resiste hasta abrir la salida" + countdown,
+                    MissionStage.Evacuate => "03 / PATIO · Cruza al punto de evacuación",
+                    MissionStage.Success => "Evacuación completada",
+                    MissionStage.Failure => "Misión fallida",
+                    _ => "01 / ACCESO · Avanza y activa el mecanismo"
+                };
+                if (!mission.Finished && mission.Remaining <= 0)
+                    objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.ObjectivePosition)) + " m";
                 if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
                 result.text = mission.Stage == MissionStage.Success ? "MISIÓN COMPLETADA\nHas alcanzado el punto seguro." : "EL EQUIPO HA CAÍDO\nRepite la etapa o vuelve al inicio.";
                 retry.interactable = session.Runner.IsServer;
             }
             interaction.text = "1 / 2 cambiar arma · R recargar · H botiquín · Esc menú";
             if (mission != null && mission.Object != null && mission.Object.IsValid &&
-                mission.Stage == MissionStage.Advance && Vector3.Distance(player.transform.position, mission.ObjectivePosition) < 2.5f)
-                interaction.text = "E · Activar el mecanismo de la puerta";
+                mission.InteractionLabel != null && Vector3.Distance(player.transform.position, mission.ObjectivePosition) < 2.5f)
+            {
+                interaction.text = "E · " + mission.InteractionLabel;
+                return;
+            }
             foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
             {
                 if (!pickup.Ready) continue;

@@ -215,15 +215,16 @@ La carga principal debe estar dentro del área. Dejarla atrás impide el éxito 
 
 La salida anticipada sin completar el principal se realiza en esa misma zona, con confirmación compartida de lo que se perderá: paga solo suministros extraídos y no concede la recompensa de contrato. La disponibilidad y conveniencia de esta opción se revisarán durante el prototipo.
 
-### 5.5 Primera misión propuesta: Abrir paso [MIS-AV-01]
+### 5.5 Nivel 1: Abrir paso [MIS-AV-01]
 
-- Inicio seguro con explicación breve del destino y tutorial contextual. El equipo atraviesa una zona infestada para alcanzar un punto seguro. Acceso industrial confirmado para esta misión.
-- Primer tramo de avance y combate hasta un acceso bloqueado.
-- Punto de control normal antes de la etapa de aguante; en solitario restaura la instantánea del estado al llegar (equipo, salud, munición, stamina y botiquines) y reinicia enemigos/objetivos de esa etapa.
-- Activar el mecanismo una sola vez y sobrevivir hasta que termine de abrir la puerta. No exige mantener pulsado ni permanecer junto al mecanismo; no se ha definido un objetivo de proteger su integridad. Duración y presión por validar; no fijar cinco minutos por defecto.
-- Señal clara de etapa completada, reagrupación y nuevo tramo de avance.
-- Alcanzar el punto de enlace final para completar la misión, sin extracción ni carga obligatoria.
-- Resultados, progreso y acceso a una primera mejora/perk; regreso a preparación.
+Duración objetivo solicitada por el autor: 10–15 minutos por misión. El tiempo depende de combate, exploración y recuperación. Se mide en partidas completas antes de cerrar el balance.
+
+- Acceso industrial. El personaje aparece dentro del complejo. La introducción presenta la primera compuerta y orienta al jugador. Avanzar, activar el mecanismo y sobrevivir mientras se abre.
+- Galería de servicio. Llegar a dos bombas separadas por la distribución de la sala. Restablecer A, arrancar B y aguantar la puesta en marcha que abre el patio.
+- Patio de carga. Rodear contenedores y coberturas, llegar al control de despacho, resistir durante la apertura y alcanzar el punto de evacuación.
+- Las apariciones se buscan detrás de cobertura o fuera del ángulo de visión, a distancia del equipo. Las raíces fúngicas señalan zonas de ingreso. Los enemigos conservan un recorrido físico desde esos puntos.
+- Checkpoints normales en acceso, galería y patio. Conservan instantánea de llegada y reinician los objetivos de la etapa. Difícil reinicia la misión.
+- El cierre muestra el punto de evacuación. Resultados y progreso enlazan con preparación para la siguiente misión según las tareas de progresión.
 
 Criterios: viable con una persona y comprobada con dos clientes; etapa y objetivos compartidos; avance, aguante y llegada distinguibles; checkpoint normal y reinicio difícil verificados; éxito/fracaso y recompensa única; una nueva partida limpia el estado de la anterior. Un desvío opcional no bloquea el recorrido.
 

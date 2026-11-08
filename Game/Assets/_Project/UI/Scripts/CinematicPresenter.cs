@@ -53,7 +53,7 @@ namespace LineaDeRuptura.UI
             if (mission.Stage == MissionStage.Success && !outroSeen && !Playing)
             {
                 outroSeen = true;
-                Play(outro, "ACCESO SUPERADO\nLlegaste al otro lado. El complejo continúa.");
+                Play(outro, "MISIÓN COMPLETADA\nEl equipo alcanzó el punto de evacuación.");
             }
         }
 
