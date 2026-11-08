@@ -31,6 +31,8 @@ namespace LineaDeRuptura.Missions
         private readonly List<PickupSnapshot> checkpointPickups = new List<PickupSnapshot>();
         private int spawnIndex;
         private int waveCount;
+        private int entranceEnemies;
+        private TickTimer entranceDelay;
         public bool Finished => Stage == MissionStage.Success || Stage == MissionStage.Failure;
         public float Remaining => HoldTimer.RemainingTime(Runner) ?? 0;
         public Vector3 ObjectivePosition => Stage == MissionStage.Exit ? destination.position : mechanism.position;
@@ -60,8 +62,6 @@ namespace LineaDeRuptura.Missions
             HardDifficulty = session != null && session.HardDifficulty;
             Stage = MissionStage.Advance;
             SpawnSupplies();
-            SpawnEnemy(0);
-            SpawnEnemy(1);
         }
 
         public override void FixedUpdateNetwork()
@@ -76,6 +76,12 @@ namespace LineaDeRuptura.Missions
                 var vitals = obj.GetComponent<PlayerVitals>();
                 if (!vitals.Alive) continue;
                 alive++;
+                if (entranceEnemies == 0 && obj.transform.position.z >= 2.3f)
+                {
+                    SpawnEnemy(0);
+                    entranceEnemies = 1;
+                    entranceDelay = TickTimer.CreateFromSeconds(Runner, 1.4f);
+                }
                 if (!snapshots.ContainsKey(player) && obj.transform.position.z >= checkpoint.position.z)
                 {
                     if (!CheckpointActive)
@@ -103,6 +109,11 @@ namespace LineaDeRuptura.Missions
                 }
             }
             if (present > 0 && alive == 0) { Stage = MissionStage.Failure; StopEnemies(); return; }
+            if (entranceEnemies == 1 && entranceDelay.Expired(Runner))
+            {
+                SpawnEnemy(1);
+                entranceEnemies = 2;
+            }
             if (Stage != MissionStage.Hold) return;
             if (HoldTimer.Expired(Runner)) { Stage = MissionStage.Exit; return; }
             if (WaveTimer.ExpiredOrNotRunning(Runner))
@@ -198,6 +209,8 @@ namespace LineaDeRuptura.Missions
             }
             Stage = MissionStage.Advance;
             HoldTimer = default; WaveTimer = default; waveCount = 0; spawnIndex = 0;
+            entranceEnemies = useCheckpoint ? 2 : 0;
+            entranceDelay = default;
             if (useCheckpoint)
             {
                 foreach (var item in checkpointPickups)
@@ -212,7 +225,7 @@ namespace LineaDeRuptura.Missions
             else
             {
                 snapshots.Clear(); checkpointPickups.Clear(); CheckpointActive = false;
-                SpawnSupplies(); SpawnEnemy(0); SpawnEnemy(1);
+                SpawnSupplies();
             }
         }
 

@@ -42,16 +42,18 @@ namespace LineaDeRuptura.UI
             if (!introSeen)
             {
                 introSeen = true;
-                Play(intro, "El acceso está bloqueado.\nActiva el mecanismo y cruza hacia el punto seguro.");
+                Play(intro, "NIVEL 1 · ABRIR PASO\nDespiertas en un acceso industrial.");
                 return;
             }
+            if (active == intro && intro.time >= 2.1)
+                caption.text = "La compuerta está cerrada.\nBusca el panel al otro lado del pasillo.";
             var mission = FindFirstObjectByType<MissionDirector>();
             if (mission == null || mission.Object == null || !mission.Object.IsValid) return;
             if (mission.Stage != MissionStage.Success) outroSeen = false;
             if (mission.Stage == MissionStage.Success && !outroSeen && !Playing)
             {
                 outroSeen = true;
-                Play(outro, "Ruta despejada.\nEl equipo alcanza el punto seguro.");
+                Play(outro, "ACCESO SUPERADO\nLlegaste al otro lado. El complejo continúa.");
             }
         }
 

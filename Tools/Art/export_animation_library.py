@@ -7,6 +7,8 @@ import json
 import sys
 
 import bpy
+from math import radians
+from mathutils import Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "ArtSource/ThirdParty/Quaternius"
@@ -18,6 +20,37 @@ KEEP = {
     "Sword_Attack", "Sword_Idle", "Death01", "Interact", "PickUp_Table",
     "Fixing_Kneeling", "Hit_Chest", "Punch_Cross", "Punch_Jab", "Roll",
 }
+
+def infected_action(rig, source, name, lean, shoulder_twist):
+    """Keep the foot cycle while changing the upper-body silhouette."""
+    action = source.copy()
+    action.name = name
+    action.use_fake_user = True
+    rig.animation_data.action = source
+    rig.animation_data.action_slot = source.slots[0]
+    offsets = {
+        "DEF-spine.001": (Vector((1, 0, 0)), lean),
+        "DEF-spine.002": (Vector((0, 0, 1)), shoulder_twist),
+        "DEF-upper_arm.L": (Vector((0, 1, 0)), -12),
+    }
+    bag = action.layers[0].strips[0].channelbag(action.slots[0])
+    for bone_name, (axis, degrees) in offsets.items():
+        bone = rig.pose.bones[bone_name]
+        path = bone.path_from_id("rotation_quaternion")
+        local_axis = bone.bone.matrix_local.to_quaternion().inverted() @ axis
+        offset = Quaternion(local_axis, radians(degrees))
+        curves = [bag.fcurves.find(path, index=i) for i in range(4)]
+        if any(curve is None for curve in curves):
+            raise RuntimeError(f"Missing quaternion channels for {bone_name}")
+        frames = sorted({point.co.x for curve in curves for point in curve.keyframe_points})
+        rotations = [(frame, Quaternion(tuple(curve.evaluate(frame) for curve in curves)) @ offset)
+                     for frame in frames]
+        for i, curve in enumerate(curves):
+            curve.keyframe_points.clear()
+            for frame, rotation in rotations:
+                curve.keyframe_points.insert(frame, rotation[i], options={"FAST"}).interpolation = "LINEAR"
+            curve.update()
+    return action
 
 
 def main():
@@ -47,6 +80,9 @@ def main():
         raise RuntimeError(f"Missing source actions: {sorted(missing)}")
     meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     rig.animation_data_create()
+    by_name = {action.name: action for action in actions}
+    actions.append(infected_action(rig, by_name["Sprint_Loop"], "Infected_Rush_Loop", 19, 13))
+    actions.append(infected_action(rig, by_name["Sword_Attack"], "Infected_Lunge", 24, -11))
     rig.animation_data.action = next(a for a in actions if a.name == "A_TPose")
     rig.animation_data.action_slot = rig.animation_data.action.slots[0]
     bpy.context.scene.frame_set(0)

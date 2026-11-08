@@ -17,6 +17,7 @@ namespace LineaDeRuptura.Missions
         [Networked] private PlayerRef AttackTarget { get; set; }
         private NavMeshAgent agent;
         private Collider body;
+        private Vector3 pathTarget;
         public bool Alive => Health > 0;
 
         public override void Spawned()
@@ -50,7 +51,10 @@ namespace LineaDeRuptura.Missions
             agent.isStopped = closest < 1.35f * 1.35f || WindupTimer.IsRunning;
             if (!agent.isStopped && PathTimer.ExpiredOrNotRunning(Runner))
             {
-                agent.SetDestination(target.transform.position);
+                var destination = target.transform.position;
+                if (!agent.pathPending && (!agent.hasPath || (destination - pathTarget).sqrMagnitude >= 0.36f) &&
+                    agent.SetDestination(destination))
+                    pathTarget = destination;
                 PathTimer = TickTimer.CreateFromSeconds(Runner, 0.25f);
             }
             if (WindupTimer.IsRunning && WindupTimer.Expired(Runner))

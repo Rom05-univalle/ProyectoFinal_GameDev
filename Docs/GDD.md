@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 3 de noviembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 8 de noviembre de 2026.
 
 Estado: propuesta inicial completa para revisión del autor y del docente. No representa funcionalidades implementadas. El título es provisional. Los requisitos confirmados se distinguen de las decisiones de diseño propuestas y de los valores que requieren pruebas.
 
@@ -603,3 +603,5 @@ Seguimiento de decisiones v0.3 (2026-11-03, ronda 4): puerta activada una vez, s
 Aclaración de checkpoint durante implementación (2026-11-03): el autor pide «el estado que esté al llegar al checkpoint». Se guarda instantánea de equipo, recursos y posición; esta aclaración prevalece sobre restaurar siempre munición inicial. Sin cambios en reinicio completo de difícil.
 
 Actualización del 8 de noviembre de 2026. El autor eligió The Last of Us como referencia para los infectados y pidió probar una voltereta evasiva. La versión inicial prueba una voltereta terrestre. La variante con salto queda por evaluar. Los valores de velocidad, alcance y tiempo de reacción siguen sujetos a prueba jugable.
+
+Nivel 1 — Abrir paso (2026-11-08). El autor convierte la misión industrial del MVP en la primera experiencia del juego. El personaje aparece ya dentro del complejo, sin una explicación previa. La escena inicial presenta el lugar y orienta hacia la compuerta. El primer encuentro se activa al dejar la zona de llegada. Los infectados entran escalonados y la defensa de la compuerta presenta el combate bajo presión. Cruzar abre el corredor de servicio como enlace narrativo. Se mantiene por evaluar el motivo de llegada y el contenido del nivel siguiente.

@@ -11,3 +11,5 @@ Se conservaron glTF/bin originales. Tools/Art/export_animation_library.py convie
 Git LFS habilitado localmente y patrones en .gitattributes para FBX externos, bin/.blend de biblioteca y fuentes LowPoly. Para otro equipo usar git-lfs y git lfs pull antes de abrir Unity. No se hizo push durante esta preparación.
 
 2026-11-08. Se añadió Roll al conjunto (24 acciones), con clip Humanoid de una sola ejecución y desplazamiento por el controlador. El infectado reutiliza Jog_Fwd_Loop y Sword_Attack sin arma visible como aproximaciones provisionales. Ver Tests/MVP-TUNE-01.md.
+
+2026-11-08. Se añadieron Infected_Rush_Loop e Infected_Lunge, derivados de Sprint_Loop y Sword_Attack mediante offsets de pose en Blender. El archivo editable y FBX contienen 26 acciones. Los originales CC0 y el exportador quedan conservados. Ver Tests/NIVEL1-01.md.

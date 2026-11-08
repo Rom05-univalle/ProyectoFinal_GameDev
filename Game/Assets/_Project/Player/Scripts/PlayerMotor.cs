@@ -9,7 +9,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private float walkSpeed = 3.2f;
         [SerializeField] private float runSpeed = 5.4f;
         [SerializeField] private float crouchSpeed = 1.6f;
-        [SerializeField] private float dodgeSpeed = 4.2f;
+        [SerializeField] private float dodgeSpeed = 5.4f;
         [SerializeField] private float dodgeCost = 28f;
         [SerializeField] private float runDrain = 14f;
         [SerializeField] private float regeneration = 22f;
