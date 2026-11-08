@@ -18,7 +18,7 @@ namespace LineaDeRuptura.Player
         {
             if (layer != 1 || combat.Object == null || !combat.Object.IsValid) return;
             bool holding = vitals.Alive && !combat.Reloading && !vitals.Healing &&
-                !motor.Dodging && !combat.MeleeRecovering && motor.Velocity.magnitude < 4;
+                !motor.Dodging && !combat.MeleeRecovering;
             bool rifle = holding && combat.Equipped.Id == WeaponId.Rifle;
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, rifle ? 1 : 0);
             // Preserve the retargeted wrist orientation; the foregrip only places the palm.

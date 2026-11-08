@@ -136,7 +136,7 @@ Dos jugadores preparan sus personajes, perks y equipo para Abrir paso. Salen de 
 
 ### 4.1 Movimiento [MOV-01]
 
-Caminar, correr, agacharse, saltar, esquivar, orientar cámara y apuntar forman parte del alcance inicial del controlador. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador supera pequeños desniveles; salto y esquiva no deben atravesar paredes ni salir del área jugable. Se probará esquiva de desplazamiento corto con consumo de stamina, cancelación de recarga y reducción parcial de daño durante el desplazamiento. Correr y atacar cuerpo a cuerpo también consumen stamina. La stamina se regenera tras dejar de correr, esquivar o atacar durante una pausa. Sin stamina, correr y esquivar quedan bloqueados hasta recuperar la necesaria; el machete permite golpes más lentos y débiles. Costes, pausa, regeneración, penalizaciones y porcentaje de protección requieren prueba; no se aprobó invulnerabilidad.
+Caminar, correr, agacharse, saltar, esquivar, orientar cámara y apuntar forman parte del alcance inicial del controlador. La aceleración y el frenado deben dar respuesta rápida sin cambios bruscos de animación. El controlador supera pequeños desniveles; salto y esquiva no deben atravesar paredes ni salir del área jugable. Se probará una voltereta evasiva con desplazamiento corto y consumo de stamina, cancelación de recarga y reducción parcial de daño durante el desplazamiento. Correr y atacar cuerpo a cuerpo también consumen stamina. La stamina se regenera tras dejar de correr, esquivar o atacar durante una pausa. Sin stamina, correr y esquivar quedan bloqueados hasta recuperar la necesaria; el machete permite golpes más lentos y débiles. Costes, pausa, regeneración, penalizaciones y porcentaje de protección requieren prueba; no se aprobó invulnerabilidad.
 
 Agacharse cambia altura y animación; comprobar espacio sobre el personaje antes de levantarse. El salto necesita despegue, fase aérea y aterrizaje legibles, sin cortes bruscos. La esquiva cancela recarga; interrupciones de apuntado e interacción siguen pendientes de concretar al probar el controlador. El escenario inicial debe permitir evaluar estas acciones, no impedirlas por falta de espacio.
 
@@ -273,7 +273,7 @@ El diseño debe permitir reconocer ataque, ventana de reacción y resultado. La 
 | Hostigador | Ataca a distancia desde posiciones limitadas | Preparación de disparo reconocible y cobertura |
 | Interventor | Avanza para presionar a quien repara o transporta | Silueta distinta y aproximación anunciada |
 
-Primer enemigo confirmado para el MVP: infectado humanoide lento y resistente, que presiona y bloquea el paso. Origen de la infección, aspecto y valores de ataque siguen abiertos. Los arquetipos de la tabla son propuestas para contenido posterior; no se exige implementar sus comportamientos en este primer enemigo. Otros enemigos podrán compartir rig y clips si comunican su función.
+Primer enemigo confirmado para el MVP: infectado humanoide resistente inspirado en The Last of Us, con persecución más rápida y ataques de brazos amplios. Un golpe cuerpo a cuerpo que conecte durante la preparación puede interrumpir su ataque. Origen de la infección, aspecto y valores de ataque siguen abiertos. Los arquetipos de la tabla son propuestas para contenido posterior; no se exige implementar sus comportamientos en este primer enemigo. Otros enemigos podrán compartir rig y clips si comunican su función.
 
 Estados mínimos: patrullar, investigar, perseguir, atacar, reaccionar y morir. Navegación y decisiones autoritativas evitan que cada cliente simule un enemigo distinto. No se requiere aprendizaje automático.
 
@@ -601,3 +601,5 @@ Seguimiento de decisiones v0.3 (2026-11-03, ronda 4): puerta activada una vez, s
 
 
 Aclaración de checkpoint durante implementación (2026-11-03): el autor pide «el estado que esté al llegar al checkpoint». Se guarda instantánea de equipo, recursos y posición; esta aclaración prevalece sobre restaurar siempre munición inicial. Sin cambios en reinicio completo de difícil.
+
+Actualización del 8 de noviembre de 2026. El autor eligió The Last of Us como referencia para los infectados y pidió probar una voltereta evasiva. La versión inicial prueba una voltereta terrestre. La variante con salto queda por evaluar. Los valores de velocidad, alcance y tiempo de reacción siguen sujetos a prueba jugable.

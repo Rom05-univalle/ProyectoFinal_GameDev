@@ -139,7 +139,7 @@ namespace LineaDeRuptura.Combat
                 var enemy = collider.GetComponentInParent<EnemyAgent>();
                 if (enemy == null || !hit.Add(enemy)) continue;
                 if (!Physics.Linecast(center, enemy.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore))
-                    enemy.TakeDamage(damage);
+                    enemy.TakeDamage(damage, interruptAttack: true);
             }
         }
 

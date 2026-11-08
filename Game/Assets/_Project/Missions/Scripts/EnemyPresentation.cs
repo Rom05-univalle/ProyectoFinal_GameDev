@@ -24,7 +24,7 @@ namespace LineaDeRuptura.Missions
             if (enemy.AttackSerial != attackSerial)
             {
                 attackSerial = enemy.AttackSerial;
-                attackUntil = Time.time + 0.5f;
+                attackUntil = Time.time + 1.05f;
             }
             // Network ticks can leave several render frames at the same position.
             // Keep locomotion active between ticks instead of restarting its blend.

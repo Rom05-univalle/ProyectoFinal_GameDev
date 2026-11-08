@@ -16,7 +16,7 @@ KEEP = {
     "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Jump_Start", "Jump_Loop", "Jump_Land",
     "Pistol_Idle_Loop", "Pistol_Aim_Neutral", "Pistol_Reload", "Pistol_Shoot",
     "Sword_Attack", "Sword_Idle", "Death01", "Interact", "PickUp_Table",
-    "Fixing_Kneeling", "Hit_Chest", "Punch_Cross", "Punch_Jab",
+    "Fixing_Kneeling", "Hit_Chest", "Punch_Cross", "Punch_Jab", "Roll",
 }
 
 

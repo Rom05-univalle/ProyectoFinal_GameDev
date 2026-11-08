@@ -9,7 +9,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private float walkSpeed = 3.2f;
         [SerializeField] private float runSpeed = 5.4f;
         [SerializeField] private float crouchSpeed = 1.6f;
-        [SerializeField] private float dodgeSpeed = 6f;
+        [SerializeField] private float dodgeSpeed = 4.2f;
         [SerializeField] private float dodgeCost = 28f;
         [SerializeField] private float runDrain = 14f;
         [SerializeField] private float regeneration = 22f;
@@ -68,8 +68,8 @@ namespace LineaDeRuptura.Player
                 DodgeCooldown.ExpiredOrNotRunning(Runner) && motor.Grounded)
             {
                 SpendStamina(dodgeCost);
-                DodgeTimer = TickTimer.CreateFromSeconds(Runner, 0.32f);
-                DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.6f);
+                DodgeTimer = TickTimer.CreateFromSeconds(Runner, 0.55f);
+                DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.8f);
                 DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
             }
             bool running = !Crouching && !Aiming && !Dodging && input.Move.sqrMagnitude > 0.01f &&

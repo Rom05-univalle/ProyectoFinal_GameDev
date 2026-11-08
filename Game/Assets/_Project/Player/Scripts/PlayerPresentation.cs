@@ -25,6 +25,8 @@ namespace LineaDeRuptura.Player
         private float traceUntil;
         private float landUntil;
         private float airborneSince;
+        private float groundHeight;
+        private bool visibleAirborne;
         private bool wasGrounded = true;
 
         private void Awake()
@@ -62,10 +64,21 @@ namespace LineaDeRuptura.Player
             tracer.enabled = Time.time < traceUntil;
             bool grounded = controller.Grounded;
             if (!grounded && wasGrounded) airborneSince = Time.time;
-            if (grounded && !wasGrounded) landUntil = Time.time + 0.18f;
+            if (grounded)
+            {
+                if (visibleAirborne) landUntil = Time.time + 0.18f;
+                visibleAirborne = false;
+                groundHeight = transform.position.y;
+            }
+            else if (Time.time - airborneSince >= 0.10f || transform.position.y - groundHeight > 0.12f)
+            {
+                // Small ground seams can briefly clear Grounded without a jump or fall.
+                visibleAirborne = true;
+            }
             wasGrounded = grounded;
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
-                Time.time < actionUntil ? "Melee" : !grounded ? (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
+                Time.time < actionUntil ? "Melee" : visibleAirborne ?
+                (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
                 motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
                 "Idle";
             if (next == "Walk" && motor.Velocity.magnitude > 4) next = "Run";
@@ -79,7 +92,8 @@ namespace LineaDeRuptura.Player
                 Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
-            bool fullBody = next == "Down" || next == "Melee" || next == "Dodge" || next == "Run";
+            bool fullBody = next == "Down" || next == "Melee" || next == "Dodge" ||
+                (next == "Run" && weapon != WeaponId.Rifle);
             animator.SetLayerWeight(1, fullBody ? 0 : 1);
             string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
                 weapon == WeaponId.Machete ? "SwordHold" : motor.Aiming || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";

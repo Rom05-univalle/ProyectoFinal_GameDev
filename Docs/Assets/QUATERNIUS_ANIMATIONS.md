@@ -9,3 +9,5 @@ La descarga gratuita del CDN de itch falló por certificado no confiable tanto e
 Se conservaron glTF/bin originales. Tools/Art/export_animation_library.py convierte con Blender 5.2.3 y preset unity_skeletal de la skill a fuente .blend editable y FBX Humanoid. Se seleccionan 23 acciones del conjunto gratuito, no extras de pago. Unity confirma Avatar isHuman/isValid y clips isHumanMotion; loops y root motion se configuran para desplazamiento autoritativo del controlador. No se usa el modelo de Quaternius como personaje del juego.
 
 Git LFS habilitado localmente y patrones en .gitattributes para FBX externos, bin/.blend de biblioteca y fuentes LowPoly. Para otro equipo usar git-lfs y git lfs pull antes de abrir Unity. No se hizo push durante esta preparación.
+
+2026-11-08. Se añadió Roll al conjunto (24 acciones), con clip Humanoid de una sola ejecución y desplazamiento por el controlador. El infectado reutiliza Jog_Fwd_Loop y Sword_Attack sin arma visible como aproximaciones provisionales. Ver Tests/MVP-TUNE-01.md.

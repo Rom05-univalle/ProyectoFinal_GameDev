@@ -47,7 +47,7 @@ namespace LineaDeRuptura.Missions
             }
             if (!agent.isOnNavMesh) return;
             if (target == null) { agent.isStopped = true; return; }
-            agent.isStopped = closest < 1.8f;
+            agent.isStopped = closest < 1.35f * 1.35f || WindupTimer.IsRunning;
             if (!agent.isStopped && PathTimer.ExpiredOrNotRunning(Runner))
             {
                 agent.SetDestination(target.transform.position);
@@ -61,20 +61,26 @@ namespace LineaDeRuptura.Missions
                     !Physics.Linecast(transform.position + Vector3.up, victim.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore))
                     victim.GetComponent<PlayerVitals>().TakeDamage(12);
             }
-            if (closest < 2.4f && AttackTimer.ExpiredOrNotRunning(Runner) &&
+            if (closest < 1.65f * 1.65f && AttackTimer.ExpiredOrNotRunning(Runner) &&
                 !Physics.Linecast(transform.position + Vector3.up, target.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore))
             {
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, 1.5f);
-                WindupTimer = TickTimer.CreateFromSeconds(Runner, 0.45f);
+                WindupTimer = TickTimer.CreateFromSeconds(Runner, 0.55f);
                 AttackTarget = targetRef;
                 AttackSerial++;
             }
         }
 
-        public void TakeDamage(float amount)
+        public void TakeDamage(float amount, bool interruptAttack = false)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
             Health = Mathf.Max(0, Health - amount);
+            if (interruptAttack)
+            {
+                WindupTimer = default;
+                if ((AttackTimer.RemainingTime(Runner) ?? 0f) < 0.65f)
+                    AttackTimer = TickTimer.CreateFromSeconds(Runner, 0.65f);
+            }
             if (!Alive)
             {
                 if (agent.isOnNavMesh) agent.isStopped = true;
