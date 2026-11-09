@@ -157,12 +157,18 @@ namespace LineaDeRuptura.Missions
             if (WaveTimer.ExpiredOrNotRunning(Runner))
             {
                 enemies.RemoveAll(e => e == null || !e.IsValid);
-                int first = spawnPool == enemySpawns ? 2 : 0;
-                int limit = HoldTimer.IsRunning ? 16 : 5;
-                bool spawned = enemies.Count < 5 && waveCount < limit &&
-                    TrySpawnEnemy(spawnPool, first, spawnPool.Length - first);
-                if (spawned) waveCount++;
-                WaveTimer = TickTimer.CreateFromSeconds(Runner, spawned ? 6 : 1.25f);
+                bool defending = HoldTimer.IsRunning;
+                int limit = defending ? 24 : 9;
+                int capacity = defending ? 8 : 5;
+                int groupSize = defending ? 3 : 2;
+                int spawned = 0;
+                while (spawned < groupSize && enemies.Count < capacity && waveCount < limit &&
+                    TrySpawnEnemy(spawnPool, 0, spawnPool.Length))
+                {
+                    spawned++;
+                    waveCount++;
+                }
+                WaveTimer = TickTimer.CreateFromSeconds(Runner, spawned > 0 ? (defending ? 5f : 8f) : 1.25f);
             }
         }
 

@@ -32,7 +32,8 @@ namespace LineaDeRuptura.Missions
                 movingUntil = Time.time + 0.2f;
             bool moving = Time.time < movingUntil;
             previousPosition = transform.position;
-            string next = !enemy.Alive ? "Down" : Time.time < attackUntil ? "Melee" : moving ? "Walk" : "Idle";
+            string attack = attackSerial % 2 == 0 ? "MeleeMirror" : "Melee";
+            string next = !enemy.Alive ? "Down" : Time.time < attackUntil ? attack : moving ? "Walk" : "Idle";
             if (next != state)
             {
                 animator.CrossFadeInFixedTime(next, 0.15f);
