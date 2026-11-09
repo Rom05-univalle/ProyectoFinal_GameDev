@@ -90,6 +90,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+2026-11-09. Menú, preparación, carga y HUD de Mission01 disponibles para revisión del autor. Flujo individual y error de sala comprobados en [UI-FLOW-01](Tests/UI-FLOW-01.md).
+
 - [ ] ART-01A: elegir dirección visual y validar assets/animaciones/licencias.
 - [ ] UI-03A: aprobar una muestra de preparación y HUD antes de ampliar pantallas.
 - [ ] UI-LOBBY-01: sala por menú con personajes y compañeros visibles, selección y estado listo; refugio jugable fuera de este hito.

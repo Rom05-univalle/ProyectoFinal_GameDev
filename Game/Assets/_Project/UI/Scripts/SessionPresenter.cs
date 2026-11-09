@@ -17,10 +17,11 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject hud;
         [SerializeField] private Text status;
         [SerializeField] private Text resources;
-        [SerializeField] private InputField room;
-        [SerializeField] private Button solo;
-        [SerializeField] private Button host;
-        [SerializeField] private Button join;
+        [SerializeField] private Text health;
+        [SerializeField] private Text stamina;
+        [SerializeField] private RectTransform healthFill;
+        [SerializeField] private RectTransform staminaFill;
+        [SerializeField] private GameObject connecting;
         [SerializeField] private Button resume;
         [SerializeField] private Button leave;
         [SerializeField] private Text objective;
@@ -29,26 +30,17 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Text result;
         [SerializeField] private Button retry;
         [SerializeField] private Button resultLeave;
-        [SerializeField] private Toggle hard;
-        [SerializeField] private Toggle startMachete;
         [SerializeField] private CinematicPresenter cinematics;
-        [SerializeField] private GameObject characterPreview;
         private bool wasFinished;
 
         private void Awake()
         {
-            solo.onClick.AddListener(StartSolo);
-            host.onClick.AddListener(StartHost);
-            join.onClick.AddListener(Join);
             resume.onClick.AddListener(Resume);
             leave.onClick.AddListener(Leave);
             retry.onClick.AddListener(Retry);
             resultLeave.onClick.AddListener(Leave);
         }
 
-        private async void StartSolo() { session.HardDifficulty = hard.isOn; session.InitialSlot = startMachete.isOn ? 1 : 0; await session.StartSession(GameMode.Single, "Individual"); }
-        private async void StartHost() { session.HardDifficulty = hard.isOn; session.InitialSlot = startMachete.isOn ? 1 : 0; await session.StartSession(GameMode.Host, room.text); }
-        private async void Join() => await session.StartSession(GameMode.Client, room.text);
         private void Resume() => input.Capture(true);
         private async void Leave() => await session.Leave();
         private void Retry()
@@ -67,21 +59,25 @@ namespace LineaDeRuptura.UI
             if (!finished && wasFinished && active) input.Capture(true);
             wasFinished = finished;
             bool cinematic = cinematics != null && cinematics.Playing;
-            menu.SetActive((!active || !input.Captured) && !finished && !cinematic);
+            menu.SetActive(active && !input.Captured && !finished && !cinematic);
+            connecting.SetActive(!active && session.Busy);
             hud.SetActive(active && !cinematic && !finished);
             resultPanel.SetActive(finished && !cinematic);
-            characterPreview.SetActive(!active);
             status.text = session.Status;
-            solo.interactable = host.interactable = join.interactable = !session.Busy && !active;
             resume.gameObject.SetActive(active);
             leave.gameObject.SetActive(active);
             if (!active) return;
             var vitals = player.GetComponent<PlayerVitals>();
             var combat = player.GetComponent<PlayerCombat>();
             var weapon = combat.Equipped;
-            resources.text = "SALUD  " + Mathf.CeilToInt(vitals.Health) + "   /   RESISTENCIA  " + Mathf.CeilToInt(player.Stamina) +
-                "\n" + weapon.Id + "   " + weapon.Magazine + " / " + weapon.Reserve + "   ·   BOTIQUINES " + vitals.Medkits +
-                (combat.Reloading ? "\nRecargando..." : vitals.Healing ? "\nUsando botiquín..." : "");
+            string weaponName = weapon.Id == WeaponId.Rifle ? "FUSIL" : weapon.Id == WeaponId.Pistol ? "PISTOLA" : "MACHETE";
+            health.text = "SALUD  " + Mathf.CeilToInt(vitals.Health);
+            stamina.text = "RESISTENCIA  " + Mathf.CeilToInt(player.Stamina);
+            healthFill.localScale = new Vector3(Mathf.Clamp01(vitals.Health / 100f), 1, 1);
+            staminaFill.localScale = new Vector3(Mathf.Clamp01(player.Stamina / 100f), 1, 1);
+            string ammo = weapon.Id == WeaponId.Machete ? "" : "   <size=31>" + weapon.Magazine + "</size> / " + weapon.Reserve;
+            string action = combat.Reloading ? "   ·   RECARGANDO" : vitals.Healing ? "   ·   CURANDO" : "";
+            resources.text = weaponName + ammo + "\nBOTIQUINES  " + vitals.Medkits + action;
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
                 string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";

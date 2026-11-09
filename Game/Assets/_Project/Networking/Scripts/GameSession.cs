@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Fusion;
 using LineaDeRuptura.Player;
+using LineaDeRuptura.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -25,16 +26,20 @@ namespace LineaDeRuptura.Networking
 
         private async void Start()
         {
-            string mode = null;
-            string room = "AbrirPaso";
-            foreach (var argument in System.Environment.GetCommandLineArgs())
+            if ((MissionLaunch.Pending ?? MissionLaunch.FromCommandLine()) is { } request)
             {
-                if (argument.StartsWith("--mvp-mode=")) mode = argument.Substring(11);
-                if (argument.StartsWith("--mvp-room=")) room = argument.Substring(11);
+                MissionLaunch.Pending = null;
+                HardDifficulty = request.Hard;
+                InitialSlot = request.InitialSlot;
+                await StartSession(request.Mode, request.Room);
+                if (runner == null)
+                {
+                    MissionLaunch.Notice = Status;
+                    SceneManager.LoadScene("MainMenu");
+                }
+                return;
             }
-            if (mode == "solo") await StartSession(GameMode.Single, room);
-            else if (mode == "host") await StartSession(GameMode.Host, room);
-            else if (mode == "client") await StartSession(GameMode.Client, room);
+            SceneManager.LoadScene("MainMenu");
         }
 
         public async Task StartSession(GameMode mode, string room)
@@ -91,7 +96,7 @@ namespace LineaDeRuptura.Networking
             runner = null;
             Busy = false;
             Status = "Sesión cerrada";
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneManager.LoadScene("MainMenu");
         }
 
         private void CollectInput(NetworkRunner source, NetworkInput networkInput) => networkInput.Set(input.Read());
@@ -121,7 +126,8 @@ namespace LineaDeRuptura.Networking
         private System.Collections.IEnumerator ReloadAfterShutdown()
         {
             yield return null;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            MissionLaunch.Notice = Status;
+            SceneManager.LoadScene("MainMenu");
         }
 
         private void OnDestroy() => destroying = true;
