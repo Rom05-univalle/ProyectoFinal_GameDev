@@ -22,3 +22,11 @@
 Abre MainMenu, pulsa Play y elige Campaña individual. Inicia Abrir paso, revisa los textos tras la intro, corre para bajar la resistencia y dispara para comprobar el contador. Pulsa Esc y prueba reanudar y abandonar.
 
 Quedan pendientes el recorrido completo con dos clientes, QA específico a 720p y 1080p, opciones, indicadores de grupo y progreso por modo, y aprobación visual de la muestra. Esta prueba se hizo en el editor.
+
+## Segunda revisión visual
+
+- Se reprodujo MainMenu en Play Mode con cero cámaras activas. El Canvas superpuesto seguía visible. MainMenu y MissionLoading ahora tienen una cámara que cubre Display 1 y deja el dibujo de la interfaz al Canvas.
+- La portada cubre todo el viewport con la imagen industrial y un degradado oscuro. La ficha de «Abrir paso» se muestra solo en preparación. La pantalla de carga usa una composición a pantalla completa con avance real.
+- A 1920 × 1080 se revisaron capturas de portada, preparación cooperativa, carga y HUD. A 1534 × 664 se verificó la cobertura del fondo panorámico, la ficha oculta en portada y el HUD tras la intro.
+- El flujo individual entró por MissionLoading y llegó a Mission01 con una cámara activa en cada escena. El botón Volver salió de preparación a portada y el botón de salida de Mission01 regresó a MainMenu. Al abrir el menú de misión el HUD quedó oculto y Continuar recibió el foco. Continuar restauró el HUD.
+- Unity no reportó errores de compilación. La comprobación fue en Play Mode, con la preparación cooperativa revisada visualmente. La sesión cooperativa con dos clientes y la aprobación del autor siguen pendientes.

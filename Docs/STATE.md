@@ -4,6 +4,8 @@
 
 El arranque pasa por las escenas persistentes MainMenu y MissionLoading antes de Mission01. La preparación permite elegir individual o cooperativo por código, dificultad e iniciar con machete. El menú usa una vista propia del patio industrial y el HUD separa salud, resistencia, munición, botiquines y objetivo. Pausa y error de sala permiten volver al menú. Barlow y Barlow Condensed se incluyen con su licencia OFL.
 
+La portada muestra título y modos. El contrato «Abrir paso» vive en preparación. MainMenu y MissionLoading tienen cámara propia y fondos a pantalla completa. El menú de misión oculta el HUD mientras está abierto y devuelve el foco inicial a Continuar. Revisión en Play Mode a 1920 × 1080 y en formato panorámico.
+
 Para probar, abre MainMenu en Unity y pulsa Play. Consulta [UI-FLOW-01](Tests/UI-FLOW-01.md) para la prueba breve y los pendientes. H1 continúa activo y H4 sigue abierto.
 
 Actualizado: 2026-11-05, America/La_Paz. Hito activo: H1, validación de base jugable; primera misión implementada según MVP_PLAN. Codex controla Unity e integra. Pausa del 3 de noviembre revocada por el autor.
