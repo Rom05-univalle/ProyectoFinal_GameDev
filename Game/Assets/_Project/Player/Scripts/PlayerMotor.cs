@@ -23,6 +23,7 @@ namespace LineaDeRuptura.Player
         [Networked] public TickTimer DodgeTimer { get; set; }
         [Networked] private TickTimer RecoveryTimer { get; set; }
         [Networked] private TickTimer DodgeCooldown { get; set; }
+        [Networked] private TickTimer FireBuffer { get; set; }
         [Networked] private Vector3 DodgeDirection { get; set; }
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         private NetworkCharacterController motor;
@@ -32,8 +33,11 @@ namespace LineaDeRuptura.Player
         private Missions.MissionDirector mission;
         public PlayerCommand Command { get; private set; }
         public NetworkButtons PressedButtons { get; private set; }
+        public bool FireAligned { get; private set; }
         public bool Dodging => !DodgeTimer.ExpiredOrNotRunning(Runner);
         public Vector3 Velocity => motor != null ? motor.Velocity : Vector3.zero;
+        public bool FireQueued => !FireBuffer.ExpiredOrNotRunning(Runner);
+        public bool WeaponFacing => Aiming || FireQueued || (combat != null && combat.GunRecovering);
 
         public override void Spawned()
         {
@@ -72,7 +76,16 @@ namespace LineaDeRuptura.Player
                 DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.8f);
                 DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
             }
-            bool running = !Crouching && !Aiming && !Dodging && input.Move.sqrMagnitude > 0.01f &&
+            if (Dodging || vitals.Healing || combat.Reloading || !combat.HasGun || combat.Equipped.Magazine <= 0 ||
+                PressedButtons.IsSet(PlayerButton.Reload) || PressedButtons.IsSet(PlayerButton.Slot0) ||
+                PressedButtons.IsSet(PlayerButton.Slot1))
+                FireBuffer = default;
+            else if (PressedButtons.IsSet(PlayerButton.Fire))
+                FireBuffer = TickTimer.CreateFromSeconds(Runner, 0.45f);
+
+            bool facing = !Dodging && (WeaponFacing ||
+                (combat.HasGun && input.Buttons.IsSet(PlayerButton.Fire)));
+            bool running = !Crouching && !facing && !Dodging && input.Move.sqrMagnitude > 0.01f &&
                 input.Buttons.IsSet(PlayerButton.Run) && Stamina >= runDrain * Runner.DeltaTime;
             if (running) SpendStamina(runDrain * Runner.DeltaTime);
             if (combat != null && combat.MeleeRecovering)
@@ -83,9 +96,16 @@ namespace LineaDeRuptura.Player
             motor.acceleration = Dodging ? 150f : 45f;
             motor.braking = 25f;
             if (PressedButtons.IsSet(PlayerButton.Jump) && !Crouching && !Dodging) motor.Jump();
+            var previousRotation = transform.rotation;
             motor.Move(Dodging ? DodgeDirection : direction);
-            if (Aiming) transform.rotation = Quaternion.Euler(0, input.Yaw, 0);
+            if (facing)
+                transform.rotation = Quaternion.RotateTowards(previousRotation, Quaternion.Euler(0, input.Yaw, 0),
+                    720f * Runner.DeltaTime);
+            // Give the rendered root a tick to catch up before showing a shot at the end of a turn.
+            FireAligned = facing && Mathf.Abs(Mathf.DeltaAngle(previousRotation.eulerAngles.y, input.Yaw)) <= 0.75f;
         }
+
+        public void ClearFireRequest() => FireBuffer = default;
 
         public bool SpendStamina(float amount)
         {

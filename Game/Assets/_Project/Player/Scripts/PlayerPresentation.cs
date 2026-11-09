@@ -17,12 +17,14 @@ namespace LineaDeRuptura.Player
         private PlayerMotor motor;
         private PlayerCombat combat;
         private PlayerVitals vitals;
+        private WeaponGrip grip;
         private Fusion.NetworkCharacterController controller;
         private int previousShot;
         private int previousMelee;
         private string animationState;
         private float actionUntil;
         private float traceUntil;
+        private float fireUntil;
         private float landUntil;
         private float airborneSince;
         private float groundHeight;
@@ -34,6 +36,7 @@ namespace LineaDeRuptura.Player
             motor = GetComponent<PlayerMotor>();
             combat = GetComponent<PlayerCombat>();
             vitals = GetComponent<PlayerVitals>();
+            grip = animator.GetComponent<WeaponGrip>();
             controller = GetComponent<Fusion.NetworkCharacterController>();
         }
 
@@ -44,13 +47,17 @@ namespace LineaDeRuptura.Player
             pistol.SetActive(weapon == WeaponId.Pistol);
             rifle.SetActive(weapon == WeaponId.Rifle);
             machete.SetActive(weapon == WeaponId.Machete);
-            if (combat.ShotSerial != previousShot)
+            bool fired = combat.ShotSerial != previousShot;
+            grip.ApplyPose(weapon, fired);
+            if (fired)
             {
                 previousShot = combat.ShotSerial;
-                var muzzle = (weapon == WeaponId.Rifle ? rifle : pistol).transform;
-                tracer.SetPosition(0, muzzle.position);
+                bool blocked = (combat.ImpactPoint - combat.ShotOrigin).sqrMagnitude < 0.0001f;
+                var muzzle = grip.GetMuzzle(weapon);
+                tracer.SetPosition(0, blocked ? combat.ShotOrigin : muzzle.position);
                 tracer.SetPosition(1, combat.ImpactPoint);
-                traceUntil = Time.time + 0.06f;
+                traceUntil = blocked ? 0 : Time.time + 0.06f;
+                fireUntil = Time.time + 0.11f;
                 audioSource.PlayOneShot(shotSound, 0.5f);
             }
             if (combat.MeleeSerial != previousMelee)
@@ -96,9 +103,12 @@ namespace LineaDeRuptura.Player
                 (next == "Run" && weapon != WeaponId.Rifle);
             animator.SetLayerWeight(1, fullBody ? 0 : 1);
             string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
-                weapon == WeaponId.Machete ? "SwordHold" : motor.Aiming || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
+                weapon == WeaponId.Machete ? "SwordHold" : Time.time < fireUntil ? "Fire" :
+                motor.WeaponFacing || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
             int upperHash = Animator.StringToHash(upper);
-            if (!animator.GetCurrentAnimatorStateInfo(1).IsName(upper) && !animator.IsInTransition(1))
+            if (fired && upper == "Fire")
+                animator.CrossFadeInFixedTime(upperHash, 0.02f, 1, 0);
+            else if (!animator.GetCurrentAnimatorStateInfo(1).IsName(upper) && !animator.IsInTransition(1))
                 animator.CrossFadeInFixedTime(upperHash, 0.12f, 1);
         }
     }

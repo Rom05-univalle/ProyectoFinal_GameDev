@@ -40,6 +40,7 @@ namespace LineaDeRuptura.Player
             command.Buttons.Set(PlayerButton.Run, keyboard.leftShiftKey.isPressed);
             command.Buttons.Set(PlayerButton.Aim, mouse.rightButton.isPressed);
             command.Buttons.Set(PlayerButton.Fire, mouse.leftButton.isPressed);
+            Latch(PlayerButton.Fire, mouse.leftButton.wasPressedThisFrame);
             Latch(PlayerButton.Crouch, keyboard.leftCtrlKey.wasPressedThisFrame);
             Latch(PlayerButton.Jump, keyboard.spaceKey.wasPressedThisFrame);
             Latch(PlayerButton.Dodge, keyboard.leftAltKey.wasPressedThisFrame);

@@ -43,3 +43,5 @@ Actualización 2026-11-08. El autor eligió The Last of Us como referencia de in
 2026-11-08. Mission01 pasa a ser Nivel 1 «Abrir paso». Presentación de llegada, encuentros escalonados, persecución a 4.1 m/s, clips derivados de infectado, voltereta de casi 3 m, compuerta y puerta de servicio con marco modular propio. GDD/PDF sincronizados. Play breve en Single sin build, con aceptación de balance y cooperación pendientes. Ver Tests/NIVEL1-01.md.
 
 2026-11-08. Nivel 1 ampliado a galería de bombas, patio y evacuación. 10–15 minutos es la meta del autor, pendiente de cronometraje. Persecución corregida en desplazamiento real, entradas filtradas por distancia y visibilidad, checkpoints de galería/patio y kit propio de Blender con texturas y grúa. Ruta de estados y retry del patio comprobados en Single. Sin build. Ver Tests/NIVEL1-02.md.
+
+2026-11-08. Apuntado y disparo alineados en Mission01. El disparo de fuego espera la orientación del cuerpo, la pose y la traza siguen el cañón, hay retroceso y la cabeza queda estabilizada en cuclillas. Prueba dirigida Single en Tests/MVP-AIM-01.md. Validación cooperativa pendiente. Sin build.

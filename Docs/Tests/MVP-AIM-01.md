@@ -1,0 +1,11 @@
+# MVP-AIM-01 — Giro, cañón y disparo
+
+Fecha 2026-11-08. COM-01A, CAM-01A y ANIM-01B. El reporte del autor mostraba disparos detrás del personaje, cañón desalineado y torsión de la cabeza al agacharse.
+
+El motor alinea el cuerpo con la mira a 720°/s mientras se apunta o se pide disparo de arma de fuego. Un clic queda pendiente hasta 0.45 s y la salida espera a que se estabilice el giro. La detección de impacto conserva la mira como intención y resuelve desde un origen de cañón reproducible por la autoridad. El tramo desde el pecho detecta una obstrucción pegada al arma. Los marcadores Muzzle persistentes coinciden con las puntas de pistola y fusil. La pose alinea arma y brazos al objetivo sin usar el Animator para decidir impactos. La traza visual parte del marcador y se suprime si el cañón está tapado. La capa superior reproduce Pistol_Shoot y añade retroceso corto. La cabeza se orienta a partir del cuerpo en cuclillas con inclinación limitada.
+
+Play Mode Single mediante Coplay en Mission01. Con el cuerpo a 0°, un clic simulado de 65 ms a yaw 180° produjo un solo disparo tras 0.265 s. En la primera muestra con disparo, el error de yaw visible fue 0.035°, se vio Fire y el cargador pasó de 12 a 11. Fusil agachado a yaw 22° y pitch 12°: cañón alineado con el punto de mira y con el impacto a precisión de la medición, cargador de 30 a 29. Se revisó la captura de cuclillas. Un obstáculo temporal entre pecho y cañón bloqueó el disparo y no confirmó daño. No se guardó esa preparación de escena. El muestreo inicial detectó la diferencia entre la base de muñeca Humanoid y la del hueso, por lo que se sustituyó esa conversión por una pose que conserva las longitudes de los brazos.
+
+Compilación completada, sin errores de gameplay en la consulta dirigida. Sin build ni prueba de dos procesos. Los campos de simulación añadidos deben validarse en cooperación con versiones compatibles. Pendiente la aceptación visual del agarre y la respuesta en movimiento rápido. El cambio local previo de ProjectSettings.asset queda fuera del commit.
+
+Prueba manual: girar la mira 180° y dar un clic sin apuntado manual. Verificar giro, fogonazo visual del trazador y retroceso al quedar alineado. Repetir con fusil agachado y frente a una pared cercana al cañón.

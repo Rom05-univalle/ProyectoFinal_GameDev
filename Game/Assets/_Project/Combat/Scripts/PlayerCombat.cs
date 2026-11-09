@@ -20,6 +20,8 @@ namespace LineaDeRuptura.Combat
         [Networked] public int MeleeSerial { get; set; }
         [Networked] public NetworkBool MeleeExhausted { get; set; }
         [Networked] public Vector3 ImpactPoint { get; set; }
+        [Networked] public Vector3 AimPoint { get; set; }
+        [Networked] public Vector3 ShotOrigin { get; set; }
         [Networked] public NetworkBool HitConfirmed { get; set; }
         [Networked] private TickTimer ReloadTimer { get; set; }
         [Networked] private TickTimer AttackTimer { get; set; }
@@ -32,7 +34,11 @@ namespace LineaDeRuptura.Combat
         private MissionDirector mission;
         public bool Reloading => !ReloadTimer.ExpiredOrNotRunning(Runner);
         public bool MeleeRecovering => Equipped.Id == WeaponId.Machete && !AttackTimer.ExpiredOrNotRunning(Runner);
+        public bool HasGun => Equipped.Id is WeaponId.Pistol or WeaponId.Rifle;
+        public bool GunRecovering => HasGun && !AttackTimer.ExpiredOrNotRunning(Runner);
         public WeaponState Equipped => Loadout.Equipped;
+        public Vector3 MuzzleOrigin => transform.TransformPoint(new Vector3(0.20f,
+            motor.Crouching ? 0.98f : 1.43f, Equipped.Id == WeaponId.Rifle ? 0.74f : 0.55f));
         public LoadoutState Loadout => new LoadoutState
         {
             Slot0 = new WeaponState(Weapon0, Magazine0, Reserve0),
@@ -82,7 +88,11 @@ namespace LineaDeRuptura.Combat
                 mission.TryInteract(this);
                 loadout = Loadout;
             }
-            if (!input.Buttons.IsSet(PlayerButton.Fire) || Reloading || vitals.Healing || motor.Dodging ||
+            bool trigger = input.Buttons.IsSet(PlayerButton.Fire);
+            if (HasGun && (motor.WeaponFacing || trigger))
+                AimPoint = ResolveAimPoint(input, MuzzleOrigin);
+
+            if ((!trigger && !motor.FireQueued) || Reloading || vitals.Healing || motor.Dodging ||
                 !AttackTimer.ExpiredOrNotRunning(Runner)) return;
             if (loadout.Equipped.Id == WeaponId.Machete)
             {
@@ -94,32 +104,41 @@ namespace LineaDeRuptura.Combat
                 MeleeYaw = input.Yaw;
                 MeleeSerial++;
             }
-            else if (LoadoutRules.TryConsumeRound(ref loadout))
+            else if (motor.FireAligned &&
+                LoadoutRules.TryConsumeRound(ref loadout))
             {
+                motor.ClearFireRequest();
                 RestoreLoadout(loadout);
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, loadout.Equipped.Id == WeaponId.Rifle ? 0.14f : 0.32f);
-                Shoot(input, loadout.Equipped.Id == WeaponId.Rifle ? 24 : 28);
+                Shoot(loadout.Equipped.Id == WeaponId.Rifle ? 24 : 28);
             }
         }
 
-        private void Shoot(PlayerCommand input, float damage)
+        private Vector3 ResolveAimPoint(PlayerCommand input, Vector3 muzzle)
         {
-            ShotSerial++;
             var direction = Quaternion.Euler(input.Pitch, input.Yaw, 0) * Vector3.forward;
-            var origin = transform.position + Vector3.up * (motor.Crouching ? 0.9f : 1.5f);
-            var cameraOrigin = Vector3.Distance(input.AimOrigin, origin) < 5 ? input.AimOrigin : origin;
+            var cameraOrigin = Vector3.Distance(input.AimOrigin, muzzle) < 5 ? input.AimOrigin : muzzle;
             Vector3 target = cameraOrigin + direction * 70;
             if (Physics.Raycast(cameraOrigin, direction, out var sight, 70, hitMask, QueryTriggerInteraction.Ignore))
                 target = sight.point;
-            var muzzle = origin + transform.forward * 0.4f;
+            // A camera-side obstruction can put the reticle behind the barrel.
+            return Vector3.Dot(target - muzzle, direction) > 0.05f ? target : muzzle + direction * 70;
+        }
+
+        private void Shoot(float damage)
+        {
+            ShotSerial++;
+            var muzzle = MuzzleOrigin;
+            var origin = transform.position + Vector3.up * (motor.Crouching ? 0.98f : 1.43f);
+            ShotOrigin = muzzle;
             if (Physics.Linecast(origin, muzzle, out var obstruction, hitMask, QueryTriggerInteraction.Ignore))
             {
-                ImpactPoint = obstruction.point;
+                ShotOrigin = ImpactPoint = obstruction.point;
                 HitConfirmed = false;
                 return;
             }
-            var ray = target - muzzle;
-            ImpactPoint = target;
+            var ray = AimPoint - muzzle;
+            ImpactPoint = AimPoint;
             HitConfirmed = false;
             if (Physics.Raycast(muzzle, ray.normalized, out var hit, ray.magnitude + 0.1f, hitMask, QueryTriggerInteraction.Ignore))
             {
@@ -158,6 +177,7 @@ namespace LineaDeRuptura.Combat
         {
             if (!HasStateAuthority) return;
             ReloadTimer = AttackTimer = MeleeImpactTimer = default;
+            motor.ClearFireRequest();
         }
     }
 }
