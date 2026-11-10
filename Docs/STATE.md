@@ -1,5 +1,11 @@
 # Estado actual
 
+## Props y traspaso · 2026-11-10
+
+Pistola, fusil, machete y botiquín usan modelos semirrealistas propios de Blender. El bate de madera está en el banco de armas como utilería. Las fuentes editables están en `ArtSource/Props/FieldEquipment.blend` y Unity importa los FBX y materiales URP de `Game/Assets/_Project/Art/Props/`. Ver [ART-PROPS-01](Tests/ART-PROPS-01.md).
+
+Para continuar desde otro chat, copiar el prompt vigente de [CHAT_HANDOFF](CHAT_HANDOFF.md). La versión actual de «Abrir paso» tiene acceso industrial, galería de bombas y patio de evacuación. Las pruebas históricas de build o red no sustituyen la validación de esta revisión. Pendientes principales: recorrido completo del autor, duración y balance, y cooperación con dos clientes.
+
 ## Interfaz de Mission01 · 2026-11-09
 
 El arranque pasa por las escenas persistentes MainMenu y MissionLoading antes de Mission01. La preparación permite elegir individual o cooperativo por código, dificultad e iniciar con machete. El menú usa una vista propia del patio industrial y el HUD separa salud, resistencia, munición, botiquines y objetivo. Pausa y error de sala permiten volver al menú. Barlow y Barlow Condensed se incluyen con su licencia OFL.
@@ -54,4 +60,4 @@ Actualización 2026-11-08. El autor eligió The Last of Us como referencia de in
 
 2026-11-08. Apuntado y disparo alineados en Mission01. El disparo de fuego espera la orientación del cuerpo, la pose y la traza siguen el cañón, hay retroceso y la cabeza queda estabilizada en cuclillas. Prueba dirigida Single en Tests/MVP-AIM-01.md. Validación cooperativa pendiente. Sin build.
 
-Refuerzos por grupos y embestida reflejada en Mission01. Prueba corta Single en Tests/NIVEL1-03.md. Para menú se espera el diseño definido por el autor. El primer modelo de arma queda como tarea siguiente.
+Refuerzos por grupos y embestida reflejada en Mission01. Prueba corta Single en Tests/NIVEL1-03.md. La UI y los primeros modelos de equipo están registrados en las actualizaciones al inicio de este documento.

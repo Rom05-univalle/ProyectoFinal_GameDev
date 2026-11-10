@@ -1,0 +1,237 @@
+{
+  "SM_Prop_Pistol": {
+    "triangles": 4332,
+    "materials": 4,
+    "size": [
+      0.042,
+      0.3067,
+      0.197
+    ],
+    "qa": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [
+        "SM_Prop_Pistol: 14 n-gons",
+        "asset lowest point z=-0.15 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -0.15,
+      "zfighting": [],
+      "floating": [],
+      "back_to_back": [],
+      "enclosed": [],
+      "objects": {
+        "SM_Prop_Pistol": {
+          "verts": 2244,
+          "faces": 2148,
+          "tris": 4332,
+          "ngons": 14,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 40,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 4
+        }
+      }
+    }
+  },
+  "SM_Prop_Rifle": {
+    "triangles": 7444,
+    "materials": 6,
+    "size": [
+      0.068,
+      0.763,
+      0.2942
+    ],
+    "qa": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [
+        "SM_Prop_Rifle: 28 n-gons",
+        "asset lowest point z=-0.1987 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -0.1987,
+      "zfighting": [],
+      "floating": [],
+      "back_to_back": [],
+      "enclosed": [],
+      "objects": {
+        "SM_Prop_Rifle": {
+          "verts": 3858,
+          "faces": 3665,
+          "tris": 7444,
+          "ngons": 28,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 69,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 6
+        }
+      }
+    }
+  },
+  "SM_Prop_Machete": {
+    "triangles": 1396,
+    "materials": 5,
+    "size": [
+      0.042,
+      0.619,
+      0.071
+    ],
+    "qa": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [
+        "SM_Prop_Machete: 28 n-gons",
+        "asset lowest point z=-0.037 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -0.037,
+      "zfighting": [],
+      "floating": [],
+      "back_to_back": [],
+      "enclosed": [],
+      "objects": {
+        "SM_Prop_Machete": {
+          "verts": 726,
+          "faces": 545,
+          "tris": 1396,
+          "ngons": 28,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 14,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 5
+        }
+      }
+    }
+  },
+  "SM_Prop_Medkit": {
+    "triangles": 1996,
+    "materials": 4,
+    "size": [
+      0.326,
+      0.3,
+      0.1705
+    ],
+    "qa": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [
+        "SM_Prop_Medkit: 2 n-gons",
+        "asset lowest point z=-0.0715 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -0.0715,
+      "zfighting": [],
+      "floating": [],
+      "back_to_back": [],
+      "enclosed": [],
+      "objects": {
+        "SM_Prop_Medkit": {
+          "verts": 1032,
+          "faces": 996,
+          "tris": 1996,
+          "ngons": 2,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 17,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 4
+        }
+      }
+    }
+  },
+  "SM_Prop_Bat": {
+    "triangles": 3708,
+    "materials": 5,
+    "size": [
+      0.0692,
+      0.734,
+      0.0692
+    ],
+    "qa": {
+      "ok": true,
+      "pass": true,
+      "errors": [],
+      "warnings": [
+        "SM_Prop_Bat: 8 n-gons",
+        "asset lowest point z=-0.0346 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -0.0346,
+      "zfighting": [],
+      "floating": [],
+      "back_to_back": [],
+      "enclosed": [],
+      "objects": {
+        "SM_Prop_Bat": {
+          "verts": 1864,
+          "faces": 1756,
+          "tris": 3708,
+          "ngons": 8,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 5,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 5
+        }
+      }
+    }
+  }
+}

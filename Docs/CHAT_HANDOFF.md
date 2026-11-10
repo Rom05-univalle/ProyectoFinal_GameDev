@@ -1,11 +1,14 @@
 # Continuación en chats nuevos y reparto de agentes
 
-Actualización vigente 2026-11-05: el autor autorizó continuar la implementación y correcciones. Leer primero STATE, MVP_RESUME y Tests/MVP-FIX-01; no reiniciar entrevista de alcance ni seguir la pausa histórica. Probar en Play Mode habitualmente; no generar builds en cada prueba. Los prompts anteriores de preparación conservan contexto histórico, no bloquean trabajo ya autorizado.
+Actualizado el 2026-11-10. La pausa histórica del 3 de noviembre terminó y el alcance del MVP ya fue aceptado. La raíz del agente es ProyectoFinal_GameDev y Unity abre Game/. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
 
+## Punto de partida
 
-Continuación actual: **pausa explícita del autor para apagar el equipo**. Leer Docs/MVP_RESUME.md y STATE antes de tocar nada. Prototipo Single implementado y comprobado parcialmente en editor; faltan build/dos clientes/revisión humana, reinicios y QA. No reenviar encargos MVP-02B/02C/09A: ya entregados e integrados. No continuar automáticamente durante pausa.
-
-Actualizado: 2026-11-02. Abrir la raíz ProyectoFinal_GameDev en el agente; Unity abre Game/. No hace falta arrastrar toda la conversación ni leer todos los archivos del repositorio para cada tarea: empezar por reglas/estado y ampliar solo lo pertinente. Los documentos y commits son la memoria compartida; la configuración local de cuentas no viaja por Git.
+- Jugar desde MainMenu en Unity 6000.5.6f1. El flujo es portada, preparación, MissionLoading y Mission01. La ficha de contrato aparece solo en preparación. [UI-FLOW-01](Tests/UI-FLOW-01.md).
+- Mission01 es «Abrir paso». Recorre acceso industrial, galería de bombas y patio de evacuación. El checkpoint normal restaura la instantánea al llegar. En difícil se reinicia la misión. [NIVEL1-02](Tests/NIVEL1-02.md) y [NIVEL1-03](Tests/NIVEL1-03.md).
+- Los infectados de inspiración fúngica usan refuerzos agrupados y ataques alternados. El historial de Git conserva las correcciones de cámara, cañón, esquiva y locomoción. [STATE](STATE.md).
+- Equipo propio de Blender en mano y como recogible. El bate de madera se ve en el banco de armas como utilería. [ART-PROPS-01](Tests/ART-PROPS-01.md).
+- Priorizar la prueba del autor de una partida completa y sus ajustes. Siguen abiertos el cronometraje de 10–15 min, el balance y la cooperación con dos clientes de la revisión actual. Usar Play Mode para pruebas habituales. La build histórica corresponde a una revisión anterior.
 
 ## Reparto actualizado, 2026-11-03
 
@@ -13,7 +16,7 @@ Ver AGENT_EFFICIENCY.md: Codex retoma modelado y MCP; Antigravity Gemini 3.8 Fla
 
 ## Responsabilidades aceptadas por el autor
 
-OpenCode se incorpora como apoyo para encargos pequeños con esta misma plantilla y límites; preparación y límites en [AGENT_EFFICIENCY.md](AGENT_EFFICIENCY.md). Su MCP `unityMCP` ya se comprobó en lectura contra Game (Tests/OPENCODE-01.md), pero un primer encargo real y la calidad de una implementación siguen sin verificar.
+OpenCode ya entregó MVP-02B y MVP-09A. El módulo de equipo se integró en `42e8316` y los maniquíes de Antigravity en MVP-02C se incorporaron al proyecto. Consultar [STATE](STATE.md) antes de asignar de nuevo.
 
 - Codex: agente principal para decisiones técnicas, requisitos, dependencias, integración, networking, depuración compleja y revisión final. El autor aprueba diseño y prueba jugabilidad.
 - Antigravity: tareas acotadas que Codex y el autor delimiten: inventarios de assets/licencias, revisión documental, datos/configuración o módulos pequeños con contratos ya acordados. No limitarlo a documentación por regla: puede implementar tareas técnicas con alcance y validación claros.
@@ -24,7 +27,7 @@ Para trabajo paralelo usar ramas/checkouts separados, archivos sin solapamiento,
 
 ## Prompt para el siguiente chat principal de Codex
 
-> Continúa ProyectoFinal_GameDev como agente principal. Lee AGENTS.md, Docs/STATE.md, el hito activo de Docs/CHECKLISTS.md y Docs/CHAT_HANDOFF.md. Comprueba Git antes de editar. Consulta Docs/PRE_MVP_REVIEW.md y solo las secciones pertinentes de Docs/GDD.md. Revisa la evidencia actual de instalación Fusion en Docs/Tests/NET-01A.md: no asumas pruebas pendientes como aprobadas. El objetivo deseado es presentar el MVP el martes 3 de noviembre de 2026; primero cerremos conmigo qué entra y qué queda fuera, sin retirar requisitos del juego completo silenciosamente. Después convierte el alcance aceptado en tareas detalladas con dependencias exclusivamente hacia tareas anteriores, aceptación, archivos, responsable y pruebas. Propón tareas pequeñas para Antigravity con contratos claros; yo transmitiré sus encargos. No implementes todo el GDD ni releas el repositorio completo por rutina. Usa automáticamente las skills pertinentes y Coplay como puente. Confirma quién controla Unity, valida, documenta y haz commit de cada tarea propia. No uses emojis.
+> Continúa ProyectoFinal_GameDev como agente principal. Comprueba Git antes de editar. Lee AGENTS.md, Docs/STATE.md, el hito activo de Docs/CHECKLISTS.md y Docs/CHAT_HANDOFF.md. Aplica Caveman y consulta el GDD y las pruebas pertinentes a mi siguiente encargo. El alcance del MVP ya fue aceptado. MainMenu abre «Abrir paso» y el estado de pruebas está en los enlaces del traspaso. Usa Coplay para Unity y las guías Blender para assets. Valida habitualmente en Play Mode y deja documentación y commit de tus cambios. Si hace falta delegar, prepara un encargo acotado con modelo, rutas, aceptación y pruebas.
 
 La referencia NET-01A.md debe leerse por su estado final real, incluido cualquier bloqueo de acceso o prueba de red. No repetir instalación si el SDK ya está importado y comprobado.
 
@@ -34,6 +37,6 @@ La referencia NET-01A.md debe leerse por su estado final real, incluido cualquie
 
 Sustituir los corchetes antes de asignar trabajo. Una plantilla sin alcance/rutas/aceptación no es una tarea lista para ejecutar. El autor puede copiar el prompt al otro agente; no es necesario que los chats puedan enviarse mensajes directamente.
 
-## Primera conversación del MVP
+## Referencia histórica de la primera conversación del MVP
 
-Cerrar, en este orden, la ruta de primera misión, personaje/enemigo inicial, referencia visual realizable y funciones demostrables en la revisión. Usar propuesta de PRE_MVP_REVIEW.md como base, no como decisión ya aceptada. Registrar exclusiones temporales del MVP por separado de los requisitos confirmados de la entrega final. La sesión debe terminar con un alcance que permita implementar y probar, no con otra lista ilimitada de sistemas.
+La propuesta inicial quedó en PRE_MVP_REVIEW.md. El alcance acordado y sus contratos están en MVP_PLAN.md, MVP_RESUME.md y el GDD. Consultarlos para recuperar decisiones de diseño que sigan vigentes.
