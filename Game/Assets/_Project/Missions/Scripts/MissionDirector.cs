@@ -17,6 +17,8 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private NetworkObject pickupPrefab;
         [SerializeField] private Transform[] enemySpawns;
         [SerializeField] private Transform weaponPoint;
+        [SerializeField] private Transform batPoint;
+        [SerializeField] private Transform[] ammoStations;
         [SerializeField] private Transform[] reserveWeaponPoints;
         [SerializeField] private Transform[] medkitPoints;
         [SerializeField] private Transform mechanism;
@@ -74,6 +76,7 @@ namespace LineaDeRuptura.Missions
             public float Health;
             public float Stamina;
             public int Medkits;
+            public int FieldCrates;
             public Vector3 Position;
             public Quaternion Rotation;
         }
@@ -83,6 +86,8 @@ namespace LineaDeRuptura.Missions
             public Vector3 Position;
             public WeaponState Weapon;
             public bool Medkit;
+            public AmmoSupply Ammo;
+            public int Uses;
         }
 
         public override void Spawned()
@@ -188,7 +193,8 @@ namespace LineaDeRuptura.Missions
             foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
                 if (pickup.Ready)
                     checkpointPickups.Add(new PickupSnapshot { Position = pickup.transform.position,
-                        Weapon = new WeaponState(pickup.Weapon, pickup.Magazine, pickup.Reserve), Medkit = pickup.IsMedkit });
+                        Weapon = new WeaponState(pickup.Weapon, pickup.Magazine, pickup.Reserve),
+                        Medkit = pickup.IsMedkit, Ammo = pickup.Ammo, Uses = pickup.Uses });
         }
 
         private void SaveTeamCheckpoint(MissionStage stage)
@@ -207,6 +213,7 @@ namespace LineaDeRuptura.Missions
             {
                 Loadout = obj.GetComponent<PlayerCombat>().Loadout,
                 Health = vitals.Health, Medkits = vitals.Medkits,
+                FieldCrates = obj.GetComponent<PlayerCombat>().FieldCrates,
                 Stamina = obj.GetComponent<Player.PlayerMotor>().Stamina,
                 Position = obj.transform.position, Rotation = obj.transform.rotation
             };
@@ -227,25 +234,73 @@ namespace LineaDeRuptura.Missions
                 }
                 return;
             }
+            var nearest = FindNearbyPickup(player.transform.position);
+            if (nearest != null && nearest.TryTake(player, out var dropped) && dropped.Id != WeaponId.Empty)
+            {
+                var position = player.transform.position + player.transform.right * 0.7f;
+                if (Physics.Linecast(player.transform.position + Vector3.up * 0.6f,
+                    position + Vector3.up * 0.6f, 1, QueryTriggerInteraction.Ignore))
+                    position = player.transform.position;
+                if (TrySupplyGround(position, out var ground)) position = ground + Vector3.up * 0.04f;
+                SpawnWeapon(position, dropped);
+            }
+        }
+
+        public static WorldPickup FindNearbyPickup(Vector3 position)
+        {
             WorldPickup nearest = null;
-            float distance = 2.3f;
+            WorldPickup exhausted = null;
+            float distance = 2.3f * 2.3f;
             foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
             {
                 if (!pickup.Ready) continue;
-                float candidate = Vector3.Distance(player.transform.position, pickup.transform.position);
-                if (candidate < distance) { nearest = pickup; distance = candidate; }
+                float candidate = (position - pickup.transform.position).sqrMagnitude;
+                if (candidate >= distance) continue;
+                if (pickup.Ammo != AmmoSupply.None && pickup.Uses <= 0) { exhausted = pickup; continue; }
+                nearest = pickup;
+                distance = candidate;
             }
-            if (nearest != null)
+            return nearest != null ? nearest : exhausted;
+        }
+
+        public bool TryDeployAmmo(PlayerCombat player, float yaw)
+        {
+            if (!HasStateAuthority || Finished) return false;
+            var origin = player.transform.position;
+            var position = origin + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 1.3f;
+            if (!TrySupplyGround(position, out var ground) || Mathf.Abs(ground.y - origin.y) > 0.45f ||
+                Physics.CheckBox(ground + Vector3.up * 0.15f, new Vector3(0.28f, 0.11f, 0.26f),
+                    Quaternion.identity, 1, QueryTriggerInteraction.Ignore) ||
+                Physics.Linecast(origin + Vector3.up * 0.65f, ground + Vector3.up * 0.3f, 1, QueryTriggerInteraction.Ignore))
+                return false;
+            SpawnAmmo(ground + Vector3.up * 0.015f, AmmoSupply.Field, 2);
+            return true;
+        }
+
+        private static bool TrySupplyGround(Vector3 position, out Vector3 ground)
+        {
+            ground = default;
+            if (!Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out var hit, 1.4f,
+                1, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.78f) return false;
+            ground = hit.point;
+            return true;
+        }
+
+        private void SpawnAmmo(Vector3 position, AmmoSupply kind, int uses)
+        {
+            Runner.Spawn(pickupPrefab, position, Quaternion.identity, null, (r, obj) =>
             {
-                if (nearest.TryTake(player, out var dropped) && dropped.Id != WeaponId.Empty)
-                    SpawnWeapon(player.transform.position + player.transform.right * 0.75f + Vector3.up * 0.3f, dropped);
-                return;
-            }
+                var pickup = obj.GetComponent<WorldPickup>();
+                pickup.Ammo = kind;
+                pickup.Uses = uses;
+            });
         }
 
         private void SpawnSupplies()
         {
             SpawnWeapon(weaponPoint.position, new WeaponState(WeaponId.Rifle, 30, 90));
+            SpawnWeapon(batPoint.position, new WeaponState(WeaponId.Bat, 0, 0));
+            foreach (var point in ammoStations) SpawnAmmo(point.position, AmmoSupply.Station, 4);
             foreach (var point in reserveWeaponPoints)
                 SpawnWeapon(point.position, new WeaponState(WeaponId.Rifle, 30, 120));
             foreach (var point in medkitPoints)
@@ -321,12 +376,13 @@ namespace LineaDeRuptura.Missions
                 if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
                 bool resume = useCheckpoint && snapshots.ContainsKey(player);
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
-                    { Loadout = LoadoutRules.CreateInitial(), Health = 100, Stamina = 100 };
+                    { Loadout = LoadoutRules.CreateInitial(), Health = 100, Stamina = 100, FieldCrates = 1 };
                 obj.GetComponent<Fusion.NetworkCharacterController>().Teleport(
                     resume ? state.Position + Vector3.up * 0.05f : new Vector3(0, 0.1f, -4),
                     resume ? state.Rotation : Quaternion.identity);
                 obj.GetComponent<PlayerVitals>().Restore(state.Health, state.Medkits);
                 obj.GetComponent<PlayerCombat>().RestoreLoadout(state.Loadout);
+                obj.GetComponent<PlayerCombat>().FieldCrates = state.FieldCrates;
                 obj.GetComponent<PlayerCombat>().ResetActions();
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
@@ -338,7 +394,9 @@ namespace LineaDeRuptura.Missions
             {
                 foreach (var item in checkpointPickups)
                 {
-                    if (item.Medkit)
+                    if (item.Ammo != AmmoSupply.None)
+                        SpawnAmmo(item.Position, item.Ammo, item.Uses);
+                    else if (item.Medkit)
                         Runner.Spawn(pickupPrefab, item.Position, Quaternion.identity, null,
                             (r, obj) => obj.GetComponent<WorldPickup>().IsMedkit = true);
                     else SpawnWeapon(item.Position, item.Weapon);

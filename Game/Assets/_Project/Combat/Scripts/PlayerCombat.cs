@@ -18,6 +18,7 @@ namespace LineaDeRuptura.Combat
         [Networked] public int EquippedSlot { get; set; }
         [Networked] public int ShotSerial { get; set; }
         [Networked] public int MeleeSerial { get; set; }
+        [Networked] public int FieldCrates { get; set; }
         [Networked] public NetworkBool MeleeExhausted { get; set; }
         [Networked] public Vector3 ImpactPoint { get; set; }
         [Networked] public Vector3 AimPoint { get; set; }
@@ -33,8 +34,8 @@ namespace LineaDeRuptura.Combat
         private PlayerVitals vitals;
         private MissionDirector mission;
         public bool Reloading => !ReloadTimer.ExpiredOrNotRunning(Runner);
-        public bool MeleeRecovering => Equipped.Id == WeaponId.Machete && !AttackTimer.ExpiredOrNotRunning(Runner);
-        public bool HasGun => Equipped.Id is WeaponId.Pistol or WeaponId.Rifle;
+        public bool MeleeRecovering => LoadoutRules.IsMelee(Equipped.Id) && !AttackTimer.ExpiredOrNotRunning(Runner);
+        public bool HasGun => LoadoutRules.IsFirearm(Equipped.Id);
         public bool GunRecovering => HasGun && !AttackTimer.ExpiredOrNotRunning(Runner);
         public WeaponState Equipped => Loadout.Equipped;
         public Vector3 MuzzleOrigin => transform.TransformPoint(new Vector3(0.20f,
@@ -50,7 +51,11 @@ namespace LineaDeRuptura.Combat
             motor = GetComponent<PlayerMotor>();
             vitals = GetComponent<PlayerVitals>();
             mission = FindFirstObjectByType<MissionDirector>();
-            if (HasStateAuthority) RestoreLoadout(LoadoutRules.CreateInitial());
+            if (HasStateAuthority)
+            {
+                RestoreLoadout(LoadoutRules.CreateInitial());
+                FieldCrates = 1;
+            }
         }
 
         public override void FixedUpdateNetwork()
@@ -63,7 +68,7 @@ namespace LineaDeRuptura.Combat
             if (MeleeImpactTimer.IsRunning && MeleeImpactTimer.Expired(Runner))
             {
                 MeleeImpactTimer = default;
-                Melee(MeleeDamage, MeleeYaw);
+                Melee(MeleeDamage, MeleeYaw, loadout.Equipped.Id == WeaponId.Bat);
             }
             bool switching = pressed.IsSet(PlayerButton.Slot0) || pressed.IsSet(PlayerButton.Slot1);
             if (switching)
@@ -88,19 +93,24 @@ namespace LineaDeRuptura.Combat
                 mission.TryInteract(this);
                 loadout = Loadout;
             }
+            if (pressed.IsSet(PlayerButton.DeployAmmo) && FieldCrates > 0 &&
+                !motor.Dodging && mission != null && mission.TryDeployAmmo(this, input.Yaw))
+                FieldCrates--;
             bool trigger = input.Buttons.IsSet(PlayerButton.Fire);
             if (HasGun && (motor.WeaponFacing || trigger))
                 AimPoint = ResolveAimPoint(input, MuzzleOrigin);
 
             if ((!trigger && !motor.FireQueued) || Reloading || vitals.Healing || motor.Dodging ||
                 !AttackTimer.ExpiredOrNotRunning(Runner)) return;
-            if (loadout.Equipped.Id == WeaponId.Machete)
+            if (LoadoutRules.IsMelee(loadout.Equipped.Id))
             {
                 bool rested = motor.SpendStamina(18);
+                bool bat = loadout.Equipped.Id == WeaponId.Bat;
                 MeleeExhausted = !rested;
-                AttackTimer = TickTimer.CreateFromSeconds(Runner, rested ? 0.9f : 1.3f);
-                MeleeImpactTimer = TickTimer.CreateFromSeconds(Runner, rested ? 0.27f : 0.4f);
-                MeleeDamage = rested ? 30 : 14;
+                AttackTimer = TickTimer.CreateFromSeconds(Runner, MeleeRecovery(loadout.Equipped.Id, !rested));
+                MeleeImpactTimer = TickTimer.CreateFromSeconds(Runner,
+                    bat ? (rested ? 0.34f : 0.49f) : (rested ? 0.27f : 0.4f));
+                MeleeDamage = bat ? (rested ? 22 : 10) : (rested ? 34 : 16);
                 MeleeYaw = input.Yaw;
                 MeleeSerial++;
             }
@@ -144,11 +154,15 @@ namespace LineaDeRuptura.Combat
             {
                 ImpactPoint = hit.point;
                 var enemy = hit.collider.GetComponentInParent<EnemyAgent>();
-                if (enemy != null) { enemy.TakeDamage(damage); HitConfirmed = true; }
+                if (enemy != null && enemy.Alive)
+                {
+                    enemy.TakeDamage(enemy.IsHeadHit(hit.collider) ? damage * 2f : damage);
+                    HitConfirmed = true;
+                }
             }
         }
 
-        private void Melee(float damage, float yaw)
+        private void Melee(float damage, float yaw, bool bat)
         {
             var center = transform.position + Vector3.up;
             var forward = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
@@ -157,14 +171,17 @@ namespace LineaDeRuptura.Combat
             {
                 var enemy = collider.GetComponentInParent<EnemyAgent>();
                 if (enemy == null || !hit.Add(enemy)) continue;
-                if (!Physics.Linecast(center, enemy.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore))
-                    enemy.TakeDamage(damage, interruptAttack: true);
+                var away = Vector3.ProjectOnPlane(enemy.transform.position - transform.position, Vector3.up);
+                if (Vector3.Dot(forward, away.normalized) < 0.35f ||
+                    Physics.Linecast(center, enemy.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore)) continue;
+                enemy.TakeDamage(damage, away.normalized, bat ? 0.85f : 0.42f, bat ? 0.9f : 0.24f);
             }
         }
 
         public void RestoreLoadout(LoadoutState state)
         {
             if (!HasStateAuthority) return;
+            if (Equipped.Id != state.Equipped.Id) MeleeImpactTimer = default;
             Weapon0 = state.Slot0.Id; Magazine0 = state.Slot0.Magazine; Reserve0 = state.Slot0.Reserve;
             Weapon1 = state.Slot1.Id; Magazine1 = state.Slot1.Magazine; Reserve1 = state.Slot1.Reserve;
             EquippedSlot = state.EquippedSlot;
@@ -172,6 +189,9 @@ namespace LineaDeRuptura.Combat
         }
 
         public static int Capacity(WeaponId id) => id == WeaponId.Rifle ? 30 : id == WeaponId.Pistol ? 12 : 0;
+
+        public static float MeleeRecovery(WeaponId id, bool exhausted) =>
+            id == WeaponId.Bat ? (exhausted ? 1.45f : 1.05f) : (exhausted ? 1.3f : 0.9f);
 
         public void ResetActions()
         {

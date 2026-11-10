@@ -21,6 +21,8 @@ namespace LineaDeRuptura.Equipment.Tests
             Run("recoger con espacio equipado vacio", ReplaceOnEmptyEquippedSlot);
             Run("pickup invalido", RejectInvalidPickup);
             Run("pickup machete valido", AcceptValidMachetePickup);
+            Run("bate ocupa una ranura y no lleva municion", BatUsesMeleeSlot);
+            Run("cajas reponen ambas reservas sin llenar cargadores", RefillUsesReserveCaps);
             Run("disparo consume una bala", FireConsumesOneRound);
             Run("disparo con cargador agotado", RejectFireWhenDepleted);
             Run("machete no dispara ni recarga", MacheteCannotFireOrReload);
@@ -53,6 +55,29 @@ namespace LineaDeRuptura.Equipment.Tests
             AssertWeapon(W(WeaponId.Machete, 0, 0), state.Slot1, "inicial espacio 1");
             AssertEqual(0, state.EquippedSlot, "inicial equipado");
             AssertWeapon(W(WeaponId.Pistol, 12, 48), state.Equipped, "inicial Equipped");
+        }
+
+        private static void BatUsesMeleeSlot()
+        {
+            var state = LoadoutRules.CreateInitial();
+            AssertTrue(LoadoutRules.TryEquip(ref state, 1), "equipar machete");
+            AssertTrue(LoadoutRules.TryReplaceEquipped(ref state, W(WeaponId.Bat, 0, 0), out var dropped), "recoger bate");
+            AssertWeapon(W(WeaponId.Machete, 0, 0), dropped, "machete soltado");
+            AssertFalse(LoadoutRules.TryConsumeRound(ref state), "el bate no dispara");
+            AssertFalse(LoadoutRules.TryReplaceEquipped(ref state, W(WeaponId.Bat, 0, 1), out _), "el bate no lleva reserva");
+            AssertEqual(1, LoadoutRules.Tier(WeaponId.Bat), "tier bate");
+            AssertEqual(2, LoadoutRules.Tier(WeaponId.Rifle), "tier fusil");
+        }
+
+        private static void RefillUsesReserveCaps()
+        {
+            var state = LoadoutRules.CreateInitial();
+            state.Slot0 = W(WeaponId.Pistol, 3, 70);
+            state.Slot1 = W(WeaponId.Rifle, 7, 120);
+            AssertTrue(LoadoutRules.TryRefillReserves(ref state, portable: true), "usar caja desplegada");
+            AssertWeapon(W(WeaponId.Pistol, 3, 72), state.Slot0, "limite de pistola");
+            AssertWeapon(W(WeaponId.Rifle, 7, 150), state.Slot1, "limite de fusil");
+            AssertFalse(LoadoutRules.TryRefillReserves(ref state, portable: false), "no consumir carga con reservas llenas");
         }
 
         private static void EquipBothSlots()

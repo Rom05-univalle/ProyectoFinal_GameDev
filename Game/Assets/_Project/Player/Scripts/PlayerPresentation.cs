@@ -10,6 +10,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private GameObject pistol;
         [SerializeField] private GameObject rifle;
         [SerializeField] private GameObject machete;
+        [SerializeField] private GameObject bat;
         [SerializeField] private LineRenderer tracer;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip shotSound;
@@ -47,6 +48,8 @@ namespace LineaDeRuptura.Player
             pistol.SetActive(weapon == WeaponId.Pistol);
             rifle.SetActive(weapon == WeaponId.Rifle);
             machete.SetActive(weapon == WeaponId.Machete);
+            bat.SetActive(weapon == WeaponId.Bat);
+            string melee = weapon == WeaponId.Bat ? "BatSwing" : "Melee";
             bool fired = combat.ShotSerial != previousShot;
             grip.ApplyPose(weapon, fired);
             if (fired)
@@ -63,9 +66,9 @@ namespace LineaDeRuptura.Player
             if (combat.MeleeSerial != previousMelee)
             {
                 previousMelee = combat.MeleeSerial;
-                actionUntil = Time.time + (combat.MeleeExhausted ? 1.3f : 0.9f);
-                animator.CrossFadeInFixedTime("Melee", 0.06f, 0, 0);
-                animationState = "Melee";
+                actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
+                animator.CrossFadeInFixedTime(melee, 0.06f, 0, 0);
+                animationState = melee;
                 audioSource.PlayOneShot(meleeSound, 0.35f);
             }
             tracer.enabled = Time.time < traceUntil;
@@ -84,7 +87,7 @@ namespace LineaDeRuptura.Player
             }
             wasGrounded = grounded;
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
-                Time.time < actionUntil ? "Melee" : visibleAirborne ?
+                Time.time < actionUntil && LoadoutRules.IsMelee(weapon) ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
                 motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
                 "Idle";
@@ -99,11 +102,11 @@ namespace LineaDeRuptura.Player
                 Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
-            bool fullBody = next == "Down" || next == "Melee" || next == "Dodge" ||
+            bool fullBody = next == "Down" || next == melee || next == "Dodge" ||
                 (next == "Run" && weapon != WeaponId.Rifle);
             animator.SetLayerWeight(1, fullBody ? 0 : 1);
             string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
-                weapon == WeaponId.Machete ? "SwordHold" : Time.time < fireUntil ? "Fire" :
+                LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
                 motor.WeaponFacing || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
             int upperHash = Animator.StringToHash(upper);
             if (fired && upper == "Fire")

@@ -18,6 +18,14 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject hud;
         [SerializeField] private Text status;
         [SerializeField] private Text resources;
+        [SerializeField] private Image weaponIcon;
+        [SerializeField] private Sprite pistolIcon;
+        [SerializeField] private Sprite rifleIcon;
+        [SerializeField] private Sprite macheteIcon;
+        [SerializeField] private Sprite batIcon;
+        [SerializeField] private Text weaponTitle;
+        [SerializeField] private Text ammoCount;
+        [SerializeField] private Text slots;
         [SerializeField] private Text health;
         [SerializeField] private Text stamina;
         [SerializeField] private RectTransform healthFill;
@@ -74,14 +82,27 @@ namespace LineaDeRuptura.UI
             var vitals = player.GetComponent<PlayerVitals>();
             var combat = player.GetComponent<PlayerCombat>();
             var weapon = combat.Equipped;
-            string weaponName = weapon.Id == WeaponId.Rifle ? "FUSIL" : weapon.Id == WeaponId.Pistol ? "PISTOLA" : "MACHETE";
+            weaponTitle.text = LoadoutRules.Name(weapon.Id).ToUpperInvariant() + "   /   TIER " + LoadoutRules.Tier(weapon.Id);
+            var icon = weapon.Id switch
+            {
+                WeaponId.Pistol => pistolIcon,
+                WeaponId.Rifle => rifleIcon,
+                WeaponId.Machete => macheteIcon,
+                WeaponId.Bat => batIcon,
+                _ => null
+            };
+            weaponIcon.sprite = icon;
+            weaponIcon.enabled = icon != null;
+            ammoCount.text = combat.HasGun ? "<size=37>" + weapon.Magazine + "</size> / " + weapon.Reserve : "CUERPO A CUERPO";
+            var loadout = combat.Loadout;
+            slots.text = SlotLabel(1, loadout.Slot0.Id, loadout.EquippedSlot == 0) + "    " +
+                SlotLabel(2, loadout.Slot1.Id, loadout.EquippedSlot == 1);
             health.text = "SALUD  " + Mathf.CeilToInt(vitals.Health);
             stamina.text = "RESISTENCIA  " + Mathf.CeilToInt(player.Stamina);
             healthFill.localScale = new Vector3(Mathf.Clamp01(vitals.Health / 100f), 1, 1);
             staminaFill.localScale = new Vector3(Mathf.Clamp01(player.Stamina / 100f), 1, 1);
-            string ammo = weapon.Id == WeaponId.Machete ? "" : "   <size=31>" + weapon.Magazine + "</size> / " + weapon.Reserve;
             string action = combat.Reloading ? "   ·   RECARGANDO" : vitals.Healing ? "   ·   CURANDO" : "";
-            resources.text = weaponName + ammo + "\nBOTIQUINES  " + vitals.Medkits + action;
+            resources.text = "H  BOTIQUÍN " + vitals.Medkits + "   ·   G  CAJA " + combat.FieldCrates + action;
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
                 string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
@@ -105,19 +126,27 @@ namespace LineaDeRuptura.UI
                 result.text = mission.Stage == MissionStage.Success ? "MISIÓN COMPLETADA\nHas alcanzado el punto seguro." : "EL EQUIPO HA CAÍDO\nRepite la etapa o vuelve al inicio.";
                 retry.interactable = session.Runner.IsServer;
             }
-            interaction.text = "1 / 2 cambiar arma · R recargar · H botiquín · Esc menú";
+            interaction.text = "1 / 2 cambiar arma · R recargar · Esc menú";
             if (mission != null && mission.Object != null && mission.Object.IsValid &&
                 mission.InteractionLabel != null && Vector3.Distance(player.transform.position, mission.ObjectivePosition) < 2.5f)
             {
                 interaction.text = "E · " + mission.InteractionLabel;
                 return;
             }
-            foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
-            {
-                if (!pickup.Ready) continue;
-                if (Vector3.Distance(pickup.transform.position, player.transform.position) < 2.3f)
-                { interaction.text = "E · Recoger " + pickup.Label + (pickup.IsMedkit ? "\nH · Usar botiquín" : "\nSe sustituye el arma equipada"); break; }
-            }
+            var pickup = MissionDirector.FindNearbyPickup(player.transform.position);
+            if (pickup == null) return;
+            if (pickup.Ammo != AmmoSupply.None)
+                interaction.text = pickup.Uses > 0 ? "E · Reponer reserva  /  " + pickup.Label + "\nCargas: " + pickup.Uses :
+                    pickup.Label + " · Agotada";
+            else if (pickup.IsMedkit)
+                interaction.text = "E · Recoger botiquín";
+            else
+                interaction.text = "E · Recoger " + pickup.Label + "  /  Tier " + LoadoutRules.Tier(pickup.Weapon) +
+                    "\nSustituye " + LoadoutRules.Name(weapon.Id).ToLowerInvariant() + " · 1 / 2 para elegir";
         }
+
+        private static string SlotLabel(int slot, WeaponId weapon, bool equipped) =>
+            (equipped ? "<color=#FFC16B>[" : "") + slot + "  " + LoadoutRules.Name(weapon).ToUpperInvariant() +
+            (equipped ? "]</color>" : "");
     }
 }

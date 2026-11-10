@@ -252,6 +252,8 @@ Ninguna composición debe ser requisito para completar un contrato básico. La m
 
 El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. El MVP empieza con pistola y machete equipable; un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance; para el MVP la carga inicial acordada es pistola y machete. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
 
+Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete y bate son Tier 1. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Granadas quedan fuera de este incremento.
+
 Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, mayor alcance frente a manejo reducido, o herramienta especializada frente a menos usos. No se incluyen rarezas aleatorias, cientos de piezas, inventario por cuadrícula ni fabricación extensa en la base.
 
 ## 7. Combate, enemigos y cooperación
@@ -259,6 +261,8 @@ Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, m
 ### 7.1 Combate [COM-01]
 
 El combate usa apuntado, disparo, recarga, munición, salud y cuerpo a cuerpo. La autoridad valida impactos y daño. El tirador puede recibir feedback visual inmediato, pero la confirmación de daño depende del resultado autorizado. Fuego amigo desactivado inicialmente como propuesta. Se confirma arma cuerpo a cuerpo equipable para combatir; primero un machete, con alcance medio y ataques relativamente rápidos. Sus ataques consumen stamina; valores, combos y bloqueo siguen pendientes. La captura con motosierra es una referencia, no una selección obligatoria de arma.
+
+Los disparos a la cabeza hacen más daño. Ambos golpes cuerpo a cuerpo provocan reacción de impacto, interrumpen el ataque del infectado y lo desplazan. El machete hace más daño con un empuje menor. El bate hace menos daño y aplica más empuje y aturdimiento. Los valores de daño, cargas y aturdimiento del primer ajuste son de prueba.
 
 ### 7.1.1 Cuerpo a cuerpo [COM-02]
 

@@ -8,15 +8,22 @@ namespace LineaDeRuptura.Equipment
         [SerializeField] private GameObject rifle;
         [SerializeField] private GameObject machete;
         [SerializeField] private GameObject medkit;
+        [SerializeField] private GameObject bat;
+        [SerializeField] private GameObject station;
+        [SerializeField] private GameObject field;
         private WorldPickup pickup;
         private void Awake() => pickup = GetComponent<WorldPickup>();
         private void LateUpdate()
         {
             if (!pickup.Ready) return;
-            pistol.SetActive(!pickup.IsMedkit && pickup.Weapon == WeaponId.Pistol);
-            rifle.SetActive(!pickup.IsMedkit && pickup.Weapon == WeaponId.Rifle);
-            machete.SetActive(!pickup.IsMedkit && pickup.Weapon == WeaponId.Machete);
+            bool weapon = !pickup.IsMedkit && pickup.Ammo == AmmoSupply.None;
+            pistol.SetActive(weapon && pickup.Weapon == WeaponId.Pistol);
+            rifle.SetActive(weapon && pickup.Weapon == WeaponId.Rifle);
+            machete.SetActive(weapon && pickup.Weapon == WeaponId.Machete);
+            bat.SetActive(weapon && pickup.Weapon == WeaponId.Bat);
             medkit.SetActive(pickup.IsMedkit);
+            station.SetActive(pickup.Ammo == AmmoSupply.Station);
+            field.SetActive(pickup.Ammo == AmmoSupply.Field);
         }
     }
 }

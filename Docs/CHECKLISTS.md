@@ -90,6 +90,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+2026-11-10. Ampliación autorizada de GEAR-01A, COM-01 y COM-02. Bate equipable, dos tiers, reposición y despliegue de munición, daño a cabeza y reacción cuerpo a cuerpo. [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
+
 2026-11-10. Pistola, fusil, machete, botiquín y bate propios, importados y revisados en Mission01. [ART-PROPS-01](Tests/ART-PROPS-01.md) registra la aceptación técnica del lote. La aprobación visual y el recorrido completo del autor siguen pendientes.
 
 2026-11-09. Portada independiente de la ficha de contrato, carga a pantalla completa y HUD de Mission01 disponibles para revisión del autor. Flujo individual, retorno al menú y revisión visual de dos formatos en [UI-FLOW-01](Tests/UI-FLOW-01.md).

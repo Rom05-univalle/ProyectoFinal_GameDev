@@ -1,8 +1,14 @@
 # Estado actual
 
+## Munición, tiers y reacción a impactos · 2026-11-10
+
+«Abrir paso» conserva pistola y machete de inicio. El bate se recoge en el banco y sustituye el arma equipada. Pistola, machete y bate son Tier 1. Fusil es Tier 2. Tier 3 queda por confirmar. El HUD identifica el arma activa con una silueta, cargador, reserva y los dos espacios.
+
+Tres estaciones fijas reponen reservas con E. Cada jugador lleva una caja de campaña y la despliega con G. Ambas tienen modelos propios en `ArtSource/Props/AmmunitionSupply.blend`. Los disparos a la cabeza hacen el doble de daño en la prueba. El machete hace más daño y el bate provoca mayor empuje y aturdimiento. [Pruebas y valores](Tests/MVP-GEAR-02.md).
+
 ## Props y traspaso · 2026-11-10
 
-Pistola, fusil, machete y botiquín usan modelos semirrealistas propios de Blender. El bate de madera está en el banco de armas como utilería. Las fuentes editables están en `ArtSource/Props/FieldEquipment.blend` y Unity importa los FBX y materiales URP de `Game/Assets/_Project/Art/Props/`. Ver [ART-PROPS-01](Tests/ART-PROPS-01.md).
+Pistola, fusil, machete, botiquín y bate usan modelos semirrealistas propios de Blender. El bate de madera se incorporó primero como utilería y ahora es un recogible. Las fuentes editables están en `ArtSource/Props/FieldEquipment.blend` y Unity importa los FBX y materiales URP de `Game/Assets/_Project/Art/Props/`. Ver [ART-PROPS-01](Tests/ART-PROPS-01.md).
 
 Para continuar desde otro chat, copiar el prompt vigente de [CHAT_HANDOFF](CHAT_HANDOFF.md). La versión actual de «Abrir paso» tiene acceso industrial, galería de bombas y patio de evacuación. Las pruebas históricas de build o red no sustituyen la validación de esta revisión. Pendientes principales: recorrido completo del autor, duración y balance, y cooperación con dos clientes.
 

@@ -49,6 +49,7 @@ namespace LineaDeRuptura.Player
             Latch(PlayerButton.Heal, keyboard.hKey.wasPressedThisFrame);
             Latch(PlayerButton.Slot0, keyboard.digit1Key.wasPressedThisFrame);
             Latch(PlayerButton.Slot1, keyboard.digit2Key.wasPressedThisFrame);
+            Latch(PlayerButton.DeployAmmo, keyboard.gKey.wasPressedThisFrame);
         }
 
         private void Latch(PlayerButton button, bool down)

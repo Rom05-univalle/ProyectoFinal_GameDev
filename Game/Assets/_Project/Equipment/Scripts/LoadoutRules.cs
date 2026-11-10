@@ -5,7 +5,8 @@ namespace LineaDeRuptura.Equipment
         Empty = 0,
         Pistol = 1,
         Rifle = 2,
-        Machete = 3
+        Machete = 3,
+        Bat = 4
     }
 
     // El constructor conserva los datos recibidos: la validación se hace en las
@@ -124,9 +125,41 @@ namespace LineaDeRuptura.Equipment
             return slot == 0 || slot == 1;
         }
 
-        private static bool IsFirearm(WeaponId id)
+        public static bool IsFirearm(WeaponId id)
         {
             return id == WeaponId.Pistol || id == WeaponId.Rifle;
+        }
+
+        public static bool IsMelee(WeaponId id) => id == WeaponId.Machete || id == WeaponId.Bat;
+
+        public static int Tier(WeaponId id) => id == WeaponId.Rifle ? 2 :
+            IsFirearm(id) || IsMelee(id) ? 1 : 0;
+
+        public static string Name(WeaponId id) => id switch
+        {
+            WeaponId.Pistol => "Pistola",
+            WeaponId.Rifle => "Fusil",
+            WeaponId.Machete => "Machete",
+            WeaponId.Bat => "Bate",
+            _ => "Sin arma"
+        };
+
+        public static bool TryRefillReserves(ref LoadoutState state, bool portable)
+        {
+            if (!IsStateValid(state)) return false;
+            bool first = Refill(ref state.Slot0, portable);
+            bool second = Refill(ref state.Slot1, portable);
+            return first || second;
+        }
+
+        private static bool Refill(ref WeaponState weapon, bool portable)
+        {
+            if (!IsFirearm(weapon.Id)) return false;
+            int cap = weapon.Id == WeaponId.Rifle ? 150 : 72;
+            if (weapon.Reserve >= cap) return false;
+            int amount = weapon.Id == WeaponId.Rifle ? (portable ? 30 : 60) : (portable ? 18 : 36);
+            weapon.Reserve += System.Math.Min(amount, cap - weapon.Reserve);
+            return true;
         }
 
         private static bool IsKnownWeapon(WeaponId id)
@@ -134,7 +167,7 @@ namespace LineaDeRuptura.Equipment
             return id == WeaponId.Empty
                 || id == WeaponId.Pistol
                 || id == WeaponId.Rifle
-                || id == WeaponId.Machete;
+                || IsMelee(id);
         }
 
         private static bool IsWeaponValid(WeaponState weapon)
@@ -144,7 +177,7 @@ namespace LineaDeRuptura.Equipment
             if (weapon.Magazine < 0 || weapon.Reserve < 0)
                 return false;
 
-            bool carriesNoAmmo = weapon.Id == WeaponId.Empty || weapon.Id == WeaponId.Machete;
+            bool carriesNoAmmo = !IsFirearm(weapon.Id);
             return !carriesNoAmmo || (weapon.Magazine == 0 && weapon.Reserve == 0);
         }
 
@@ -155,7 +188,7 @@ namespace LineaDeRuptura.Equipment
             if (pickup.Magazine < 0 || pickup.Reserve < 0)
                 return false;
 
-            bool carriesNoAmmo = pickup.Id == WeaponId.Machete;
+            bool carriesNoAmmo = IsMelee(pickup.Id);
             return !carriesNoAmmo || (pickup.Magazine == 0 && pickup.Reserve == 0);
         }
 

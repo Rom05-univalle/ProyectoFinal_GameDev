@@ -7,7 +7,7 @@ Actualizado el 2026-11-10. La pausa histórica del 3 de noviembre terminó y el 
 - Jugar desde MainMenu en Unity 6000.5.6f1. El flujo es portada, preparación, MissionLoading y Mission01. La ficha de contrato aparece solo en preparación. [UI-FLOW-01](Tests/UI-FLOW-01.md).
 - Mission01 es «Abrir paso». Recorre acceso industrial, galería de bombas y patio de evacuación. El checkpoint normal restaura la instantánea al llegar. En difícil se reinicia la misión. [NIVEL1-02](Tests/NIVEL1-02.md) y [NIVEL1-03](Tests/NIVEL1-03.md).
 - Los infectados de inspiración fúngica usan refuerzos agrupados y ataques alternados. El historial de Git conserva las correcciones de cámara, cañón, esquiva y locomoción. [STATE](STATE.md).
-- Equipo propio de Blender en mano y como recogible. El bate de madera se ve en el banco de armas como utilería. [ART-PROPS-01](Tests/ART-PROPS-01.md).
+- Equipo propio de Blender en mano y como recogible. Se inicia con pistola y machete. En el banco se puede recoger el bate. E usa estaciones de munición y G despliega una caja de campaña por jugador. HUD con tiers, zona de cabeza y reacciones de impacto. [ART-PROPS-01](Tests/ART-PROPS-01.md) y [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
 - Priorizar la prueba del autor de una partida completa y sus ajustes. Siguen abiertos el cronometraje de 10–15 min, el balance y la cooperación con dos clientes de la revisión actual. Usar Play Mode para pruebas habituales. La build histórica corresponde a una revisión anterior.
 
 ## Reparto actualizado, 2026-11-03

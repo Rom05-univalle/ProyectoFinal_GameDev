@@ -10,6 +10,11 @@ namespace LineaDeRuptura.Missions
     {
         [Networked] public float Health { get; set; }
         [Networked] public int AttackSerial { get; set; }
+        [Networked] public int ImpactSerial { get; set; }
+        [Networked] private TickTimer StunTimer { get; set; }
+        [Networked] private TickTimer PushTimer { get; set; }
+        [Networked] private Vector3 PushVelocity { get; set; }
+        [SerializeField] private Collider head;
         [Networked] private TickTimer AttackTimer { get; set; }
         [Networked] private TickTimer DespawnTimer { get; set; }
         [Networked] private TickTimer WindupTimer { get; set; }
@@ -19,6 +24,10 @@ namespace LineaDeRuptura.Missions
         private Collider body;
         private Vector3 pathTarget;
         public bool Alive => Health > 0;
+        public bool Stunned => !StunTimer.ExpiredOrNotRunning(Runner);
+        public bool ImpactRecent => StunTimer.TargetTick is int end &&
+            Runner.Tick.Raw <= end + Mathf.CeilToInt(0.8f / Runner.DeltaTime);
+        public bool IsHeadHit(Collider collider) => collider == head;
 
         public override void Spawned()
         {
@@ -47,6 +56,22 @@ namespace LineaDeRuptura.Missions
             }
             if (!agent.isOnNavMesh) return;
             transform.position = agent.nextPosition;
+            if (Stunned)
+            {
+                if (!PushTimer.ExpiredOrNotRunning(Runner))
+                {
+                    var step = PushVelocity * Runner.DeltaTime;
+                    var targetPosition = transform.position + step;
+                    if (!agent.Raycast(targetPosition, out _) &&
+                        !Physics.SphereCast(transform.position + Vector3.up * 0.8f, agent.radius,
+                            step.normalized, out _, step.magnitude, 1, QueryTriggerInteraction.Ignore))
+                    {
+                        agent.Move(step);
+                        transform.position = agent.nextPosition;
+                    }
+                }
+                return;
+            }
             PlayerVitals target = null;
             PlayerRef targetRef = PlayerRef.None;
             float closest = float.MaxValue;
@@ -90,20 +115,33 @@ namespace LineaDeRuptura.Missions
             }
         }
 
-        public void TakeDamage(float amount, bool interruptAttack = false)
+        public void TakeDamage(float amount, Vector3 pushDirection = default, float stun = 0, float distance = 0)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
             Health = Mathf.Max(0, Health - amount);
-            if (interruptAttack)
+            if (Alive && stun > 0)
             {
                 WindupTimer = default;
-                if ((AttackTimer.RemainingTime(Runner) ?? 0f) < 0.65f)
-                    AttackTimer = TickTimer.CreateFromSeconds(Runner, 0.65f);
+                if ((AttackTimer.RemainingTime(Runner) ?? 0f) < stun + 0.2f)
+                    AttackTimer = TickTimer.CreateFromSeconds(Runner, stun + 0.2f);
+                if ((StunTimer.RemainingTime(Runner) ?? 0f) < stun)
+                    StunTimer = TickTimer.CreateFromSeconds(Runner, stun);
+                const float pushDuration = 0.22f;
+                PushTimer = TickTimer.CreateFromSeconds(Runner, pushDuration);
+                PushVelocity = pushDirection * (distance / pushDuration);
+                PathTimer = default;
+                if (agent.isOnNavMesh)
+                {
+                    agent.ResetPath();
+                    agent.isStopped = true;
+                }
+                ImpactSerial++;
             }
             if (!Alive)
             {
                 if (agent.isOnNavMesh) agent.isStopped = true;
                 body.enabled = false;
+                head.enabled = false;
                 DespawnTimer = TickTimer.CreateFromSeconds(Runner, 4);
             }
         }
@@ -111,6 +149,7 @@ namespace LineaDeRuptura.Missions
         public override void Render()
         {
             if (body != null) body.enabled = Alive;
+            head.enabled = Alive;
         }
     }
 }
