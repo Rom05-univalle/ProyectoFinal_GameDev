@@ -1,5 +1,9 @@
 # Estado actual
 
+## Defensa de la galería · 2026-11-10
+
+La defensa de las bombas mantiene refuerzos hasta que termina el temporizador. Conserva grupos de hasta tres, límite de ocho infectados simultáneos y filtro de distancia y visibilidad. Ver [NIVEL1-04](Tests/NIVEL1-04.md).
+
 ## Munición, tiers y reacción a impactos · 2026-11-10
 
 «Abrir paso» conserva pistola y machete de inicio. El bate se recoge en el banco y sustituye el arma equipada. Pistola, machete y bate son Tier 1. Fusil es Tier 2. Tier 3 queda por confirmar. El HUD identifica el arma activa con una silueta, cargador, reserva y los dos espacios.

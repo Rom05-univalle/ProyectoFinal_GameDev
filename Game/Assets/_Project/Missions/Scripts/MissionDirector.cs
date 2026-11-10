@@ -163,11 +163,12 @@ namespace LineaDeRuptura.Missions
             {
                 enemies.RemoveAll(e => e == null || !e.IsValid);
                 bool defending = HoldTimer.IsRunning;
+                bool sustainPumpDefense = Stage == MissionStage.PumpHold;
                 int limit = defending ? 24 : 9;
                 int capacity = defending ? 8 : 5;
                 int groupSize = defending ? 3 : 2;
                 int spawned = 0;
-                while (spawned < groupSize && enemies.Count < capacity && waveCount < limit &&
+                while (spawned < groupSize && enemies.Count < capacity && (sustainPumpDefense || waveCount < limit) &&
                     TrySpawnEnemy(spawnPool, 0, spawnPool.Length))
                 {
                     spawned++;

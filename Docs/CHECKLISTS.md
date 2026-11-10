@@ -65,6 +65,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 
 ## H2 - Primera misión de campaña [MIS-AV-01]
 
+2026-11-10. Se corrigió el corte de refuerzos antes de terminar la defensa de las bombas. [NIVEL1-04](Tests/NIVEL1-04.md).
+
 - [ ] INT-01A: interacción con foco, progreso y cancelación.
 - [ ] MIS-02A: estado de misión compartido y reinicio limpio.
 - [ ] MIS-02B: objetivos encadenados de avance, defensa y salida; condiciones de cada etapa sincronizadas.
