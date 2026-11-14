@@ -176,9 +176,23 @@ def revision():
             [(.09, 104 + i * 7, 55, .32)], peak=.57)
 
 
+def controls_and_shots():
+    for name, pitch in (("Click", 1), ("Confirm", .91), ("Back", 1.08)):
+        effect(name, .065, [decay(.018, 520 * pitch, 5300 * pitch, 1),
+            decay(.025, 180, 1450, .48, .003),
+            decay(.014, 850, 3500, .30, .017)], peak=.35, room=0)
+    for name, heavy in (("Pistol", False), ("Rifle", True)):
+        for i in range(1, 4):
+            effect(f"{name}{i}", .51 if heavy else .39, [
+                decay(.019, 1500 + i * 110, 13300, 2.5),
+                decay(.085 if heavy else .067, 60 + i * 7, 940, 3.2),
+                decay(.045, 210, 3800, .92, .004),
+                decay(.33 if heavy else .25, 100, 1300, .69, .021)],
+                peak=.97 if heavy else .88, room=.74)
+
+
 def final_mix():
-    effect("Click", .095, [decay(.034, 260, 2650, .8),
-        decay(.027, 900, 4600, .35, .012)], peak=.34, room=0)
+    controls_and_shots()
     for name, length, weight in (
         ("EnemyBreath1", .78, .29), ("EnemyBreath2", .94, .31),
         ("EnemyAlert", .62, .40), ("EnemyAttack", .48, .45),
@@ -188,13 +202,6 @@ def final_mix():
             decay(length * .56, 380, 2650, .53, length * .16),
             decay(length * .52, 105, 420, .61, length * .29)],
             peak=weight, room=.08)
-    for name, heavy in (("Pistol", False), ("Rifle", True)):
-        for i in range(1, 4):
-            effect(f"{name}{i}", .45 if heavy else .32, [
-                decay(.023, 1150 + i * 90, 10500, 2.2),
-                decay(.074 if heavy else .055, 88 + i * 9, 1500, 1.8),
-                decay(.28 if heavy else .17, 110, 790, .64, .018)],
-                peak=.86 if heavy else .73, room=.52)
     for name, low, high in (("Flesh", 130, 2300), ("Headshot", 230, 3900), ("Metal", 740, 6700)):
         effect(name, .23, [decay(.048, low, high, 1.3),
             decay(.088, low * .75, high * .45, .56, .015)], peak=.51)
@@ -276,5 +283,7 @@ if __name__ == "__main__":
         revision()
     elif sys.argv[1:] == ["--final-mix"]:
         final_mix()
+    elif sys.argv[1:] == ["--controls-and-shots"]:
+        controls_and_shots()
     else:
         main()
