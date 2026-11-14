@@ -182,6 +182,13 @@ def mission_signals():
         decay(.044, 120, 1650, .86, .052)], peak=.36, room=.13)
     effect("Panel", .24, [decay(.034, 460, 4900, .88),
         decay(.066, 95, 1320, 1, .055)], peak=.47, room=.24)
+    evacuation_success()
+
+
+def evacuation_success():
+    effect("Success", .34, [decay(.034, 510, 3900, .70),
+        decay(.09, 95, 1280, 1.15, .074),
+        decay(.034, 340, 2600, .35, .12)], peak=.46, room=.27)
 
 
 def controls_and_shots():
@@ -309,7 +316,6 @@ def main():
         ("Click", [(575, 342)], 0.43), ("Confirm", [(327, 245), (480, 325)], 0.49),
         ("Back", [(408, 318), (295, 195)], 0.44), ("Error", [(176, 156), (169, 133)], 0.46),
         ("Checkpoint", [(208, 208), (311, 294), (415, 392)], 0.49),
-        ("Success", [(143, 139), (216, 208), (288, 275), (362, 350)], 0.58),
         ("Failure", [(207, 163), (152, 121), (89, 66), (74, 58)], 0.55),
     ):
         short = name in ("Hover", "Click", "Confirm", "Back", "Error")
@@ -337,6 +343,8 @@ if __name__ == "__main__":
         controls_and_shots()
     elif sys.argv[1:] == ["--mission-signals"]:
         mission_signals()
+    elif sys.argv[1:] == ["--evacuation-success"]:
+        evacuation_success()
     elif sys.argv[1:] == ["--pickup-and-infected"]:
         pickup_and_infected()
     else:

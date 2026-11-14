@@ -1,5 +1,9 @@
 # AUDIO-01C · Timbre y cadencia
 
+## Éxito de evacuación
+
+MissionAudio activa Success al entrar en el estado de éxito. Se reemplazó su secuencia de cuatro notas por un cierre mecánico de 0,34 s. Regeneración con `python Tools/Audio/synthesize_audio.py --evacuation-success`. Play Mode desde MainMenu. Al forzar Success en Mission01 se observó la reproducción del clip nuevo. Falta escucharlo al completar la ruta normal.
+
 ## Recogida y voces
 
 Pickup llevaba una resonancia descendente de 480 Hz. Se sustituyó por un clic de hebilla y roce de equipo sin notas. Las seis voces de infectado usan pulsos irregulares, resonancias de garganta y aire, con envolventes distintas para respiración, alerta, ataque, impacto y caída. Son sonidos procedurales. Regeneración con `python Tools/Audio/synthesize_audio.py --pickup-and-infected`.
