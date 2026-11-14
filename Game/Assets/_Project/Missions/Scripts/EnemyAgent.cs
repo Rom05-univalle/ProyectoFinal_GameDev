@@ -1,4 +1,5 @@
 using Fusion;
+using LineaDeRuptura.Audio;
 using LineaDeRuptura.Combat;
 using UnityEngine;
 using UnityEngine.AI;
@@ -20,6 +21,7 @@ namespace LineaDeRuptura.Missions
         [Networked] private TickTimer WindupTimer { get; set; }
         [Networked] private TickTimer PathTimer { get; set; }
         [Networked] private PlayerRef AttackTarget { get; set; }
+        private readonly EnemyAudio audioPresentation = new EnemyAudio();
         private NavMeshAgent agent;
         private Collider body;
         private Vector3 pathTarget;
@@ -31,6 +33,7 @@ namespace LineaDeRuptura.Missions
 
         public override void Spawned()
         {
+            audioPresentation.Reset();
             agent = GetComponent<NavMeshAgent>();
             body = GetComponent<Collider>();
             var spawnPosition = transform.position;
@@ -150,6 +153,7 @@ namespace LineaDeRuptura.Missions
         {
             if (body != null) body.enabled = Alive;
             head.enabled = Alive;
+            audioPresentation.Observe(this);
         }
     }
 }

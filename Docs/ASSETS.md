@@ -8,6 +8,22 @@ Por cada recurso de juego registrar: ID, nombre, autor/proveedor, URL, licencia,
 
 Antes de incorporar: comprobar licencia, escala, materiales URP, presupuesto de rendimiento y animaciones. Para assets de pago o con redistribución restringida, decidir si pueden estar en el repositorio privado y cómo instalarlos legalmente en cada equipo. Un repositorio privado no elimina restricciones de licencia.
 
+## AUDIO-01A · Audio original
+
+Codex generó 54 WAV PCM de 16 bits y 32 kHz para el proyecto el 2026-11-13. Se sintetizaron con Python mediante ruido filtrado, resonancias, envolventes y reflexiones cortas. No se usaron grabaciones, muestras, servicios generativos ni descargas externas. Los WAV y el generador forman parte del proyecto para su repositorio y entrega académica.
+
+| Archivos en `Game/Assets/_Project/Audio/Clips` | Cantidad | Contenido |
+| --- | ---: | --- |
+| `Pistol1–3`, `Rifle1–3`, `PistolMagazineOut/In`, `PistolBolt`, `RifleMagazineOut/In`, `RifleBolt`, `DryFire` | 13 | Disparos, recargas y clic vacío |
+| `Machete`, `Bat`, `Flesh`, `Metal`, `Headshot` | 5 | Barridos y contactos |
+| `Walk1–2`, `Run1–2`, `Crouch1–2`, `Roll`, `Jump`, `Land`, `Damage`, `Critical`, `Down` | 12 | Movimiento y salud |
+| `HealStart`, `HealDone`, `Supply`, `Deploy`, `Pickup`, `Panel` | 6 | Equipo e interacción |
+| `EnemyBreath1–2`, `EnemyAlert`, `EnemyAttack`, `EnemyImpact`, `EnemyDown` | 6 | Infectados |
+| `Hover`, `Click`, `Confirm`, `Back`, `Error`, `Checkpoint`, `Success`, `Failure` | 8 | Interfaz y misión |
+| `Menu`, `Mission`, `Defense`, `Pumps` | 4 | Camas y maquinaria |
+
+El generador reproducible está en `Tools/Audio/synthesize_audio.py`. Ejecutar `py Tools/Audio/synthesize_audio.py` desde la raíz. Los efectos se importan como PCM con carga descomprimida. Las cuatro camas usan streaming Vorbis. `Menu`, `Mission` y `Defense` son estéreo. `Pumps` y los efectos son mono. Importación y mezcla en [AUDIO-01A](Tests/AUDIO-01A.md).
+
 ## Assets generados o adaptados con IA 3D
 
 El Infectado Común (ART-01A / AI-01A / ANIM-01A) usa geometría y atlas propios, derivados del maniquí del proyecto. Las variantes Reciente, Esporulado y Operario comparten rig y material URP/Lit. La [fuente editable](../ArtSource/Characters/Infected_Common.blend) incluye adaptaciones de Idle_Loop, Infected_Rush_Loop, Infected_Lunge, Hit_Chest y Death01 de Quaternius, CC0. Unity espeja Melee para el ataque alterno. Las imágenes aportadas guiaron el aspecto y quedan fuera de los assets distribuidos. No se usó un generador 3D externo. [INFECTADO-01](Tests/INFECTADO-01.md).

@@ -2279,6 +2279,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 115442263}
+  - component: {fileID: 115442264}
   m_Layer: 0
   m_Name: Pump B Control
   m_TagString: Untagged
@@ -2301,6 +2302,103 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1278179772}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &115442264
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115442262}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -5770609994683636257, guid: 5c0943831a5124a4f838517b1a4b4883, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 6d96771f789edb14d8845330ba543dd3, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 25
+  DopplerLevel: 0
+  MinDistance: 3.6
+  MaxDistance: 29
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &116935705
 GameObject:
   m_ObjectHideFlags: 0
@@ -4555,6 +4653,7 @@ GameObject:
   - component: {fileID: 231167601}
   - component: {fileID: 231167600}
   - component: {fileID: 231167602}
+  - component: {fileID: 231167603}
   m_Layer: 0
   m_Name: Continuar
   m_TagString: Untagged
@@ -4664,6 +4763,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &231167603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231167598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 37
 --- !u!1 &247596068
 GameObject:
   m_ObjectHideFlags: 0
@@ -5341,6 +5453,7 @@ GameObject:
   - component: {fileID: 286904165}
   - component: {fileID: 286904164}
   - component: {fileID: 286904163}
+  - component: {fileID: 286904167}
   m_Layer: 0
   m_Name: Volver al inicio
   m_TagString: Untagged
@@ -5450,6 +5563,19 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -78}
   m_SizeDelta: {x: 500, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &286904167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286904162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 38
 --- !u!1001 &292791122
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15449,6 +15575,7 @@ GameObject:
   - component: {fileID: 807286183}
   - component: {fileID: 807286182}
   - component: {fileID: 807286181}
+  - component: {fileID: 807286184}
   m_Layer: 0
   m_Name: MissionDirector
   m_TagString: Untagged
@@ -15526,6 +15653,7 @@ MonoBehaviour:
   _Stage: 0
   _CheckpointActive:
     RawValue: 0
+  _CheckpointSerial: 0
   _HardDifficulty:
     RawValue: 0
 --- !u!114 &807286182
@@ -15572,6 +15700,20 @@ Transform:
   - {fileID: 1345312653}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &807286184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 807286180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5089c9f0321f5045a9acc9bb52f206d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.MissionAudio
+  mission: {fileID: 807286181}
+  machinery: {fileID: 115442264}
 --- !u!1001 &810213825
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16097,6 +16239,7 @@ GameObject:
   - component: {fileID: 848397876}
   - component: {fileID: 848397875}
   - component: {fileID: 848397877}
+  - component: {fileID: 848397878}
   m_Layer: 0
   m_Name: "Reintentar / nueva misi\xF3n"
   m_TagString: Untagged
@@ -16206,6 +16349,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &848397878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 848397873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 37
 --- !u!1001 &851205143
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17896,6 +18052,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 870031458}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &936939040
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8131083314138453662, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_Name
+      value: GameAudio
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
 --- !u!1 &948755535
 GameObject:
   m_ObjectHideFlags: 0
@@ -31800,6 +32013,7 @@ GameObject:
   - component: {fileID: 1709665007}
   - component: {fileID: 1709665006}
   - component: {fileID: 1709665005}
+  - component: {fileID: 1709665009}
   m_Layer: 0
   m_Name: Volver al inicio
   m_TagString: Untagged
@@ -31909,6 +32123,19 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -48}
   m_SizeDelta: {x: 480, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1709665009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709665004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 38
 --- !u!1001 &1719907935
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -39182,3 +39409,4 @@ SceneRoots:
   - {fileID: 1088147351}
   - {fileID: 216167000}
   - {fileID: 360993980}
+  - {fileID: 936939040}

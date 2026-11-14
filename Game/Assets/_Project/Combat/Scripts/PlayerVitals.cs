@@ -11,6 +11,7 @@ namespace LineaDeRuptura.Combat
         [SerializeField] private float dodgeDamageMultiplier = 0.6f;
         [Networked] public float Health { get; set; }
         [Networked] public int Medkits { get; set; }
+        [Networked] public int HealCompleteSerial { get; private set; }
         [Networked] private TickTimer HealTimer { get; set; }
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         private PlayerMotor motor;
@@ -36,6 +37,7 @@ namespace LineaDeRuptura.Combat
             {
                 Health = Mathf.Min(100, Health + healAmount);
                 Medkits--;
+                HealCompleteSerial++;
                 HealTimer = default;
             }
         }

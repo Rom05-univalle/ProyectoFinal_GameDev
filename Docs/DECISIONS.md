@@ -199,6 +199,10 @@ El autor informa poco ahorro con una tarea solo documental y exceso de iteracion
 Durante implementación el autor aclara: «como en los juegos, el estado que esté al llegar al checkpoint». Se restaura instantánea del equipo y recursos al llegar, en lugar de restauración genérica de salud/munición inicial acordada anteriormente. Enemigos/objetivos de la etapa se reinician; difícil mantiene reinicio completo. GDD/PDF y contrato se sincronizan con la aclaración.
 
 
+## 2026-11-13 - Audio de «Abrir paso»
+
+AUDIO-01A usa síntesis local reproducible como fuente de audio, con bancos editables y mezcla separada en Master, MusicAmbience, SFX y UI. La misión conserva señales visuales de salud, munición, interacción, checkpoint y resultado. Los efectos leen resultados de presentación replicados y los sonidos de infectado se limitan localmente. Las opciones de volumen en pantalla corresponden a ACC-01A. Ver [AUDIO-01A](Tests/AUDIO-01A.md).
+
 ## 2026-11-03 - Pausa por apagado del equipo
 
 El autor pide detener desarrollo, revisar pendientes y dejar todo documentado/commiteado para continuar después. Se cierra la comprobación que ya estaba en ejecución y se sale de Play, sin ampliar implementación. Prototipo Single alcanzó Success en prueba controlada; no existe build nueva ni validación de dos clientes. MVP_RESUME.md conserva estado, limitaciones y próximo orden. No continuar hasta petición del autor.

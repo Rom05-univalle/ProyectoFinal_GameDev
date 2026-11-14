@@ -1,4 +1,5 @@
 using Fusion;
+using LineaDeRuptura.Audio;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
@@ -27,16 +28,36 @@ namespace LineaDeRuptura.UI
 
         private void Awake()
         {
-            solo.onClick.AddListener(() => Prepare(false));
-            cooperative.onClick.AddListener(() => Prepare(true));
-            back.onClick.AddListener(() => ShowHome());
-            launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
-            join.onClick.AddListener(() => Launch(GameMode.Client));
-            quit.onClick.AddListener(Application.Quit);
             status.text = MissionLaunch.Notice;
+            if (!string.IsNullOrWhiteSpace(MissionLaunch.Notice)) GameAudio.PlayUi(AudioCue.Error);
             MissionLaunch.Notice = "";
             ShowHome();
         }
+
+        private void OnEnable()
+        {
+            solo.onClick.AddListener(PrepareSolo);
+            cooperative.onClick.AddListener(PrepareCooperative);
+            back.onClick.AddListener(ShowHome);
+            launch.onClick.AddListener(LaunchPreparedMission);
+            join.onClick.AddListener(JoinMission);
+            quit.onClick.AddListener(Application.Quit);
+        }
+
+        private void OnDisable()
+        {
+            solo.onClick.RemoveListener(PrepareSolo);
+            cooperative.onClick.RemoveListener(PrepareCooperative);
+            back.onClick.RemoveListener(ShowHome);
+            launch.onClick.RemoveListener(LaunchPreparedMission);
+            join.onClick.RemoveListener(JoinMission);
+            quit.onClick.RemoveListener(Application.Quit);
+        }
+
+        private void PrepareSolo() => Prepare(false);
+        private void PrepareCooperative() => Prepare(true);
+        private void LaunchPreparedMission() => Launch(online ? GameMode.Host : GameMode.Single);
+        private void JoinMission() => Launch(GameMode.Client);
 
         private void ShowHome()
         {
@@ -61,7 +82,10 @@ namespace LineaDeRuptura.UI
         private void Update()
         {
             if (preparation.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            {
+                GameAudio.PlayUi(AudioCue.Back);
                 ShowHome();
+            }
         }
 
         private void Start()

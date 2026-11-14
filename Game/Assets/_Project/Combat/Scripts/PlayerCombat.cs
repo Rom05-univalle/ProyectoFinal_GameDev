@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace LineaDeRuptura.Combat
 {
+    public enum CombatImpact { None, Surface, Body, Head }
+    public enum InteractionResult { None, Panel, Supply, Pickup }
+
     public sealed class PlayerCombat : NetworkBehaviour
     {
         [SerializeField] private LayerMask hitMask = 513;
@@ -23,7 +26,18 @@ namespace LineaDeRuptura.Combat
         [Networked] public Vector3 ImpactPoint { get; set; }
         [Networked] public Vector3 AimPoint { get; set; }
         [Networked] public Vector3 ShotOrigin { get; set; }
-        [Networked] public NetworkBool HitConfirmed { get; set; }
+        [Networked] public WeaponId LastShotWeapon { get; private set; }
+        [Networked] public WeaponId LastMeleeWeapon { get; private set; }
+        [Networked] public CombatImpact ShotImpact { get; private set; }
+        [Networked] public CombatImpact MeleeImpact { get; private set; }
+        [Networked] public Vector3 MeleeContactPoint { get; private set; }
+        [Networked] public int MeleeContactSerial { get; private set; }
+        [Networked] public int ReloadCompleteSerial { get; private set; }
+        [Networked] public WeaponId LastReloadWeapon { get; private set; }
+        [Networked] public int DryFireSerial { get; private set; }
+        [Networked] public int InteractionSerial { get; private set; }
+        [Networked] public InteractionResult LastInteraction { get; private set; }
+        [Networked] public int DeploySerial { get; private set; }
         [Networked] private TickTimer ReloadTimer { get; set; }
         [Networked] private TickTimer AttackTimer { get; set; }
         [Networked] private TickTimer MeleeImpactTimer { get; set; }
@@ -34,6 +48,7 @@ namespace LineaDeRuptura.Combat
         private PlayerVitals vitals;
         private MissionDirector mission;
         public bool Reloading => !ReloadTimer.ExpiredOrNotRunning(Runner);
+        public float ReloadRemaining => ReloadTimer.RemainingTime(Runner) ?? 0;
         public bool MeleeRecovering => LoadoutRules.IsMelee(Equipped.Id) && !AttackTimer.ExpiredOrNotRunning(Runner);
         public bool HasGun => LoadoutRules.IsFirearm(Equipped.Id);
         public bool GunRecovering => HasGun && !AttackTimer.ExpiredOrNotRunning(Runner);
@@ -50,7 +65,7 @@ namespace LineaDeRuptura.Combat
         {
             motor = GetComponent<PlayerMotor>();
             vitals = GetComponent<PlayerVitals>();
-            mission = FindFirstObjectByType<MissionDirector>();
+            mission = FindAnyObjectByType<MissionDirector>();
             if (HasStateAuthority)
             {
                 RestoreLoadout(LoadoutRules.CreateInitial());
@@ -63,7 +78,7 @@ namespace LineaDeRuptura.Combat
             if (!HasStateAuthority || !vitals.Alive || !GetInput<PlayerCommand>(out var input)) return;
             var pressed = input.Buttons.GetPressed(PreviousButtons);
             PreviousButtons = input.Buttons;
-            if (mission != null && mission.Finished) return;
+            if (mission != null && (mission.Object == null || !mission.Object.IsValid || mission.Finished)) return;
             var loadout = Loadout;
             if (MeleeImpactTimer.IsRunning && MeleeImpactTimer.Expired(Runner))
             {
@@ -81,7 +96,11 @@ namespace LineaDeRuptura.Combat
             if (motor.Dodging) ReloadTimer = default;
             if (ReloadTimer.IsRunning && ReloadTimer.Expired(Runner))
             {
-                LoadoutRules.Reload(ref loadout, Capacity(loadout.Equipped.Id));
+                if (LoadoutRules.Reload(ref loadout, Capacity(loadout.Equipped.Id)) > 0)
+                {
+                    LastReloadWeapon = loadout.Equipped.Id;
+                    ReloadCompleteSerial++;
+                }
                 RestoreLoadout(loadout);
                 ReloadTimer = default;
             }
@@ -90,12 +109,20 @@ namespace LineaDeRuptura.Combat
                 ReloadTimer = TickTimer.CreateFromSeconds(Runner, loadout.Equipped.Id == WeaponId.Rifle ? 2.1f : 1.4f);
             if (pressed.IsSet(PlayerButton.Interact) && mission != null)
             {
-                mission.TryInteract(this);
+                var result = mission.TryInteract(this);
+                if (result != InteractionResult.None)
+                {
+                    LastInteraction = result;
+                    InteractionSerial++;
+                }
                 loadout = Loadout;
             }
             if (pressed.IsSet(PlayerButton.DeployAmmo) && FieldCrates > 0 &&
                 !motor.Dodging && mission != null && mission.TryDeployAmmo(this, input.Yaw))
+            {
                 FieldCrates--;
+                DeploySerial++;
+            }
             bool trigger = input.Buttons.IsSet(PlayerButton.Fire);
             if (HasGun && (motor.WeaponFacing || trigger))
                 AimPoint = ResolveAimPoint(input, MuzzleOrigin);
@@ -112,6 +139,7 @@ namespace LineaDeRuptura.Combat
                     bat ? (rested ? 0.34f : 0.49f) : (rested ? 0.27f : 0.4f));
                 MeleeDamage = bat ? (rested ? 22 : 10) : (rested ? 34 : 16);
                 MeleeYaw = input.Yaw;
+                LastMeleeWeapon = loadout.Equipped.Id;
                 MeleeSerial++;
             }
             else if (motor.FireAligned &&
@@ -120,8 +148,11 @@ namespace LineaDeRuptura.Combat
                 motor.ClearFireRequest();
                 RestoreLoadout(loadout);
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, loadout.Equipped.Id == WeaponId.Rifle ? 0.14f : 0.32f);
+                LastShotWeapon = loadout.Equipped.Id;
                 Shoot(loadout.Equipped.Id == WeaponId.Rifle ? 24 : 28);
             }
+            else if (HasGun && loadout.Equipped.Magazine == 0 && pressed.IsSet(PlayerButton.Fire))
+                DryFireSerial++;
         }
 
         private Vector3 ResolveAimPoint(PlayerCommand input, Vector3 muzzle)
@@ -144,20 +175,22 @@ namespace LineaDeRuptura.Combat
             if (Physics.Linecast(origin, muzzle, out var obstruction, hitMask, QueryTriggerInteraction.Ignore))
             {
                 ShotOrigin = ImpactPoint = obstruction.point;
-                HitConfirmed = false;
+                ShotImpact = CombatImpact.Surface;
                 return;
             }
             var ray = AimPoint - muzzle;
             ImpactPoint = AimPoint;
-            HitConfirmed = false;
+            ShotImpact = CombatImpact.None;
             if (Physics.Raycast(muzzle, ray.normalized, out var hit, ray.magnitude + 0.1f, hitMask, QueryTriggerInteraction.Ignore))
             {
                 ImpactPoint = hit.point;
                 var enemy = hit.collider.GetComponentInParent<EnemyAgent>();
+                ShotImpact = CombatImpact.Surface;
                 if (enemy != null && enemy.Alive)
                 {
-                    enemy.TakeDamage(enemy.IsHeadHit(hit.collider) ? damage * 2f : damage);
-                    HitConfirmed = true;
+                    bool head = enemy.IsHeadHit(hit.collider);
+                    enemy.TakeDamage(head ? damage * 2f : damage);
+                    ShotImpact = head ? CombatImpact.Head : CombatImpact.Body;
                 }
             }
         }
@@ -166,16 +199,28 @@ namespace LineaDeRuptura.Combat
         {
             var center = transform.position + Vector3.up;
             var forward = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            MeleeImpact = CombatImpact.None;
+            if (Physics.Raycast(center, forward, out var surface, 1.65f, 1, QueryTriggerInteraction.Ignore))
+            {
+                MeleeImpact = CombatImpact.Surface;
+                MeleeContactPoint = surface.point;
+            }
             var hit = new System.Collections.Generic.HashSet<EnemyAgent>();
             foreach (var collider in Physics.OverlapSphere(center + forward * 0.8f, 1.15f, 1 << 9, QueryTriggerInteraction.Ignore))
             {
                 var enemy = collider.GetComponentInParent<EnemyAgent>();
-                if (enemy == null || !hit.Add(enemy)) continue;
+                if (enemy == null || !enemy.Alive || !hit.Add(enemy)) continue;
                 var away = Vector3.ProjectOnPlane(enemy.transform.position - transform.position, Vector3.up);
                 if (Vector3.Dot(forward, away.normalized) < 0.35f ||
                     Physics.Linecast(center, enemy.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore)) continue;
+                if (MeleeImpact != CombatImpact.Body)
+                {
+                    MeleeImpact = CombatImpact.Body;
+                    MeleeContactPoint = collider.ClosestPoint(center);
+                }
                 enemy.TakeDamage(damage, away.normalized, bat ? 0.85f : 0.42f, bat ? 0.9f : 0.24f);
             }
+            if (MeleeImpact != CombatImpact.None) MeleeContactSerial++;
         }
 
         public void RestoreLoadout(LoadoutState state)

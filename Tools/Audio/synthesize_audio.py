@@ -1,0 +1,202 @@
+"""Render the original AUDIO-01A clips with Python's standard library."""
+from array import array
+from math import exp, pi, sin, tanh
+from pathlib import Path
+from random import Random
+import sys
+import wave
+
+RATE = 32000
+ROOT = Path(__file__).resolve().parents[2] / "Game/Assets/_Project/Audio/Clips"
+TAU = 2 * pi
+
+
+def decay(duration, low, high, weight=1.0, delay=0.0):
+    return (duration, low, high, weight, delay)
+
+
+def noise_layer(samples, rng, duration, low, high, weight, delay):
+    fast = slow = 0.0
+    alpha = 1 - exp(-TAU * high / RATE)
+    beta = 1 - exp(-TAU * low / RATE)
+    attack = min(0.025, duration / 12)
+    offset = round(delay * RATE)
+    for index in range(min(len(samples) - offset, round(duration * 1.8 * RATE))):
+        t = index / RATE
+        white = rng.uniform(-1, 1)
+        fast += alpha * (white - fast)
+        slow += beta * (white - slow)
+        shape = min(1, t / attack) * exp(-4.6 * t / duration)
+        samples[index + offset] += (fast - slow) * shape * weight
+
+
+def resonance(samples, duration, start, end, weight, delay=0.0):
+    phase = 0.0
+    offset = round(delay * RATE)
+    for index in range(min(len(samples) - offset, round(duration * 1.8 * RATE))):
+        t = index / RATE
+        phase += TAU * (end + (start - end) * exp(-8 * t / duration)) / RATE
+        shape = min(1, t / min(0.012, duration / 12)) * exp(-5 * t / duration)
+        samples[index + offset] += sin(phase) * shape * weight
+
+
+def save(name, channels, peak, loop=False):
+    path = ROOT / (name + ".wav")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frames = len(channels[0])
+    maximum = max(abs(x) for channel in channels for x in channel)
+    pcm = array("h")
+    for index, frame in enumerate(zip(*channels)):
+        edge = 1 if loop else min(1, (frames - 1 - index) / (RATE * 0.035))
+        pcm.extend(round(32767 * peak * edge * x / maximum) for x in frame)
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    with wave.open(str(path), "wb") as output:
+        output.setparams((len(channels), 2, RATE, frames, "NONE", "not compressed"))
+        output.writeframes(pcm.tobytes())
+
+
+def effect(name, length, layers, modes=(), peak=0.6, room=0.15):
+    rng = Random(name)
+    samples = [0.0] * round(length * RATE)
+    for layer in layers:
+        noise_layer(samples, rng, *layer)
+    for mode in modes:
+        resonance(samples, *mode)
+    dry = samples[:]
+    if room:
+        for seconds, gain in ((0.023, 0.29), (0.047, -0.22), (0.087, 0.16), (0.133, 0.10)):
+            delay = round(seconds * RATE)
+            for index in range(delay, len(samples)):
+                samples[index] += dry[index - delay] * gain * room
+    save(name, [[tanh(x * 1.4) for x in samples]], peak)
+
+
+def weapon(name, rifle, variant):
+    length = 0.54 if rifle else 0.36
+    tone = (92 if rifle else 141) + variant * 5
+    effect(name, length, [
+        decay(0.025, 850, 7200, 1.8),
+        decay(0.10 if rifle else 0.071, 120, 1750, 1.75),
+        decay(0.34 if rifle else 0.22, 90, 750, 0.48, 0.025),
+        decay(0.20, 210, 1100, 0.15, 0.095 if rifle else 0.068),
+    ], [(0.17 if rifle else 0.105, tone * 1.9, tone * 0.73, 0.81)],
+        peak=0.90 if rifle else 0.69, room=0.44 if rifle else 0.27)
+
+
+def creature(name, length, root, strength, attack=False):
+    rng = Random(name)
+    samples = [0.0] * round(length * RATE)
+    noise_layer(samples, rng, length * 1.7, 110, 2450, 1.3 * strength, 0)
+    phase = 0
+    for index in range(len(samples)):
+        t = index / RATE
+        progress = t / length
+        shape = sin(pi * progress) ** (0.54 if attack else 1.15)
+        flutter = 0.76 + 0.24 * sin(TAU * 19 * t) ** 2
+        f = root * (1 + 0.19 * sin(TAU * (0.66 + progress * 0.55) * progress))
+        phase += TAU * f / RATE
+        voice = sin(phase) + 0.29 * sin(phase * 2) + 0.24 * sin(phase * 3 + sin(phase / 3))
+        samples[index] = shape * flutter * (samples[index] + 0.40 * voice)
+    save(name, [[tanh(x * 2.4) for x in samples]], strength)
+
+
+def ambience(name, duration, tones, air, channels, peak, creaks=()):
+    rng = Random(name)
+    sample_count = duration * RATE
+    output = []
+    for channel in range(channels):
+        drift = rng.uniform(-pi, pi)
+        samples = []
+        slow = fast = 0
+        for index in range(sample_count):
+            phase = TAU * index / sample_count
+            cloud = 0.38 + 0.29 * sin(3 * phase + drift) + 0.17 * sin(7 * phase)
+            cloud *= min(1, index / 1800, (sample_count - index - 1) / 1800)
+            white = rng.uniform(-1, 1)
+            fast += 0.14 * (white - fast)
+            slow += 0.005 * (white - slow)
+            value = air * cloud * (fast - slow)
+            for frequency, weight, tremolo in tones:
+                modulation = 0.71 + 0.24 * sin(tremolo * phase + drift)
+                value += weight * modulation * sin(round(frequency * duration) * phase + drift)
+            samples.append(value)
+        for at, pitch in creaks:
+            noise_layer(samples, rng, 0.65, 240, 1750, 0.085, at + channel * 0.013)
+            resonance(samples, 0.87, pitch, pitch * 0.72, 0.034, at + channel * 0.013)
+            resonance(samples, 0.60, pitch * 1.57, pitch * 1.13, 0.018, at + 0.09)
+        output.append(samples)
+    save(name, output, peak, loop=True)
+
+
+def main():
+    for variant in (1, 2, 3):
+        weapon(f"Pistol{variant}", False, variant)
+        weapon(f"Rifle{variant}", True, variant)
+    for label, base in (("Pistol", 920), ("Rifle", 580)):
+        effect(label + "MagazineOut", 0.25, [decay(0.10, 450, 4800, 0.9),
+            decay(0.055, 900, 5100, 0.55, 0.084)], [(0.10, base, base * 0.84, 0.13)])
+        effect(label + "MagazineIn", 0.21, [decay(0.042, 350, 3500, 0.6),
+            decay(0.087, 280, 4100, 1.2, 0.032)], [(0.10, base * 0.41, base * 0.34, 0.37, 0.032)])
+        effect(label + "Bolt", 0.26, [decay(0.037, 500, 5200, 1.0),
+            decay(0.070, 650, 6200, 1.7, 0.069)], [(0.12, base * 1.66, base * 1.59, 0.2, 0.069)])
+    effect("DryFire", 0.12, [decay(0.04, 1000, 6500)], [(0.045, 1110, 1050, 0.17)], 0.49)
+    effect("Machete", 0.31, [decay(0.18, 800, 6900, 0.8, 0.045),
+        decay(0.07, 1900, 7400, 0.55, 0.11)], peak=0.47)
+    effect("Bat", 0.34, [decay(0.24, 140, 1700, 1.5, 0.035),
+        decay(0.13, 300, 1200, 0.8, 0.095)], [(0.14, 170, 65, 0.23, 0.06)], 0.54)
+    effect("Flesh", 0.27, [decay(0.08, 160, 2100, 1.5), decay(0.05, 950, 5100, 0.8)],
+        [(0.14, 155, 62, 0.63)], 0.69)
+    effect("Metal", 0.34, [decay(0.057, 560, 6700, 1.7)],
+        [(0.27, 798, 790, 0.26), (0.20, 1234, 1221, 0.17), (0.12, 2430, 2390, 0.11)], 0.51)
+    effect("Headshot", 0.25, [decay(0.08, 250, 4000, 1.1), decay(0.046, 1900, 7100, 1.1)],
+        [(0.12, 251, 106, 0.45), (0.085, 1120, 600, 0.13)], 0.65)
+    for name, weight, freq, peak in (("Walk", 0.9, 140, 0.45), ("Run", 1.7, 112, 0.56),
+            ("Crouch", 0.52, 166, 0.30)):
+        for variant in (1, 2):
+            effect(f"{name}{variant}", 0.24, [decay(0.087, 190, 1900, weight),
+                decay(0.10, 780, 4700, 0.7, 0.028 + variant * 0.007)],
+                [(0.11, freq + variant * 11, freq * 0.55, 0.34)], peak)
+    for name, layers, frequency, peak in (
+        ("Roll", [decay(0.25, 250, 2100), decay(0.18, 180, 3500, 0.7, 0.16)], 145, 0.55),
+        ("Jump", [decay(0.11, 230, 2100)], 178, 0.38),
+        ("Land", [decay(0.19, 170, 2850), decay(0.08, 650, 6100, 0.55, 0.04)], 145, 0.58),
+        ("HealStart", [decay(0.24, 570, 6100), decay(0.12, 1500, 6900, 0.65, 0.12)], 360, 0.40),
+        ("HealDone", [decay(0.12, 380, 4300), decay(0.11, 730, 5100, 0.55, 0.08)], 460, 0.42),
+        ("Supply", [decay(0.1, 450, 4200), decay(0.13, 320, 4200, 1.4, 0.11)], 290, 0.55),
+        ("Deploy", [decay(0.13, 280, 3400), decay(0.17, 160, 4100, 1.8, 0.12)], 135, 0.62),
+        ("Pickup", [decay(0.125, 520, 4600), decay(0.062, 790, 4200, 0.8, 0.044)], 480, 0.45),
+        ("Panel", [decay(0.06, 420, 4400), decay(0.16, 110, 1600, 0.9, 0.07)], 225, 0.52),
+    ):
+        effect(name, 0.40, layers, [(0.14, frequency, frequency * 0.61, 0.38)], peak)
+    for name, length, root, peak, attack in (
+        ("Damage", 0.42, 149, 0.57, True), ("Down", 0.88, 104, 0.54, True),
+        ("EnemyBreath1", 1.18, 73, 0.35, False), ("EnemyBreath2", 1.43, 61, 0.37, False),
+        ("EnemyAlert", 0.94, 83, 0.50, True), ("EnemyAttack", 0.64, 105, 0.60, True),
+        ("EnemyImpact", 0.45, 126, 0.48, True), ("EnemyDown", 0.94, 64, 0.51, False),
+    ):
+        creature(name, length, root, peak, attack)
+    for name, notes, peak in (
+        ("Critical", [(114, 91), (131, 85)], 0.37), ("Hover", [(690, 502)], 0.27),
+        ("Click", [(575, 342)], 0.43), ("Confirm", [(327, 245), (480, 325)], 0.49),
+        ("Back", [(408, 318), (295, 195)], 0.44), ("Error", [(176, 156), (169, 133)], 0.46),
+        ("Checkpoint", [(208, 208), (311, 294), (415, 392)], 0.49),
+        ("Success", [(143, 139), (216, 208), (288, 275), (362, 350)], 0.58),
+        ("Failure", [(207, 163), (152, 121), (89, 66), (74, 58)], 0.55),
+    ):
+        short = name in ("Hover", "Click", "Confirm", "Back", "Error")
+        spacing = 0.095 if short else 0.26
+        ring = 0.12 if short else 0.62
+        effect(name, ring * 1.6 + len(notes) * spacing, [decay(0.055, 540, 3300, 0.42)],
+            [(ring, start, end, 0.60 - i * 0.065, i * spacing) for i, (start, end) in enumerate(notes)], peak)
+    ambience("Menu", 16, [(46, 0.15, 2), (69, 0.060, 3), (111, 0.033, 7), (148.5, 0.014, 4)], 0.36, 2, 0.45)
+    ambience("Mission", 18, [(41, 0.10, 2), (59, 0.040, 3), (88, 0.026, 4), (364.5, 0.023, 6)],
+        0.56, 2, 0.44, creaks=((3.8, 281), (10.4, 193), (15.6, 331)))
+    ambience("Defense", 12, [(53, 0.13, 24), (99, 0.067, 12), (111, 0.046, 9), (158.25, 0.029, 6)],
+        0.28, 2, 0.46)
+    ambience("Pumps", 9, [(58, 0.17, 36), (116, 0.085, 18), (174, 0.037, 27), (238, 0.034, 9)],
+        0.24, 1, 0.47)
+
+
+if __name__ == "__main__":
+    main()

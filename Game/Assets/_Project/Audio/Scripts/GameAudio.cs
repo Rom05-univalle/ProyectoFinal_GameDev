@@ -1,0 +1,124 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace LineaDeRuptura.Audio
+{
+    [DefaultExecutionOrder(-100)]
+    public sealed class GameAudio : MonoBehaviour
+    {
+        private const float FadeTime = 1.25f;
+        private const int EnemyVoiceLimit = 3;
+
+        [SerializeField] private SoundBank bank;
+        [SerializeField] private AudioSource menuBed;
+        [SerializeField] private AudioSource missionBed;
+        [SerializeField] private AudioSource defenseBed;
+        [SerializeField] private AudioSource[] worldVoices;
+        [SerializeField] private AudioSource[] interfaceVoices;
+        private static GameAudio instance;
+        private bool[] enemyVoices;
+        private float menuTarget;
+        private float missionTarget;
+        private float defenseTarget;
+        private float loadingTarget;
+        private float nextHover;
+
+        public static bool Ready => instance != null;
+
+        private void OnEnable()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+            enemyVoices = new bool[worldVoices.Length];
+            SceneManager.activeSceneChanged += OnSceneChanged;
+            OnSceneChanged(default, SceneManager.GetActiveScene());
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.activeSceneChanged -= OnSceneChanged;
+            if (instance == this) instance = null;
+        }
+
+        private void OnSceneChanged(Scene previous, Scene next)
+        {
+            bool loading = next.name == "MissionLoading";
+            bool mission = next.name == "Mission01";
+            menuTarget = mission ? 0 : loading ? 0.54f : 0.72f;
+            missionTarget = mission ? 0.65f : 0;
+            loadingTarget = loading ? 0.19f : 0;
+            defenseTarget = 0;
+            foreach (var voice in worldVoices) voice.Stop();
+        }
+
+        private void Update()
+        {
+            Fade(menuBed, menuTarget);
+            Fade(missionBed, missionTarget);
+            Fade(defenseBed, Mathf.Max(loadingTarget, defenseTarget));
+        }
+
+        private static void Fade(AudioSource source, float target)
+        {
+            source.volume = Mathf.MoveTowards(source.volume, target, Time.unscaledDeltaTime / FadeTime);
+            if (target > 0 && !source.isPlaying) source.Play();
+            if (source.volume == 0 && target == 0 && source.isPlaying) source.Stop();
+        }
+
+        public static void SetDefense(bool active)
+        {
+            if (Ready) instance.defenseTarget = active ? 0.62f : 0;
+        }
+
+        public static void PlayUi(AudioCue cue)
+        {
+            if (!Ready) return;
+            if (cue == AudioCue.Hover)
+            {
+                if (Time.unscaledTime < instance.nextHover) return;
+                instance.nextHover = Time.unscaledTime + 0.09f;
+            }
+
+            instance.Play(instance.interfaceVoices, cue, Vector3.zero, false);
+        }
+
+        public static void PlayWorld(AudioCue cue, Vector3 position, bool enemy = false)
+        {
+            if (Ready) instance.Play(instance.worldVoices, cue, position, enemy);
+        }
+
+        private void Play(AudioSource[] sources, AudioCue cue, Vector3 position, bool enemy)
+        {
+            bool world = sources == worldVoices;
+            int free = -1;
+            int activeEnemies = 0;
+            for (int index = 0; index < sources.Length; index++)
+            {
+                if (!sources[index].isPlaying)
+                {
+                    if (free < 0) free = index;
+                }
+                else if (world && enemyVoices[index]) activeEnemies++;
+            }
+            if (free < 0 || (enemy && activeEnemies >= EnemyVoiceLimit) ||
+                !bank.TrySample(cue, out var clip, out var volume, out var pitch)) return;
+
+            var source = sources[free];
+            if (world)
+            {
+                enemyVoices[free] = enemy;
+                source.transform.position = position;
+            }
+            source.clip = clip;
+            source.volume = volume;
+            source.pitch = pitch;
+            source.Play();
+        }
+    }
+}

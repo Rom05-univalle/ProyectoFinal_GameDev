@@ -106,7 +106,7 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 - [ ] UI-01A: menú, sala, preparación, HUD, opciones, resultados y mejoras.
 - [ ] UI-01B: estados vacío, carga, error, deshabilitado y navegación atrás.
 - [ ] ANIM-01A: locomoción, interacción, transporte, combate y estados de salud coherentes.
-- [ ] AUDIO-01A: sonidos críticos y mezcla con volúmenes separados.
+- [ ] AUDIO-01A: sonidos críticos y mezcla con volúmenes separados integrados. Pendientes escucha y balance del autor, y dos clientes en NET-01B. Ver [AUDIO-01A](Tests/AUDIO-01A.md).
 - [ ] ACC-01A: legibilidad a 720p/1080p, señales no basadas solo en color y reducción de sacudida.
 - [ ] FEEL-01A: revisar movimiento, cámara, impacto e interacción con el autor.
 - [ ] H4-QA: misión completa presentable, sin elementos temporales visibles no declarados.

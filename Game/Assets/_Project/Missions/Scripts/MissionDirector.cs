@@ -38,6 +38,7 @@ namespace LineaDeRuptura.Missions
         [Networked] public TickTimer HoldTimer { get; set; }
         [Networked] private TickTimer WaveTimer { get; set; }
         [Networked] public NetworkBool CheckpointActive { get; set; }
+        [Networked] public int CheckpointSerial { get; private set; }
         [Networked] public NetworkBool HardDifficulty { get; set; }
         private Vector3 closedGatePosition;
         private Vector3 closedYardGatePosition;
@@ -96,7 +97,7 @@ namespace LineaDeRuptura.Missions
             closedYardGatePosition = yardGate.position;
             closedExtractionGatePosition = extractionGate.position;
             if (!HasStateAuthority) return;
-            var session = FindFirstObjectByType<Networking.GameSession>();
+            var session = FindAnyObjectByType<Networking.GameSession>();
             HardDifficulty = session != null && session.HardDifficulty;
             Stage = MissionStage.Advance;
             SpawnSupplies();
@@ -190,8 +191,9 @@ namespace LineaDeRuptura.Missions
         {
             checkpointStage = stage;
             CheckpointActive = true;
+            CheckpointSerial++;
             checkpointPickups.Clear();
-            foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
+            foreach (var pickup in FindObjectsByType<WorldPickup>())
                 if (pickup.Ready)
                     checkpointPickups.Add(new PickupSnapshot { Position = pickup.transform.position,
                         Weapon = new WeaponState(pickup.Weapon, pickup.Magazine, pickup.Reserve),
@@ -220,9 +222,9 @@ namespace LineaDeRuptura.Missions
             };
         }
 
-        public void TryInteract(PlayerCombat player)
+        public InteractionResult TryInteract(PlayerCombat player)
         {
-            if (!HasStateAuthority || Finished) return;
+            if (!HasStateAuthority || Finished) return InteractionResult.None;
             // Supplies near a panel must never block its interaction when inventory is full.
             if (InteractionLabel != null && Vector3.Distance(player.transform.position, ObjectivePosition) < 2.5f)
             {
@@ -233,10 +235,13 @@ namespace LineaDeRuptura.Missions
                     case MissionStage.PowerB: BeginStage(MissionStage.PumpHold, 105); break;
                     case MissionStage.Yard: BeginStage(MissionStage.ExtractionHold, 85); break;
                 }
-                return;
+                return InteractionResult.Panel;
             }
             var nearest = FindNearbyPickup(player.transform.position);
-            if (nearest != null && nearest.TryTake(player, out var dropped) && dropped.Id != WeaponId.Empty)
+            if (nearest == null) return InteractionResult.None;
+            var result = nearest.Ammo == AmmoSupply.None ? InteractionResult.Pickup : InteractionResult.Supply;
+            if (!nearest.TryTake(player, out var dropped)) return InteractionResult.None;
+            if (dropped.Id != WeaponId.Empty)
             {
                 var position = player.transform.position + player.transform.right * 0.7f;
                 if (Physics.Linecast(player.transform.position + Vector3.up * 0.6f,
@@ -245,6 +250,7 @@ namespace LineaDeRuptura.Missions
                 if (TrySupplyGround(position, out var ground)) position = ground + Vector3.up * 0.04f;
                 SpawnWeapon(position, dropped);
             }
+            return result;
         }
 
         public static WorldPickup FindNearbyPickup(Vector3 position)
@@ -252,7 +258,7 @@ namespace LineaDeRuptura.Missions
             WorldPickup nearest = null;
             WorldPickup exhausted = null;
             float distance = 2.3f * 2.3f;
-            foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
+            foreach (var pickup in FindObjectsByType<WorldPickup>())
             {
                 if (!pickup.Ready) continue;
                 float candidate = (position - pickup.transform.position).sqrMagnitude;
@@ -370,7 +376,7 @@ namespace LineaDeRuptura.Missions
             bool useCheckpoint = Stage == MissionStage.Failure && CheckpointActive && !HardDifficulty;
             foreach (var enemy in enemies) if (enemy != null && enemy.IsValid) Runner.Despawn(enemy);
             enemies.Clear();
-            foreach (var pickup in FindObjectsByType<WorldPickup>(FindObjectsSortMode.None))
+            foreach (var pickup in FindObjectsByType<WorldPickup>())
                 if (pickup.Object != null && pickup.Object.IsValid) Runner.Despawn(pickup.Object);
             foreach (var player in Runner.ActivePlayers)
             {

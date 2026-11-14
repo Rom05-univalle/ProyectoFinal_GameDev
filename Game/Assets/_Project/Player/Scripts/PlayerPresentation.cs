@@ -1,3 +1,4 @@
+using LineaDeRuptura.Audio;
 using LineaDeRuptura.Combat;
 using LineaDeRuptura.Equipment;
 using UnityEngine;
@@ -12,9 +13,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private GameObject machete;
         [SerializeField] private GameObject bat;
         [SerializeField] private LineRenderer tracer;
-        [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip shotSound;
-        [SerializeField] private AudioClip meleeSound;
+        [SerializeField] private PlayerAudio playerAudio;
         private PlayerMotor motor;
         private PlayerCombat combat;
         private PlayerVitals vitals;
@@ -43,7 +42,11 @@ namespace LineaDeRuptura.Player
 
         private void LateUpdate()
         {
-            if (motor.Object == null || !motor.Object.IsValid) return;
+            if (motor.Object == null || !motor.Object.IsValid)
+            {
+                playerAudio?.ResetObservation();
+                return;
+            }
             var weapon = combat.Equipped.Id;
             pistol.SetActive(weapon == WeaponId.Pistol);
             rifle.SetActive(weapon == WeaponId.Rifle);
@@ -56,12 +59,11 @@ namespace LineaDeRuptura.Player
             {
                 previousShot = combat.ShotSerial;
                 bool blocked = (combat.ImpactPoint - combat.ShotOrigin).sqrMagnitude < 0.0001f;
-                var muzzle = grip.GetMuzzle(weapon);
+                var muzzle = grip.GetMuzzle(combat.LastShotWeapon);
                 tracer.SetPosition(0, blocked ? combat.ShotOrigin : muzzle.position);
                 tracer.SetPosition(1, combat.ImpactPoint);
                 traceUntil = blocked ? 0 : Time.time + 0.06f;
                 fireUntil = Time.time + 0.11f;
-                audioSource.PlayOneShot(shotSound, 0.5f);
             }
             if (combat.MeleeSerial != previousMelee)
             {
@@ -69,7 +71,6 @@ namespace LineaDeRuptura.Player
                 actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
                 animator.CrossFadeInFixedTime(melee, 0.06f, 0, 0);
                 animationState = melee;
-                audioSource.PlayOneShot(meleeSound, 0.35f);
             }
             tracer.enabled = Time.time < traceUntil;
             bool grounded = controller.Grounded;
@@ -92,6 +93,7 @@ namespace LineaDeRuptura.Player
                 motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
                 "Idle";
             if (next == "Walk" && motor.Velocity.magnitude > 4) next = "Run";
+            playerAudio?.Observe(next, next != animationState);
             if (next != animationState)
             {
                 animator.CrossFadeInFixedTime(next, next == "Dodge" ? 0.04f : 0.12f);

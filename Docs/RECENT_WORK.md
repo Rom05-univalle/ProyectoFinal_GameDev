@@ -10,6 +10,7 @@ Actualizado el 2026-11-13. Base jugable revisada hasta `8a40072`. El [estado](ST
 | Arte de equipo, `3f590e0` | Fuentes .blend editables, FBX con eje y escala revisados, materiales URP y mismos modelos en mano y suelo. QA Blender, reimportación e intercambio en Play Mode. [ART-PROPS-01](Tests/ART-PROPS-01.md) | Revisar silueta, materiales, apoyo, agarres y cañón en Unity. Conservar archivos fuente y .meta. |
 | Equipo y combate, `2ac6187` | Bate equipable, dos tiers, cajas con cargas, HUD de equipo, zona de cabeza y reacción de impacto. Suite de 21 casos y 195 comprobaciones. Play individual y comprobación parcial host/cliente. [MVP-GEAR-02](Tests/MVP-GEAR-02.md) | Autoridad para daño, cargas y empuje. Comprobar inventario individual, recursos compartidos y restauración del checkpoint. |
 | Defensa de bombas, `8a40072` | Se reprodujo el bloqueo con 24 acumulados y entradas válidas. Se quitó el límite acumulado de PumpHold. Prueba con refuerzos a 8 y 4 segundos y transición al patio. [NIVEL1-04](Tests/NIVEL1-04.md) | Conservar máximo de ocho simultáneos y grupos de hasta tres. Verificar ventana final, límite simultáneo y salida de etapa. |
+| Audio, AUDIO-01A | Mezclador de cuatro grupos, 54 efectos y ambientes originales, señales de combate y misión en Play Mode individual. [AUDIO-01A](Tests/AUDIO-01A.md) | Escucha y balance del autor. Verificar ambos sentidos de comunicación en NET-01B con clientes de la misma revisión. |
 
 ## Cómo entregar
 

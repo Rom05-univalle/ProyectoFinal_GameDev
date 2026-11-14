@@ -1340,6 +1340,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: 787005603}
   m_ActionId: 7607c7b6-cd76-4816-beef-bd0341cfe950
+--- !u!1001 &582506574
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841375379453815815, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8131083314138453662, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
+      propertyPath: m_Name
+      value: GameAudio
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 35420d35ac9bcbf4c8efa081147f2203, type: 3}
 --- !u!1 &613537180
 GameObject:
   m_ObjectHideFlags: 0
@@ -1626,6 +1683,7 @@ GameObject:
   m_Component:
   - component: {fileID: 717337273}
   - component: {fileID: 717337274}
+  - component: {fileID: 717337275}
   m_Layer: 0
   m_Name: Starting weapon
   m_TagString: Untagged
@@ -1702,6 +1760,19 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 0
+--- !u!114 &717337275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 717337272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 36
 --- !u!1 &740578145
 GameObject:
   m_ObjectHideFlags: 0
@@ -2663,6 +2734,7 @@ GameObject:
   m_Component:
   - component: {fileID: 817807299}
   - component: {fileID: 817807298}
+  - component: {fileID: 817807300}
   m_Layer: 0
   m_Name: Interface Camera
   m_TagString: Untagged
@@ -2736,6 +2808,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &817807300
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817807297}
+  m_Enabled: 1
 --- !u!1 &828499949
 GameObject:
   m_ObjectHideFlags: 0
@@ -2792,6 +2872,7 @@ GameObject:
   - component: {fileID: 840819417}
   - component: {fileID: 840819416}
   - component: {fileID: 840819418}
+  - component: {fileID: 840819419}
   m_Layer: 0
   m_Name: "CAMPA\xD1A INDIVIDUAL"
   m_TagString: Untagged
@@ -2902,6 +2983,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &840819419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840819414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 36
 --- !u!1 &852649655
 GameObject:
   m_ObjectHideFlags: 0
@@ -2914,6 +3008,7 @@ GameObject:
   - component: {fileID: 852649658}
   - component: {fileID: 852649657}
   - component: {fileID: 852649656}
+  - component: {fileID: 852649660}
   m_Layer: 0
   m_Name: SALIR
   m_TagString: Untagged
@@ -3024,6 +3119,19 @@ RectTransform:
   m_AnchoredPosition: {x: -682, y: -286}
   m_SizeDelta: {x: 320, y: 58}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &852649660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852649655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 38
 --- !u!1 &886267832
 GameObject:
   m_ObjectHideFlags: 0
@@ -3113,6 +3221,7 @@ GameObject:
   m_Component:
   - component: {fileID: 894165942}
   - component: {fileID: 894165943}
+  - component: {fileID: 894165944}
   m_Layer: 0
   m_Name: Difficulty
   m_TagString: Untagged
@@ -3189,6 +3298,19 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 0
+--- !u!114 &894165944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 894165941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 36
 --- !u!1 &916031779
 GameObject:
   m_ObjectHideFlags: 0
@@ -3201,6 +3323,7 @@ GameObject:
   - component: {fileID: 916031782}
   - component: {fileID: 916031781}
   - component: {fileID: 916031783}
+  - component: {fileID: 916031784}
   m_Layer: 0
   m_Name: "INICIAR MISI\xD3N"
   m_TagString: Untagged
@@ -3311,6 +3434,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &916031784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916031779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 37
 --- !u!1 &925551784
 GameObject:
   m_ObjectHideFlags: 0
@@ -3568,6 +3704,7 @@ GameObject:
   - component: {fileID: 1187796713}
   - component: {fileID: 1187796712}
   - component: {fileID: 1187796714}
+  - component: {fileID: 1187796715}
   m_Layer: 0
   m_Name: "CAMPA\xD1A COOPERATIVA"
   m_TagString: Untagged
@@ -3678,6 +3815,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1187796715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1187796710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 36
 --- !u!1 &1207241334
 GameObject:
   m_ObjectHideFlags: 0
@@ -4930,6 +5080,7 @@ GameObject:
   - component: {fileID: 1897510275}
   - component: {fileID: 1897510274}
   - component: {fileID: 1897510276}
+  - component: {fileID: 1897510277}
   m_Layer: 0
   m_Name: VOLVER
   m_TagString: Untagged
@@ -5040,6 +5191,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1897510277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1897510272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 38
 --- !u!1 &1897996340
 GameObject:
   m_ObjectHideFlags: 0
@@ -5052,6 +5216,7 @@ GameObject:
   - component: {fileID: 1897996343}
   - component: {fileID: 1897996342}
   - component: {fileID: 1897996341}
+  - component: {fileID: 1897996345}
   m_Layer: 0
   m_Name: UNIRSE A SALA
   m_TagString: Untagged
@@ -5162,6 +5327,19 @@ RectTransform:
   m_AnchoredPosition: {x: -413, y: -146}
   m_SizeDelta: {x: 262, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1897996345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1897996340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b103041e496a0c74e866a7ea5f343b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
+  activation: 37
 --- !u!1 &1923430573
 GameObject:
   m_ObjectHideFlags: 0
@@ -5475,3 +5653,4 @@ SceneRoots:
   - {fileID: 1949320700}
   - {fileID: 29048899}
   - {fileID: 817807299}
+  - {fileID: 582506574}

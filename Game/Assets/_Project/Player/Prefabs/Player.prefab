@@ -15,8 +15,8 @@ GameObject:
   - component: {fileID: 5126021862751352501}
   - component: {fileID: 2913635043632888704}
   - component: {fileID: 5257307701652218914}
-  - component: {fileID: 6712518640987572796}
   - component: {fileID: 6772412190596679784}
+  - component: {fileID: 1023407543266752947}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -155,6 +155,7 @@ MonoBehaviour:
   dodgeDamageMultiplier: 0.6
   _Health: 0
   _Medkits: 0
+  _HealCompleteSerial: 0
 --- !u!114 &5257307701652218914
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -185,105 +186,17 @@ MonoBehaviour:
   _ImpactPoint: {x: 0, y: 0, z: 0}
   _AimPoint: {x: 0, y: 0, z: 0}
   _ShotOrigin: {x: 0, y: 0, z: 0}
-  _HitConfirmed:
-    RawValue: 0
---- !u!82 &6712518640987572796
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 572438565806508936}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
-  m_PlayOnAwake: 0
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 0
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 2
-  MaxDistance: 30
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0.7
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
+  _LastShotWeapon: 0
+  _LastMeleeWeapon: 0
+  _ShotImpact: 0
+  _MeleeImpact: 0
+  _MeleeContactPoint: {x: 0, y: 0, z: 0}
+  _MeleeContactSerial: 0
+  _ReloadCompleteSerial: 0
+  _DryFireSerial: 0
+  _InteractionSerial: 0
+  _LastInteraction: 0
+  _DeploySerial: 0
 --- !u!114 &6772412190596679784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -302,9 +215,19 @@ MonoBehaviour:
   machete: {fileID: 1368690444737063882}
   bat: {fileID: 5040009082623491916}
   tracer: {fileID: 6346486704516839224}
-  audioSource: {fileID: 6712518640987572796}
-  shotSound: {fileID: 8300000, guid: c63ca447e89714e4d868b187afdc31bb, type: 3}
-  meleeSound: {fileID: 8300000, guid: fa80a2512e2535844bd3ec5e9c851397, type: 3}
+  playerAudio: {fileID: 1023407543266752947}
+--- !u!114 &1023407543266752947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 572438565806508936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de8a783bafe39ff4b98304e7da06439c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.PlayerAudio
 --- !u!1 &976317234813204925
 GameObject:
   m_ObjectHideFlags: 0
