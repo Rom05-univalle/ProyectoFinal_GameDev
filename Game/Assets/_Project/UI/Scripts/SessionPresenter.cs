@@ -3,6 +3,7 @@ using LineaDeRuptura.Networking;
 using LineaDeRuptura.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using LineaDeRuptura.Combat;
 using LineaDeRuptura.Missions;
@@ -35,6 +36,9 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject connecting;
         [SerializeField] private Button resume;
         [SerializeField] private Button leave;
+        [SerializeField] private Button controls;
+        [SerializeField] private GameObject pauseOverview;
+        [SerializeField] private GameObject pauseControls;
         [SerializeField] private Text objective;
         [SerializeField] private Text interaction;
         [SerializeField] private GameObject resultPanel;
@@ -49,6 +53,7 @@ namespace LineaDeRuptura.UI
         {
             resume.onClick.AddListener(Resume);
             leave.onClick.AddListener(Leave);
+            controls.onClick.AddListener(ToggleControls);
             retry.onClick.AddListener(Retry);
             retryLabel = retry.GetComponentInChildren<Text>();
             resultLeave.onClick.AddListener(Leave);
@@ -57,6 +62,14 @@ namespace LineaDeRuptura.UI
         private void Resume()
         {
             if (!session.Busy) input.Capture(true);
+        }
+
+        private void ToggleControls()
+        {
+            bool show = !pauseControls.activeSelf;
+            pauseOverview.SetActive(!show);
+            pauseControls.SetActive(show);
+            controls.GetComponentInChildren<Text>().text = show ? "Volver al resumen" : "Controles";
         }
         private async void Leave() => await session.Leave();
         private void Retry()
@@ -87,7 +100,20 @@ namespace LineaDeRuptura.UI
             status.text = session.Status;
             resume.interactable = leave.interactable = resultLeave.interactable = !session.Busy;
             retry.interactable = showResult && !session.Busy && session.Runner != null && session.Runner.IsServer;
-            if (openingMenu) EventSystem.current?.SetSelectedGameObject(resume.gameObject);
+            if (openingMenu)
+            {
+                if (pauseControls.activeSelf) ToggleControls();
+                EventSystem.current?.SetSelectedGameObject(resume.gameObject);
+            }
+            else if (showMenu && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            {
+                if (pauseControls.activeSelf)
+                {
+                    ToggleControls();
+                    EventSystem.current?.SetSelectedGameObject(controls.gameObject);
+                }
+                else Resume();
+            }
             if (showResult)
             {
                 bool success = mission.Stage == MissionStage.Success;
@@ -161,6 +187,7 @@ namespace LineaDeRuptura.UI
         private void UpdateSlot(Text label, Image icon, int slot, WeaponId weapon, bool equipped)
         {
             string caption = slot + "  " + LoadoutRules.Name(weapon).ToUpperInvariant();
+            if (weapon != WeaponId.Empty) caption += "  ·  T" + LoadoutRules.Tier(weapon);
             label.text = equipped ? "[" + caption + "]" : caption;
             label.color = equipped ? new Color32(245, 245, 245, 255) : new Color32(184, 184, 184, 255);
             icon.sprite = weapon switch

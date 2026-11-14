@@ -17,6 +17,8 @@ Actualizado el 2026-11-14. Incluye UI carmesí, audio, variantes PBR y el últim
 
 ## Cómo entregar
 
+UI-FLOW-02 revisa el menú principal y la pausa sobre la UI carmesí. Incluye botones uniformes, granate atenuado al pasar el cursor y guía de controles en misión. La intro identifica el contrato por nombre y el HUD muestra el tier de ambos espacios. [Prueba y capturas](Tests/UI-FLOW-02.md).
+
 1. Registrar ID o requisito, revisión base, rutas permitidas, contrato, responsable, modelo, aceptación y prueba. Las dependencias apuntan a tareas anteriores. Consultar [AGENT_EFFICIENCY](AGENT_EFFICIENCY.md) para el modelo y [CHAT_HANDOFF](CHAT_HANDOFF.md) para el prompt.
 2. Revisar Git y aislar el trabajo de otros agentes. Codex integra escenas, prefabs, arte y red. Controlar una sola instancia de Unity por agente. Aplicar las skills del alcance y conservar las escenas y prefabs persistentes.
 3. Reproducir el problema, hacer el cambio y comprobar por la entrada normal. Si una prueba usa posiciones o estados preparados, registrar cuáles. Usar Play Mode para los ajustes habituales. Reservar builds para entrega o comprobaciones que las requieran. Los cambios de comportamiento de red requieren dos clientes.

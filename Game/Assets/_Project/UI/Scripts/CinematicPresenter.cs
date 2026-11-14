@@ -42,7 +42,7 @@ namespace LineaDeRuptura.UI
             if (!introSeen)
             {
                 introSeen = true;
-                Play(intro, "NIVEL 1 · ABRIR PASO\nDespiertas en un acceso industrial.");
+                Play(intro, "ABRIR PASO\nDespiertas en un acceso industrial.");
                 return;
             }
             if (active == intro && intro.time >= 2.1)

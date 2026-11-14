@@ -209,6 +209,8 @@ El autor pide detener desarrollo, revisar pendientes y dejar todo documentado/co
 
 ## 2026-11-14 · Límite de Tier 2 y ajuste del bate
 
+La revisión UI-FLOW-02 aplica gris cálido en reposo, raya carmesí y granate apagado para hover en los botones de acción. La pantalla de misión conserva la simulación activa y ofrece una guía de controles. Configurar queda visible y deshabilitado hasta implementar las opciones. La introducción usa el nombre «Abrir paso». [UI-FLOW-02](Tests/UI-FLOW-02.md).
+
 Un arma Tier 2 como máximo por jugador. La regla autoritativa se aplica al recoger y se muestra en el HUD. Seleccionar la ranura que contiene el Tier 2 permite reemplazarlo y conservar su munición en el objeto soltado. Se permiten dos Tier 1.
 
 El bate pasa a 30 puntos con stamina y 15 sin ella. Conserva su alcance, aturdimiento y desplazamiento nominal de 0,9 m en suelo libre. El empuje dura 0,32 s y desacelera. Las transiciones de BatSwing se suavizan con el clip existente. El balance y la sensación quedan para prueba del autor. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
