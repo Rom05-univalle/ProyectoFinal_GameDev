@@ -30,4 +30,6 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+La escucha del autor de AUDIO-01B dejó aprobados el hover y la música del menú para la siguiente iteración. Los demás comentarios de sonido y sus pruebas pendientes están en [AUDIO-01C](Tasks/AUDIO-01C.md).
+
 Para jugar, abrir MainMenu y seguir [MVP_RESUME](MVP_RESUME.md). Para otro chat, copiar el prompt de [CHAT_HANDOFF](CHAT_HANDOFF.md). Codex integra y controla Unity. El reparto, los entregables ya integrados y las preferencias por modelo se consultan en [AGENT_EFFICIENCY](AGENT_EFFICIENCY.md) y [RECENT_WORK](RECENT_WORK.md).

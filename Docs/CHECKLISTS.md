@@ -111,6 +111,7 @@ UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba
 - [ ] UI-01B: estados vacío, carga, error, deshabilitado y navegación atrás.
 - [ ] ANIM-01A: locomoción, interacción, transporte, combate y estados de salud coherentes.
 - [ ] AUDIO-01A: sonidos críticos y mezcla con volúmenes separados integrados. Pendientes escucha y balance del autor, y dos clientes en NET-01B. Ver [AUDIO-01A](Tests/AUDIO-01A.md).
+- [ ] AUDIO-01C: revisar clics, voces de infectados, disparos y sincronía de pisadas del jugador. [Encargo y aceptación](Tasks/AUDIO-01C.md).
 - [ ] ACC-01A: legibilidad a 720p/1080p, señales no basadas solo en color y reducción de sacudida.
 - [ ] FEEL-01A: revisar movimiento, cámara, impacto e interacción con el autor.
 - [ ] H4-QA: misión completa presentable, sin elementos temporales visibles no declarados.
