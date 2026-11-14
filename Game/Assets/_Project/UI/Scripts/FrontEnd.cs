@@ -12,6 +12,9 @@ namespace LineaDeRuptura.UI
     {
         [SerializeField] private GameObject home;
         [SerializeField] private GameObject preparation;
+        [SerializeField] private GameObject levelSelection;
+        [SerializeField] private Button availableLevel;
+        [SerializeField] private Button levelBack;
         [SerializeField] private GameObject roomFields;
         [SerializeField] private Text mode;
         [SerializeField] private Text status;
@@ -30,9 +33,11 @@ namespace LineaDeRuptura.UI
 
         private void Awake()
         {
-            solo.onClick.AddListener(() => Prepare(false));
-            cooperative.onClick.AddListener(() => Prepare(true));
-            back.onClick.AddListener(ShowHome);
+            solo.onClick.AddListener(() => SelectCampaign(false));
+            cooperative.onClick.AddListener(() => SelectCampaign(true));
+            availableLevel.onClick.AddListener(Prepare);
+            levelBack.onClick.AddListener(ShowHome);
+            back.onClick.AddListener(ShowLevels);
             launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
             join.onClick.AddListener(() => Launch(GameMode.Client));
             quit.onClick.AddListener(Quit);
@@ -57,19 +62,34 @@ namespace LineaDeRuptura.UI
         {
             home.SetActive(true);
             preparation.SetActive(false);
+            levelSelection.SetActive(false);
             EventSystem.current?.SetSelectedGameObject(homeSelection.gameObject);
         }
 
-        private void Prepare(bool network)
+        private void SelectCampaign(bool network)
         {
             online = network;
             homeSelection = network ? cooperative : solo;
             status.text = "";
+            ShowLevels();
+        }
+
+        private void ShowLevels()
+        {
             home.SetActive(false);
+            preparation.SetActive(false);
+            levelSelection.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(availableLevel.gameObject);
+        }
+
+        private void Prepare()
+        {
+            home.SetActive(false);
+            levelSelection.SetActive(false);
             preparation.SetActive(true);
-            roomFields.SetActive(network);
-            launch.GetComponentInChildren<Text>().text = network ? "CREAR SALA Y JUGAR" : "INICIAR MISIÓN";
-            mode.text = network ? "COOPERATIVO" : "INDIVIDUAL";
+            roomFields.SetActive(online);
+            launch.GetComponentInChildren<Text>().text = online ? "CREAR SALA Y JUGAR" : "INICIAR MISIÓN";
+            mode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
             UpdateJoin(room.text);
             EventSystem.current?.SetSelectedGameObject(launch.gameObject);
         }
@@ -78,10 +98,12 @@ namespace LineaDeRuptura.UI
 
         private void Update()
         {
-            if (preparation.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if ((preparation.activeSelf || levelSelection.activeSelf) &&
+                Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 GameAudio.PlayUi(AudioCue.Back);
-                ShowHome();
+                if (preparation.activeSelf) ShowLevels();
+                else ShowHome();
             }
         }
 

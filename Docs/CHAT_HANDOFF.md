@@ -4,6 +4,9 @@ Actualizado el 2026-11-13. La pausa histórica del 3 de noviembre terminó y el 
 
 ## Punto de partida
 
+- Último flujo de campaña: portada, modo, selección de nivel, preparación e inicio. La pausa usa un velo translúcido y el jugador tiene reacción de torso al daño. [POLISH-01](Tests/POLISH-01.md).
+- Para continuar, usa el prompt de [POLISH-NEXT](Tasks/POLISH-NEXT.md). Empieza por preguntas de diseño y alcance antes de decidir progresión o contenido adicional.
+
 - AUDIO-01C ajustó clics, voces, disparos y cadencia de pisadas. Quedan la escucha comparativa y la prueba jugada de sincronía. [AUDIO-01C](Tests/AUDIO-01C.md).
 
 - Jugar desde MainMenu en Unity 6000.5.6f1. El flujo es portada, preparación, MissionLoading y Mission01. La ficha de contrato aparece solo en preparación. [UI-FLOW-01](Tests/UI-FLOW-01.md).

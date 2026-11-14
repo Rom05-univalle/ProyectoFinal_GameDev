@@ -30,6 +30,9 @@ namespace LineaDeRuptura.Player
         private float groundHeight;
         private bool visibleAirborne;
         private bool wasGrounded = true;
+        private uint observedPlayerId;
+        private float observedHealth;
+        private float hitUntil;
 
         private void Awake()
         {
@@ -47,6 +50,13 @@ namespace LineaDeRuptura.Player
                 playerAudio?.ResetObservation();
                 return;
             }
+            uint playerId = motor.Object.Id.Raw;
+            float currentHealth = vitals.Health;
+            bool hurt = observedPlayerId == playerId && currentHealth > 0 && currentHealth < observedHealth;
+            if (observedPlayerId != playerId || currentHealth <= 0 || currentHealth > observedHealth)
+                hitUntil = 0;
+            observedPlayerId = playerId;
+            observedHealth = currentHealth;
             var weapon = combat.Equipped.Id;
             pistol.SetActive(weapon == WeaponId.Pistol);
             rifle.SetActive(weapon == WeaponId.Rifle);
@@ -108,7 +118,15 @@ namespace LineaDeRuptura.Player
             animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
             bool fullBody = next == "Down" || next == melee || next == "Dodge" ||
                 (next == "Run" && weapon != WeaponId.Rifle);
-            animator.SetLayerWeight(1, fullBody ? 0 : 1);
+            bool canReact = vitals.Alive && !motor.Dodging && next != melee;
+            if (hurt && canReact && Time.time >= hitUntil)
+            {
+                hitUntil = Time.time + 0.29f;
+                animator.CrossFadeInFixedTime("HitReaction", 0.04f, 1, 0);
+            }
+            bool reacting = canReact && Time.time < hitUntil;
+            animator.SetLayerWeight(1, fullBody && !reacting ? 0 : 1);
+            if (reacting) return;
             string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
                 LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
                 motor.WeaponFacing || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";

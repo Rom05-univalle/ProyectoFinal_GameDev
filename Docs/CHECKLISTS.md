@@ -94,6 +94,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+POLISH-01 añade selección de nivel, pausa translúcida y reacción al daño del jugador. Validación dirigida individual en [POLISH-01](Tests/POLISH-01.md). Materiales del escenario y orientación sin líneas ni texto expositivo siguen pendientes. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
+
 UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba dirigida del recorrido individual realizada. La aprobación visual y las opciones siguen abiertas. [UI-FLOW-02](Tests/UI-FLOW-02.md).
 
 2026-11-14. UI carmesí y audio integrados. Revisado el flujo individual y el Infectado Común PBR con prueba dirigida en la galería. GEAR-01A y COM-02 suman límite Tier 2 y ajuste del bate. Los criterios humanos y de partida completa siguen abiertos. [INFECTADO-02](Tests/INFECTADO-02.md) · [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
