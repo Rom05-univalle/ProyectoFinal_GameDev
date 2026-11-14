@@ -13,6 +13,7 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 - Locomoción, voltereta, cámara al hombro y fuego alineado. Los infectados tienen entradas filtradas, locomoción, ataques alternados y reacción a impactos. La defensa de las bombas mantiene refuerzos mientras haya entradas válidas, con hasta ocho simultáneos. Consulta [NIVEL1-04](Tests/NIVEL1-04.md).
 - Dos espacios. Inicio pistola y machete, con fusil y bate recogibles. Tier 1 incluye pistola, machete y bate, y Tier 2 al fusil. E usa estaciones y G despliega una caja de munición. El HUD distingue arma, tier, espacios y reservas. La cabeza recibe daño adicional y el bate empuja y aturde más que el machete. Consulta [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
 - Fuentes editables de modelos, entorno y props en ArtSource. Unity importa FBX, materiales y texturas propios. Los clips Quaternius y fuentes Barlow están acreditados en [ASSETS](ASSETS.md).
+- El prefab del Infectado Común usa tres variantes visuales, un Avatar Humanoid y clips adaptados de Quaternius. La apariencia se elige con el ID de Fusion. Ver [INFECTADO-01](Tests/INFECTADO-01.md) para la validación parcial y lo que falta en Play Mode.
 
 ## Validado y pendiente
 
