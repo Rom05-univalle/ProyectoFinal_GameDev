@@ -15,3 +15,9 @@ SDK técnico adicional (2026-11-02): Photon Fusion 2.1.3 Stable Build 2390, Phot
 Los plugins de terceros DOTween 1.3.045 (Demigiant) y NaughtyAttributes 2.1.6 (Denis Rizov), adquiridos gratuitamente en Asset Store el 2026-10-29, se registran con fuentes, licencia, ubicaciones y cambios de importación en UNITY_PLUGINS.md. No son modelos, clips ni arte final del juego. No se editaron sus algoritmos; se aplicó setup de DOTween y se excluyeron muestras/pruebas de NaughtyAttributes.
 
 Tripo, Meshy y Hunyuan3D forman parte del flujo autorizado de producción; ver GENERATIVE_ASSETS.md. Registrar proveedor/modelo/versión, fecha, origen de referencias, licencia/atribución, archivos fuente/exportación y validación Blender/Unity por cada asset. No hay assets de esos proveedores generados o integrados todavía. El uso de Blender requiere siempre sus skills (AGENTS regla 14).
+
+## Portada e iconos de equipo
+
+- `Game/Assets/_Project/UI/Art/OvergrownCity.png` (1672 × 941). Imagen original generada con OpenAI ImageGen el 2026-11-13 para Línea de Ruptura. La descripción pidió ruinas urbanas industriales, vegetación y sombra natural a la izquierda para el menú. Uso en la portada y como fondo de preparación. [Condiciones de OpenAI](https://openai.com/policies/row-terms-of-use/).
+- `Game/Assets/_Project/UI/Art/AbrirPaso.png`. Captura propia de Mission01 conservada en la ficha y en la carga de «Abrir paso». La ficha aplica un recorte central y un tinte tenue mediante uGUI.
+- `Game/Assets/_Project/UI/Art/Equipment/{pistol,rifle,machete,bat}.png` (384 × 160 RGBA). Renders ortográficos de las colecciones originales de `ArtSource/Props/FieldEquipment.blend`, con Blender 5.2.3 LTS y Cycles. El encuadre deja márgenes comparables para los dos espacios del HUD. La receta reproducible está en `Tools/Art/render_equipment_icons.py`.

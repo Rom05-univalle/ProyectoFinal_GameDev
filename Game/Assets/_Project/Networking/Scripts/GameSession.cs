@@ -68,7 +68,9 @@ namespace LineaDeRuptura.Networking
                 });
                 if (!result.Ok)
                 {
-                    Status = "No se pudo iniciar: " + result.ShutdownReason;
+                    Status = result.ShutdownReason == ShutdownReason.GameNotFound
+                        ? "Sala no encontrada. Revisa el código e inténtalo de nuevo."
+                        : "No se pudo iniciar la sesión (" + result.ShutdownReason + ").";
                     if (runner != null) Destroy(runner.gameObject);
                     runner = null;
                     return;

@@ -18,14 +18,16 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject hud;
         [SerializeField] private Text status;
         [SerializeField] private Text resources;
-        [SerializeField] private Image weaponIcon;
+        [SerializeField] private Image slotOneIcon;
+        [SerializeField] private Image slotTwoIcon;
         [SerializeField] private Sprite pistolIcon;
         [SerializeField] private Sprite rifleIcon;
         [SerializeField] private Sprite macheteIcon;
         [SerializeField] private Sprite batIcon;
         [SerializeField] private Text weaponTitle;
         [SerializeField] private Text ammoCount;
-        [SerializeField] private Text slots;
+        [SerializeField] private Text slotOne;
+        [SerializeField] private Text slotTwo;
         [SerializeField] private Text health;
         [SerializeField] private Text stamina;
         [SerializeField] private RectTransform healthFill;
@@ -40,6 +42,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button retry;
         [SerializeField] private Button resultLeave;
         [SerializeField] private CinematicPresenter cinematics;
+        private Text retryLabel;
         private bool wasFinished;
 
         private void Awake()
@@ -47,22 +50,27 @@ namespace LineaDeRuptura.UI
             resume.onClick.AddListener(Resume);
             leave.onClick.AddListener(Leave);
             retry.onClick.AddListener(Retry);
+            retryLabel = retry.GetComponentInChildren<Text>();
             resultLeave.onClick.AddListener(Leave);
         }
 
-        private void Resume() => input.Capture(true);
+        private void Resume()
+        {
+            if (!session.Busy) input.Capture(true);
+        }
         private async void Leave() => await session.Leave();
         private void Retry()
         {
-            var mission = FindFirstObjectByType<MissionDirector>();
-            if (mission != null && session.Runner != null && session.Runner.IsServer) mission.RPC_Retry();
+            var mission = FindAnyObjectByType<MissionDirector>();
+            if (retry.interactable && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished)
+                mission.RPC_Retry();
         }
 
         private void Update()
         {
             var player = session.LocalPlayer;
             bool active = player != null;
-            var mission = FindFirstObjectByType<MissionDirector>();
+            var mission = FindAnyObjectByType<MissionDirector>();
             bool finished = active && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished;
             if (finished && !wasFinished) input.Capture(false);
             if (!finished && wasFinished && active) input.Capture(true);
@@ -73,36 +81,41 @@ namespace LineaDeRuptura.UI
             menu.SetActive(showMenu);
             connecting.SetActive(!active && session.Busy);
             hud.SetActive(active && !cinematic && !finished && !showMenu);
-            resultPanel.SetActive(finished && !cinematic);
+            bool showResult = finished && !cinematic;
+            bool openingResult = showResult && !resultPanel.activeSelf;
+            resultPanel.SetActive(showResult);
             status.text = session.Status;
-            resume.gameObject.SetActive(active);
-            leave.gameObject.SetActive(active);
+            resume.interactable = leave.interactable = resultLeave.interactable = !session.Busy;
+            retry.interactable = showResult && !session.Busy && session.Runner != null && session.Runner.IsServer;
             if (openingMenu) EventSystem.current?.SetSelectedGameObject(resume.gameObject);
-            if (!active) return;
+            if (showResult)
+            {
+                bool success = mission.Stage == MissionStage.Success;
+                string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
+                string detail = success ? "Has alcanzado el punto seguro." : "Repite la etapa o vuelve al inicio.";
+                if (session.Runner != null && !session.Runner.IsServer)
+                    detail = "El anfitrión puede reiniciar la misión.";
+                result.text = title + "\n" + detail;
+                retryLabel.text = success ? "Jugar de nuevo" : "Reintentar";
+                if (openingResult)
+                    EventSystem.current?.SetSelectedGameObject((retry.interactable ? retry : resultLeave).gameObject);
+            }
+            if (!hud.activeSelf) return;
             var vitals = player.GetComponent<PlayerVitals>();
             var combat = player.GetComponent<PlayerCombat>();
             var weapon = combat.Equipped;
             weaponTitle.text = LoadoutRules.Name(weapon.Id).ToUpperInvariant() + "   /   TIER " + LoadoutRules.Tier(weapon.Id);
-            var icon = weapon.Id switch
-            {
-                WeaponId.Pistol => pistolIcon,
-                WeaponId.Rifle => rifleIcon,
-                WeaponId.Machete => macheteIcon,
-                WeaponId.Bat => batIcon,
-                _ => null
-            };
-            weaponIcon.sprite = icon;
-            weaponIcon.enabled = icon != null;
-            ammoCount.text = combat.HasGun ? "<size=37>" + weapon.Magazine + "</size> / " + weapon.Reserve : "CUERPO A CUERPO";
+            ammoCount.text = combat.HasGun ? "<size=34>" + weapon.Magazine + "</size> / " + weapon.Reserve : "CUERPO A CUERPO";
             var loadout = combat.Loadout;
-            slots.text = SlotLabel(1, loadout.Slot0.Id, loadout.EquippedSlot == 0) + "    " +
-                SlotLabel(2, loadout.Slot1.Id, loadout.EquippedSlot == 1);
+            UpdateSlot(slotOne, slotOneIcon, 1, loadout.Slot0.Id, loadout.EquippedSlot == 0);
+            UpdateSlot(slotTwo, slotTwoIcon, 2, loadout.Slot1.Id, loadout.EquippedSlot == 1);
             health.text = "SALUD  " + Mathf.CeilToInt(vitals.Health);
             stamina.text = "RESISTENCIA  " + Mathf.CeilToInt(player.Stamina);
             healthFill.localScale = new Vector3(Mathf.Clamp01(vitals.Health / 100f), 1, 1);
             staminaFill.localScale = new Vector3(Mathf.Clamp01(player.Stamina / 100f), 1, 1);
-            string action = combat.Reloading ? "   ·   RECARGANDO" : vitals.Healing ? "   ·   CURANDO" : "";
-            resources.text = "H  BOTIQUÍN " + vitals.Medkits + "   ·   G  CAJA " + combat.FieldCrates + action;
+            resources.text = "H  BOTIQUINES " + vitals.Medkits + "    ·    G  CAJAS " + combat.FieldCrates;
+            if (combat.Reloading) ammoCount.text = "RECARGANDO";
+            if (vitals.Healing) resources.text += "    ·    CURANDO";
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
                 string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
@@ -123,8 +136,6 @@ namespace LineaDeRuptura.UI
                 if (!mission.Finished && mission.Remaining <= 0)
                     objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.ObjectivePosition)) + " m";
                 if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
-                result.text = mission.Stage == MissionStage.Success ? "MISIÓN COMPLETADA\nHas alcanzado el punto seguro." : "EL EQUIPO HA CAÍDO\nRepite la etapa o vuelve al inicio.";
-                retry.interactable = session.Runner.IsServer;
             }
             interaction.text = "1 / 2 cambiar arma · R recargar · Esc menú";
             if (mission != null && mission.Object != null && mission.Object.IsValid &&
@@ -145,8 +156,20 @@ namespace LineaDeRuptura.UI
                     "\nSustituye " + LoadoutRules.Name(weapon.Id).ToLowerInvariant() + " · 1 / 2 para elegir";
         }
 
-        private static string SlotLabel(int slot, WeaponId weapon, bool equipped) =>
-            (equipped ? "<color=#FFC16B>[" : "") + slot + "  " + LoadoutRules.Name(weapon).ToUpperInvariant() +
-            (equipped ? "]</color>" : "");
+        private void UpdateSlot(Text label, Image icon, int slot, WeaponId weapon, bool equipped)
+        {
+            string caption = slot + "  " + LoadoutRules.Name(weapon).ToUpperInvariant();
+            label.text = equipped ? "[" + caption + "]" : caption;
+            label.color = equipped ? new Color32(255, 157, 177, 255) : new Color32(225, 219, 222, 255);
+            icon.sprite = weapon switch
+            {
+                WeaponId.Pistol => pistolIcon,
+                WeaponId.Rifle => rifleIcon,
+                WeaponId.Machete => macheteIcon,
+                WeaponId.Bat => batIcon,
+                _ => null
+            };
+            icon.enabled = icon.sprite != null;
+        }
     }
 }
