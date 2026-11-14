@@ -1,5 +1,16 @@
 # Decisiones aceptadas
 
+## 2026-11-13 — Decisiones consolidadas del 8 al 10 de noviembre
+
+- El MVP se amplió a Nivel 1 «Abrir paso». La primera misión presenta al jugador en el complejo industrial, con intro y cierre breves, acceso, bombas, patio y evacuación. La meta de 10–15 minutos queda por medir en partidas completas. [NIVEL1-02](Tests/NIVEL1-02.md).
+- The Last of Us orienta a los infectados de inspiración fúngica. World War Z sirve de referencia para cámara, interfaz y presión por grupos. Las entradas deben quedar a distancia y fuera de la vista. La fase de bombas mantiene refuerzos hasta el final si hay entradas válidas y espacio. [NIVEL1-04](Tests/NIVEL1-04.md).
+- La esquiva se prueba como voltereta. El personaje gira suavemente hacia el tiro, y la pose y la traza se alinean con el cañón. Un desnivel menor no debe disparar la animación de aterrizaje. [MVP-TUNE-01](Tests/MVP-TUNE-01.md) y [MVP-AIM-01](Tests/MVP-AIM-01.md).
+- Portada y carga a pantalla completa, ficha de misión en preparación, personajes aplazados en menú y HUD con arma activa, silueta, tier, reservas y ranuras. Barlow y Barlow Condensed son las fuentes del incremento. [UI-FLOW-01](Tests/UI-FLOW-01.md).
+- Inicio con pistola y machete. El bate del banco y el fusil se recogen sustituyendo el arma activa. Tier 1 incluye pistola, machete y bate. Fusil es Tier 2. Tier 3 queda por confirmar y las granadas quedan fuera del incremento. Equipamiento y suministros usan modelos propios semirrealistas. [ART-PROPS-01](Tests/ART-PROPS-01.md).
+- Estación fija y caja que despliega el jugador reponen munición. La cabeza recibe más daño. El machete hace más daño y el bate empuja y aturde más. Daño, cargas, tiempos y reservas del incremento son valores de prueba. [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
+- En normal se restaura la instantánea del checkpoint. En difícil se reinicia la misión. Play Mode es la comprobación habitual y las builds se reservan para entregas o casos que necesitan ejecutable. La pausa del 3 de noviembre fue revocada.
+
+
 ## 2026-10-28 — Plataforma y herramientas previstas
 
 El usuario confirmó Windows y Unity 6 con una versión fija instalada en ambos equipos. Falta registrar el número exacto. Photon Fusion y MCP for Unity de Coplay son las herramientas previstas, todavía sin configurar en esta carpeta.

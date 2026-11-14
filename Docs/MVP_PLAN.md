@@ -1,5 +1,7 @@
 # Plan de desarrollo del MVP
 
+Vigencia al 2026-11-13. Este plan conserva el orden y contratos del primer MVP. Los resultados, ampliaciones del Nivel 1 y pendientes actuales están en [STATE](STATE.md) y [MVP_RESUME](MVP_RESUME.md). Para repartir trabajo nuevo consulta [AGENT_EFFICIENCY](AGENT_EFFICIENCY.md).
+
 Fecha: 2026-11-02. Coordinador e integrador: Codex. Fuente de diseño: GDD.md v0.3. Complementa CHECKLISTS.md; no sustituye el plan del juego completo.
 
 ## Estado real de implementación

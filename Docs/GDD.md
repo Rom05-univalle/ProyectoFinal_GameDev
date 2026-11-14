@@ -55,7 +55,7 @@ Las identificaciones entre corchetes permiten relacionar diseño y tareas. Modif
 - [REQ-08] Cámara en tercera persona sobre el hombro inspirada en las referencias visuales aportadas por el autor, con acercamiento suave al apuntar.
 - [REQ-09] Incluir agacharse, salto y esquiva en el diseño de la primera versión; validar su respuesta y sincronización desde el controlador inicial.
 - [REQ-10] Campaña centrada en recorridos de avance y aguante, con puntos de control. Las extracciones son ocasionales y la recuperación es secundaria; no deben dominar la campaña.
-- [REQ-11] Sala inicial mediante menú con personajes visibles; refugio jugable y zona de práctica como ampliación.
+- [REQ-11] Sala inicial mediante menú. La visualización de personajes queda aplazada en el primer incremento. Refugio jugable y zona de práctica son ampliaciones.
 - [REQ-12] Priorizar animaciones fluidas y game feel; incluir combate cuerpo a cuerpo con arma equipable, primero machete. Mantener progresión y equipo permanente entre misiones; las consecuencias económicas de la derrota requieren decisión.
 - [REQ-13] Poder jugar solo; bots aliados por evaluar, sin depender de ellos.
 - [REQ-14] Historia breve con inicio/cierre y algunas escenas básicas.
@@ -114,7 +114,7 @@ Sala -> elegir misión, personaje, perks y equipo -> iniciar misión -> avanzar 
 
 La campaña encadena misiones con una continuidad narrativa breve. Dentro de cada mapa se avanza desde un punto inicial a un destino, alternando tramos de combate, interacción y aguante. Los checkpoints normales permiten retomar el recorrido; en difícil se reinicia la misión completa al caer todo el equipo. La distribución exacta de capítulos sigue abierta. Recuperación y extracción se intercalan ocasionalmente, sin desplazar este ciclo principal.
 
-La sala inicial es un menú con personajes visibles y selección de preparación, confirmado por el autor. La composición puede inspirarse en salas de juegos cooperativos o battle royale sin copiar su identidad. Ver compañeros, sus elecciones y disponibilidad tiene prioridad. Un refugio explorable, campo de práctica y animaciones de gesto son ampliaciones, no requisitos de la primera misión.
+La sala inicial usa menú y preparación. En el incremento actual se aplaza mostrar personajes. La portada presenta los modos y la ficha se muestra en preparación. La carga tiene su propia pantalla. La composición puede inspirarse en salas de juegos cooperativos o battle royale sin copiar su identidad. Ver compañeros, sus elecciones y disponibilidad tiene prioridad. Un refugio explorable, campo de práctica y animaciones de gesto son ampliaciones, no requisitos de la primera misión.
 
 ### 3.2 Estados [FLOW-01]
 
@@ -220,7 +220,7 @@ La salida anticipada sin completar el principal se realiza en esa misma zona, co
 Duración objetivo solicitada por el autor: 10–15 minutos por misión. El tiempo depende de combate, exploración y recuperación. Se mide en partidas completas antes de cerrar el balance.
 
 - Acceso industrial. El personaje aparece dentro del complejo. La introducción presenta la primera compuerta y orienta al jugador. Avanzar, activar el mecanismo y sobrevivir mientras se abre.
-- Galería de servicio. Llegar a dos bombas separadas por la distribución de la sala. Restablecer A, arrancar B y aguantar la puesta en marcha que abre el patio.
+- Galería de servicio. Llegar a dos bombas separadas por la distribución de la sala. Restablecer A, arrancar B y aguantar la puesta en marcha que abre el patio. Los refuerzos pueden llegar hasta agotar el temporizador cuando hay espacio y una entrada válida fuera de vista.
 - Patio de carga. Rodear contenedores y coberturas, llegar al control de despacho, resistir durante la apertura y alcanzar el punto de evacuación.
 - Las apariciones se buscan detrás de cobertura o fuera del ángulo de visión, a distancia del equipo. Las raíces fúngicas señalan zonas de ingreso. Los enemigos conservan un recorrido físico desde esos puntos.
 - Checkpoints normales en acceso, galería y patio. Conservan instantánea de llegada y reinician los objetivos de la etapa. Difícil reinicia la misión.

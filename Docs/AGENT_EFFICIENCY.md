@@ -1,6 +1,6 @@
 # Agentes y uso eficiente de contexto
 
-Actualizado: 2026-11-02. Complementa WORKFLOW.md y CHAT_HANDOFF.md.
+Actualizado el 2026-11-13. Complementa [WORKFLOW](WORKFLOW.md), [CHAT_HANDOFF](CHAT_HANDOFF.md) y [criterios con ejemplos recientes](RECENT_WORK.md).
 
 ## Reparto vigente después de las primeras entregas (2026-11-03)
 
@@ -18,7 +18,7 @@ Sustituye recomendaciones anteriores de Argon como modelo general o de asignar m
 
 Cada prompt lleva modelo y nivel exactos recomendados, motivo y alternativa solo si el autor comunica que cambió disponibilidad/cuota. No cambiar automáticamente de proveedor. Default/Low/High/Max se tratan como opciones del cliente, sin asegurar qué modelo interno usan.
 
-No buscar consumir tokens por sí mismo: delegar una porción útil que evite trabajo de implementación a Codex. El próximo candidato OpenCode es el modelo puro de dos espacios de equipo y sus pruebas, sin escenas/red/arte; antes de despachar se fijan firmas y forma real de compilación. `dotnet --list-sdks` en esta revisión no enumeró SDKs; tener ejecutable dotnet no acredita compilador de pruebas. No instalar un SDK por suposición. Antigravity puede recibir datos de armas o un cambio pequeño de presentación tras cerrar esquema; no otra tarea larga Blender/MCP.
+Asignar por trabajo que libera al integrador. OpenCode entregó el módulo de equipo y la suite vigente ejecutó 21 casos con 195 comprobaciones usando el SDK de Unity. Para trabajo nuevo, fijar firmas, rutas y forma de prueba. Antigravity puede asumir datos o presentación aislada con contratos cerrados. Codex integra los cambios que cruzan lógica, escenas y autoridad de red.
 
 Aplicar AGENTS regla 16: mínimo revisable, diagnóstico antes de repetir, dos fallos sin evidencia nueva detienen enfoque; veinte minutos sin entregable requieren reporte y devolución de control si procede. No rehacer modelado/QA completo para pulir un defecto menor aceptable del maniquí. Headless y Python pueden ser apropiados para Blender con skills; el problema es el alcance, los bucles y las comprobaciones declaradas sin ejecutarlas.
 

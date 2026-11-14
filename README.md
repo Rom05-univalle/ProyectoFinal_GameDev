@@ -2,7 +2,7 @@
 
 Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Línea de Ruptura**. Campaña centrada en avanzar por mapas, checkpoints y puntos de aguante, con perks persistentes y extracciones ocasionales; referencia principal de cámara y jugabilidad: World War Z, sin fijar ambientación.
 
-Estado: preproducción. Hay GDD, documentación y una plantilla Unity URP en `Game/`, creada por el autor. Todavía no hay gameplay propio implementado. Repositorio privado: [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
+Estado al 2026-11-13. «Abrir paso» es el primer nivel jugable, con menú, preparación, carga, tres tramos, equipo y checkpoints. La validación completa sigue abierta. Consulta [cómo probarlo](Docs/MVP_RESUME.md) y [cómo continuar](Docs/CHAT_HANDOFF.md). Repositorio privado: [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
 
 ## Para el docente
 

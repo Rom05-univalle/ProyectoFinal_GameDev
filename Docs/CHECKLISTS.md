@@ -47,6 +47,8 @@ Actualización del 2026-11-02: [MVP_PLAN.md](MVP_PLAN.md) contiene el alcance pr
 
 ## H1 - Base multiplayer [NET-01, NET-02, MOV-01]
 
+Al 2026-11-13 H1 sigue activo. La comprobación de equipo con dos procesos en laptop fue parcial y se hizo desde el host. Quedan la aceptación humana y el recorrido cooperativo desde ambos clientes. [Estado](STATE.md) y [criterios por cambio](RECENT_WORK.md).
+
 Actualización 2026-11-05: correcciones de presentación/ciclo de vida y primera build Windows del gameplay comprobadas técnicamente. Dos procesos en laptop conectan con autoridades distintas; movimiento/pickup del host y desconexión del cliente comprobados parcialmente. No se cierra cooperación completa, red entre equipos ni aceptación humana. Ver Tests/MVP-FIX-01.md y MVP_RESUME.md. Pruebas habituales en Play Mode; sin build por cada ajuste.
 
 Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlador/cámara presentes en Mission01; Single comprobado parcialmente, dos clientes con gameplay y prueba humana pendientes. No marcar casillas de multiplayer ni fluidez como verificadas. Primera misión, equipo, enemigo, HUD, checkpoint y Timeline implementados inicialmente; evidencia MVP-PLAY-01.md y pendientes MVP_RESUME.md.

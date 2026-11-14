@@ -1,5 +1,7 @@
 # Encargos iniciales del MVP
 
+Archivo de los encargos iniciales. MVP-02B, MVP-02C y MVP-09A ya están entregados e integrados. Para nuevos encargos y modelos, usa [CHAT_HANDOFF](CHAT_HANDOFF.md) y [AGENT_EFFICIENCY](AGENT_EFFICIENCY.md).
+
 Fecha: 2026-11-03. Fuente de alcance: GDD.md y MVP_PLAN.md. Documento de despacho; no implica que los agentes ya hayan empezado.
 
 ## Reparto revisado tras primeras entregas

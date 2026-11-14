@@ -1,5 +1,7 @@
 # Briefing de diseño y entrevista
 
+Las decisiones posteriores sobre «Abrir paso», enemigos, interfaz, equipo y refuerzos están en [DECISIONS](DECISIONS.md#2026-11-13--decisiones-consolidadas-del-8-al-10-de-noviembre). Las rondas siguientes conservan las respuestas originales.
+
 Fecha: 2026-10-28. Fuente: decisiones del autor en el chat y respuestas a entrevista. Diseño vigente: GDD.md v0.2. Una opción sin respuesta no es autorización; conservar como pendiente. Aún no estoy seguro es una respuesta válida, no un requisito descartado.
 
 ## Referencia de jugabilidad

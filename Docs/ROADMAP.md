@@ -8,7 +8,7 @@ Conseguir una ruta jugable de inicio a resultado pronto, incluso con geometría 
 
 ## Objetivos para revisiones
 
-Actualización del autor (2026-11-02): desea MVP demostrable el martes 3 de noviembre. El objetivo anterior de conexión no representa una entrega hecha ni basta por sí solo como MVP. El estado sigue sin gameplay: aprobar alcance y registrar límites reales. PRE_MVP_REVIEW.md propone un recorrido único de avance/aguante/resultado. Las fechas de la tabla son objetivos históricos/propuestos, no pruebas de hitos cumplidos.
+Actualización del autor (2026-11-02): desea MVP demostrable el martes 3 de noviembre. El objetivo anterior de conexión no representa una entrega hecha ni basta por sí solo como MVP. En esa fecha quedaba por aprobar el alcance inicial. El 2026-11-13 hay una primera misión jugable de tres tramos. La prioridad propuesta es medir la duración, revisar el balance y completar la prueba cooperativa. Consulta [el estado](STATE.md) y [la guía de prueba](MVP_RESUME.md). Las fechas de la tabla son objetivos históricos/propuestos, no pruebas de hitos cumplidos.
 
 | Fecha | Objetivo propuesto | Evidencia mínima |
 | --- | --- | --- |
