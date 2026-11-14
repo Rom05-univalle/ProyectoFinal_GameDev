@@ -1,6 +1,6 @@
 # AUDIO-01C · Clics, infectados, disparos y pisadas del jugador
 
-2026-11-14, America/La_Paz. Estado pendiente. Base jugable `8aa7545`. Depende de AUDIO-01A y [AUDIO-01B](../Tests/AUDIO-01B.md). Codex integra y prueba.
+2026-11-14, America/La_Paz. Implementado. Consulta las comprobaciones y pendientes en [AUDIO-01C](../Tests/AUDIO-01C.md). Base jugable `8aa7545`.
 
 ## Escucha del autor
 
@@ -14,4 +14,4 @@
 - Revisar `IndustrialSoundBank.asset`, `GameAudio.cs`, `EnemyAudio.cs` y `Tools/Audio/synthesize_audio.py` para ubicar clics, voces y capas de disparo. Comparar los sonidos en la misma escena y a volumen similar.
 - Probar desde MainMenu en Play Mode. Comparar hover y clic, caminar, correr y agacharse, escuchar al infectado acercarse y disparar a cuerpo y superficie. Registrar lo comparado y dejar la aceptación sonora al autor.
 
-Los hallazgos de sincronía y timbre vienen de la prueba del autor. Este traspaso deja el ajuste por implementar.
+Los hallazgos iniciales de sincronía y timbre vienen de la prueba del autor.

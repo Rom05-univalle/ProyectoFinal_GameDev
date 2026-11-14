@@ -4,7 +4,7 @@ Actualizado el 2026-11-13. La pausa histórica del 3 de noviembre terminó y el 
 
 ## Punto de partida
 
-- Siguiente encargo de audio: [AUDIO-01C](Tasks/AUDIO-01C.md). Parte de `8aa7545`. Conservar música del menú y hover. Revisar clics, voces de infectados, señales de disparo y sincronía de las pisadas del jugador.
+- AUDIO-01C ajustó clics, voces, disparos y cadencia de pisadas. Quedan la escucha comparativa y la prueba jugada de sincronía. [AUDIO-01C](Tests/AUDIO-01C.md).
 
 - Jugar desde MainMenu en Unity 6000.5.6f1. El flujo es portada, preparación, MissionLoading y Mission01. La ficha de contrato aparece solo en preparación. [UI-FLOW-01](Tests/UI-FLOW-01.md).
 - Mission01 es «Abrir paso». Recorre acceso industrial, galería de bombas y patio de evacuación. El checkpoint normal restaura la instantánea al llegar. En difícil se reinicia la misión. [NIVEL1-02](Tests/NIVEL1-02.md), [NIVEL1-03](Tests/NIVEL1-03.md) y [NIVEL1-04](Tests/NIVEL1-04.md).

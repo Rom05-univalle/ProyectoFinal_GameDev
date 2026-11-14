@@ -94,7 +94,7 @@ namespace LineaDeRuptura.Player
                 motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
                 "Idle";
             if (next == "Walk" && motor.Velocity.magnitude > 4) next = "Run";
-            playerAudio?.Observe(next, next != animationState);
+            playerAudio?.Observe(next, next != animationState, animator);
             if (next != animationState)
             {
                 float blend = next == "Dodge" ? 0.04f : animationState == "BatSwing" && vitals.Alive ? 0.19f : 0.12f;

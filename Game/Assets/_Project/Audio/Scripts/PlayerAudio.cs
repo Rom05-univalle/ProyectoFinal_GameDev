@@ -23,6 +23,7 @@ namespace LineaDeRuptura.Audio
         private float health;
         private Vector3 previousPosition;
         private float stride;
+        private float previousGaitPhase = -1;
         private WeaponId reloadWeapon;
 
         private void Awake()
@@ -33,7 +34,7 @@ namespace LineaDeRuptura.Audio
 
         public void ResetObservation() => observing = false;
 
-        public void Observe(string state, bool changed)
+        public void Observe(string state, bool changed, Animator animator)
         {
             if (!observing)
             {
@@ -53,12 +54,13 @@ namespace LineaDeRuptura.Audio
                 healing = vitals.Healing;
                 previousPosition = transform.position;
                 stride = 0;
+                previousGaitPhase = -1;
                 return;
             }
 
             PlayCombat();
             PlayVitals();
-            PlayMotion(state, changed);
+            PlayMotion(state, changed, animator);
         }
 
         private void PlayCombat()
@@ -116,13 +118,15 @@ namespace LineaDeRuptura.Audio
             health = next;
         }
 
-        private void PlayMotion(string state, bool changed)
+        private void PlayMotion(string state, bool changed, Animator animator)
         {
             var position = transform.position;
             var step = position - previousPosition;
             previousPosition = position;
             if (changed)
             {
+                stride = 0;
+                previousGaitPhase = -1;
                 if (state == "Dodge") Play(AudioCue.Roll);
                 if (state == "JumpStart") Play(AudioCue.Jump);
                 if (state == "Land") Play(AudioCue.Land, position);
@@ -138,11 +142,30 @@ namespace LineaDeRuptura.Audio
             if (cue == AudioCue.None || step.sqrMagnitude > 2.25f)
             {
                 stride = 0;
+                previousGaitPhase = -1;
+                return;
+            }
+
+            if (cue != AudioCue.Crouch)
+            {
+                var gait = animator.GetCurrentAnimatorStateInfo(0);
+                if (animator.IsInTransition(0) || !gait.IsName(state))
+                {
+                    previousGaitPhase = -1;
+                    return;
+                }
+
+                // Both locomotion clips contain two footfalls per loop.
+                float phase = gait.normalizedTime * 2f;
+                bool contact = previousGaitPhase >= 0 && phase >= previousGaitPhase &&
+                    Mathf.FloorToInt(phase) > Mathf.FloorToInt(previousGaitPhase);
+                previousGaitPhase = phase;
+                if (contact) Play(cue, position);
                 return;
             }
 
             stride += new Vector2(step.x, step.z).magnitude;
-            float length = cue == AudioCue.Run ? 1.53f : cue == AudioCue.Crouch ? 0.78f : 1.02f;
+            const float length = 0.78f;
             if (stride < length) return;
             stride %= length;
             Play(cue, position);
