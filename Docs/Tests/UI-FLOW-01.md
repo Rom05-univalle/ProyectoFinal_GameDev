@@ -50,3 +50,9 @@ La portada enfoca la primera campaña y recupera el botón de origen al volver. 
 - Eventos de clic de uGUI desde Coplay comprobaron las dos campañas, Volver con restauración del foco, las dos casillas, Unirse deshabilitado con código vacío e Iniciar misión hasta Mission01. La transición incluyó MissionLoading. Falta revisar por separado el fotograma y la barra de carga a ambas resoluciones.
 - En partida individual se comprobó Continuar, Abandonar misión y Salir. Salir terminó Play Mode. Para probar Reintentar se forzó el estado de derrota y se observó el retorno a la etapa inicial. Se alternaron los espacios mediante estado controlado y se cargaron fusil y bate por `RestoreLoadout` para revisar sus iconos. Queda probar la recogida e intercambio con teclado.
 - Pendiente comprobar Esc, Volver al inicio en resultados, éxito y Jugar de nuevo, cooperativo con dos clientes (crear, unirse y errores), y Salir en build de Windows. Las capturas se presentan al autor para aprobación visual.
+
+### Ajuste de paleta · 2026-11-14
+
+El título de pausa pasa de naranja a blanco. Continuar usa rojo oscuro y Abandonar misión usa gris en reposo. Portada, preparación, carga, HUD y resultados usan la misma combinación de rojo, gris neutro y blanco. La barra de resistencia usa gris claro y el equipo activo conserva los corchetes.
+
+Se revisó el diff de las tres escenas y del color de selección del HUD. Coplay dejó de responder a las consultas del editor tras importar los cambios. Quedan pendientes la confirmación de compilación y la revisión visual en Play Mode de esta revisión.

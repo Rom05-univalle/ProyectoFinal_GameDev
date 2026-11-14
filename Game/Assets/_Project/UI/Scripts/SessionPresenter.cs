@@ -160,7 +160,7 @@ namespace LineaDeRuptura.UI
         {
             string caption = slot + "  " + LoadoutRules.Name(weapon).ToUpperInvariant();
             label.text = equipped ? "[" + caption + "]" : caption;
-            label.color = equipped ? new Color32(255, 157, 177, 255) : new Color32(225, 219, 222, 255);
+            label.color = equipped ? new Color32(245, 245, 245, 255) : new Color32(184, 184, 184, 255);
             icon.sprite = weapon switch
             {
                 WeaponId.Pistol => pistolIcon,
