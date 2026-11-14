@@ -78,7 +78,7 @@ namespace LineaDeRuptura.Equipment
         public static bool TryReplaceEquipped(ref LoadoutState state, WeaponState pickup, out WeaponState dropped)
         {
             dropped = default;
-            if (!IsStateValid(state) || !IsPickupValid(pickup))
+            if (!IsStateValid(state) || !IsPickupValid(pickup) || WouldExceedTierTwoLimit(state, pickup.Id))
                 return false;
 
             int slot = state.EquippedSlot;
@@ -86,6 +86,12 @@ namespace LineaDeRuptura.Equipment
             SetSlot(ref state, slot, pickup);
             dropped = previous;
             return true;
+        }
+
+        public static bool WouldExceedTierTwoLimit(LoadoutState state, WeaponId pickup)
+        {
+            return IsSlotIndex(state.EquippedSlot) && Tier(pickup) == 2 &&
+                Tier(GetSlot(state, 1 - state.EquippedSlot).Id) == 2;
         }
 
         public static bool TryConsumeRound(ref LoadoutState state)

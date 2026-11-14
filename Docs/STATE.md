@@ -1,6 +1,6 @@
 # Estado actual
 
-Actualizado el 2026-11-13, America/La_Paz. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. El alcance del primer MVP ya fue acordado. La entrega académica está prevista para el 1 de diciembre de 2026.
+Actualizado el 2026-11-14, America/La_Paz. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. El alcance del primer MVP ya fue acordado. La entrega académica está prevista para el 1 de diciembre de 2026.
 
 ## Instalado
 
@@ -12,6 +12,7 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 - Mission01 recorre acceso industrial, bombas de la galería y patio de evacuación. Tiene intro y cierre subtitulados, checkpoints y resultado. En normal recupera la instantánea de equipo, recursos y posición al alcanzar el checkpoint. En difícil reinicia. Consulta [NIVEL1-02](Tests/NIVEL1-02.md).
 - Locomoción, voltereta, cámara al hombro y fuego alineado. Los infectados tienen entradas filtradas, locomoción, ataques alternados y reacción a impactos. La defensa de las bombas mantiene refuerzos mientras haya entradas válidas, con hasta ocho simultáneos. Consulta [NIVEL1-04](Tests/NIVEL1-04.md).
 - Dos espacios. Inicio pistola y machete, con fusil y bate recogibles. Tier 1 incluye pistola, machete y bate, y Tier 2 al fusil. E usa estaciones y G despliega una caja de munición. El HUD distingue arma, tier, espacios y reservas. La cabeza recibe daño adicional y el bate empuja y aturde más que el machete. Consulta [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
+- La autoridad admite un arma Tier 2 por jugador y el HUD indica qué espacio usar para cambiarla. El bate hace 30 de daño con stamina y 15 sin ella, con transiciones de animación más largas y empuje que desacelera. Ver [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
 - Fuentes editables de modelos, entorno y props en ArtSource. Unity importa FBX, materiales y texturas propios. Los clips Quaternius y fuentes Barlow están acreditados en [ASSETS](ASSETS.md).
 - AUDIO-01A integra ambiente continuo entre menú, carga y misión, maquinaria de bombas, tensión de defensa, interfaz, combate, movimiento e infectados. Mezclador con niveles separados expuestos para futuras opciones. Ver [AUDIO-01A](Tests/AUDIO-01A.md).
 - El prefab del Infectado Común usa tres variantes visuales, un Avatar Humanoid y clips adaptados de Quaternius. La apariencia se elige con el ID de Fusion. Ver [INFECTADO-01](Tests/INFECTADO-01.md) para la validación parcial y lo que falta en Play Mode.

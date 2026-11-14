@@ -137,7 +137,7 @@ namespace LineaDeRuptura.Combat
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, MeleeRecovery(loadout.Equipped.Id, !rested));
                 MeleeImpactTimer = TickTimer.CreateFromSeconds(Runner,
                     bat ? (rested ? 0.34f : 0.49f) : (rested ? 0.27f : 0.4f));
-                MeleeDamage = bat ? (rested ? 22 : 10) : (rested ? 34 : 16);
+                MeleeDamage = bat ? (rested ? 30 : 15) : (rested ? 34 : 16);
                 MeleeYaw = input.Yaw;
                 LastMeleeWeapon = loadout.Equipped.Id;
                 MeleeSerial++;
@@ -218,7 +218,8 @@ namespace LineaDeRuptura.Combat
                     MeleeImpact = CombatImpact.Body;
                     MeleeContactPoint = collider.ClosestPoint(center);
                 }
-                enemy.TakeDamage(damage, away.normalized, bat ? 0.85f : 0.42f, bat ? 0.9f : 0.24f);
+                enemy.TakeDamage(damage, away.normalized, bat ? 0.85f : 0.42f,
+                    bat ? 0.9f : 0.24f, bat ? 0.32f : 0.22f);
             }
             if (MeleeImpact != CombatImpact.None) MeleeContactSerial++;
         }

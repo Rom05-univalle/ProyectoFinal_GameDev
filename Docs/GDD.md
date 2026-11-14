@@ -254,6 +254,8 @@ El autor eligió equipo inicial elegible y armas adicionales en el mapa. El prog
 
 Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete y bate son Tier 1. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Granadas quedan fuera de este incremento.
 
+Cada jugador puede llevar dos armas Tier 1 o una Tier 1 y una Tier 2. Si ya lleva un arma Tier 2, puede recoger otra al seleccionar el espacio donde lleva la primera. Al cambiar, el arma sustituida queda en el suelo con su munición. Si selecciona el otro espacio, el HUD indica cómo cambiar y el objeto sigue disponible.
+
 Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, mayor alcance frente a manejo reducido, o herramienta especializada frente a menos usos. No se incluyen rarezas aleatorias, cientos de piezas, inventario por cuadrícula ni fabricación extensa en la base.
 
 ## 7. Combate, enemigos y cooperación
@@ -262,7 +264,7 @@ Las mejoras deben ofrecer intercambios: más capacidad frente a recarga lenta, m
 
 El combate usa apuntado, disparo, recarga, munición, salud y cuerpo a cuerpo. La autoridad valida impactos y daño. El tirador puede recibir feedback visual inmediato, pero la confirmación de daño depende del resultado autorizado. Fuego amigo desactivado inicialmente como propuesta. Se confirma arma cuerpo a cuerpo equipable para combatir; primero un machete, con alcance medio y ataques relativamente rápidos. Sus ataques consumen stamina; valores, combos y bloqueo siguen pendientes. La captura con motosierra es una referencia, no una selección obligatoria de arma.
 
-Los disparos a la cabeza hacen más daño. Ambos golpes cuerpo a cuerpo provocan reacción de impacto, interrumpen el ataque del infectado y lo desplazan. El machete hace más daño con un empuje menor. El bate hace menos daño y aplica más empuje y aturdimiento. Los valores de daño, cargas y aturdimiento del primer ajuste son de prueba.
+Los disparos a la cabeza hacen más daño. Ambos golpes cuerpo a cuerpo provocan reacción de impacto, interrumpen el ataque del infectado y lo desplazan. El machete hace más daño con un empuje menor. El bate inflige 30 puntos de daño con stamina y 15 sin ella. Aplica más empuje y aturdimiento que el machete, con desaceleración al final del desplazamiento. Las cifras siguen sujetas a balance jugable.
 
 ### 7.1.1 Cuerpo a cuerpo [COM-02]
 

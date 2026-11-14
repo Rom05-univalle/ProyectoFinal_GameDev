@@ -206,3 +206,9 @@ AUDIO-01A usa síntesis local reproducible como fuente de audio, con bancos edit
 ## 2026-11-03 - Pausa por apagado del equipo
 
 El autor pide detener desarrollo, revisar pendientes y dejar todo documentado/commiteado para continuar después. Se cierra la comprobación que ya estaba en ejecución y se sale de Play, sin ampliar implementación. Prototipo Single alcanzó Success en prueba controlada; no existe build nueva ni validación de dos clientes. MVP_RESUME.md conserva estado, limitaciones y próximo orden. No continuar hasta petición del autor.
+
+## 2026-11-14 · Límite de Tier 2 y ajuste del bate
+
+Un arma Tier 2 como máximo por jugador. La regla autoritativa se aplica al recoger y se muestra en el HUD. Seleccionar la ranura que contiene el Tier 2 permite reemplazarlo y conservar su munición en el objeto soltado. Se permiten dos Tier 1.
+
+El bate pasa a 30 puntos con stamina y 15 sin ella. Conserva su alcance, aturdimiento y desplazamiento nominal de 0,9 m en suelo libre. El empuje dura 0,32 s y desacelera. Las transiciones de BatSwing se suavizan con el clip existente. El balance y la sensación quedan para prueba del autor. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).

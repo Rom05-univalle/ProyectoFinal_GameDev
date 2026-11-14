@@ -14,7 +14,8 @@ namespace LineaDeRuptura.Missions
         [Networked] public int ImpactSerial { get; set; }
         [Networked] private TickTimer StunTimer { get; set; }
         [Networked] private TickTimer PushTimer { get; set; }
-        [Networked] private Vector3 PushVelocity { get; set; }
+        [Networked] private Vector3 PushOffset { get; set; }
+        [Networked] private int PushTicks { get; set; }
         [SerializeField] private Collider head;
         [Networked] private TickTimer AttackTimer { get; set; }
         [Networked] private TickTimer DespawnTimer { get; set; }
@@ -61,9 +62,12 @@ namespace LineaDeRuptura.Missions
             transform.position = agent.nextPosition;
             if (Stunned)
             {
-                if (!PushTimer.ExpiredOrNotRunning(Runner))
+                if (PushTimer.RemainingTicks(Runner) is int remaining && remaining > 0 && remaining <= PushTicks)
                 {
-                    var step = PushVelocity * Runner.DeltaTime;
+                    // Integrate the decreasing speed per tick so the total push stays fixed.
+                    float start = (float)remaining / PushTicks;
+                    float end = (float)(remaining - 1) / PushTicks;
+                    var step = PushOffset * (start * start - end * end);
                     var targetPosition = transform.position + step;
                     if (!agent.Raycast(targetPosition, out _) &&
                         !Physics.SphereCast(transform.position + Vector3.up * 0.8f, agent.radius,
@@ -118,7 +122,8 @@ namespace LineaDeRuptura.Missions
             }
         }
 
-        public void TakeDamage(float amount, Vector3 pushDirection = default, float stun = 0, float distance = 0)
+        public void TakeDamage(float amount, Vector3 pushDirection = default, float stun = 0,
+            float distance = 0, float pushDuration = 0.22f)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
             Health = Mathf.Max(0, Health - amount);
@@ -129,9 +134,10 @@ namespace LineaDeRuptura.Missions
                     AttackTimer = TickTimer.CreateFromSeconds(Runner, stun + 0.2f);
                 if ((StunTimer.RemainingTime(Runner) ?? 0f) < stun)
                     StunTimer = TickTimer.CreateFromSeconds(Runner, stun);
-                const float pushDuration = 0.22f;
-                PushTimer = TickTimer.CreateFromSeconds(Runner, pushDuration);
-                PushVelocity = pushDirection * (distance / pushDuration);
+                PushTicks = Mathf.Max(1, Mathf.CeilToInt(pushDuration / Runner.DeltaTime));
+                // The first movement step happens on the tick after contact.
+                PushTimer = TickTimer.CreateFromTicks(Runner, PushTicks + 1);
+                PushOffset = pushDirection * distance;
                 PathTimer = default;
                 if (agent.isOnNavMesh)
                 {

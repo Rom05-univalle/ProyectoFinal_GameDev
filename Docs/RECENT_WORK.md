@@ -1,6 +1,6 @@
 # Cambios recientes y criterios para agentes
 
-Actualizado el 2026-11-13. Base jugable revisada hasta `8a40072`. El [estado](STATE.md) resume el avance y el [GDD](GDD.md) reúne las decisiones de diseño.
+Actualizado el 2026-11-14. Incluye UI carmesí, audio, variantes PBR y el último ajuste de equipo. El [estado](STATE.md) resume el avance y el [GDD](GDD.md) reúne las decisiones de diseño.
 
 | Cambio | Implementación y comprobación | Criterio para continuar |
 | --- | --- | --- |
@@ -11,6 +11,9 @@ Actualizado el 2026-11-13. Base jugable revisada hasta `8a40072`. El [estado](ST
 | Equipo y combate, `2ac6187` | Bate equipable, dos tiers, cajas con cargas, HUD de equipo, zona de cabeza y reacción de impacto. Suite de 21 casos y 195 comprobaciones. Play individual y comprobación parcial host/cliente. [MVP-GEAR-02](Tests/MVP-GEAR-02.md) | Autoridad para daño, cargas y empuje. Comprobar inventario individual, recursos compartidos y restauración del checkpoint. |
 | Defensa de bombas, `8a40072` | Se reprodujo el bloqueo con 24 acumulados y entradas válidas. Se quitó el límite acumulado de PumpHold. Prueba con refuerzos a 8 y 4 segundos y transición al patio. [NIVEL1-04](Tests/NIVEL1-04.md) | Conservar máximo de ocho simultáneos y grupos de hasta tres. Verificar ventana final, límite simultáneo y salida de etapa. |
 | Audio, AUDIO-01A | Mezclador de cuatro grupos, 54 efectos y ambientes originales, señales de combate y misión en Play Mode individual. [AUDIO-01A](Tests/AUDIO-01A.md) | Escucha y balance del autor. Verificar ambos sentidos de comunicación en NET-01B con clientes de la misma revisión. |
+| UI carmesí y audio, `34e99db` | Portada, preparación y HUD en paleta roja y gris. Flujo individual observado sobre la integración. [UI-FLOW-01](Tests/UI-FLOW-01.md) | Probar pausa, resultados y flujo cooperativo completo con la revisión integrada. |
+| Infectado común, `c95ba80` y `4d6eabc` | Tres variantes con un Avatar, malla de ropa y hongos, atlas Cycles y shader URP. Prueba dirigida con hasta diez activos. [INFECTADO-02](Tests/INFECTADO-02.md) | Revisar aprobación visual, caída completa, costuras y rendimiento comparativo. |
+| Límite Tier 2 y bate, GEAR-01A / COM-02 | Rechazo de segundo Tier 2 con aviso y sustitución en el espacio correcto. Ajuste del daño y transiciones del bate, con empuje desacelerado. [MVP-GEAR-03](Tests/MVP-GEAR-03.md) | Validar sensación con el autor y repetir el recorrido cooperativo completo. |
 
 ## Cómo entregar
 

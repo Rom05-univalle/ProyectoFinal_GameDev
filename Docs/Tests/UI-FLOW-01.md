@@ -60,3 +60,5 @@ Se revisó el diff de las tres escenas y del color de selección del HUD. Coplay
 ### Integración con AUDIO-01A · 2026-11-14
 
 Se integró la rama carmesí con el audio de 20001ee. FrontEnd conserva foco, validación de sala y bloqueo durante carga, con señales de error y regreso por Esc. La revisión estática confirmó un prefab de audio y un AudioListener por escena, sin IDs locales duplicados. Falta repetir el recorrido combinado en Play Mode.
+
+Prueba posterior de la integración. MainMenu, preparación individual y la transición a Mission01 funcionaron con GameAudio activo. Se comprobó también el aviso de límite Tier 2 durante la misión. Quedan los flujos de pausa, resultados y sala de esta revisión. [INFECTADO-02](INFECTADO-02.md) · [MVP-GEAR-03](MVP-GEAR-03.md).

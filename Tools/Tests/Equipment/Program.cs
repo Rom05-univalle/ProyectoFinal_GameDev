@@ -18,6 +18,7 @@ namespace LineaDeRuptura.Equipment.Tests
             Run("equipar espacio vacio", RejectEquipOnEmptySlot);
             Run("sustituir conserva municion y otro espacio", ReplacePreservesAmmoAndOtherSlot);
             Run("recoger arma del mismo tipo", SameTypePickupAllowed);
+            Run("solo un arma Tier 2", RejectSecondTierTwo);
             Run("recoger con espacio equipado vacio", ReplaceOnEmptyEquippedSlot);
             Run("pickup invalido", RejectInvalidPickup);
             Run("pickup machete valido", AcceptValidMachetePickup);
@@ -45,6 +46,28 @@ namespace LineaDeRuptura.Equipment.Tests
                 Console.Error.WriteLine("- " + failure);
 
             return 1;
+        }
+
+        private static void RejectSecondTierTwo()
+        {
+            var rifle = W(WeaponId.Rifle, 9, 31);
+            var pickup = W(WeaponId.Rifle, 30, 90);
+            for (int slot = 0; slot < 2; slot++)
+            {
+                var state = LoadoutRules.CreateInitial();
+                state.EquippedSlot = slot;
+                AssertTrue(LoadoutRules.TryReplaceEquipped(ref state, rifle, out _), "primer fusil");
+                state.EquippedSlot = 1 - slot;
+                var before = state;
+                AssertFalse(LoadoutRules.TryReplaceEquipped(ref state, pickup, out var dropped), "segundo fusil rechazado");
+                AssertWeapon(before.Slot0, state.Slot0, "espacio 0 conservado");
+                AssertWeapon(before.Slot1, state.Slot1, "espacio 1 conservado");
+                AssertWeapon(default, dropped, "sin arma soltada");
+                AssertEqual(before.EquippedSlot, state.EquippedSlot, "selección conservada");
+                state.EquippedSlot = slot;
+                AssertTrue(LoadoutRules.TryReplaceEquipped(ref state, pickup, out dropped), "cambio en el espacio del fusil");
+                AssertWeapon(rifle, dropped, "fusil anterior con su munición");
+            }
         }
 
         private static void CreateInitialState()

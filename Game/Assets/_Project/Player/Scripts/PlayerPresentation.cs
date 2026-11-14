@@ -52,7 +52,8 @@ namespace LineaDeRuptura.Player
             rifle.SetActive(weapon == WeaponId.Rifle);
             machete.SetActive(weapon == WeaponId.Machete);
             bat.SetActive(weapon == WeaponId.Bat);
-            string melee = weapon == WeaponId.Bat ? "BatSwing" : "Melee";
+            bool usingBat = weapon == WeaponId.Bat;
+            string melee = usingBat ? "BatSwing" : "Melee";
             bool fired = combat.ShotSerial != previousShot;
             grip.ApplyPose(weapon, fired);
             if (fired)
@@ -69,7 +70,7 @@ namespace LineaDeRuptura.Player
             {
                 previousMelee = combat.MeleeSerial;
                 actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
-                animator.CrossFadeInFixedTime(melee, 0.06f, 0, 0);
+                animator.CrossFadeInFixedTime(melee, usingBat ? 0.10f : 0.06f, 0, 0);
                 animationState = melee;
             }
             tracer.enabled = Time.time < traceUntil;
@@ -96,7 +97,8 @@ namespace LineaDeRuptura.Player
             playerAudio?.Observe(next, next != animationState);
             if (next != animationState)
             {
-                animator.CrossFadeInFixedTime(next, next == "Dodge" ? 0.04f : 0.12f);
+                float blend = next == "Dodge" ? 0.04f : animationState == "BatSwing" && vitals.Alive ? 0.19f : 0.12f;
+                animator.CrossFadeInFixedTime(next, blend);
                 animationState = next;
             }
             animator.SetFloat("MoveRate", next == "Run" ? Mathf.Clamp(motor.Velocity.magnitude / 5.4f, 0.8f, 1.25f) :

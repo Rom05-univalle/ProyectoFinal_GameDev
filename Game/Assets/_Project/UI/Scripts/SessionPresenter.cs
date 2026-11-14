@@ -151,6 +151,8 @@ namespace LineaDeRuptura.UI
                     pickup.Label + " · Agotada";
             else if (pickup.IsMedkit)
                 interaction.text = "E · Recoger botiquín";
+            else if (LoadoutRules.WouldExceedTierTwoLimit(combat.Loadout, pickup.Weapon))
+                interaction.text = "Solo un arma Tier 2\nPulsa " + (2 - combat.EquippedSlot) + " para sustituir la actual";
             else
                 interaction.text = "E · Recoger " + pickup.Label + "  /  Tier " + LoadoutRules.Tier(pickup.Weapon) +
                     "\nSustituye " + LoadoutRules.Name(weapon.Id).ToLowerInvariant() + " · 1 / 2 para elegir";
