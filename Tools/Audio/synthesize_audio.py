@@ -168,12 +168,20 @@ def score(name, action):
 def revision():
     score("Menu", False)
     score("Defense", True)
-    ambience("Mission", 22, [(43, .05, 2), (83, .018, 3)], .56, 2, .38,
-        creaks=((3.8, 201), (9.4, 145), (16.6, 228), (20.1, 181)))
+    mission_signals()
     effect("Hover", .085, [decay(.035, 210, 1850, .7), decay(.022, 920, 4100, .3, .015)], peak=.28)
     for i in range(1, 4):
         effect(f"EnemyStep{i}", .26, [decay(.081, 95, 1550), decay(.11, 340, 3700, .62, .045)],
             [(.09, 104 + i * 7, 55, .32)], peak=.57)
+
+
+def mission_signals():
+    ambience("Mission", 22, [(47, .10, 1), (94, .019, 1)], 0, 2, .16,
+        creaks=((4.6, 164), (13.2, 228), (19.1, 181)))
+    effect("Checkpoint", .19, [decay(.029, 280, 2800, .72),
+        decay(.044, 120, 1650, .86, .052)], peak=.36, room=.13)
+    effect("Panel", .24, [decay(.034, 460, 4900, .88),
+        decay(.066, 95, 1320, 1, .055)], peak=.47, room=.24)
 
 
 def controls_and_shots():
@@ -285,5 +293,7 @@ if __name__ == "__main__":
         final_mix()
     elif sys.argv[1:] == ["--controls-and-shots"]:
         controls_and_shots()
+    elif sys.argv[1:] == ["--mission-signals"]:
+        mission_signals()
     else:
         main()

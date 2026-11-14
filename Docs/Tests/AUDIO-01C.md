@@ -1,5 +1,11 @@
 # AUDIO-01C · Timbre y cadencia
 
+## Señales de objetivo y ambiente
+
+El HUD actualiza el objetivo sin emitir audio. MissionAudio reproduce Checkpoint al guardar progreso y PlayerAudio reproduce Panel tras activar un mecanismo. Se sustituyeron ambos timbres tonales por golpes mecánicos. El ruido de aire modulado de Mission.wav producía el efecto de lluvia u oleaje. El bucle conserva un fondo industrial grave y crujidos puntuales. Regeneración con `python Tools/Audio/synthesize_audio.py --mission-signals`.
+
+Coplay confirmó en Mission01 el bucle de ambiente de 22 s y la reproducción controlada de Checkpoint y Panel, de 0,19 s y 0,24 s respectivamente. Falta confirmar el timbre en la ruta jugada del autor.
+
 ## Ajuste posterior · botones y volumen
 
 El clic anterior solo actualizaba Click. Los botones también activaban Confirm y Back. Se reemplazaron las tres señales por pulsaciones mecánicas sin notas de 65 ms y se reforzaron el ataque, el cuerpo grave y la cola de pistola y fusil. El máster pasó de −12 a −8,48 dB, equivalente a multiplicar la amplitud por 1,5. Regeneración selectiva con `python Tools/Audio/synthesize_audio.py --controls-and-shots`.
