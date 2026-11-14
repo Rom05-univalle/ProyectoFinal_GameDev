@@ -1,5 +1,11 @@
 # AUDIO-01C · Timbre y cadencia
 
+## Recogida y voces
+
+Pickup llevaba una resonancia descendente de 480 Hz. Se sustituyó por un clic de hebilla y roce de equipo sin notas. Las seis voces de infectado usan pulsos irregulares, resonancias de garganta y aire, con envolventes distintas para respiración, alerta, ataque, impacto y caída. Son sonidos procedurales. Regeneración con `python Tools/Audio/synthesize_audio.py --pickup-and-infected`.
+
+Coplay verificó las referencias del banco y reprodujo los clips de recogida y ataque desde la API de audio en Mission01. Queda escuchar su timbre durante una recogida y un encuentro jugados.
+
 ## Señales de objetivo y ambiente
 
 El HUD actualiza el objetivo sin emitir audio. MissionAudio reproduce Checkpoint al guardar progreso y PlayerAudio reproduce Panel tras activar un mecanismo. Se sustituyeron ambos timbres tonales por golpes mecánicos. El ruido de aire modulado de Mission.wav producía el efecto de lluvia u oleaje. El bucle conserva un fondo industrial grave y crujidos puntuales. Regeneración con `python Tools/Audio/synthesize_audio.py --mission-signals`.

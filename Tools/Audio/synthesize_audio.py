@@ -1,6 +1,6 @@
 """Render the original AUDIO-01A clips with Python's standard library."""
 from array import array
-from math import exp, pi, sin, tanh
+from math import cos, exp, pi, sin, tanh
 from pathlib import Path
 from random import Random
 import sys
@@ -199,17 +199,59 @@ def controls_and_shots():
                 peak=.97 if heavy else .88, room=.74)
 
 
+def throat(name, length, root, peaks, vowel, breath):
+    rng = Random(name)
+    phase = 0
+    period = root
+    pulse = 0
+    previous = 0
+    history = [[0, 0] for _ in vowel]
+    samples = []
+    for index in range(round(length * RATE)):
+        t = index / RATE
+        phase += period / RATE
+        if phase >= 1:
+            phase -= 1
+            period = root * (1.11 - .31 * t / length) * rng.uniform(.81, 1.18)
+            pulse = rng.uniform(.38, 1.12)
+        opening = min(1, phase / .19) * max(0, 1 - phase / .69)
+        glottis = opening * pulse
+        source = (glottis - previous) * 3.8 + rng.uniform(-1, 1) * breath
+        previous = glottis
+        value = 0
+        for k, (frequency, width, gain) in enumerate(vowel):
+            radius = exp(-pi * width / RATE)
+            center = frequency * (1.04 - .17 * t / length)
+            last, older = history[k]
+            current = source * (1 - radius) + 2 * radius * cos(TAU * center / RATE) * last - radius**2 * older
+            history[k] = [current, last]
+            value += gain * current
+        envelope = sum(exp(-((t / length - at) / width)**2) for at, width in peaks)
+        fade = min(1, t / .026, (length - t) / .055)
+        samples.append(tanh(value * 1.2) * envelope * fade)
+    save(name, [samples], .45)
+
+
+def pickup_and_infected():
+    effect("Pickup", .21, [decay(.029, 430, 4600, .93),
+        decay(.073, 120, 1420, .82, .019),
+        decay(.049, 680, 3300, .52, .063)], peak=.42, room=.12)
+    low = ((360, 125, 1), (910, 165, .48), (2390, 270, .18))
+    open_vowel = ((590, 145, 1), (1280, 175, .54), (2550, 300, .24))
+    for name, length, root, peaks, vowel, breath in (
+        ("EnemyBreath1", .95, 78, ((.24, .15), (.69, .13)), low, .22),
+        ("EnemyBreath2", 1.10, 67, ((.20, .13), (.68, .21)), low, .27),
+        ("EnemyAlert", .78, 93, ((.29, .18), (.68, .13)), open_vowel, .17),
+        ("EnemyAttack", .49, 108, ((.30, .21), (.67, .12)), open_vowel, .19),
+        ("EnemyImpact", .30, 92, ((.25, .18),), open_vowel, .23),
+        ("EnemyDown", .81, 62, ((.25, .21), (.59, .16)), low, .29),
+    ):
+        throat(name, length, root, peaks, vowel, breath)
+
+
 def final_mix():
     controls_and_shots()
-    for name, length, weight in (
-        ("EnemyBreath1", .78, .29), ("EnemyBreath2", .94, .31),
-        ("EnemyAlert", .62, .40), ("EnemyAttack", .48, .45),
-        ("EnemyImpact", .27, .37), ("EnemyDown", .68, .41),
-    ):
-        effect(name, length, [decay(length * .83, 140, 1180, .9, .019),
-            decay(length * .56, 380, 2650, .53, length * .16),
-            decay(length * .52, 105, 420, .61, length * .29)],
-            peak=weight, room=.08)
+    pickup_and_infected()
     for name, low, high in (("Flesh", 130, 2300), ("Headshot", 230, 3900), ("Metal", 740, 6700)):
         effect(name, .23, [decay(.048, low, high, 1.3),
             decay(.088, low * .75, high * .45, .56, .015)], peak=.51)
@@ -295,5 +337,7 @@ if __name__ == "__main__":
         controls_and_shots()
     elif sys.argv[1:] == ["--mission-signals"]:
         mission_signals()
+    elif sys.argv[1:] == ["--pickup-and-infected"]:
+        pickup_and_infected()
     else:
         main()
