@@ -8,7 +8,7 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Implementado
 
-- MainMenu abre preparación, MissionLoading y «Abrir paso». Hay portada, carga asíncrona, menú de misión y HUD. Consulta [UI-FLOW-01](Tests/UI-FLOW-01.md).
+- MainMenu abre preparación, MissionLoading y «Abrir paso». La revisión carmesí usa rojo para acciones principales y acentos, con fondos grises y texto blanco. Incorpora portada de una ciudad industrial invadida por vegetación, ficha de misión y dos iconos de equipo en el HUD. Consulta [UI-FLOW-01](Tests/UI-FLOW-01.md) para el estado de validación.
 - Mission01 recorre acceso industrial, bombas de la galería y patio de evacuación. Tiene intro y cierre subtitulados, checkpoints y resultado. En normal recupera la instantánea de equipo, recursos y posición al alcanzar el checkpoint. En difícil reinicia. Consulta [NIVEL1-02](Tests/NIVEL1-02.md).
 - Locomoción, voltereta, cámara al hombro y fuego alineado. Los infectados tienen entradas filtradas, locomoción, ataques alternados y reacción a impactos. La defensa de las bombas mantiene refuerzos mientras haya entradas válidas, con hasta ocho simultáneos. Consulta [NIVEL1-04](Tests/NIVEL1-04.md).
 - Dos espacios. Inicio pistola y machete, con fusil y bate recogibles. Tier 1 incluye pistola, machete y bate, y Tier 2 al fusil. E usa estaciones y G despliega una caja de munición. El HUD distingue arma, tier, espacios y reservas. La cabeza recibe daño adicional y el bate empuja y aturde más que el machete. Consulta [MVP-GEAR-02](Tests/MVP-GEAR-02.md).

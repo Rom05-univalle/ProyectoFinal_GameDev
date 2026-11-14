@@ -1,9 +1,9 @@
 using Fusion;
 using LineaDeRuptura.Audio;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace LineaDeRuptura.UI
@@ -25,59 +25,56 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button join;
         [SerializeField] private Button quit;
         private bool online;
+        private bool launching;
+        private Button homeSelection;
 
         private void Awake()
         {
+            solo.onClick.AddListener(() => Prepare(false));
+            cooperative.onClick.AddListener(() => Prepare(true));
+            back.onClick.AddListener(ShowHome);
+            launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
+            join.onClick.AddListener(() => Launch(GameMode.Client));
+            quit.onClick.AddListener(Quit);
+            room.onValueChanged.AddListener(UpdateJoin);
             status.text = MissionLaunch.Notice;
             if (!string.IsNullOrWhiteSpace(MissionLaunch.Notice)) GameAudio.PlayUi(AudioCue.Error);
-            MissionLaunch.Notice = "";
+            MissionLaunch.Notice = null;
+            homeSelection = solo;
+        }
+
+        private void Start()
+        {
+            if (MissionLaunch.FromCommandLine() is { } request)
+            {
+                BeginLoading(request);
+                return;
+            }
             ShowHome();
         }
-
-        private void OnEnable()
-        {
-            solo.onClick.AddListener(PrepareSolo);
-            cooperative.onClick.AddListener(PrepareCooperative);
-            back.onClick.AddListener(ShowHome);
-            launch.onClick.AddListener(LaunchPreparedMission);
-            join.onClick.AddListener(JoinMission);
-            quit.onClick.AddListener(Application.Quit);
-        }
-
-        private void OnDisable()
-        {
-            solo.onClick.RemoveListener(PrepareSolo);
-            cooperative.onClick.RemoveListener(PrepareCooperative);
-            back.onClick.RemoveListener(ShowHome);
-            launch.onClick.RemoveListener(LaunchPreparedMission);
-            join.onClick.RemoveListener(JoinMission);
-            quit.onClick.RemoveListener(Application.Quit);
-        }
-
-        private void PrepareSolo() => Prepare(false);
-        private void PrepareCooperative() => Prepare(true);
-        private void LaunchPreparedMission() => Launch(online ? GameMode.Host : GameMode.Single);
-        private void JoinMission() => Launch(GameMode.Client);
 
         private void ShowHome()
         {
             home.SetActive(true);
             preparation.SetActive(false);
-            mode.text = "PERFIL LOCAL   |   MENÚ PRINCIPAL";
-            EventSystem.current?.SetSelectedGameObject(solo.gameObject);
+            EventSystem.current?.SetSelectedGameObject(homeSelection.gameObject);
         }
 
         private void Prepare(bool network)
         {
             online = network;
+            homeSelection = network ? cooperative : solo;
             status.text = "";
             home.SetActive(false);
             preparation.SetActive(true);
             roomFields.SetActive(network);
             launch.GetComponentInChildren<Text>().text = network ? "CREAR SALA Y JUGAR" : "INICIAR MISIÓN";
-            mode.text = network ? "COOPERATIVO   |   SALA POR CÓDIGO" : "INDIVIDUAL   |   PERFIL LOCAL";
+            mode.text = network ? "COOPERATIVO" : "INDIVIDUAL";
+            UpdateJoin(room.text);
             EventSystem.current?.SetSelectedGameObject(launch.gameObject);
         }
+
+        private void UpdateJoin(string code) => join.interactable = online && !string.IsNullOrWhiteSpace(code);
 
         private void Update()
         {
@@ -88,19 +85,27 @@ namespace LineaDeRuptura.UI
             }
         }
 
-        private void Start()
-        {
-            if (MissionLaunch.FromCommandLine() is { } request)
-            {
-                MissionLaunch.Pending = request;
-                SceneManager.LoadScene("MissionLoading");
-            }
-        }
-
         private void Launch(GameMode gameMode)
         {
-            MissionLaunch.Pending = new MissionLaunch.Request(gameMode, room.text, hard.isOn, startMachete.isOn ? 1 : 0);
+            if (gameMode == GameMode.Client && !join.interactable) return;
+            BeginLoading(new MissionLaunch.Request(gameMode, room.text.Trim(), hard.isOn, startMachete.isOn ? 1 : 0));
+        }
+
+        private void BeginLoading(MissionLaunch.Request request)
+        {
+            if (launching) return;
+            launching = true;
+            MissionLaunch.Pending = request;
             SceneManager.LoadScene("MissionLoading");
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
     }
 }

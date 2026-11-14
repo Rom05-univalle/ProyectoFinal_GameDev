@@ -23,3 +23,7 @@ Fecha local 2026-11-13. Unity 6000.5.6f1, Fusion 2.1.3, Play Mode individual y C
 2. Probar ambos disparos y recargas. Escuchar diferencia de cuerpo y cola entre armas, impacto de cabeza frente a cuerpo y contacto del machete o bate en paredes. Repetir durante PumpHold.
 3. Probar E en estación y recogibles, G para desplegar, H tras daño, y derrota o extracción. Revisar fatiga, inteligibilidad de señales, balance y verosimilitud de las voces sintetizadas.
 4. En NET-01B iniciar host y cliente desde la misma revisión por el cambio del esquema de Fusion. Alternar disparo, impacto y recarga en ambos sentidos. Comprobar audio posicional, tiempo de reacción y ausencia de duplicados, además de los eventos de etapa y checkpoint.
+
+## Revisión final · 2026-11-14
+
+Las pruebas dirigidas corresponden al recorrido anterior a la integración carmesí. Se corrigieron el registro del servicio al recargar scripts y la lectura de estado al cerrar Fusion. Falta repetir el flujo combinado con Coplay y comprobar el retorno al menú después del cierre de sesión.
