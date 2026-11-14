@@ -15,6 +15,7 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 - Fuentes editables de modelos, entorno y props en ArtSource. Unity importa FBX, materiales y texturas propios. Los clips Quaternius y fuentes Barlow están acreditados en [ASSETS](ASSETS.md).
 - AUDIO-01A integra ambiente continuo entre menú, carga y misión, maquinaria de bombas, tensión de defensa, interfaz, combate, movimiento e infectados. Mezclador con niveles separados expuestos para futuras opciones. Ver [AUDIO-01A](Tests/AUDIO-01A.md).
 - El prefab del Infectado Común usa tres variantes visuales, un Avatar Humanoid y clips adaptados de Quaternius. La apariencia se elige con el ID de Fusion. Ver [INFECTADO-01](Tests/INFECTADO-01.md) para la validación parcial y lo que falta en Play Mode.
+- Las tres variantes tienen relieves de ropa y hongos, atlas PBR de 2048 × 2048 y material URP compartido. El acabado se probó en la galería de Mission01 sobre la revisión que integra audio y UI carmesí. Falta la aceptación visual del autor y medir rendimiento comparativo. Ver [INFECTADO-02](Tests/INFECTADO-02.md).
 
 ## Validado y pendiente
 
