@@ -129,6 +129,53 @@ def ambience(name, duration, tones, air, channels, peak, creaks=()):
     save(name, output, peak, loop=True)
 
 
+def score(name, action):
+    """Eight-bar cue with detuned strings, low piano and a defense ostinato."""
+    beat = 0.625 if action else 0.8
+    duration = 32 * beat
+    chords = ((38, 45, 53), (34, 41, 50), (41, 48, 55), (36, 43, 51))
+    output = []
+    for side in (-1, 1):
+        rng = Random(281 + side)
+        samples = [0.0] * round(duration * RATE)
+        for bar in range(8):
+            chord = chords[bar // 2]
+            onset = round(bar * 4 * beat * RATE)
+            for index in range(round(4 * beat * RATE)):
+                t = index / RATE
+                phase = t / (4 * beat)
+                swell = sin(pi * phase) ** 1.1
+                value = 0
+                for voice, note in enumerate(chord):
+                    f = 440 * 2 ** ((note - 69) / 12)
+                    p = TAU * f * t
+                    value += swell * (sin(p) + .26 * sin(2.001 * p + side * .55)
+                        + .11 * sin((3 + side * .004) * p)) * (.056 if voice == 0 else .029)
+                samples[onset + index] += value
+            for pulse in ((0, 1.5, 2, 3.5) if action else (0, 2.5)):
+                at = (bar * 4 + pulse) * beat
+                note = chord[0] if pulse < 2 else chord[1]
+                f = 440 * 2 ** ((note - 69) / 12)
+                resonance(samples, .66, f, f * .999, .085, at)
+                resonance(samples, .42, f * 2.002, f * 2.002, .034, at)
+                if action:
+                    resonance(samples, .24, 91, 44, .10, at)
+                    noise_layer(samples, rng, .16, 150, 1300, .11, at)
+        output.append(samples)
+    save(name, output, .58 if action else .48, loop=True)
+
+
+def revision():
+    score("Menu", False)
+    score("Defense", True)
+    ambience("Mission", 22, [(43, .05, 2), (83, .018, 3)], .56, 2, .38,
+        creaks=((3.8, 201), (9.4, 145), (16.6, 228), (20.1, 181)))
+    effect("Hover", .085, [decay(.035, 210, 1850, .7), decay(.022, 920, 4100, .3, .015)], peak=.28)
+    for i in range(1, 4):
+        effect(f"EnemyStep{i}", .26, [decay(.081, 95, 1550), decay(.11, 340, 3700, .62, .045)],
+            [(.09, 104 + i * 7, 55, .32)], peak=.57)
+
+
 def main():
     for variant in (1, 2, 3):
         weapon(f"Pistol{variant}", False, variant)
@@ -196,7 +243,11 @@ def main():
         0.28, 2, 0.46)
     ambience("Pumps", 9, [(58, 0.17, 36), (116, 0.085, 18), (174, 0.037, 27), (238, 0.034, 9)],
         0.24, 1, 0.47)
+    revision()
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--revision"]:
+        revision()
+    else:
+        main()

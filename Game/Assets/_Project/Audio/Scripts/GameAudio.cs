@@ -7,7 +7,7 @@ namespace LineaDeRuptura.Audio
     public sealed class GameAudio : MonoBehaviour
     {
         private const float FadeTime = 1.25f;
-        private const int EnemyVoiceLimit = 3;
+        private const int EnemyVoiceLimit = 5;
 
         [SerializeField] private SoundBank bank;
         [SerializeField] private AudioSource menuBed;
@@ -51,7 +51,7 @@ namespace LineaDeRuptura.Audio
             bool loading = next.name == "MissionLoading";
             bool mission = next.name == "Mission01";
             menuTarget = mission ? 0 : loading ? 0.54f : 0.72f;
-            missionTarget = mission ? 0.65f : 0;
+            missionTarget = mission ? 0.48f : 0;
             loadingTarget = loading ? 0.19f : 0;
             defenseTarget = 0;
             foreach (var voice in worldVoices) voice.Stop();
@@ -73,7 +73,7 @@ namespace LineaDeRuptura.Audio
 
         public static void SetDefense(bool active)
         {
-            if (Ready) instance.defenseTarget = active ? 0.62f : 0;
+            if (Ready) instance.defenseTarget = active ? 0.54f : 0;
         }
 
         public static void PlayUi(AudioCue cue)
@@ -82,7 +82,7 @@ namespace LineaDeRuptura.Audio
             if (cue == AudioCue.Hover)
             {
                 if (Time.unscaledTime < instance.nextHover) return;
-                instance.nextHover = Time.unscaledTime + 0.09f;
+                instance.nextHover = Time.unscaledTime + 0.16f;
             }
 
             instance.Play(instance.interfaceVoices, cue, Vector3.zero, false);
@@ -116,7 +116,7 @@ namespace LineaDeRuptura.Audio
                 source.transform.position = position;
             }
             source.clip = clip;
-            source.volume = volume;
+            source.volume = cue == AudioCue.Hover ? volume * 0.55f : volume;
             source.pitch = pitch;
             source.Play();
         }

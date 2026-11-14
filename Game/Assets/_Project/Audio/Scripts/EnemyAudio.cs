@@ -12,6 +12,8 @@ namespace LineaDeRuptura.Audio
         private float nextReaction;
         private int attack;
         private Vector3 position;
+        private float strideDistance;
+        private float lastMoved;
 
         public void Observe(EnemyAgent enemy)
         {
@@ -27,7 +29,20 @@ namespace LineaDeRuptura.Audio
                 return;
             }
 
-            bool moving = (current - position).sqrMagnitude > 0.000001f;
+            float distance = Vector3.ProjectOnPlane(current - position, Vector3.up).magnitude;
+            bool moving = distance > 0.001f && distance < 1f;
+            if (!enemy.Alive || enemy.Stunned || Time.time - lastMoved > 0.22f)
+                strideDistance = 0;
+            if (enemy.Alive && !enemy.Stunned && moving)
+            {
+                lastMoved = Time.time;
+                strideDistance += distance;
+                if (strideDistance >= 1.32f)
+                {
+                    strideDistance -= 1.32f;
+                    GameAudio.PlayWorld(AudioCue.EnemyStep, current, enemy: true);
+                }
+            }
             var cue = AudioCue.None;
             if (health > 0 && !enemy.Alive) cue = AudioCue.EnemyDown;
             else if (enemy.Alive && attack != enemy.AttackSerial) cue = AudioCue.EnemyAttack;
@@ -56,6 +71,7 @@ namespace LineaDeRuptura.Audio
         {
             observing = false;
             nextReaction = 0;
+            strideDistance = lastMoved = 0;
         }
     }
 }

@@ -20,6 +20,8 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Validado y pendiente
 
+- AUDIO-01B incorpora pisadas espaciales de infectados, música original de menú y defensa, ambiente más discreto y hover seco. Los disparos no cambian la animación base del infectado vivo y tienen una reacción breve de torso. Ver [AUDIO-01B](Tests/AUDIO-01B.md).
+
 - UI-FLOW-02 unifica botones de portada, preparación, pausa y resultados. El menú de misión ofrece resumen, guía de controles y una entrada Configurar pendiente. La intro muestra «Abrir paso». El HUD identifica el tier en ambas ranuras y conserva el aviso de límite Tier 2. Ver [UI-FLOW-02](Tests/UI-FLOW-02.md).
 
 Las pruebas dirigidas en Play Mode cubren etapas, reintentos, interfaz, equipo, impactos y ventana final de las bombas. Hubo comprobaciones de dos procesos en laptop, incluida reposición de munición desde el host. Las builds locales pertenecen a revisiones anteriores y quedan identificadas en sus registros. Consulta [RECENT_WORK](RECENT_WORK.md) para evidencia específica por cambio.

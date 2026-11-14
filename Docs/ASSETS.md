@@ -1,5 +1,7 @@
 # Registro de assets
 
+AUDIO-01B revisa los bucles Menu, Mission y Defense, el hover y tres pisadas de infectado. Son piezas originales sintetizadas con `Tools/Audio/synthesize_audio.py --revision`. Ver [AUDIO-01B](Tests/AUDIO-01B.md).
+
 Recursos integrados para «Abrir paso» al 2026-11-13. Maniquíes propios y variantes facetadas en ArtSource/Characters, kit industrial propio en ArtSource/Environment, equipo y cajas de munición propios en ArtSource/Props. Procedencia y pruebas en [NIVEL1-02](Tests/NIVEL1-02.md), [ART-PROPS-01](Tests/ART-PROPS-01.md) y [MVP-GEAR-02](Tests/MVP-GEAR-02.md). Los clips externos CC0 se registran en [QUATERNIUS_ANIMATIONS](Assets/QUATERNIUS_ANIMATIONS.md). Barlow y Barlow Condensed incluyen SIL OFL 1.1 en la carpeta Fonts de Unity. [UI-FLOW-01](Tests/UI-FLOW-01.md).
 
  El exportador usa Bitstream Vera incluida con ReportLab para incrustar tipografía en el PDF; no se copian archivos de fuente al repositorio. Su aviso de licencia se conserva en `Tools/Licenses/bitstream-vera-license.txt`.

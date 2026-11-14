@@ -13,6 +13,9 @@ namespace LineaDeRuptura.Missions
         private float previousHealth;
         private float attackUntil;
         private float impactUntil;
+        private const float BallisticRecoilDuration = 0.22f;
+        private Transform chest;
+        private float recoilStarted = float.NegativeInfinity;
         private string state;
         private Vector3 previousPosition;
         private float movingUntil;
@@ -20,6 +23,7 @@ namespace LineaDeRuptura.Missions
         private void Awake()
         {
             enemy = GetComponent<EnemyAgent>();
+            chest = animator.GetBoneTransform(HumanBodyBones.Chest);
             previousPosition = transform.position;
         }
 
@@ -37,6 +41,7 @@ namespace LineaDeRuptura.Missions
                 impactSerial = enemy.ImpactSerial;
                 attackUntil = impactUntil = movingUntil = 0;
                 state = null;
+                recoilStarted = float.NegativeInfinity;
             }
             if (enemy.AttackSerial != attackSerial)
             {
@@ -49,13 +54,15 @@ namespace LineaDeRuptura.Missions
             previousHealth = enemy.Health;
             if (meleeImpact)
                 attackUntil = 0;
-            // Gunfire only changes presentation. The simulation still resolves the attack.
-            if (enemy.Alive && ((meleeImpact && enemy.ImpactRecent) || (tookDamage && Time.time >= attackUntil)))
+            if (enemy.Alive && meleeImpact && enemy.ImpactRecent)
             {
                 impactUntil = Time.time + 0.34f;
                 animator.CrossFadeInFixedTime("Impact", 0.05f, 0, 0);
                 state = "Impact";
             }
+            else if (enemy.Alive && tookDamage && !enemy.Stunned &&
+                Time.time - recoilStarted >= BallisticRecoilDuration)
+                recoilStarted = Time.time;
             // Network ticks can leave several render frames at the same position.
             // Keep locomotion active between ticks instead of restarting its blend.
             if ((transform.position - previousPosition).sqrMagnitude > 0.000001f)
@@ -69,6 +76,12 @@ namespace LineaDeRuptura.Missions
             {
                 animator.CrossFadeInFixedTime(next, 0.15f);
                 state = next;
+            }
+            if (chest != null && enemy.Alive && next != "Impact")
+            {
+                float phase = Mathf.Clamp01((Time.time - recoilStarted) / BallisticRecoilDuration);
+                float bend = Mathf.Sin(Mathf.PI * phase) * (1f - phase);
+                chest.rotation = Quaternion.AngleAxis(-21f * bend, transform.right) * chest.rotation;
             }
         }
 
