@@ -13,6 +13,8 @@ namespace LineaDeRuptura.Player
         [SerializeField] private GameObject machete;
         [SerializeField] private GameObject bat;
         [SerializeField] private LineRenderer tracer;
+        [SerializeField] private Renderer pistolFlash;
+        [SerializeField] private Renderer rifleFlash;
         [SerializeField] private PlayerAudio playerAudio;
         private PlayerMotor motor;
         private PlayerCombat combat;
@@ -20,6 +22,9 @@ namespace LineaDeRuptura.Player
         private WeaponGrip grip;
         private Fusion.NetworkCharacterController controller;
         private int previousShot;
+        private bool observingShots;
+        private Renderer activeFlash;
+        private float flashUntil;
         private int previousMelee;
         private string animationState;
         private float actionUntil;
@@ -47,10 +52,13 @@ namespace LineaDeRuptura.Player
         {
             if (motor.Object == null || !motor.Object.IsValid)
             {
+                observingShots = false;
+                ClearFlash();
                 playerAudio?.ResetObservation();
                 return;
             }
             uint playerId = motor.Object.Id.Raw;
+            if (observedPlayerId != playerId) observingShots = false;
             float currentHealth = vitals.Health;
             bool hurt = observedPlayerId == playerId && currentHealth > 0 && currentHealth < observedHealth;
             if (observedPlayerId != playerId || currentHealth <= 0 || currentHealth > observedHealth)
@@ -64,6 +72,11 @@ namespace LineaDeRuptura.Player
             bat.SetActive(weapon == WeaponId.Bat);
             bool usingBat = weapon == WeaponId.Bat;
             string melee = usingBat ? "BatSwing" : "Melee";
+            if (!observingShots)
+            {
+                previousShot = combat.ShotSerial;
+                observingShots = true;
+            }
             bool fired = combat.ShotSerial != previousShot;
             grip.ApplyPose(weapon, fired);
             if (fired)
@@ -71,6 +84,12 @@ namespace LineaDeRuptura.Player
                 previousShot = combat.ShotSerial;
                 bool blocked = (combat.ImpactPoint - combat.ShotOrigin).sqrMagnitude < 0.0001f;
                 var muzzle = grip.GetMuzzle(combat.LastShotWeapon);
+                if (!blocked && weapon == combat.LastShotWeapon)
+                {
+                    ClearFlash();
+                    activeFlash = weapon == WeaponId.Rifle ? rifleFlash : pistolFlash;
+                    flashUntil = Time.time + (weapon == WeaponId.Rifle ? 0.054f : 0.044f);
+                }
                 tracer.SetPosition(0, blocked ? combat.ShotOrigin : muzzle.position);
                 tracer.SetPosition(1, combat.ImpactPoint);
                 traceUntil = blocked ? 0 : Time.time + 0.06f;
@@ -84,6 +103,16 @@ namespace LineaDeRuptura.Player
                 animationState = melee;
             }
             tracer.enabled = Time.time < traceUntil;
+            if (activeFlash != null)
+            {
+                if (Time.time >= flashUntil || !activeFlash.gameObject.activeInHierarchy)
+                    ClearFlash();
+                else if (Camera.main is Camera camera)
+                {
+                    activeFlash.transform.rotation = camera.transform.rotation;
+                    activeFlash.enabled = true;
+                }
+            }
             bool grounded = controller.Grounded;
             if (!grounded && wasGrounded) airborneSince = Time.time;
             if (grounded)
@@ -135,6 +164,14 @@ namespace LineaDeRuptura.Player
                 animator.CrossFadeInFixedTime(upperHash, 0.02f, 1, 0);
             else if (!animator.GetCurrentAnimatorStateInfo(1).IsName(upper) && !animator.IsInTransition(1))
                 animator.CrossFadeInFixedTime(upperHash, 0.12f, 1);
+        }
+
+        private void OnDisable() => ClearFlash();
+
+        private void ClearFlash()
+        {
+            if (activeFlash != null) activeFlash.enabled = false;
+            activeFlash = null;
         }
     }
 }

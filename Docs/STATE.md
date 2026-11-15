@@ -30,6 +30,8 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+- ENV-04 añade vegetación en los bordes de Mission01, un fogonazo en las armas de fuego y el sellado de la salida antes de resultados. [Pruebas](Tests/ENV-04.md). Quedan por decidir el tratamiento de sangre y el enlace narrativo con la segunda misión.
+
 - Las observaciones del autor y la forma de evitar regresiones se reúnen en [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md).
 
 - ENV-03 reemplaza los mapas con diagonales, añade cerrojos e indicadores a los portones, ajusta el rombo durante las defensas y despeja la estación de munición de la galería. [Pruebas](Tests/ENV-03.md).

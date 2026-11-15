@@ -2,6 +2,9 @@
 
 ## Pendientes confirmados
 
+- Probar detalles de sangre ligados a un impacto confirmado en jugador e infectados. Decidir intensidad, duración y lectura sobre telas o piel en planos de combate. ENV-04 deja este acabado pendiente.
+- Definir cómo el corredor seguro de «Abrir paso» conecta con la segunda misión. La salida sellada permite cerrar la persecución actual sin resolver todavía el siguiente capítulo.
+
 Las letras flotantes y las líneas de guía ya fueron sustituidas por un marcador de HUD. El distrito industrial incluye cierres visibles, galería parcialmente abierta y contenedores de distintas formas y acabados. Queda la revisión del autor y una partida completa para ajustar el ritmo de infectados. [UI-OBJECTIVE-01](../Tests/UI-OBJECTIVE-01.md) · [ENV-02](../Tests/ENV-02.md).
 
 - Mission01. Probar si alguien llega a compuerta, bombas y evacuación jugando por primera vez. Validar lectura bajo la nueva iluminación, bordes con salto y esquiva, y rendimiento de una horda en el patio.

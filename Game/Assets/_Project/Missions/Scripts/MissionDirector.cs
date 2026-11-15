@@ -9,7 +9,7 @@ namespace LineaDeRuptura.Missions
 {
     public enum MissionStage
     {
-        Advance, Hold, Exit, Success, Failure, PowerA, PowerB, PumpHold, Yard, ExtractionHold, Evacuate
+        Advance, Hold, Exit, Success, Failure, PowerA, PowerB, PumpHold, Yard, ExtractionHold, Evacuate, SealExit
     }
 
     public sealed class MissionDirector : NetworkBehaviour
@@ -42,6 +42,7 @@ namespace LineaDeRuptura.Missions
         [Networked] public MissionStage Stage { get; set; }
         [Networked] public TickTimer HoldTimer { get; set; }
         [Networked] private TickTimer WaveTimer { get; set; }
+        [Networked] private TickTimer SealSettledTimer { get; set; }
         [Networked] public NetworkBool CheckpointActive { get; set; }
         [Networked] public int CheckpointSerial { get; private set; }
         [Networked] public NetworkBool HardDifficulty { get; set; }
@@ -63,7 +64,7 @@ namespace LineaDeRuptura.Missions
             MissionStage.PowerA => pumpA.position,
             MissionStage.PowerB or MissionStage.PumpHold => pumpB.position,
             MissionStage.Yard or MissionStage.ExtractionHold => extractionPanel.position,
-            MissionStage.Evacuate => evacuationPoint.position,
+            MissionStage.Evacuate or MissionStage.SealExit => evacuationPoint.position,
             _ => mechanism.position
         };
         public string InteractionLabel => Stage switch
@@ -121,6 +122,8 @@ namespace LineaDeRuptura.Missions
             if (!HasStateAuthority || Finished) return;
             int alive = 0;
             int present = 0;
+            int acrossExit = 0;
+            bool atEvacuationPoint = false;
             float lowestHealth = 100;
             foreach (var player in Runner.ActivePlayers)
             {
@@ -143,14 +146,29 @@ namespace LineaDeRuptura.Missions
                 }
                 if (Stage == MissionStage.Yard && checkpointStage != MissionStage.Yard && obj.transform.position.z >= 89)
                     SaveTeamCheckpoint(MissionStage.Yard);
-                if (Stage == MissionStage.Evacuate && Vector3.Distance(obj.transform.position, evacuationPoint.position) < 2.5f)
+                if (Stage is MissionStage.Evacuate or MissionStage.SealExit)
                 {
-                    Stage = MissionStage.Success;
-                    StopEnemies();
-                    return;
+                    if (obj.transform.position.z > closedExtractionGatePosition.z + 2.5f) acrossExit++;
+                    atEvacuationPoint |= (obj.transform.position - evacuationPoint.position).sqrMagnitude < 6.25f;
                 }
             }
             if (present > 0 && alive == 0) { Stage = MissionStage.Failure; StopEnemies(); return; }
+            if (Stage == MissionStage.SealExit)
+            {
+                if (acrossExit < alive) BeginStage(MissionStage.Evacuate);
+                else if (extractionGate.position.y > closedExtractionGatePosition.y + 0.05f || HostileInsideExit())
+                    SealSettledTimer = default;
+                else if (!SealSettledTimer.IsRunning)
+                    SealSettledTimer = TickTimer.CreateFromSeconds(Runner, 0.5f);
+                else if (alive > 0 && atEvacuationPoint && SealSettledTimer.Expired(Runner))
+                    BeginStage(MissionStage.Success);
+                return;
+            }
+            if (Stage == MissionStage.Evacuate && alive > 0 && acrossExit == alive && atEvacuationPoint)
+            {
+                BeginStage(MissionStage.SealExit);
+                return;
+            }
             if (HoldTimer.IsRunning && HoldTimer.Expired(Runner))
             {
                 BeginStage(Stage == MissionStage.Hold ? MissionStage.Exit :
@@ -159,6 +177,17 @@ namespace LineaDeRuptura.Missions
             if (alive > 0 && (Stage != MissionStage.Advance || reachedAccess) &&
                 WaveTimer.ExpiredOrNotRunning(Runner))
                 SpawnWave(lowestHealth, alive < present);
+        }
+
+        private bool HostileInsideExit()
+        {
+            foreach (var enemy in enemies)
+            {
+                if (enemy == null || !enemy.IsValid || enemy.transform.position.z < closedExtractionGatePosition.z)
+                    continue;
+                if (enemy.GetComponent<EnemyAgent>().Alive) return true;
+            }
+            return false;
         }
 
         private void SpawnWave(float lowestHealth, bool teammateDown)
@@ -193,6 +222,7 @@ namespace LineaDeRuptura.Missions
         private void BeginStage(MissionStage stage, float defenseSeconds = 0)
         {
             Stage = stage;
+            SealSettledTimer = default;
             HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
             WaveTimer = TickTimer.CreateFromSeconds(Runner, 2);
         }
@@ -420,7 +450,7 @@ namespace LineaDeRuptura.Missions
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
             Stage = useCheckpoint ? checkpointStage : MissionStage.Advance;
-            HoldTimer = default; WaveTimer = default; spawnIndex = 0;
+            HoldTimer = default; WaveTimer = default; SealSettledTimer = default; spawnIndex = 0;
             reachedAccess = false;
             if (useCheckpoint)
             {
@@ -444,10 +474,11 @@ namespace LineaDeRuptura.Missions
         public override void Render()
         {
             MoveGate(gate, closedGatePosition, Stage is MissionStage.Exit or MissionStage.PowerA or MissionStage.PowerB
-                or MissionStage.PumpHold or MissionStage.Yard or MissionStage.ExtractionHold or MissionStage.Evacuate or MissionStage.Success);
+                or MissionStage.PumpHold or MissionStage.Yard or MissionStage.ExtractionHold or MissionStage.Evacuate
+                or MissionStage.SealExit or MissionStage.Success);
             MoveGate(yardGate, closedYardGatePosition, Stage is MissionStage.Yard or MissionStage.ExtractionHold
-                or MissionStage.Evacuate or MissionStage.Success);
-            MoveGate(extractionGate, closedExtractionGatePosition, Stage is MissionStage.Evacuate or MissionStage.Success);
+                or MissionStage.Evacuate or MissionStage.SealExit or MissionStage.Success);
+            MoveGate(extractionGate, closedExtractionGatePosition, Stage == MissionStage.Evacuate);
             float remaining = Remaining;
             accessHardware?.Present(gate.position.y - closedGatePosition.y, Stage == MissionStage.Hold, remaining);
             yardHardware?.Present(yardGate.position.y - closedYardGatePosition.y, Stage == MissionStage.PumpHold, remaining);

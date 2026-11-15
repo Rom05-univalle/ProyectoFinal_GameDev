@@ -161,6 +161,7 @@ namespace LineaDeRuptura.UI
                     MissionStage.Yard => "03 / PATIO · Llega al control de salida",
                     MissionStage.ExtractionHold => "03 / PATIO · Resiste hasta abrir la salida" + countdown,
                     MissionStage.Evacuate => "03 / PATIO · Cruza al punto de evacuación",
+                    MissionStage.SealExit => "03 / PATIO · Asegura la salida y despeja el corredor",
                     MissionStage.Success => "Evacuación completada",
                     MissionStage.Failure => "Misión fallida",
                     _ => "01 / ACCESO · Avanza y activa el mecanismo"

@@ -225,7 +225,7 @@ Duración objetivo solicitada por el autor: 10–15 minutos por misión. El tiem
 - Las apariciones se buscan detrás de cobertura o fuera del ángulo de visión, a distancia del equipo. Las raíces fúngicas señalan zonas de ingreso. Los enemigos conservan un recorrido físico desde esos puntos.
 - «Abrir paso» mantiene refuerzos durante los trayectos y concentra los grupos más grandes en las defensas temporizadas. La salud más baja entre los jugadores vivos y la caída de un compañero reducen la presión. Cada etapa tiene una cadencia y un límite simultáneo que se ajustan en pruebas.
 - Checkpoints normales en acceso, galería y patio. Conservan instantánea de llegada y reinician los objetivos de la etapa. Difícil reinicia la misión.
-- El cierre muestra el punto de evacuación. Resultados y progreso enlazan con preparación para la siguiente misión según las tareas de progresión.
+- El cierre de «Abrir paso» exige que el equipo vivo cruce la persiana de despacho y llegue al punto seguro. La persiana aísla el patio y cualquier infectado que haya cruzado debe ser abatido antes del cierre narrativo. Resultados y progreso enlazan con preparación para la siguiente misión según las tareas de progresión.
 
 Criterios: viable con una persona y comprobada con dos clientes; etapa y objetivos compartidos; avance, aguante y llegada distinguibles; checkpoint normal y reinicio difícil verificados; éxito/fracaso y recompensa única; una nueva partida limpia el estado de la anterior. Un desvío opcional no bloquea el recorrido.
 

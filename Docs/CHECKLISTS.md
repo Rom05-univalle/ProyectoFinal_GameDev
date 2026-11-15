@@ -102,6 +102,8 @@ ENV-02 cierra los encuentros laterales, distingue materiales y utilería por sec
 
 ENV-03 corrige los patrones diagonales compartidos y revisa la señalización, los portones y el acceso a munición en Mission01. [ENV-03](Tests/ENV-03.md).
 
+ENV-04 agrega vegetación junto a bordes y muros, fogonazo en boca del cañón y sellado de la salida de despacho. [ENV-04](Tests/ENV-04.md).
+
 POLISH-01 añade selección de nivel, pausa translúcida y reacción al daño del jugador. Validación dirigida individual en [POLISH-01](Tests/POLISH-01.md). Materiales del escenario y orientación sin líneas ni texto expositivo siguen pendientes. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 
 UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba dirigida del recorrido individual realizada. La aprobación visual y las opciones siguen abiertas. [UI-FLOW-02](Tests/UI-FLOW-02.md).

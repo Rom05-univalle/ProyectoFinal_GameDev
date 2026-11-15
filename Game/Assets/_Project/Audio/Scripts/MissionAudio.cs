@@ -36,7 +36,7 @@ namespace LineaDeRuptura.Audio
             }
 
             bool pumpsRunning = next is MissionStage.PowerB or MissionStage.PumpHold or
-                MissionStage.Yard or MissionStage.ExtractionHold or MissionStage.Evacuate or MissionStage.Success;
+                MissionStage.Yard or MissionStage.ExtractionHold or MissionStage.Evacuate or MissionStage.SealExit or MissionStage.Success;
             float target = pumpsRunning ? 0.52f : next == MissionStage.PowerA ? 0.12f : 0;
             machinery.volume = Mathf.MoveTowards(machinery.volume, target, Time.unscaledDeltaTime);
             if (target > 0 && !machinery.isPlaying) machinery.Play();
