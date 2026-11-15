@@ -1,5 +1,7 @@
 # Registro de assets
 
+ART-UG-02 revisa la fuente de Ugeer con pantalón continuo, costuras en malla, cuello reesculpido, pelo recogido y visor ahumado. Conserva el esqueleto del personaje y añade un nuevo horneado propio de los cuatro mapas PBR de 2048 × 2048. Se mantienen las cuatro fuentes de equipamiento registradas en ART-PROPS-01. [ART-UG-02](Tests/ART-UG-02.md).
+
 ART-UG-01 añade a Ugeer, Médico de campo, con fuente editable en `ArtSource/Characters/Ugeer/Ugeer_Medic.blend` y exportación Humanoid en `ArtSource/Exports/Ugeer_Medic.fbx`. Codex modeló el personaje en Blender 5.2.3 para el proyecto y su entrega académica a partir de tres hojas aportadas por el autor. Las hojas están empaquetadas en la fuente como referencia de producción. La procedencia externa de las hojas queda por confirmar antes de una redistribución ajena al proyecto. El juego importa el FBX original, dos materiales URP/Lit y texturas propias horneadas en Cycles a 2048 × 2048. El visor tiene malla y material translúcido propios. Los clips Humanoid reutilizan la librería de Quaternius registrada abajo. Sin generación 3D externa. [ART-UG-01](Tests/ART-UG-01.md).
 
 ENV-05 añade la fuente original `ArtSource/Environment/FungalFractures.blend` y su FBX en ServiceKit. Contiene grietas, fragmentos, raíces y repisas fúngicas, más hiedra y helechos. Seis variantes URP/Lit reutilizan texturas propias de Mission01. Las hojas reutilizan los materiales del distrito. [ENV-05](Tests/ENV-05.md).
