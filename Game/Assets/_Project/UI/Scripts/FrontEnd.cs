@@ -3,6 +3,7 @@ using LineaDeRuptura.Audio;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -63,7 +64,7 @@ namespace LineaDeRuptura.UI
             home.SetActive(true);
             preparation.SetActive(false);
             levelSelection.SetActive(false);
-            EventSystem.current?.SetSelectedGameObject(homeSelection.gameObject);
+            EventSystem.current?.SetSelectedGameObject(null);
         }
 
         private void SelectCampaign(bool network)
@@ -79,7 +80,7 @@ namespace LineaDeRuptura.UI
             home.SetActive(false);
             preparation.SetActive(false);
             levelSelection.SetActive(true);
-            EventSystem.current?.SetSelectedGameObject(availableLevel.gameObject);
+            EventSystem.current?.SetSelectedGameObject(null);
         }
 
         private void Prepare()
@@ -91,7 +92,7 @@ namespace LineaDeRuptura.UI
             launch.GetComponentInChildren<Text>().text = online ? "CREAR SALA Y JUGAR" : "INICIAR MISIÓN";
             mode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
             UpdateJoin(room.text);
-            EventSystem.current?.SetSelectedGameObject(launch.gameObject);
+            EventSystem.current?.SetSelectedGameObject(null);
         }
 
         private void UpdateJoin(string code) => join.interactable = online && !string.IsNullOrWhiteSpace(code);
@@ -104,7 +105,17 @@ namespace LineaDeRuptura.UI
                 GameAudio.PlayUi(AudioCue.Back);
                 if (preparation.activeSelf) ShowLevels();
                 else ShowHome();
+                return;
             }
+            var events = EventSystem.current;
+            if (launching || events == null || events.currentSelectedGameObject != null ||
+                !(events.currentInputModule is InputSystemUIInputModule inputModule)) return;
+            var move = inputModule.move?.action;
+            if (move == null || !move.WasPerformedThisFrame() || move.ReadValue<Vector2>().sqrMagnitude < 0.16f)
+                return;
+
+            var first = preparation.activeSelf ? launch : levelSelection.activeSelf ? availableLevel : homeSelection;
+            events.SetSelectedGameObject(first.gameObject);
         }
 
         private void Launch(GameMode gameMode)

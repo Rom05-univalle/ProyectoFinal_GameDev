@@ -13,3 +13,7 @@ Compilación correcta. En Play Mode individual se abrió el selector, se comprob
 Queda probar un ataque real del infectado durante carrera y apuntado, el gesto desde el cliente remoto y el recorrido cooperativo del selector. Sin build.
 
 [Selector](Evidence/POLISH-01/niveles.png) · [Pausa](Evidence/POLISH-01/pausa.png)
+
+## Foco inicial
+
+FrontEnd deja sin selección la portada, los niveles y la preparación. El foco se activa al navegar con la acción Move del EventSystem. En Play Mode se comprobó selección nula al abrir y volver entre las pantallas y recuperación del foco con una flecha simulada.
