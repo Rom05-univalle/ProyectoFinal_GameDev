@@ -30,6 +30,8 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+- ENV-05 integra grietas con pavimento fracturado, raíces y hongos de repisa en las 29 entradas de infectados. Añade hiedra y helechos junto a fachadas. [Pruebas y capturas](Tests/ENV-05.md).
+
 - ENV-04 añade vegetación en los bordes de Mission01, un fogonazo en las armas de fuego y el sellado de la salida antes de resultados. [Pruebas](Tests/ENV-04.md). Quedan por decidir el tratamiento de sangre y el enlace narrativo con la segunda misión.
 
 - Las observaciones del autor y la forma de evitar regresiones se reúnen en [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md).

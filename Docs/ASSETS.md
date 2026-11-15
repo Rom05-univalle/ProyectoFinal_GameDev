@@ -1,5 +1,7 @@
 # Registro de assets
 
+ENV-05 añade la fuente original `ArtSource/Environment/FungalFractures.blend` y su FBX en ServiceKit. Contiene grietas, fragmentos, raíces y repisas fúngicas, más hiedra y helechos. Seis variantes URP/Lit reutilizan texturas propias de Mission01. Las hojas reutilizan los materiales del distrito. [ENV-05](Tests/ENV-05.md).
+
 ENV-04 añade `Overgrowth.blend` y su FBX propio para helechos, hiedra y arbustos agrupados por sector. Reutiliza los materiales del distrito. El fogonazo comparte la textura procedural `MuzzleFlame.png` y un material aditivo URP/Unlit entre las dos armas. [ENV-04](Tests/ENV-04.md).
 
 ENV-03 sustituye los mapas de hormigón, acero, pintura ocre y tejido fúngico de ServiceKit por variaciones procedurales originales de 1024 × 1024 con manchas y grano irregular. Conserva los GUID. Añade esmalte grafito y tres materiales de señalización URP/Lit para los portones de Mission01. [ENV-03](Tests/ENV-03.md).
