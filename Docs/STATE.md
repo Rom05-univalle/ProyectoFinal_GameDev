@@ -30,6 +30,8 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+- ENV-02 refuerza los cierres de Mission01, diferencia el acceso de la galería y el patio, y corrige el foco al mostrar resultados. Los infectados tienen refuerzos durante el recorrido y defensas ajustadas por salud del equipo. [Pruebas y capturas](Tests/ENV-02.md).
+
 - ENV-01 amplía el entorno de «Abrir paso» con distrito industrial, terreno continuo, cubierta de acceso, vegetación, cielo cubierto y límites físicos. Las líneas de guía dejan de verse y el rombo permanece como guía. [Pruebas y capturas](Tests/ENV-01.md).
 
 - Mission01 usa un rombo carmesí en el HUD para localizar el objetivo activo. Se retiraron los ocho letreros flotantes. [UI-OBJECTIVE-01](Tests/UI-OBJECTIVE-01.md).

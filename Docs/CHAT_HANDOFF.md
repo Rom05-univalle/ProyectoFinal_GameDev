@@ -1,6 +1,6 @@
 # Continuación en chats nuevos y reparto de agentes
 
-Actualizado el 2026-11-13. La pausa histórica del 3 de noviembre terminó y el alcance del MVP ya fue aceptado. La raíz del agente es ProyectoFinal_GameDev y Unity abre Game/. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
+Actualizado el 2026-11-14. La pausa histórica del 3 de noviembre terminó y el alcance del MVP ya fue aceptado. La raíz del agente es ProyectoFinal_GameDev y Unity abre Game/. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
 
 ## Punto de partida
 
@@ -11,7 +11,8 @@ Actualizado el 2026-11-13. La pausa histórica del 3 de noviembre terminó y el 
 
 - Jugar desde MainMenu en Unity 6000.5.6f1. El flujo es portada, preparación, MissionLoading y Mission01. La ficha de contrato aparece solo en preparación. [UI-FLOW-01](Tests/UI-FLOW-01.md).
 - Mission01 es «Abrir paso». Recorre acceso industrial, galería de bombas y patio de evacuación. El checkpoint normal restaura la instantánea al llegar. En difícil se reinicia la misión. [NIVEL1-02](Tests/NIVEL1-02.md), [NIVEL1-03](Tests/NIVEL1-03.md) y [NIVEL1-04](Tests/NIVEL1-04.md).
-- Los infectados usan refuerzos agrupados y ataques alternados. Hay tres variantes PBR con un rig común, verificadas en la galería junto con audio y UI carmesí. [INFECTADO-02](Tests/INFECTADO-02.md).
+- ENV-02 añadió cierres opacos y diferenció acceso, galería y patio. El foco de resultados se activa con navegación. Los refuerzos adaptan grupo, intervalo y cupo a la etapa y la salud del equipo. [ENV-02](Tests/ENV-02.md).
+- Los infectados usan ataques alternados. Hay tres variantes PBR con un rig común, verificadas en la galería junto con audio y UI carmesí. [INFECTADO-02](Tests/INFECTADO-02.md).
 - Equipo propio de Blender en mano y como recogible. Se inicia con pistola y machete. En el banco se puede recoger el bate. E usa estaciones de munición y G despliega una caja de campaña por jugador. HUD con tiers, zona de cabeza y reacciones de impacto. [ART-PROPS-01](Tests/ART-PROPS-01.md) y [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
 - La autoridad limita Tier 2 a un arma por jugador. El bate hace 30 con stamina y 15 sin ella. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
 - Priorizar una partida completa del autor. Siguen abiertos el cronometraje de 10–15 min, el balance y el recorrido cooperativo PC/laptop. Usar Play Mode para las pruebas habituales. Consultar el registro de cada build para saber qué revisión contiene.

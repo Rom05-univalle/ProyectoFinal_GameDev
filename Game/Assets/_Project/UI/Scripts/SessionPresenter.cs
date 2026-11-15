@@ -4,6 +4,7 @@ using LineaDeRuptura.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using LineaDeRuptura.Combat;
 using LineaDeRuptura.Missions;
@@ -127,8 +128,7 @@ namespace LineaDeRuptura.UI
                     detail = "El anfitrión puede reiniciar la misión.";
                 result.text = title + "\n" + detail;
                 retryLabel.text = success ? "Jugar de nuevo" : "Reintentar";
-                if (openingResult)
-                    EventSystem.current?.SetSelectedGameObject((retry.interactable ? retry : resultLeave).gameObject);
+                UpdateResultSelection(openingResult);
             }
             if (!hud.activeSelf) return;
             var vitals = player.GetComponent<PlayerVitals>();
@@ -188,6 +188,24 @@ namespace LineaDeRuptura.UI
             else
                 interaction.text = "E · Recoger " + pickup.Label + "  /  Tier " + LoadoutRules.Tier(pickup.Weapon) +
                     "\nSustituye " + LoadoutRules.Name(weapon.Id).ToLowerInvariant() + " · 1 / 2 para elegir";
+        }
+
+        private void UpdateResultSelection(bool opening)
+        {
+            var events = EventSystem.current;
+            if (events == null) return;
+            if (opening)
+            {
+                events.SetSelectedGameObject(null);
+                return;
+            }
+
+            if (events.currentSelectedGameObject != null ||
+                !(events.currentInputModule is InputSystemUIInputModule inputModule)) return;
+
+            var move = inputModule.move?.action;
+            if (move != null && move.WasPerformedThisFrame() && move.ReadValue<Vector2>().sqrMagnitude >= 0.16f)
+                events.SetSelectedGameObject((retry.interactable ? retry : resultLeave).gameObject);
         }
 
         private void LateUpdate()

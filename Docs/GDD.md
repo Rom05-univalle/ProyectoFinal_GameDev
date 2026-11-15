@@ -223,6 +223,7 @@ Duración objetivo solicitada por el autor: 10–15 minutos por misión. El tiem
 - Galería de servicio. Llegar a dos bombas separadas por la distribución de la sala. Restablecer A, arrancar B y aguantar la puesta en marcha que abre el patio. Los refuerzos pueden llegar hasta agotar el temporizador cuando hay espacio y una entrada válida fuera de vista.
 - Patio de carga. Rodear contenedores y coberturas, llegar al control de despacho, resistir durante la apertura y alcanzar el punto de evacuación.
 - Las apariciones se buscan detrás de cobertura o fuera del ángulo de visión, a distancia del equipo. Las raíces fúngicas señalan zonas de ingreso. Los enemigos conservan un recorrido físico desde esos puntos.
+- «Abrir paso» mantiene refuerzos durante los trayectos y concentra los grupos más grandes en las defensas temporizadas. La salud más baja entre los jugadores vivos y la caída de un compañero reducen la presión. Cada etapa tiene una cadencia y un límite simultáneo que se ajustan en pruebas.
 - Checkpoints normales en acceso, galería y patio. Conservan instantánea de llegada y reinician los objetivos de la etapa. Difícil reinicia la misión.
 - El cierre muestra el punto de evacuación. Resultados y progreso enlazan con preparación para la siguiente misión según las tareas de progresión.
 

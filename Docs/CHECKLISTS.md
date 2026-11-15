@@ -69,6 +69,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 
 2026-11-10. Se corrigió el corte de refuerzos antes de terminar la defensa de las bombas. [NIVEL1-04](Tests/NIVEL1-04.md).
 
+ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa y salud del equipo. El cronometraje y balance de una partida completa siguen abiertos. [ENV-02](Tests/ENV-02.md).
+
 - [ ] INT-01A: interacción con foco, progreso y cancelación.
 - [ ] MIS-02A: estado de misión compartido y reinicio limpio.
 - [ ] MIS-02B: objetivos encadenados de avance, defensa y salida; condiciones de cada etapa sincronizadas.
@@ -95,6 +97,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
 ENV-01 amplía el escenario de Mission01, con muestreo físico del límite, rutas NavMesh y capturas de cuatro sectores. Requiere aceptación visual, recorrido completo y prueba cooperativa. [ENV-01](Tests/ENV-01.md).
+
+ENV-02 cierra los encuentros laterales, distingue materiales y utilería por sector y quita el foco inicial de resultados. [ENV-02](Tests/ENV-02.md).
 
 POLISH-01 añade selección de nivel, pausa translúcida y reacción al daño del jugador. Validación dirigida individual en [POLISH-01](Tests/POLISH-01.md). Materiales del escenario y orientación sin líneas ni texto expositivo siguen pendientes. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 

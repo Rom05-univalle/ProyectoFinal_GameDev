@@ -3,6 +3,7 @@ using Fusion;
 using LineaDeRuptura.Combat;
 using LineaDeRuptura.Equipment;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace LineaDeRuptura.Missions
 {
@@ -33,6 +34,7 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private Transform evacuationPoint;
         [SerializeField] private Transform[] gallerySpawns;
         [SerializeField] private Transform[] yardSpawns;
+        [SerializeField] private Transform[] evacuationSpawns;
         [SerializeField] private float holdDuration = 45;
         [Networked] public MissionStage Stage { get; set; }
         [Networked] public TickTimer HoldTimer { get; set; }
@@ -47,10 +49,9 @@ namespace LineaDeRuptura.Missions
         private readonly List<NetworkObject> enemies = new List<NetworkObject>();
         private readonly Dictionary<PlayerRef, CheckpointSnapshot> snapshots = new Dictionary<PlayerRef, CheckpointSnapshot>();
         private readonly List<PickupSnapshot> checkpointPickups = new List<PickupSnapshot>();
+        private NavMeshPath spawnPath;
         private int spawnIndex;
-        private int waveCount;
-        private int entranceEnemies;
-        private TickTimer entranceDelay;
+        private bool reachedAccess;
         public bool Finished => Stage == MissionStage.Success || Stage == MissionStage.Failure;
         public float Remaining => HoldTimer.RemainingTime(Runner) ?? 0;
         public Vector3 ObjectivePosition => Stage switch
@@ -97,6 +98,7 @@ namespace LineaDeRuptura.Missions
             closedYardGatePosition = yardGate.position;
             closedExtractionGatePosition = extractionGate.position;
             if (!HasStateAuthority) return;
+            spawnPath = new NavMeshPath();
             var session = FindAnyObjectByType<Networking.GameSession>();
             HardDifficulty = session != null && session.HardDifficulty;
             Stage = MissionStage.Advance;
@@ -108,6 +110,7 @@ namespace LineaDeRuptura.Missions
             if (!HasStateAuthority || Finished) return;
             int alive = 0;
             int present = 0;
+            float lowestHealth = 100;
             foreach (var player in Runner.ActivePlayers)
             {
                 if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
@@ -115,13 +118,8 @@ namespace LineaDeRuptura.Missions
                 var vitals = obj.GetComponent<PlayerVitals>();
                 if (!vitals.Alive) continue;
                 alive++;
-                if (Stage == MissionStage.Advance && entranceEnemies == 0 && obj.transform.position.z >= 2.3f &&
-                    entranceDelay.ExpiredOrNotRunning(Runner))
-                {
-                    bool spawned = TrySpawnEnemy(enemySpawns, 0, 2);
-                    if (spawned) entranceEnemies = 1;
-                    entranceDelay = TickTimer.CreateFromSeconds(Runner, spawned ? 1.4f : 0.6f);
-                }
+                lowestHealth = Mathf.Min(lowestHealth, vitals.Health);
+                if (Stage == MissionStage.Advance && obj.transform.position.z >= 2.3f) reachedAccess = true;
                 if (!snapshots.ContainsKey(player) && obj.transform.position.z >= checkpoint.position.z)
                 {
                     if (!CheckpointActive) SaveWorldCheckpoint(MissionStage.Advance);
@@ -142,47 +140,48 @@ namespace LineaDeRuptura.Missions
                 }
             }
             if (present > 0 && alive == 0) { Stage = MissionStage.Failure; StopEnemies(); return; }
-            if (entranceEnemies == 1 && Stage == MissionStage.Advance && entranceDelay.Expired(Runner))
-            {
-                if (TrySpawnEnemy(enemySpawns, 0, 2)) entranceEnemies = 2;
-                else entranceDelay = TickTimer.CreateFromSeconds(Runner, 0.6f);
-            }
             if (HoldTimer.IsRunning && HoldTimer.Expired(Runner))
             {
                 BeginStage(Stage == MissionStage.Hold ? MissionStage.Exit :
                     Stage == MissionStage.PumpHold ? MissionStage.Yard : MissionStage.Evacuate);
             }
-            var spawnPool = Stage switch
+            if (alive > 0 && (Stage != MissionStage.Advance || reachedAccess) &&
+                WaveTimer.ExpiredOrNotRunning(Runner))
+                SpawnWave(lowestHealth, alive < present);
+        }
+
+        private void SpawnWave(float lowestHealth, bool teammateDown)
+        {
+            enemies.RemoveAll(e => e == null || !e.IsValid);
+            bool defending = HoldTimer.IsRunning;
+            bool struggling = teammateDown || lowestHealth <= 35;
+            bool comfortable = !struggling && lowestHealth >= 75;
+            int capacity = defending ? (struggling ? 5 : comfortable ? 10 : 8) : (struggling ? 2 : comfortable ? 4 : 3);
+            int groupSize = defending ? (struggling ? 2 : 3) : (comfortable ? 2 : 1);
+            float interval = defending ? (struggling ? 7 : comfortable ? 4 : 5) : (struggling ? 12 : comfortable ? 7 : 9);
+            int spawned = 0;
+            while (spawned < groupSize && enemies.Count < capacity && TrySpawnForStage()) spawned++;
+            WaveTimer = TickTimer.CreateFromSeconds(Runner,
+                spawned == 0 && enemies.Count < capacity ? 1.5f : interval);
+        }
+
+        private bool TrySpawnForStage()
+        {
+            return Stage switch
             {
-                MissionStage.Hold => enemySpawns,
-                MissionStage.PowerA or MissionStage.PowerB or MissionStage.PumpHold => gallerySpawns,
-                MissionStage.Yard or MissionStage.ExtractionHold => yardSpawns,
-                _ => null
+                MissionStage.Advance or MissionStage.Hold => TrySpawnEnemy(enemySpawns),
+                MissionStage.Exit or MissionStage.PowerA => TrySpawnEnemy(gallerySpawns) || TrySpawnEnemy(enemySpawns),
+                MissionStage.PowerB or MissionStage.PumpHold => TrySpawnEnemy(gallerySpawns),
+                MissionStage.Yard => TrySpawnEnemy(yardSpawns) || TrySpawnEnemy(gallerySpawns),
+                MissionStage.ExtractionHold => TrySpawnEnemy(yardSpawns),
+                MissionStage.Evacuate => TrySpawnEnemy(evacuationSpawns) || TrySpawnEnemy(yardSpawns),
+                _ => false
             };
-            if (spawnPool == null) return;
-            if (WaveTimer.ExpiredOrNotRunning(Runner))
-            {
-                enemies.RemoveAll(e => e == null || !e.IsValid);
-                bool defending = HoldTimer.IsRunning;
-                bool sustainPumpDefense = Stage == MissionStage.PumpHold;
-                int limit = defending ? 24 : 9;
-                int capacity = defending ? 8 : 5;
-                int groupSize = defending ? 3 : 2;
-                int spawned = 0;
-                while (spawned < groupSize && enemies.Count < capacity && (sustainPumpDefense || waveCount < limit) &&
-                    TrySpawnEnemy(spawnPool, 0, spawnPool.Length))
-                {
-                    spawned++;
-                    waveCount++;
-                }
-                WaveTimer = TickTimer.CreateFromSeconds(Runner, spawned > 0 ? (defending ? 5f : 8f) : 1.25f);
-            }
         }
 
         private void BeginStage(MissionStage stage, float defenseSeconds = 0)
         {
             Stage = stage;
-            waveCount = 0;
             HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
             WaveTimer = TickTimer.CreateFromSeconds(Runner, 2);
         }
@@ -324,17 +323,33 @@ namespace LineaDeRuptura.Missions
             });
         }
 
-        private bool TrySpawnEnemy(Transform[] points, int first, int count)
+        private bool TrySpawnEnemy(Transform[] points)
         {
+            int count = points?.Length ?? 0;
             for (int offset = 0; offset < count; offset++)
             {
                 int index = (spawnIndex + offset) % count;
-                if (!UnityEngine.AI.NavMesh.SamplePosition(points[first + index].position, out var hit, 1.1f,
-                    UnityEngine.AI.NavMesh.AllAreas) || !HiddenFromPlayers(hit.position)) continue;
+                var point = points[index];
+                if (!NavMesh.SamplePosition(point.position, out var hit, 1.1f, NavMesh.AllAreas) ||
+                    !HiddenFromPlayers(hit.position)) continue;
                 if (enemies.Exists(e => e != null && e.IsValid && (e.transform.position - hit.position).sqrMagnitude < 4)) continue;
-                enemies.Add(Runner.Spawn(enemyPrefab, hit.position, points[first + index].rotation));
+                if (!CanReachTeam(hit.position)) continue;
+                enemies.Add(Runner.Spawn(enemyPrefab, hit.position, point.rotation));
                 spawnIndex = index + 1;
                 return true;
+            }
+            return false;
+        }
+
+        private bool CanReachTeam(Vector3 position)
+        {
+            foreach (var player in Runner.ActivePlayers)
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj) || !obj.GetComponent<PlayerVitals>().Alive) continue;
+                if ((obj.transform.position - position).sqrMagnitude > 36 * 36 ||
+                    !NavMesh.SamplePosition(obj.transform.position, out var target, 2, NavMesh.AllAreas)) continue;
+                if (NavMesh.CalculatePath(position, target.position, NavMesh.AllAreas, spawnPath) &&
+                    spawnPath.status == NavMeshPathStatus.PathComplete) return true;
             }
             return false;
         }
@@ -394,9 +409,8 @@ namespace LineaDeRuptura.Missions
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
             Stage = useCheckpoint ? checkpointStage : MissionStage.Advance;
-            HoldTimer = default; WaveTimer = default; waveCount = 0; spawnIndex = 0;
-            entranceEnemies = useCheckpoint ? 2 : 0;
-            entranceDelay = default;
+            HoldTimer = default; WaveTimer = default; spawnIndex = 0;
+            reachedAccess = false;
             if (useCheckpoint)
             {
                 foreach (var item in checkpointPickups)
@@ -408,7 +422,6 @@ namespace LineaDeRuptura.Missions
                             (r, obj) => obj.GetComponent<WorldPickup>().IsMedkit = true);
                     else SpawnWeapon(item.Position, item.Weapon);
                 }
-                if (Stage == MissionStage.Advance) entranceEnemies = 0;
             }
             else
             {
