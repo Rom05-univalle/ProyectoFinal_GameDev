@@ -49,6 +49,8 @@ Actualización del 2026-11-02: [MVP_PLAN.md](MVP_PLAN.md) contiene el alcance pr
 
 Al 2026-11-13 H1 sigue activo. La comprobación de equipo con dos procesos en laptop fue parcial y se hizo desde el host. Quedan la aceptación humana y el recorrido cooperativo desde ambos clientes. [Estado](STATE.md) y [criterios por cambio](RECENT_WORK.md).
 
+2026-11-15. Dos procesos de la misma revisión en laptop mostraron objetivos compartidos y el cliente pudo disparar con munición independiente. Falta comprobar teclado remoto, resultados y retorno de ambos, y ejecutar NET-01B en equipos separados. [MIS-AV-01-QA](Tests/MIS-AV-01-QA.md).
+
 Actualización 2026-11-05: correcciones de presentación/ciclo de vida y primera build Windows del gameplay comprobadas técnicamente. Dos procesos en laptop conectan con autoridades distintas; movimiento/pickup del host y desconexión del cliente comprobados parcialmente. No se cierra cooperación completa, red entre equipos ni aceptación humana. Ver Tests/MVP-FIX-01.md y MVP_RESUME.md. Pruebas habituales en Play Mode; sin build por cada ajuste.
 
 Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlador/cámara presentes en Mission01; Single comprobado parcialmente, dos clientes con gameplay y prueba humana pendientes. No marcar casillas de multiplayer ni fluidez como verificadas. Primera misión, equipo, enemigo, HUD, checkpoint y Timeline implementados inicialmente; evidencia MVP-PLAY-01.md y pendientes MVP_RESUME.md.
@@ -66,6 +68,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 - [ ] H1-QA: revisión humana de movimiento, cámara y claridad de sala.
 
 ## H2 - Primera misión de campaña [MIS-AV-01]
+
+2026-11-15. Play Mode confirma por pruebas dirigidas el fracaso, el checkpoint normal, el reinicio difícil, el sellado, los resultados y la vuelta a MainMenu. Quedan la ruta jugada completa, la aceptación de los objetivos y las mediciones comparables. [MIS-AV-01-QA](Tests/MIS-AV-01-QA.md).
 
 2026-11-10. Se corrigió el corte de refuerzos antes de terminar la defensa de las bombas. [NIVEL1-04](Tests/NIVEL1-04.md).
 

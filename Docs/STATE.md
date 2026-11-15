@@ -20,6 +20,10 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Validado y pendiente
 
+- MIS-AV-01 tiene una comprobación individual en Play Mode de fracaso, checkpoint, reinicio difícil, evacuación sellada, resultados y vuelta a MainMenu. Se midió una vista fija del patio con diez infectados en laptop. Sigue abierta la aceptación jugada de la ruta y el perfilado a 1080p en ambos equipos. [Registro y protocolo](Tests/MIS-AV-01-QA.md).
+
+- En la misma revisión, un anfitrión en Play Mode y un cliente Windows compartieron defensas y sellado en la laptop. Se verificó un disparo del cliente con munición independiente. Quedan teclado remoto, resultados y regreso de ambos, avisos de búfer de Fusion y prueba en PC y laptop separados. [MIS-AV-01-QA](Tests/MIS-AV-01-QA.md).
+
 - AUDIO-01B incorpora pisadas espaciales de infectados, música original de menú y defensa, ambiente más discreto y hover seco. Los disparos no cambian la animación base del infectado vivo y tienen una reacción breve de torso. Ver [AUDIO-01B](Tests/AUDIO-01B.md).
 
 - UI-FLOW-02 unifica botones de portada, preparación, pausa y resultados. El menú de misión ofrece resumen, guía de controles y una entrada Configurar pendiente. La intro muestra «Abrir paso». El HUD identifica el tier en ambas ranuras y conserva el aviso de límite Tier 2. Ver [UI-FLOW-02](Tests/UI-FLOW-02.md).
