@@ -1,6 +1,7 @@
 using LineaDeRuptura.Audio;
 using LineaDeRuptura.Combat;
 using LineaDeRuptura.Equipment;
+using LineaDeRuptura.Networking;
 using UnityEngine;
 
 namespace LineaDeRuptura.Player
@@ -16,6 +17,9 @@ namespace LineaDeRuptura.Player
         [SerializeField] private Renderer pistolFlash;
         [SerializeField] private Renderer rifleFlash;
         [SerializeField] private PlayerAudio playerAudio;
+        [SerializeField] private Appearance medic;
+        private Appearance standard;
+        private Appearance activeAppearance;
         private PlayerMotor motor;
         private PlayerCombat combat;
         private PlayerVitals vitals;
@@ -27,6 +31,8 @@ namespace LineaDeRuptura.Player
         private float flashUntil;
         private int previousMelee;
         private string animationState;
+        private string upperState;
+        private WeaponId previousWeapon;
         private float actionUntil;
         private float traceUntil;
         private float fireUntil;
@@ -39,11 +45,30 @@ namespace LineaDeRuptura.Player
         private float observedHealth;
         private float hitUntil;
 
+        [System.Serializable]
+        private sealed class Appearance
+        {
+            public Animator animator;
+            public GameObject pistol;
+            public GameObject rifle;
+            public GameObject machete;
+            public GameObject bat;
+            public GameObject medkit;
+            public Renderer pistolFlash;
+            public Renderer rifleFlash;
+        }
+
         private void Awake()
         {
             motor = GetComponent<PlayerMotor>();
             combat = GetComponent<PlayerCombat>();
             vitals = GetComponent<PlayerVitals>();
+            standard = new Appearance
+            {
+                animator = animator, pistol = pistol, rifle = rifle, machete = machete, bat = bat,
+                pistolFlash = pistolFlash, rifleFlash = rifleFlash
+            };
+            activeAppearance = standard;
             grip = animator.GetComponent<WeaponGrip>();
             controller = GetComponent<Fusion.NetworkCharacterController>();
         }
@@ -57,8 +82,15 @@ namespace LineaDeRuptura.Player
                 playerAudio?.ResetObservation();
                 return;
             }
+            SelectAppearance();
+            var animator = activeAppearance.animator;
             uint playerId = motor.Object.Id.Raw;
-            if (observedPlayerId != playerId) observingShots = false;
+            if (observedPlayerId != playerId)
+            {
+                observingShots = false;
+                previousMelee = combat.MeleeSerial;
+                actionUntil = fireUntil = traceUntil = 0;
+            }
             float currentHealth = vitals.Health;
             bool hurt = observedPlayerId == playerId && currentHealth > 0 && currentHealth < observedHealth;
             if (observedPlayerId != playerId || currentHealth <= 0 || currentHealth > observedHealth)
@@ -66,10 +98,18 @@ namespace LineaDeRuptura.Player
             observedPlayerId = playerId;
             observedHealth = currentHealth;
             var weapon = combat.Equipped.Id;
-            pistol.SetActive(weapon == WeaponId.Pistol);
-            rifle.SetActive(weapon == WeaponId.Rifle);
-            machete.SetActive(weapon == WeaponId.Machete);
-            bat.SetActive(weapon == WeaponId.Bat);
+            if (previousWeapon != weapon)
+            {
+                previousWeapon = weapon;
+                actionUntil = fireUntil = 0;
+                ClearFlash();
+            }
+            bool holdingMedkit = activeAppearance.medkit != null && vitals.Healing;
+            if (activeAppearance.medkit != null) activeAppearance.medkit.SetActive(holdingMedkit);
+            activeAppearance.pistol.SetActive(!holdingMedkit && weapon == WeaponId.Pistol);
+            activeAppearance.rifle.SetActive(!holdingMedkit && weapon == WeaponId.Rifle);
+            activeAppearance.machete.SetActive(!holdingMedkit && weapon == WeaponId.Machete);
+            activeAppearance.bat.SetActive(!holdingMedkit && weapon == WeaponId.Bat);
             bool usingBat = weapon == WeaponId.Bat;
             string melee = usingBat ? "BatSwing" : "Melee";
             if (!observingShots)
@@ -77,30 +117,34 @@ namespace LineaDeRuptura.Player
                 previousShot = combat.ShotSerial;
                 observingShots = true;
             }
-            bool fired = combat.ShotSerial != previousShot;
+            bool newShot = combat.ShotSerial != previousShot;
+            bool fired = newShot && weapon == combat.LastShotWeapon && !holdingMedkit && vitals.Alive;
             grip.ApplyPose(weapon, fired);
-            if (fired)
+            if (newShot)
             {
                 previousShot = combat.ShotSerial;
                 bool blocked = (combat.ImpactPoint - combat.ShotOrigin).sqrMagnitude < 0.0001f;
                 var muzzle = grip.GetMuzzle(combat.LastShotWeapon);
-                if (!blocked && weapon == combat.LastShotWeapon)
+                if (!blocked && fired)
                 {
                     ClearFlash();
-                    activeFlash = weapon == WeaponId.Rifle ? rifleFlash : pistolFlash;
+                    activeFlash = weapon == WeaponId.Rifle ? activeAppearance.rifleFlash : activeAppearance.pistolFlash;
                     flashUntil = Time.time + (weapon == WeaponId.Rifle ? 0.054f : 0.044f);
                 }
-                tracer.SetPosition(0, blocked ? combat.ShotOrigin : muzzle.position);
+                tracer.SetPosition(0, blocked || !fired ? combat.ShotOrigin : muzzle.position);
                 tracer.SetPosition(1, combat.ImpactPoint);
                 traceUntil = blocked ? 0 : Time.time + 0.06f;
-                fireUntil = Time.time + 0.11f;
+                if (fired) fireUntil = Time.time + 0.11f;
             }
             if (combat.MeleeSerial != previousMelee)
             {
                 previousMelee = combat.MeleeSerial;
-                actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
-                animator.CrossFadeInFixedTime(melee, usingBat ? 0.10f : 0.06f, 0, 0);
-                animationState = melee;
+                if (weapon == combat.LastMeleeWeapon && vitals.Alive && !motor.Dodging)
+                {
+                    actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
+                    animator.CrossFadeInFixedTime(melee, usingBat ? 0.10f : 0.06f, 0, 0);
+                    animationState = melee;
+                }
             }
             tracer.enabled = Time.time < traceUntil;
             if (activeFlash != null)
@@ -147,10 +191,11 @@ namespace LineaDeRuptura.Player
             animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
             bool fullBody = next == "Down" || next == melee || next == "Dodge" ||
                 (next == "Run" && weapon != WeaponId.Rifle);
-            bool canReact = vitals.Alive && !motor.Dodging && next != melee;
+            bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !combat.Reloading && next != melee;
             if (hurt && canReact && Time.time >= hitUntil)
             {
                 hitUntil = Time.time + 0.29f;
+                upperState = null;
                 animator.CrossFadeInFixedTime("HitReaction", 0.04f, 1, 0);
             }
             bool reacting = canReact && Time.time < hitUntil;
@@ -162,11 +207,25 @@ namespace LineaDeRuptura.Player
             int upperHash = Animator.StringToHash(upper);
             if (fired && upper == "Fire")
                 animator.CrossFadeInFixedTime(upperHash, 0.02f, 1, 0);
-            else if (!animator.GetCurrentAnimatorStateInfo(1).IsName(upper) && !animator.IsInTransition(1))
+            else if (upperState != upper)
                 animator.CrossFadeInFixedTime(upperHash, 0.12f, 1);
+            upperState = upper;
         }
 
         private void OnDisable() => ClearFlash();
+
+        private void SelectAppearance()
+        {
+            var next = motor.Operator == OperatorClass.Medic && medic?.animator != null ? medic : standard;
+            if (next == activeAppearance) return;
+            ClearFlash();
+            activeAppearance.animator.gameObject.SetActive(false);
+            activeAppearance = next;
+            next.animator.gameObject.SetActive(true);
+            grip = next.animator.GetComponent<WeaponGrip>();
+            animationState = null;
+            upperState = null;
+        }
 
         private void ClearFlash()
         {

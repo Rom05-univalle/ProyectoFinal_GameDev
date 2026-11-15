@@ -106,7 +106,7 @@ namespace LineaDeRuptura.Combat
             }
             if (pressed.IsSet(PlayerButton.Reload) && !Reloading && loadout.Equipped.Reserve > 0 &&
                 loadout.Equipped.Magazine < Capacity(loadout.Equipped.Id))
-                ReloadTimer = TickTimer.CreateFromSeconds(Runner, loadout.Equipped.Id == WeaponId.Rifle ? 2.1f : 1.4f);
+                ReloadTimer = TickTimer.CreateFromSeconds(Runner, ReloadDuration(loadout.Equipped.Id));
             if (pressed.IsSet(PlayerButton.Interact) && mission != null)
             {
                 var result = mission.TryInteract(this);
@@ -235,6 +235,8 @@ namespace LineaDeRuptura.Combat
         }
 
         public static int Capacity(WeaponId id) => id == WeaponId.Rifle ? 30 : id == WeaponId.Pistol ? 12 : 0;
+
+        public static float ReloadDuration(WeaponId id) => id == WeaponId.Rifle ? 2.1f : 1.4f;
 
         public static float MeleeRecovery(WeaponId id, bool exhausted) =>
             id == WeaponId.Bat ? (exhausted ? 1.45f : 1.05f) : (exhausted ? 1.3f : 0.9f);

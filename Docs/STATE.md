@@ -8,6 +8,8 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Implementado
 
+- Ugeer es la apariencia jugable de Médico en `Player.prefab`. La revisión de Blender mejora rostro y perfil, revisa el volumen de piernas y cierra la unión entre camiseta y pantalón. Play Mode confirmó pistola, fusil, machete, bate y botiquín. El fusil usa agarre a dos manos y recarga propia para Médico. Quedan la aceptación visual, el contacto de pies, el pulido en poses extremas y la comprobación cooperativa. [ART-UG-01](Tests/ART-UG-01.md).
+
 - Operaciones, Preparación, Clases y Sala tienen pantallas independientes. La imagen de ciudad queda en la portada. Clases guarda la elección para campaña individual. El primer ciclo de Médico guarda créditos y «Reserva de emergencia», que da un botiquín al iniciar. [UI-CLASS-01](Tests/UI-CLASS-01.md).
 
 - La preparación cooperativa abre una sala con código y cuatro plazas. Muestra clase exclusiva y estado listo. El anfitrión inicia «Abrir paso» con los presentes listos. Se probó con dos procesos en laptop, incluida la reconexión y el rechazo tras iniciar. Quedan cuatro participantes simultáneos, equipos separados y la aceptación jugada del nivel. [NET-02A](Tests/NET-02A.md).
@@ -34,7 +36,7 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 Las pruebas dirigidas en Play Mode cubren etapas, reintentos, interfaz, equipo, impactos, fogonazo y las 29 entradas en NavMesh. Con dos procesos en laptop se comprobaron casos de reposición desde el host, presión adaptativa y sellado de evacuación. Las builds locales corresponden a las revisiones indicadas en sus registros. [RECENT_WORK](RECENT_WORK.md).
 
-Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones, cooperación observada desde ambos jugadores y conexión PC/laptop. Opciones, apariencias por clase, panel de equipo en misión, reanimación, habilidades, compras y progreso se mantienen en sus etapas correspondientes. La moneda por clase ya se acordó como diseño. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
+Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones, cooperación observada desde ambos jugadores y conexión PC/laptop. Opciones, apariencias de las otras clases, panel de equipo en misión, reanimación, habilidades, compras y progreso se mantienen en sus etapas correspondientes. La moneda por clase ya se acordó como diseño. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
 
 ## Continuación
 

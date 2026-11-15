@@ -1,5 +1,7 @@
 # Registro de assets
 
+ART-UG-01 añade a Ugeer, Médico de campo, con fuente editable en `ArtSource/Characters/Ugeer/Ugeer_Medic.blend` y exportación Humanoid en `ArtSource/Exports/Ugeer_Medic.fbx`. Codex modeló el personaje en Blender 5.2.3 para el proyecto y su entrega académica a partir de tres hojas aportadas por el autor. Las hojas están empaquetadas en la fuente como referencia de producción. La procedencia externa de las hojas queda por confirmar antes de una redistribución ajena al proyecto. El juego importa el FBX original, dos materiales URP/Lit y texturas propias horneadas en Cycles a 2048 × 2048. El visor tiene malla y material translúcido propios. Los clips Humanoid reutilizan la librería de Quaternius registrada abajo. Sin generación 3D externa. [ART-UG-01](Tests/ART-UG-01.md).
+
 ENV-05 añade la fuente original `ArtSource/Environment/FungalFractures.blend` y su FBX en ServiceKit. Contiene grietas, fragmentos, raíces y repisas fúngicas, más hiedra y helechos. Seis variantes URP/Lit reutilizan texturas propias de Mission01. Las hojas reutilizan los materiales del distrito. [ENV-05](Tests/ENV-05.md).
 
 ENV-04 añade `Overgrowth.blend` y su FBX propio para helechos, hiedra y arbustos agrupados por sector. Reutiliza los materiales del distrito. El fogonazo comparte la textura procedural `MuzzleFlame.png` y un material aditivo URP/Unlit entre las dos armas. [ENV-04](Tests/ENV-04.md).

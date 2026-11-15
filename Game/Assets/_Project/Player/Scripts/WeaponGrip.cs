@@ -13,10 +13,14 @@ namespace LineaDeRuptura.Player
         [SerializeField] private Transform rifleForegrip;
         [SerializeField] private Transform pistolMuzzle;
         [SerializeField] private Transform rifleMuzzle;
+        [SerializeField] private bool fitRifleToBothHands;
+        [SerializeField] private float bindHeadYawCorrection;
         private Arm right;
         private Arm left;
         private Transform head;
         private Quaternion neutralHead;
+        private Quaternion leftPalmBasis;
+        private bool hasPalmBasis;
         private float shotTime = float.NegativeInfinity;
 
         private void Awake()
@@ -25,7 +29,21 @@ namespace LineaDeRuptura.Player
             right = new Arm(animator, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
             left = new Arm(animator, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
             head = animator.GetBoneTransform(HumanBodyBones.Head);
-            neutralHead = Quaternion.Inverse(motor.transform.rotation) * head.rotation;
+            neutralHead = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
+                Quaternion.Inverse(motor.transform.rotation) * head.rotation;
+            if (fitRifleToBothHands)
+            {
+                var index = animator.GetBoneTransform(HumanBodyBones.LeftIndexProximal);
+                var little = animator.GetBoneTransform(HumanBodyBones.LeftLittleProximal);
+                hasPalmBasis = index != null && little != null;
+                if (hasPalmBasis)
+                {
+                    var across = index.position - little.position;
+                    var fingers = (index.position + little.position) * 0.5f - left.Hand.position;
+                    leftPalmBasis = Quaternion.Inverse(left.Hand.rotation) *
+                        Quaternion.LookRotation(fingers, Vector3.Cross(fingers, across));
+                }
+            }
         }
 
         public Transform GetMuzzle(WeaponId weapon) => weapon == WeaponId.Rifle ? rifleMuzzle : pistolMuzzle;
@@ -34,12 +52,16 @@ namespace LineaDeRuptura.Player
         public void ApplyPose(WeaponId weapon, bool fired)
         {
             if (fired) shotTime = Time.time;
-            if (!vitals.Alive || combat.Reloading || vitals.Healing || motor.Dodging || combat.MeleeRecovering)
+            if (!vitals.Alive || vitals.Healing || motor.Dodging || combat.MeleeRecovering)
                 return;
 
             bool aim = combat.HasGun && motor.WeaponFacing;
             var body = motor.transform;
-            if (aim)
+            if (fitRifleToBothHands && weapon == WeaponId.Rifle)
+                FitRifle(body, aim);
+            else if (combat.Reloading)
+                return;
+            else if (aim)
             {
                 var muzzle = GetMuzzle(weapon);
                 var origin = combat.MuzzleOrigin;
@@ -54,7 +76,7 @@ namespace LineaDeRuptura.Player
                     body.right * 0.65f - Vector3.up, wrist);
             }
 
-            if (weapon == WeaponId.Rifle)
+            if (weapon == WeaponId.Rifle && !fitRifleToBothHands)
                 left.Reach(rifleForegrip.position, -body.right * 0.65f - Vector3.up, left.Hand.rotation);
 
             if (motor.Crouching || aim)
@@ -63,6 +85,80 @@ namespace LineaDeRuptura.Player
                 var look = body.rotation * Quaternion.Euler(pitch, 0, 0) * neutralHead;
                 head.rotation = Quaternion.Slerp(head.rotation, look, motor.Crouching ? 0.9f : 0.65f);
             }
+        }
+
+        private void FitRifle(Transform body, bool aiming)
+        {
+            bool reloading = combat.Reloading;
+            float phase = reloading ? 1 - Mathf.Clamp01(combat.ReloadRemaining / PlayerCombat.ReloadDuration(WeaponId.Rifle)) : 0;
+            float lower = reloading ? Mathf.SmoothStep(0, 1, phase / 0.20f) *
+                Mathf.SmoothStep(1, 0, (phase - 0.80f) / 0.20f) : aiming ? 0 : 1;
+            var direction = combat.AimPoint == Vector3.zero ? body.forward :
+                (combat.AimPoint - combat.MuzzleOrigin).normalized;
+            direction = Vector3.Slerp(direction, (body.forward - Vector3.up * 0.38f).normalized, lower);
+            float yawError = Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, motor.ViewYaw));
+            float weight = aiming && !reloading ? Mathf.InverseLerp(70f, 12f, yawError) : 1;
+            float recoil = 0.035f * Mathf.Clamp01(1 - (Time.time - shotTime) / 0.11f);
+            var visualOrigin = combat.MuzzleOrigin;
+            if (motor.Crouching)
+                visualOrigin += body.right * 0.065f - Vector3.up * 0.09f;
+            var barrel = Vector3.Lerp(rifleMuzzle.position,
+                visualOrigin - body.forward * (0.08f * lower) - Vector3.up * (0.14f * lower) - direction * recoil, weight);
+            var rightOffset = right.Hand.position - rifleMuzzle.position;
+            var leftOffset = rifleForegrip.position - rifleMuzzle.position;
+            var muzzleInverse = Quaternion.Inverse(rifleMuzzle.rotation);
+            var turn = Quaternion.Slerp(Quaternion.identity, Quaternion.LookRotation(direction, Vector3.up) * muzzleInverse, weight);
+            var offset = FitRifleOffset(barrel + turn * rightOffset, barrel + turn * leftOffset,
+                turn * rifleMuzzle.forward, !reloading);
+            if (aiming && !reloading && combat.AimPoint != Vector3.zero && weight > 0)
+            {
+                var sight = combat.AimPoint - barrel - offset;
+                if (Vector3.Dot(sight, direction) > 0.05f)
+                {
+                    // Large reach corrections in crouch can move the barrel off the original aim line.
+                    turn = Quaternion.Slerp(Quaternion.identity, Quaternion.LookRotation(sight, Vector3.up) * muzzleInverse, weight);
+                    offset = FitRifleOffset(barrel + turn * rightOffset, barrel + turn * leftOffset,
+                        turn * rifleMuzzle.forward, true);
+                }
+            }
+            right.Reach(barrel + turn * rightOffset + offset, body.right * 0.65f - Vector3.up, turn * right.Hand.rotation);
+
+            var rifleFrame = rifleMuzzle.rotation;
+            var fingers = rifleFrame * new Vector3(0.72f, 0.20f, 0.64f);
+            var palmUp = rifleFrame * Vector3.up;
+            var support = hasPalmBasis ? Quaternion.LookRotation(fingers, palmUp) * Quaternion.Inverse(leftPalmBasis) : left.Hand.rotation;
+            var grip = rifleForegrip.position;
+            if (reloading)
+            {
+                float exchange = Mathf.SmoothStep(0, 1, (phase - 0.15f) / 0.20f) *
+                    Mathf.SmoothStep(1, 0, (phase - 0.76f) / 0.20f);
+                float reachForPouch = Mathf.SmoothStep(0, 1, (phase - 0.35f) / 0.13f) *
+                    Mathf.SmoothStep(1, 0, (phase - 0.53f) / 0.15f);
+                var magazine = grip - rifleMuzzle.forward * 0.11f - rifleMuzzle.up * 0.08f;
+                var pouch = body.TransformPoint(new Vector3(-0.21f, motor.Crouching ? 0.67f : 0.95f, 0.12f));
+                grip = Vector3.Lerp(grip, Vector3.Lerp(magazine, pouch, reachForPouch), exchange);
+                support = Quaternion.Slerp(support, left.Hand.rotation, exchange * 0.5f);
+            }
+            left.Reach(grip, -body.right * 0.65f - Vector3.up, support);
+        }
+
+        private Vector3 FitRifleOffset(Vector3 rightGoal, Vector3 leftGoal, Vector3 axis, bool supporting)
+        {
+            float near = -0.20f;
+            float far = 0.03f;
+            // Prefer sliding along the barrel. Translation off the line is only needed when the two reach volumes miss.
+            right.LimitTravel(rightGoal, axis, ref near, ref far);
+            if (supporting)
+                left.LimitTravel(leftGoal, axis, ref near, ref far);
+            if (near <= far) return axis * Mathf.Clamp(0, near, far);
+
+            var offset = axis * Mathf.Clamp(far, -0.20f, 0.03f);
+            for (int i = 0; i < 4; i++)
+            {
+                if (supporting) offset += left.ReachCorrection(leftGoal + offset);
+                offset += right.ReachCorrection(rightGoal + offset);
+            }
+            return offset;
         }
 
         private readonly struct Arm
@@ -99,6 +195,27 @@ namespace LineaDeRuptura.Player
                     root + axis * distance - lower.position) * lower.rotation;
                 Hand.rotation = wrist;
             }
+
+            public void LimitTravel(Vector3 target, Vector3 axis, ref float near, ref float far)
+            {
+                var span = target - upper.position;
+                float along = Vector3.Dot(span, axis);
+                float reach = MaxReach;
+                float radialSquared = reach * reach - (span - axis * along).sqrMagnitude;
+                float radial = Mathf.Sqrt(Mathf.Max(0, radialSquared));
+                near = Mathf.Max(near, -along - radial);
+                far = Mathf.Min(far, -along + radial);
+                if (radialSquared < 0) near = Mathf.Max(near, far + 0.001f);
+            }
+
+            public Vector3 ReachCorrection(Vector3 target)
+            {
+                var span = target - upper.position;
+                return Vector3.ClampMagnitude(span, MaxReach) - span;
+            }
+
+            private float MaxReach => Vector3.Distance(upper.position, lower.position) +
+                Vector3.Distance(lower.position, Hand.position) - 0.002f;
         }
     }
 }
