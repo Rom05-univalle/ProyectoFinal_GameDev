@@ -4,13 +4,15 @@ Actualizado el 2026-11-14. H1 sigue activo para aceptación de la base jugable. 
 
 ## Cómo probar «Abrir paso»
 
-1. Abre Game en Unity 6000.5.6f1. En MainMenu pulsa Play, elige Campaña individual e inicia la misión desde preparación.
+1. Abre Game en Unity 6000.5.6f1. En MainMenu pulsa Play, elige Campaña individual, selecciona Nivel 1 e inicia la misión desde preparación.
 2. Usa WASD y ratón para moverte. Shift corre, Ctrl agacha, Espacio salta, Alt hace la voltereta, clic derecho apunta y clic izquierdo dispara o ataca. Usa 1 y 2 para equipar, R para recargar, E para recoger o activar, H para usar botiquín, G para desplegar munición y Esc para el menú.
 3. En el banco inicial puedes recoger fusil o bate. Empiezas con pistola y machete. Equipa el espacio que quieres sustituir. Si ya llevas fusil, prueba a recoger otro desde el espacio Tier 1. El HUD muestra qué espacio debes elegir y el fusil sigue en el suelo. Equipa tu fusil y repite para cambiarlo. Prueba el bate con y sin stamina y observa el arco, el empuje y la recuperación. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
-4. Activa la compuerta y resiste. Cruza a la galería, restablece bomba A, activa bomba B y defiende la sala. En el patio, abre la salida y cruza a evacuación. Comprueba refuerzos en los últimos segundos de las bombas.
+4. Activa la compuerta y resiste. Cruza a la galería, restablece bomba A, activa bomba B y defiende la sala. En el patio, abre la salida y cruza a evacuación. En cooperativo, espera a que crucen todos los vivos. Comprueba que la persiana se selle y elimina a cualquier infectado que haya entrado en el corredor antes de llegar a resultados. [ENV-04](Tests/ENV-04.md).
 5. Usa E cerca de una estación o una caja desplegada para reponer reservas. Si caes en normal, verifica que se restaure el estado al alcanzar el checkpoint. En difícil vuelve al inicio.
 
 ## Evidencia y pendientes actuales
+
+- Para una prueba de aceptación, registra revisión, equipo, duración por etapa, FPS en el patio y resultado. En cooperativo, anota lo observado desde cada cliente. Consulta el [orden de continuación](Tasks/POLISH-NEXT.md).
 
 - Flujo de interfaz probado en individual. Preparación cooperativa y aviso de sala inexistente comprobados. [UI-FLOW-01](Tests/UI-FLOW-01.md).
 - UI carmesí y audio cargaron juntos desde MainMenu. En la galería se comprobaron tres variantes PBR y los seis estados del infectado con hasta diez activos en una prueba dirigida. Quedan la escucha, aprobación visual y medición comparativa de rendimiento. [AUDIO-01A](Tests/AUDIO-01A.md) · [INFECTADO-02](Tests/INFECTADO-02.md).

@@ -1,23 +1,28 @@
 # Próximos incrementos de Línea de Ruptura
 
-## Pendientes confirmados
+## Punto de partida
 
-- Probar detalles de sangre ligados a un impacto confirmado en jugador e infectados. Decidir intensidad, duración y lectura sobre telas o piel en planos de combate. ENV-04 deja este acabado pendiente.
-- Definir cómo el corredor seguro de «Abrir paso» conecta con la segunda misión. La salida sellada permite cerrar la persecución actual sin resolver todavía el siguiente capítulo.
+Base jugable auditada en `541fc0a`. «Abrir paso» tiene ruta completa desde MainMenu, checkpoints, dificultad, combate, presión adaptativa, evacuación sellada y resultados. El entorno incluye portones señalizados, vegetación, fogonazo y 29 entradas fúngicas. Las pruebas dirigidas cubren escenarios individuales y casos concretos con dos jugadores. El recorrido completo, la medición de FPS con horda y la validación cooperativa desde ambos equipos siguen abiertos. [Estado](../STATE.md) · [ENV-04](../Tests/ENV-04.md) · [ENV-05](../Tests/ENV-05.md).
 
-Las letras flotantes y las líneas de guía ya fueron sustituidas por un marcador de HUD. El distrito industrial incluye cierres visibles, galería parcialmente abierta y contenedores de distintas formas y acabados. Queda la revisión del autor y una partida completa para ajustar el ritmo de infectados. [UI-OBJECTIVE-01](../Tests/UI-OBJECTIVE-01.md) · [ENV-02](../Tests/ENV-02.md).
+## Orden propuesto
 
-- Mission01. Probar si alguien llega a compuerta, bombas y evacuación jugando por primera vez. Validar lectura bajo la nueva iluminación, bordes con salto y esquiva, y rendimiento de una horda en el patio.
-- Progresión. Diseñar experiencia, clases y desbloqueo de perks. Definir qué persiste, quién autoriza el resultado cooperativo y cómo se evita entregar dos veces la recompensa. Ver GDD, PROG-01, CLASS-01 y SAVE-01.
-- Contenido. Definir qué arma y nivel nuevos se producirán primero. Respetar el límite Tier 2 y usar el selector existente para mostrar contenido disponible.
+| Prioridad | Trabajo pendiente | Aceptación propuesta |
+| --- | --- | --- |
+| 1. Validar «Abrir paso» | Una partida individual completa y una con dos jugadores en la misma revisión. Probar éxito, fracaso, checkpoint normal, reinicio difícil y retorno a menú. Medir duración, FPS y enemigos activos, especialmente en patio. | Registrar revisión, equipos, perspectiva de ambos jugadores, tiempos por etapa, incidencias y capturas. Contrastar la duración con la meta de 10–15 minutos. Corregir primero bloqueos, desincronización y regresiones reproducibles. |
+| 2. Cerrar el ciclo de progresión | Definir XP o recompensa, a quién se asigna, qué persiste y qué concede la primera mejora. Acordar una especialidad inicial y decidir cuándo ampliar clases y perks. | Completar misión, recibir una recompensa una sola vez, desbloquear o comprar una mejora con efecto comprobable, cerrar y abrir el juego y ver que se conserva. Probar el resultado cooperativo con ambas perspectivas. |
+| 3. Completar presentación y cooperación | Participantes y listos en sala, opciones de audio y controles prioritarias, lectura en HUD, mezcla, sincronía de pisadas y acabado del jugador e infectados. Decidir si incluir sangre ligada a impactos. Reanimación queda pendiente de diseño y prueba. | Priorizar según lo observado en la partida completa. Verificar cada ajuste en su contexto, con 720p/1080p y acceso desde los menús existentes donde corresponda. [Revisión de producción](../PRODUCTION_REVIEW.md). |
+| 4. Ampliar campaña | Definir el enlace desde el corredor seguro al nivel 2, un objetivo distinto y qué arma o enemigo añadir por su función. Acordar el alcance con el calendario y la rúbrica. | Preparar una ficha de misión, reutilizar el flujo de selección y comprobar el nuevo recorrido con aceptación propia. [GDD](../GDD.md) · [Checklists](../CHECKLISTS.md). |
+| 5. Preparar entrega | Empaquetar una build de la revisión validada, revisar créditos y probar instalación, desconexión, salida del host y nueva sala. | Completar la matriz de H6 en la build de entrega, con hardware y requisitos documentados. |
+
+El orden es una propuesta de trabajo. Las decisiones sobre recompensas, perks, sangre y alcance del segundo nivel quedan abiertas.
 
 ## Preguntas para el autor
 
-1. ¿Qué debe entrar en la próxima entrega jugable, pulido de Mission01 o una primera progresión persistente?
+1. Tras jugar «Abrir paso» completo, ¿qué defecto impide presentar la misión y qué ajuste puede esperar?
 2. ¿La experiencia pertenece al perfil, a cada clase o a ambos? ¿Qué aporta completar una misión y qué se conserva si el equipo cae?
 3. ¿Los perks se desbloquean automáticamente con XP, se compran o combinan ambos pasos? ¿Cuántas clases y perks bastan para probar el sistema?
-4. ¿Qué reconocería un jugador para orientarse sin líneas pintadas? ¿Aceptas conservar algún rótulo industrial como parte del escenario?
-5. ¿Qué arma aportaría un papel nuevo y qué objetivo diferenciaría el Nivel 2 de Abrir paso?
+4. ¿Qué opciones y funciones de sala son necesarias para la próxima prueba con dos jugadores?
+5. ¿Qué sucede al salir por el corredor seguro y qué objetivo diferenciaría el nivel 2 de «Abrir paso»?
 
 ## Referencia
 

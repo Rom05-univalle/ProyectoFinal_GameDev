@@ -7,7 +7,7 @@ Actualizado el 2026-11-14. La pausa histórica del 3 de noviembre terminó y el 
 - Para nuevas escenas y secuencias, consultar [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md). Incluyen los problemas señalados por el autor y sus pruebas.
 
 - Último flujo de campaña: portada, modo, selección de nivel, preparación e inicio. La pausa usa un velo translúcido y el jugador tiene reacción de torso al daño. [POLISH-01](Tests/POLISH-01.md).
-- Para continuar, usa el prompt de [POLISH-NEXT](Tasks/POLISH-NEXT.md). Empieza por preguntas de diseño y alcance antes de decidir progresión o contenido adicional.
+- Para continuar, consulta el orden y el prompt de [POLISH-NEXT](Tasks/POLISH-NEXT.md). La prioridad propuesta es validar «Abrir paso» completo antes de elegir la primera mejora persistente y el alcance del segundo nivel.
 
 - AUDIO-01C ajustó clics, voces, disparos y cadencia de pisadas. Quedan la escucha comparativa y la prueba jugada de sincronía. [AUDIO-01C](Tests/AUDIO-01C.md).
 

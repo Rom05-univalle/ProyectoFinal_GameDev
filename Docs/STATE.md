@@ -8,9 +8,9 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Implementado
 
-- MainMenu abre preparación, MissionLoading y «Abrir paso». La revisión carmesí usa rojo para acciones principales y acentos, con fondos grises y texto blanco. Incorpora portada de una ciudad industrial invadida por vegetación, ficha de misión y dos iconos de equipo en el HUD. Consulta [UI-FLOW-01](Tests/UI-FLOW-01.md) para el estado de validación.
+- MainMenu ofrece campaña individual y cooperativa, selector de niveles y preparación. Nivel 1 «Abrir paso» es jugable. Nivel 2 figura en desarrollo. La ficha y la carga muestran el patio actual. [POLISH-01](Tests/POLISH-01.md) · [UI-COVER-01](Tests/UI-COVER-01.md).
 - Mission01 recorre acceso industrial, bombas de la galería y patio de evacuación. Tiene intro y cierre subtitulados, checkpoints y resultado. En normal recupera la instantánea de equipo, recursos y posición al alcanzar el checkpoint. En difícil reinicia. Consulta [NIVEL1-02](Tests/NIVEL1-02.md).
-- Locomoción, voltereta, cámara al hombro y fuego alineado. Los infectados tienen entradas filtradas, locomoción, ataques alternados y reacción a impactos. La defensa de las bombas mantiene refuerzos mientras haya entradas válidas, con hasta ocho simultáneos. Consulta [NIVEL1-04](Tests/NIVEL1-04.md).
+- Locomoción, voltereta, cámara al hombro y fuego alineado. Los infectados tienen entradas filtradas, locomoción, ataques alternados y reacción a impactos. Los refuerzos adaptan el ritmo a la salud del equipo y a la etapa. En defensa, el cupo simultáneo es de cinco, ocho o diez según presión. [ENV-02](Tests/ENV-02.md).
 - Dos espacios. Inicio pistola y machete, con fusil y bate recogibles. Tier 1 incluye pistola, machete y bate, y Tier 2 al fusil. E usa estaciones y G despliega una caja de munición. El HUD distingue arma, tier, espacios y reservas. La cabeza recibe daño adicional y el bate empuja y aturde más que el machete. Consulta [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
 - La autoridad admite un arma Tier 2 por jugador y el HUD indica qué espacio usar para cambiarla. El bate hace 30 de daño con stamina y 15 sin ella, con transiciones de animación más largas y empuje que desacelera. Ver [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
 - Fuentes editables de modelos, entorno y props en ArtSource. Unity importa FBX, materiales y texturas propios. Los clips Quaternius y fuentes Barlow están acreditados en [ASSETS](ASSETS.md).
@@ -24,11 +24,13 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 - UI-FLOW-02 unifica botones de portada, preparación, pausa y resultados. El menú de misión ofrece resumen, guía de controles y una entrada Configurar pendiente. La intro muestra «Abrir paso». El HUD identifica el tier en ambas ranuras y conserva el aviso de límite Tier 2. Ver [UI-FLOW-02](Tests/UI-FLOW-02.md).
 
-Las pruebas dirigidas en Play Mode cubren etapas, reintentos, interfaz, equipo, impactos y ventana final de las bombas. Hubo comprobaciones de dos procesos en laptop, incluida reposición de munición desde el host. Las builds locales pertenecen a revisiones anteriores y quedan identificadas en sus registros. Consulta [RECENT_WORK](RECENT_WORK.md) para evidencia específica por cambio.
+Las pruebas dirigidas en Play Mode cubren etapas, reintentos, interfaz, equipo, impactos, fogonazo y las 29 entradas en NavMesh. Con dos procesos en laptop se comprobaron casos de reposición desde el host, presión adaptativa y sellado de evacuación. Las builds locales corresponden a las revisiones indicadas en sus registros. [RECENT_WORK](RECENT_WORK.md).
 
 Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones, cooperación observada desde ambos jugadores y conexión PC/laptop. Sala con participantes y listos, opciones, selección completa, reanimación, habilidades, compras y progreso se mantienen en sus etapas correspondientes. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
 
 ## Continuación
+
+- El [orden propuesto](Tasks/POLISH-NEXT.md) parte de validar «Abrir paso» de punta a punta y después cerrar una primera recompensa persistente. Incluye decisiones abiertas de cooperación, pulido y segundo nivel.
 
 - ENV-05 integra grietas con pavimento fracturado, raíces y hongos de repisa en las 29 entradas de infectados. Añade hiedra y helechos junto a fachadas. [Pruebas y capturas](Tests/ENV-05.md).
 

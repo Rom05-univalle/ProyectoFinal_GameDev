@@ -106,7 +106,7 @@ ENV-04 agrega vegetación junto a bordes y muros, fogonazo en boca del cañón y
 
 ENV-05 integra las marcas de entrada fúngica con el pavimento y revisa sus 29 puntos en Play Mode. [ENV-05](Tests/ENV-05.md).
 
-POLISH-01 añade selección de nivel, pausa translúcida y reacción al daño del jugador. Validación dirigida individual en [POLISH-01](Tests/POLISH-01.md). Materiales del escenario y orientación sin líneas ni texto expositivo siguen pendientes. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
+POLISH-01 añade selección de nivel, pausa translúcida y reacción al daño del jugador. Validación dirigida individual en [POLISH-01](Tests/POLISH-01.md). Los acabados revisados y el rombo ya están integrados. Queda comprobar su lectura durante el recorrido completo. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 
 UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba dirigida del recorrido individual realizada. La aprobación visual y las opciones siguen abiertas. [UI-FLOW-02](Tests/UI-FLOW-02.md).
 

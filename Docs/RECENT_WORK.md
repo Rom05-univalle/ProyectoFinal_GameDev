@@ -1,9 +1,12 @@
 # Cambios recientes y criterios para agentes
 
-Actualizado el 2026-11-14. Incluye UI carmesí, audio, variantes PBR y el último ajuste de equipo. El [estado](STATE.md) resume el avance y el [GDD](GDD.md) reúne las decisiones de diseño.
+Incluye cambios hasta ENV-05. El [estado](STATE.md) resume el avance, el [GDD](GDD.md) reúne las decisiones y [POLISH-NEXT](Tasks/POLISH-NEXT.md) recoge el orden propuesto.
 
 | Cambio | Implementación y comprobación | Criterio para continuar |
 | --- | --- | --- |
+| ENV-05, `541fc0a` | Grietas en las 29 entradas, vegetación y prueba dirigida de cuatro etapas. Las 29 tenían suelo y NavMesh. [ENV-05](Tests/ENV-05.md) | Revisar lectura y FPS con horda durante el recorrido. |
+| ENV-04, `3e97195` | Vegetación, fogonazo y salida sellada. Se probó el cierre con un infectado dentro y la reapertura con un compañero que retrocede. [ENV-04](Tests/ENV-04.md) | Probar la salida en una partida completa y definir el enlace con el nivel 2. |
+| ENV-03 y UI-COVER-01, `ab1a79e` y `f5b8529` | Mapas sin diagonales, guía al portón, cerrojos, estación despejada e imagen nueva de preparación y carga. Pruebas dirigidas en Play Mode. [ENV-03](Tests/ENV-03.md) · [UI-COVER-01](Tests/UI-COVER-01.md) | Revisar legibilidad en combate y transiciones de menú en una sesión completa. |
 | ENV-02, Mission01 | Cierres opacos, ladrillo, galería parcialmente abierta, vegetación, contenedores variados y grúa detallada. Refuerzos adaptativos y resultados sin foco inicial. [ENV-02](Tests/ENV-02.md) | Jugar la misión completa con el autor, cronometrar y ajustar presión y visibilidad. |
 | Nivel 1 e infectados, `ff2cb5e`, `eb0023d`, `b2cf57b` | Acceso, galería y patio en Mission01. La autoridad replica el avance real de NavMesh. Los refuerzos usan puntos válidos, distancia y visibilidad. Pruebas dirigidas de etapas, persecución y entradas. [NIVEL1-02](Tests/NIVEL1-02.md) y [NIVEL1-03](Tests/NIVEL1-03.md) | Medir desplazamiento real además de mirar la animación. Probar entradas con la mirada y posición de los jugadores. |
 | Apuntado, `d1bce2f` | Giro gradual antes de disparar, ajuste visual del cañón, traza desde la boca y cabeza estabilizada en cuclillas. Prueba dirigida individual. [MVP-AIM-01](Tests/MVP-AIM-01.md) | Revisar disparo tras girar, blancos cercanos y obstrucción entre cuerpo y cañón. |
