@@ -100,6 +100,8 @@ ENV-01 amplía el escenario de Mission01, con muestreo físico del límite, ruta
 
 ENV-02 cierra los encuentros laterales, distingue materiales y utilería por sector y quita el foco inicial de resultados. [ENV-02](Tests/ENV-02.md).
 
+ENV-03 corrige los patrones diagonales compartidos y revisa la señalización, los portones y el acceso a munición en Mission01. [ENV-03](Tests/ENV-03.md).
+
 POLISH-01 añade selección de nivel, pausa translúcida y reacción al daño del jugador. Validación dirigida individual en [POLISH-01](Tests/POLISH-01.md). Materiales del escenario y orientación sin líneas ni texto expositivo siguen pendientes. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 
 UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba dirigida del recorrido individual realizada. La aprobación visual y las opciones siguen abiertas. [UI-FLOW-02](Tests/UI-FLOW-02.md).

@@ -32,6 +32,9 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private Transform extractionPanel;
         [SerializeField] private Transform extractionGate;
         [SerializeField] private Transform evacuationPoint;
+        [SerializeField] private GateHardware accessHardware;
+        [SerializeField] private GateHardware yardHardware;
+        [SerializeField] private GateHardware extractionHardware;
         [SerializeField] private Transform[] gallerySpawns;
         [SerializeField] private Transform[] yardSpawns;
         [SerializeField] private Transform[] evacuationSpawns;
@@ -70,6 +73,14 @@ namespace LineaDeRuptura.Missions
             MissionStage.PowerB => "Arrancar la bomba B",
             MissionStage.Yard => "Abrir la salida de carga",
             _ => null
+        };
+
+        public Vector3 WaypointPosition => Stage switch
+        {
+            MissionStage.Hold => closedGatePosition + Vector3.up * 0.35f,
+            MissionStage.PumpHold => closedYardGatePosition + Vector3.up * 1.8f,
+            MissionStage.ExtractionHold => closedExtractionGatePosition + Vector3.up * 1.8f,
+            _ => ObjectivePosition
         };
 
         private struct CheckpointSnapshot
@@ -437,6 +448,10 @@ namespace LineaDeRuptura.Missions
             MoveGate(yardGate, closedYardGatePosition, Stage is MissionStage.Yard or MissionStage.ExtractionHold
                 or MissionStage.Evacuate or MissionStage.Success);
             MoveGate(extractionGate, closedExtractionGatePosition, Stage is MissionStage.Evacuate or MissionStage.Success);
+            float remaining = Remaining;
+            accessHardware?.Present(gate.position.y - closedGatePosition.y, Stage == MissionStage.Hold, remaining);
+            yardHardware?.Present(yardGate.position.y - closedYardGatePosition.y, Stage == MissionStage.PumpHold, remaining);
+            extractionHardware?.Present(extractionGate.position.y - closedExtractionGatePosition.y, Stage == MissionStage.ExtractionHold, remaining);
         }
 
         private static void MoveGate(Transform leaf, Vector3 closed, bool open) =>

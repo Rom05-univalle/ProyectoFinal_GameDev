@@ -1,5 +1,7 @@
 # Registro de assets
 
+ENV-03 sustituye los mapas de hormigón, acero, pintura ocre y tejido fúngico de ServiceKit por variaciones procedurales originales de 1024 × 1024 con manchas y grano irregular. Conserva los GUID. Añade esmalte grafito y tres materiales de señalización URP/Lit para los portones de Mission01. [ENV-03](Tests/ENV-03.md).
+
 ENV-02 añade `ArtSource/Environment/ServiceWorks.blend` y `ServiceWorks.fbx` en ServiceKit. Mallas propias de cerramientos, albañilería, equipos, vegetación, contenedores tanque y refrigerado, aparejo y gancho. Se actualiza la fuente propia `LoadingCrane.blend` y su FBX para retirar el gancho anterior. Texturas procedurales originales de 1024 × 1024 para ladrillo, revoco, esmalte y cuatro pinturas de carga. Ocho materiales nuevos usan URP/Lit con normal de ladrillo o árido según la superficie. Codex produjo los recursos para el repositorio y la entrega académica, sin descargas. [ENV-02](Tests/ENV-02.md).
 
 ENV-01 añade `ArtSource/Environment/IndustrialDistrict.blend` y `IndustrialDistrict.fbx` en ServiceKit. Volúmenes, follaje y atlas procedurales propios. Materiales URP/Lit con texturas de cemento y asfalto, normal de árido y material panorámico para el cielo. [ENV-01](Tests/ENV-01.md).

@@ -148,7 +148,7 @@ namespace LineaDeRuptura.UI
             if (vitals.Healing) resources.text += "    ·    CURANDO";
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
-                markerPosition = mission.ObjectivePosition + Vector3.up * 0.65f;
+                markerPosition = mission.WaypointPosition + Vector3.up * 0.65f;
                 hasMarkerTarget = true;
                 string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
                 objective.text = mission.Stage switch
@@ -166,7 +166,7 @@ namespace LineaDeRuptura.UI
                     _ => "01 / ACCESO · Avanza y activa el mecanismo"
                 };
                 if (!mission.Finished && mission.Remaining <= 0)
-                    objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.ObjectivePosition)) + " m";
+                    objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.WaypointPosition)) + " m";
                 if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
             }
             interaction.text = "1 / 2 cambiar arma · R recargar · Esc menú";

@@ -1,6 +1,6 @@
 # Estado actual
 
-Actualizado el 2026-11-14, America/La_Paz. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. El alcance del primer MVP ya fue acordado. La entrega académica está prevista para el 1 de diciembre de 2026.
+Actualizado el 2026-11-15, America/La_Paz. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. El alcance del primer MVP ya fue acordado. La entrega académica está prevista para el 1 de diciembre de 2026.
 
 ## Instalado
 
@@ -29,6 +29,8 @@ Las pruebas dirigidas en Play Mode cubren etapas, reintentos, interfaz, equipo, 
 Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones, cooperación observada desde ambos jugadores y conexión PC/laptop. Sala con participantes y listos, opciones, selección completa, reanimación, habilidades, compras y progreso se mantienen en sus etapas correspondientes. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
 
 ## Continuación
+
+- ENV-03 reemplaza los mapas con diagonales, añade cerrojos e indicadores a los portones, ajusta el rombo durante las defensas y despeja la estación de munición de la galería. [Pruebas](Tests/ENV-03.md).
 
 - UI-COVER-01 renueva la imagen de preparación y carga de «Abrir paso» con una toma del patio de ENV-02 a 2560 × 1440. [Prueba](Tests/UI-COVER-01.md).
 
