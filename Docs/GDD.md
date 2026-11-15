@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 8 de noviembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 15 de noviembre de 2026.
 
 Estado: propuesta inicial completa para revisión del autor y del docente. No representa funcionalidades implementadas. El título es provisional. Los requisitos confirmados se distinguen de las decisiones de diseño propuestas y de los valores que requieren pruebas.
 
@@ -74,7 +74,7 @@ Entrega confirmada: martes 1 de diciembre de 2026. Revisiones: martes y jueves. 
 | Género | Acción cooperativa de campaña por etapas, avance y aguante |
 | Perspectiva | Tercera persona sobre el hombro, con acercamiento al apuntar |
 | Plataforma | Windows, teclado y ratón |
-| Jugadores | 1 jugador confirmado; hasta 4 propuesto; validar red con 2 |
+| Jugadores | De 1 a 4 por sala. Validación inicial de red con 2. |
 | Duración de misión | Objetivo de 15-25 minutos, por validar |
 | Estructura | Sala, misión/equipo/perks, avance y aguante, destino final, resultados |
 | Estilo | 3D estilizado de complejidad moderada; URP |
@@ -114,7 +114,7 @@ Sala -> elegir misión, personaje, perks y equipo -> iniciar misión -> avanzar 
 
 La campaña encadena misiones con una continuidad narrativa breve. Dentro de cada mapa se avanza desde un punto inicial a un destino, alternando tramos de combate, interacción y aguante. Los checkpoints normales permiten retomar el recorrido; en difícil se reinicia la misión completa al caer todo el equipo. La distribución exacta de capítulos sigue abierta. Recuperación y extracción se intercalan ocasionalmente, sin desplazar este ciclo principal.
 
-La sala inicial usa menú y preparación. En el incremento actual se aplaza mostrar personajes. La portada presenta los modos y la ficha se muestra en preparación. La carga tiene su propia pantalla. La composición puede inspirarse en salas de juegos cooperativos o battle royale sin copiar su identidad. Ver compañeros, sus elecciones y disponibilidad tiene prioridad. Un refugio explorable, campo de práctica y animaciones de gesto son ampliaciones, no requisitos de la primera misión.
+La portada presenta los modos y la ficha de misión en preparación. La sala cooperativa permanece en el menú con cuatro plazas, clase y estado listo. Las fichas de personaje se pueden ampliar con retratos y detalles cuando se defina su identidad. La campaña individual conserva su pantalla de carga. Un refugio explorable, campo de práctica y animaciones de gesto son ampliaciones.
 
 ### 3.2 Estados [FLOW-01]
 
@@ -247,7 +247,7 @@ El juego tiene varios personajes humanos con clases y no un protagonista único.
 | Exploración | Leer entorno | Escáner con marcas temporales de recursos o amenazas | No revelar automáticamente todo el mapa |
 | Apoyo | Mantener al equipo activo | Mejor eficiencia de ayuda y carga médica | No volver obligatoria su presencia |
 
-Ninguna composición debe ser requisito para completar un contrato básico. La misión tiene que funcionar con una persona sin bots: no exigir dos acciones simultáneas obligatorias ni una clase ausente. Ajustar presión e interacciones al probar un jugador. Permitir personajes repetidos en sala es una propuesta pendiente. Validar primero un personaje.
+El elenco inicial tendrá cuatro personajes, cada uno con una clase y una apariencia fija. Dos participantes de la misma sala no pueden llevar la misma clase. Combatiente, Médico, Técnica y Explorador son rótulos provisionales del selector. Las apariencias, habilidades y perks se definen por personaje. La misión debe funcionar con una persona sin bots y sin depender de una clase concreta. La presión y las interacciones se validan con distintos tamaños de equipo.
 
 ### 6.3 Equipamiento [GEAR-01]
 
@@ -303,7 +303,7 @@ Marcadores contextuales de objetivo, peligro, ayuda y extracción. Los estados e
 
 Decisión del 2026-11-03: las mejoras dependen de cada personaje; no se elige por ahora una mejora genérica de stamina o munición. Habilidades propias y árbol de perks quedan aplazados durante el primer incremento jugable. El autor quiere avanzar primero con el combate normal. Contenido y momento de introducir progresión se decidirán después; esta decisión no elimina progresión del juego completo ni aprueba automáticamente omitirla del MVP completo.
 
-El autor quiere progreso persistente de personaje/perks que se lleva a cualquier partida. La propuesta usa moneda del juego para desbloqueos y puntos o experiencia para ventajas; los nombres y la relación entre estas recompensas siguen abiertos. Se propone un catálogo pequeño determinista, sin compras reales. Los desbloqueos muestran su efecto antes de gastar.
+El autor quiere progreso persistente de personaje y perks que se lleva a cualquier partida. La moneda ganada al jugar una clase se acumula en el saldo de esa clase y se gasta solo en sus mejoras. La experiencia adicional, los importes, la recompensa por fracaso y el catálogo de perks quedan abiertos. Los desbloqueos muestran su efecto antes de gastar.
 
 Los perks son uno de los ejes de preparación y rejugabilidad: deben permitir elegir un estilo de juego y tener su efecto explicado antes de equiparlos. Su diseño concreto sigue abierto: ventajas que cambien acciones, mejoras numéricas o mezcla. Los cinco rangos de la propuesta inicial no son un compromiso confirmado. Validar primero una mejora comprable y una ventaja del personaje. La progresión de armas independiente se conserva como ampliación inspirada en la referencia del usuario a World War Z.
 
@@ -424,7 +424,7 @@ El prototipo debe probar dos procesos/clientes desde el inicio y permitir una pa
 
 ### 12.2 Sala y conectividad [NET-02]
 
-Crear/unirse mediante identificador o lista simple, mostrar participantes y disponibilidad. Sin matchmaking competitivo ni servidores dedicados propios en la base. Validar región y conexión en los dos equipos disponibles. No prometer compatibilidad LAN sin Internet si no se implementa y prueba.
+Crear o unirse por código a una sala de menú previa a la misión, con cuatro plazas, clase visible y estado de preparación. El anfitrión puede iniciar cuando todos los presentes están listos, incluso si está solo. En el primer incremento se cierra la entrada al iniciar. La posibilidad de unirse a una partida en curso sigue pendiente de decisión. Validar región y conexión en los dos equipos disponibles.
 
 Si un cliente abandona, se libera su carga en un punto válido y se recalcula la condición de derrota con participantes restantes. Si abandona el anfitrión, la base termina la misión sin recompensas nuevas y vuelve al menú con explicación. Migración de host y reconexión durante misión son ampliaciones; no quedan ocultas como funcionalidades supuestas.
 
@@ -447,7 +447,7 @@ Verificar builds Windows además del editor. Cuando exista combate, probar conex
 ### 13.1 Capas de alcance [SCOPE-01]
 
 - **Primera porción completa:** misión viable solo y comprobada también con dos jugadores; controlador con agachado/salto/esquiva, cámara normal/apuntado, una opción cuerpo a cuerpo, una misión con etapas pequeñas, un sector, un enemigo, arma/herramienta mínima, opcional compatible, cierre, resultados y primera mejora guardada. Dividir implementación en tareas; no ejecutar todo a la vez.
-- **Objetivo de entrega:** hasta cuatro jugadores; variedad de contratos y sectores; tres especialidades acotadas; enemigos diferenciados; catálogo pequeño; UI, audio, animación y opciones pulidos.
+- **Objetivo de entrega:** hasta cuatro jugadores. Variedad de contratos y sectores, cuatro clases base con habilidades acotadas, enemigos diferenciados, catálogo pequeño y acabado de UI, audio, animación y opciones.
 - **Ampliaciones:** bots aliados, refugio jugable con zona de práctica, animaciones de gesto, operadores comprables, progresión de armas, voz, host migration, mando, eventos adicionales y personalización.
 - **Fuera de base:** mundo abierto continuo, dinosaurios como dependencia central, vehículos, PvP, crafting extenso, cuentas propias, nube, historia cinematográfica larga y monetización.
 

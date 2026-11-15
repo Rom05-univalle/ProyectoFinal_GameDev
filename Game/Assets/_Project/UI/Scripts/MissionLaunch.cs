@@ -25,6 +25,7 @@ namespace LineaDeRuptura.UI
         }
 
         public static Request? Pending { get; set; }
+        public static Request? ReturningToPreparation { get; set; }
         public static string Notice { get; set; }
         private static bool commandLineRead;
         [SerializeField] private Slider progress;
@@ -33,6 +34,7 @@ namespace LineaDeRuptura.UI
         private static void ResetLaunchState()
         {
             Pending = null;
+            ReturningToPreparation = null;
             Notice = null;
             commandLineRead = false;
         }

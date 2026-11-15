@@ -15,6 +15,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private float regeneration = 22f;
         [SerializeField] private float recoveryDelay = 0.8f;
         [SerializeField] private LayerMask environmentMask = 1;
+        [Networked] public LineaDeRuptura.Networking.OperatorClass Operator { get; set; }
         [Networked] public float Stamina { get; set; }
         [Networked] public NetworkBool Crouching { get; set; }
         [Networked] public NetworkBool Aiming { get; set; }

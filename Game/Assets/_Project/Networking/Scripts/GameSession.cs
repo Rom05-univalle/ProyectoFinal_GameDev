@@ -14,6 +14,8 @@ namespace LineaDeRuptura.Networking
         [SerializeField] private LocalInputReader input;
         [SerializeField] private Transform spawnPoint;
         private NetworkRunner runner;
+        private NetworkEvents events;
+        private readonly System.Collections.Generic.Dictionary<PlayerRef, OperatorClass> classes = new();
         private bool leaving;
         private bool destroying;
         public bool Busy { get; private set; }
@@ -24,8 +26,21 @@ namespace LineaDeRuptura.Networking
         public PlayerMotor LocalPlayer => runner != null && runner.IsRunning &&
             runner.TryGetPlayerObject(runner.LocalPlayer, out var obj) && obj != null && obj.IsValid ? obj.GetComponent<PlayerMotor>() : null;
 
+        private void Awake() => HardDifficulty = LobbyTravel.Hard;
+
         private async void Start()
         {
+            if (LobbyTravel.Runner != null && LobbyTravel.Runner.IsRunning)
+            {
+                runner = LobbyTravel.Runner;
+                HardDifficulty = LobbyTravel.Hard;
+                InitialSlot = LobbyTravel.InitialSlot;
+                foreach (var member in LobbyTravel.Classes) classes.Add(member.Key, member.Value);
+                LobbyTravel.Clear();
+                BindRunner();
+                StartCoroutine(EnterFromLobby());
+                return;
+            }
             if ((MissionLaunch.Pending ?? MissionLaunch.FromCommandLine()) is { } request)
             {
                 MissionLaunch.Pending = null;
@@ -50,19 +65,14 @@ namespace LineaDeRuptura.Networking
             try
             {
                 runner = Instantiate(runnerPrefab);
-                runner.ProvideInput = true;
-                var events = runner.GetComponent<NetworkEvents>();
-                events.OnInput.AddListener(CollectInput);
-                events.PlayerJoined.AddListener(PlayerJoined);
-                events.PlayerLeft.AddListener(PlayerLeft);
-                events.OnShutdown.AddListener(Shutdown);
+                BindRunner();
                 var scenes = new NetworkSceneInfo();
                 scenes.AddSceneRef(SceneRef.FromIndex(SceneManager.GetActiveScene().buildIndex));
                 var result = await runner.StartGame(new StartGameArgs
                 {
                     GameMode = mode,
                     SessionName = string.IsNullOrWhiteSpace(room) ? "AbrirPaso" : room.Trim(),
-                    PlayerCount = 2,
+                    PlayerCount = LobbyRoom.Capacity,
                     Scene = scenes,
                     SceneManager = runner.GetComponent<NetworkSceneManagerDefault>()
                 });
@@ -88,6 +98,27 @@ namespace LineaDeRuptura.Networking
             finally { Busy = false; }
         }
 
+        private void BindRunner()
+        {
+            runner.ProvideInput = true;
+            events = runner.GetComponent<NetworkEvents>();
+            events.OnInput.AddListener(CollectInput);
+            events.PlayerJoined.AddListener(PlayerJoined);
+            events.PlayerLeft.AddListener(PlayerLeft);
+            events.OnShutdown.AddListener(Shutdown);
+        }
+
+        private System.Collections.IEnumerator EnterFromLobby()
+        {
+            yield return null;
+            while (runner != null && runner.IsRunning && runner.SceneManager.IsBusy) yield return null;
+            if (runner == null || !runner.IsRunning) yield break;
+            if (runner.IsServer)
+                foreach (var player in runner.ActivePlayers) PlayerJoined(runner, player);
+            Status = "Sala " + runner.SessionInfo.Name;
+            input.Capture(true);
+        }
+
         public async Task Leave()
         {
             if (Busy) return;
@@ -105,9 +136,13 @@ namespace LineaDeRuptura.Networking
 
         private void PlayerJoined(NetworkRunner source, PlayerRef player)
         {
-            if (!source.IsServer) return;
-            var position = spawnPoint.position + Vector3.right * ((player.RawEncoded % 2) * 1.2f);
-            var obj = source.Spawn(playerPrefab, position, Quaternion.identity, player);
+            if (!source.IsServer || source.TryGetPlayerObject(player, out _)) return;
+            bool hasClass = classes.TryGetValue(player, out var selection);
+            int offset = hasClass ? (int)selection : player.RawEncoded % LobbyRoom.Capacity;
+            if (offset >= 2) offset = 1 - offset;
+            var position = spawnPoint.position + Vector3.right * (offset * 1.2f);
+            var obj = source.Spawn(playerPrefab, position, Quaternion.identity, player, (_, spawned) =>
+                spawned.GetComponent<PlayerMotor>().Operator = selection);
             source.SetPlayerObject(player, obj);
             if (player == source.LocalPlayer) obj.GetComponent<Combat.PlayerCombat>().EquippedSlot = InitialSlot;
         }
@@ -132,6 +167,14 @@ namespace LineaDeRuptura.Networking
             SceneManager.LoadScene("MainMenu");
         }
 
-        private void OnDestroy() => destroying = true;
+        private void OnDestroy()
+        {
+            destroying = true;
+            if (events == null) return;
+            events.OnInput.RemoveListener(CollectInput);
+            events.PlayerJoined.RemoveListener(PlayerJoined);
+            events.PlayerLeft.RemoveListener(PlayerLeft);
+            events.OnShutdown.RemoveListener(Shutdown);
+        }
     }
 }

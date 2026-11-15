@@ -28,6 +28,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button launch;
         [SerializeField] private Button join;
         [SerializeField] private Button quit;
+        [SerializeField] private LobbyMenu lobby;
         private bool online;
         private bool launching;
         private Button homeSelection;
@@ -51,9 +52,20 @@ namespace LineaDeRuptura.UI
 
         private void Start()
         {
+            if (MissionLaunch.ReturningToPreparation is { } previous)
+            {
+                MissionLaunch.ReturningToPreparation = null;
+                online = true;
+                room.text = previous.Room;
+                hard.isOn = previous.Hard;
+                startMachete.isOn = previous.InitialSlot == 1;
+                Prepare();
+                return;
+            }
             if (MissionLaunch.FromCommandLine() is { } request)
             {
-                BeginLoading(request);
+                if (request.Mode == GameMode.Single) BeginLoading(request);
+                else OpenLobby(request);
                 return;
             }
             ShowHome();
@@ -89,16 +101,26 @@ namespace LineaDeRuptura.UI
             levelSelection.SetActive(false);
             preparation.SetActive(true);
             roomFields.SetActive(online);
-            launch.GetComponentInChildren<Text>().text = online ? "CREAR SALA Y JUGAR" : "INICIAR MISIÓN";
+            launch.GetComponentInChildren<Text>().text = online ? "CREAR SALA" : "INICIAR MISIÓN";
             mode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
             UpdateJoin(room.text);
             EventSystem.current?.SetSelectedGameObject(null);
         }
 
-        private void UpdateJoin(string code) => join.interactable = online && !string.IsNullOrWhiteSpace(code);
+        private void UpdateJoin(string code)
+        {
+            bool hasCode = !string.IsNullOrWhiteSpace(code);
+            join.interactable = online && hasCode;
+            launch.interactable = !online || hasCode;
+        }
 
         private void Update()
         {
+            if (lobby.gameObject.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            {
+                lobby.Leave();
+                return;
+            }
             if ((preparation.activeSelf || levelSelection.activeSelf) &&
                 Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
@@ -114,14 +136,28 @@ namespace LineaDeRuptura.UI
             if (move == null || !move.WasPerformedThisFrame() || move.ReadValue<Vector2>().sqrMagnitude < 0.16f)
                 return;
 
-            var first = preparation.activeSelf ? launch : levelSelection.activeSelf ? availableLevel : homeSelection;
+            var first = lobby.gameObject.activeSelf ? lobby.FirstAction :
+                preparation.activeSelf ? (launch.interactable ? launch : back) :
+                levelSelection.activeSelf ? availableLevel : homeSelection;
             events.SetSelectedGameObject(first.gameObject);
         }
 
         private void Launch(GameMode gameMode)
         {
-            if (gameMode == GameMode.Client && !join.interactable) return;
-            BeginLoading(new MissionLaunch.Request(gameMode, room.text.Trim(), hard.isOn, startMachete.isOn ? 1 : 0));
+            if (gameMode != GameMode.Single && string.IsNullOrWhiteSpace(room.text)) return;
+            var request = new MissionLaunch.Request(gameMode, room.text.Trim(), hard.isOn, startMachete.isOn ? 1 : 0);
+            if (gameMode == GameMode.Single) BeginLoading(request);
+            else OpenLobby(request);
+        }
+
+        private async void OpenLobby(MissionLaunch.Request request)
+        {
+            online = true;
+            home.SetActive(false);
+            levelSelection.SetActive(false);
+            preparation.SetActive(false);
+            EventSystem.current?.SetSelectedGameObject(null);
+            await lobby.Open(request);
         }
 
         private void BeginLoading(MissionLaunch.Request request)

@@ -1,5 +1,11 @@
 # Decisiones aceptadas
 
+## 2026-11-15 — Sala previa, clases y progreso
+
+- Sala por código y menú para uno a cuatro jugadores. Muestra participantes, clase y estado listo. El anfitrión decide cuándo lanzar la misión con los participantes listos. La entrada tardía queda por decidir.
+- Cuatro clases base. Cada personaje tiene clase y apariencia propias. La clase se reserva a un solo participante por sala. Los cuatro rótulos del selector son provisionales. Habilidades, apariencia final y perks requieren diseño.
+- La moneda se gana y se gasta en la clase jugada. Quedan por decidir XP adicional, pago al fracasar, importes y primera mejora. El panel de equipo durante la misión, si se incorpora, marcará «Tú» con blanco y acentos carmesí o ámbar.
+
 ## 2026-11-13 — Decisiones consolidadas del 8 al 10 de noviembre
 
 - El MVP se amplió a Nivel 1 «Abrir paso». La primera misión presenta al jugador en el complejo industrial, con intro y cierre breves, acceso, bombas, patio y evacuación. La meta de 10–15 minutos queda por medir en partidas completas. [NIVEL1-02](Tests/NIVEL1-02.md).

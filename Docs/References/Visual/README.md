@@ -11,5 +11,20 @@ Recibidas del autor el 2026-11-03. Capturas de juegos de terceros aportadas para
 
 Estado: posibles referencias aceptadas para explorar; dirección artística, composición definitiva, tipografía y paleta pendientes. La preferencia por infectados no se cierra mediante estas imágenes.
 
+## World War Z: Aftermath · 2026-11-15
+
+Capturas aportadas por el autor para orientar la navegación y la jerarquía. Se guardan fuera de los assets de Unity.
+
+| Captura | Aplicación a Línea de Ruptura |
+| --- | --- |
+| [REF-06 · Episodios](REF-06-wwz-episodios.png) | Selección de misión con lista y ficha. |
+| [REF-07 · Dificultad](REF-07-wwz-dificultad.png) | Nombre de dificultad acompañado de sus consecuencias. |
+| [REF-08 · Opciones](REF-08-wwz-opciones.png) | Categorías de ajustes y texto contextual. |
+| [REF-09 · Clases](REF-09-wwz-clases.png) | Efecto visible y estado de cada perk dentro de su clase. |
+| [REF-10 · Lobby](REF-10-wwz-lobby.png) | Participantes, misión y estado listo en una pantalla de espera. |
+| [REF-11 · Compra de perks](REF-11-wwz-compra-perks.png) | Coste y efecto antes de confirmar. |
+| [REF-12 · Personajes](REF-12-wwz-personajes.png) | Ficha que vincula identidad, apariencia y clase. |
+| [REF-13 · Equipo](REF-13-wwz-panel-equipo.png) | Compañeros y armas en una tabla breve. Etiqueta «Tú», texto blanco y acento carmesí o ámbar. |
+
 
 2026-11-05: REF-05-lowpoly-mannequin.png recibida como referencia del maniquí básico deseado, con facetas y proporciones humanas. Origen/licencia de esa imagen no suministrados; referencia interna, no modelo para distribución. ISSUE-2026-11-05-weapon-pickup.png y ISSUE-2026-11-05-rifle-hold.png son capturas de prueba del autor con error WorldPickup y problemas de agarre/animación; no muestras aprobadas.

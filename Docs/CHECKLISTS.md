@@ -56,7 +56,7 @@ Actualización 2026-11-05: correcciones de presentación/ciclo de vida y primera
 Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlador/cámara presentes en Mission01; Single comprobado parcialmente, dos clientes con gameplay y prueba humana pendientes. No marcar casillas de multiplayer ni fluidez como verificadas. Primera misión, equipo, enemigo, HUD, checkpoint y Timeline implementados inicialmente; evidencia MVP-PLAY-01.md y pendientes MVP_RESUME.md.
 
 - [x] NET-01A: Fusion 2.1.3 Build 2390 importado, compatibilidad empírica con 6000.5.6f1, App ID configurado localmente, build Windows y conexión Host/Client editor+ejecutable comprobadas en laptop. Sin gameplay; la prueba PC/laptop de NET-01B sigue pendiente. Ver Tests/NET-01A.md y PHOTON_SETUP.md.
-- [ ] NET-02A: crear/unirse a sala; mostrar participantes y errores de conexión.
+- [x] NET-02A: crear/unirse a sala por código, mostrar participantes y errores. Comprobado con dos procesos locales. Quedan cuatro participantes simultáneos y PC/laptop en NET-01B. [NET-02A](Tests/NET-02A.md).
 - [ ] MOV-01A: movimiento y cámara de dos jugadores sin controlar al compañero.
 - [ ] CAM-01A: encuadre sobre el hombro y acercamiento suave al apuntar; comprobar paredes y obstrucción de disparo.
 - [ ] MOV-01B: agacharse y levantarse con espacio válido; salto/aterrizaje y esquiva con colisiones.
@@ -124,7 +124,7 @@ UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba
 
 - [ ] ART-01A: elegir dirección visual y validar assets/animaciones/licencias.
 - [ ] UI-03A: aprobar una muestra de preparación y HUD antes de ampliar pantallas.
-- [ ] UI-LOBBY-01: sala por menú con personajes y compañeros visibles, selección y estado listo; refugio jugable fuera de este hito.
+- [x] UI-LOBBY-01: sala por menú con fichas de participantes, selección de clase exclusiva y estado listo. [NET-02A](Tests/NET-02A.md).
 - [ ] UI-01A: menú, sala, preparación, HUD, opciones, resultados y mejoras.
 - [ ] UI-01B: estados vacío, carga, error, deshabilitado y navegación atrás.
 - [ ] ANIM-01A: locomoción, interacción, transporte, combate y estados de salud coherentes.

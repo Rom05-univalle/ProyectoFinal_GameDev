@@ -8,6 +8,8 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Implementado
 
+- La preparación cooperativa abre una sala con código y cuatro plazas. Muestra clase exclusiva y estado listo. El anfitrión inicia «Abrir paso» con los presentes listos. Se probó con dos procesos en laptop, incluida la reconexión y el rechazo tras iniciar. Quedan cuatro participantes simultáneos, equipos separados y la aceptación jugada del nivel. [NET-02A](Tests/NET-02A.md).
+
 - MainMenu ofrece campaña individual y cooperativa, selector de niveles y preparación. Nivel 1 «Abrir paso» es jugable. Nivel 2 figura en desarrollo. La ficha y la carga muestran el patio actual. [POLISH-01](Tests/POLISH-01.md) · [UI-COVER-01](Tests/UI-COVER-01.md).
 - Mission01 recorre acceso industrial, bombas de la galería y patio de evacuación. Tiene intro y cierre subtitulados, checkpoints y resultado. En normal recupera la instantánea de equipo, recursos y posición al alcanzar el checkpoint. En difícil reinicia. Consulta [NIVEL1-02](Tests/NIVEL1-02.md).
 - Locomoción, voltereta, cámara al hombro y fuego alineado. Los infectados tienen entradas filtradas, locomoción, ataques alternados y reacción a impactos. Los refuerzos adaptan el ritmo a la salud del equipo y a la etapa. En defensa, el cupo simultáneo es de cinco, ocho o diez según presión. [ENV-02](Tests/ENV-02.md).
@@ -30,7 +32,7 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 Las pruebas dirigidas en Play Mode cubren etapas, reintentos, interfaz, equipo, impactos, fogonazo y las 29 entradas en NavMesh. Con dos procesos en laptop se comprobaron casos de reposición desde el host, presión adaptativa y sellado de evacuación. Las builds locales corresponden a las revisiones indicadas en sus registros. [RECENT_WORK](RECENT_WORK.md).
 
-Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones, cooperación observada desde ambos jugadores y conexión PC/laptop. Sala con participantes y listos, opciones, selección completa, reanimación, habilidades, compras y progreso se mantienen en sus etapas correspondientes. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
+Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones, cooperación observada desde ambos jugadores y conexión PC/laptop. Opciones, apariencias por clase, panel de equipo en misión, reanimación, habilidades, compras y progreso se mantienen en sus etapas correspondientes. La moneda por clase ya se acordó como diseño. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
 
 ## Continuación
 
