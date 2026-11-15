@@ -114,7 +114,7 @@ Sala -> elegir misión, personaje, perks y equipo -> iniciar misión -> avanzar 
 
 La campaña encadena misiones con una continuidad narrativa breve. Dentro de cada mapa se avanza desde un punto inicial a un destino, alternando tramos de combate, interacción y aguante. Los checkpoints normales permiten retomar el recorrido; en difícil se reinicia la misión completa al caer todo el equipo. La distribución exacta de capítulos sigue abierta. Recuperación y extracción se intercalan ocasionalmente, sin desplazar este ciclo principal.
 
-La portada presenta los modos y la ficha de misión en preparación. La sala cooperativa permanece en el menú con cuatro plazas, clase y estado listo. Las fichas de personaje se pueden ampliar con retratos y detalles cuando se defina su identidad. La campaña individual conserva su pantalla de carga. Un refugio explorable, campo de práctica y animaciones de gesto son ampliaciones.
+La portada presenta los modos y el acceso a Clases y mejoras. Operaciones reúne la lista y la ficha de misión. Preparación individual muestra la clase equipada y permite cambiarla. La sala cooperativa muestra cuatro plazas, elección propia y estado listo. Cada pantalla interior tiene fondo independiente de la portada. La campaña individual conserva su pantalla de carga. Un refugio explorable, campo de práctica y animaciones de gesto son ampliaciones.
 
 ### 3.2 Estados [FLOW-01]
 
@@ -304,6 +304,8 @@ Marcadores contextuales de objetivo, peligro, ayuda y extracción. Los estados e
 Decisión del 2026-11-03: las mejoras dependen de cada personaje; no se elige por ahora una mejora genérica de stamina o munición. Habilidades propias y árbol de perks quedan aplazados durante el primer incremento jugable. El autor quiere avanzar primero con el combate normal. Contenido y momento de introducir progresión se decidirán después; esta decisión no elimina progresión del juego completo ni aprueba automáticamente omitirla del MVP completo.
 
 El autor quiere progreso persistente de personaje y perks que se lleva a cualquier partida. La moneda ganada al jugar una clase se acumula en el saldo de esa clase y se gasta solo en sus mejoras. La experiencia adicional, los importes, la recompensa por fracaso y el catálogo de perks quedan abiertos. Los desbloqueos muestran su efecto antes de gastar.
+
+Primer ciclo para probar en individual. Cada éxito de «Abrir paso» acredita una vez 100 créditos a la clase jugada. En este ciclo, fracasar no concede créditos. «Reserva de emergencia» cuesta 100 créditos de Médico, queda equipada al comprar y concede un botiquín al comenzar. La selección y la compra se guardan localmente. Los valores son de prueba. Recompensa y efectos en cooperativo quedan para su validación propia.
 
 Los perks son uno de los ejes de preparación y rejugabilidad: deben permitir elegir un estilo de juego y tener su efecto explicado antes de equiparlos. Su diseño concreto sigue abierto: ventajas que cambien acciones, mejoras numéricas o mezcla. Los cinco rangos de la propuesta inicial no son un compromiso confirmado. Validar primero una mejora comprable y una ventaja del personaje. La progresión de armas independiente se conserva como ampliación inspirada en la referencia del usuario a World War Z.
 

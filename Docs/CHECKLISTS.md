@@ -91,6 +91,8 @@ ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa 
 
 ## H3 - Progresión [PROG-01, ECON-01, SAVE-01]
 
+2026-11-15. Primer ciclo individual disponible. Éxito acredita a la clase jugada y Médico puede comprar una mejora persistente. Quedan catálogo, guardado con recuperación y recompensa cooperativa. [UI-CLASS-01](Tests/UI-CLASS-01.md).
+
 - [ ] ECON-01A: desglose de recompensas, elegibilidad y prevención de doble pago normal.
 - [ ] PROG-01A: comprar y equipar una mejora con efecto verificable.
 - [ ] GEAR-01A: equipo inicial elegible y armas recogibles en el mapa; separar propiedad permanente y adquisición temporal.

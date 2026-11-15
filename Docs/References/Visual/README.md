@@ -26,5 +26,11 @@ Capturas aportadas por el autor para orientar la navegación y la jerarquía. Se
 | [REF-12 · Personajes](REF-12-wwz-personajes.png) | Ficha que vincula identidad, apariencia y clase. |
 | [REF-13 · Equipo](REF-13-wwz-panel-equipo.png) | Compañeros y armas en una tabla breve. Etiqueta «Tú», texto blanco y acento carmesí o ámbar. |
 
+### Consulta web · 2026-11-15
+
+- La guía oficial muestra campañas y la navegación de Episodios a Personalizar. En Línea de Ruptura, Operaciones mantiene la lista y la ficha de misión, con un acceso directo a Clases y mejoras. [Guía ilustrada de Saber](https://support.saber.games/hc/en/world-war-z-aftermath/articles/how-to-obtain-weapon-skins-54).
+- La documentación distingue perks por clase. El menú propio presenta cuatro fichas, el saldo de la clase abierta y el efecto de la mejora antes de comprar. [FAQ de Saber](https://support.saber.games/hc/en/world-war-z-aftermath/articles/world-war-z-aftermath-faq-1).
+- Queda enlazada una guía de Médico para una revisión posterior de la presentación de listas de perks. [Guía en vídeo](https://www.youtube.com/watch?v=cvFeVcbkw6c).
+
 
 2026-11-05: REF-05-lowpoly-mannequin.png recibida como referencia del maniquí básico deseado, con facetas y proporciones humanas. Origen/licencia de esa imagen no suministrados; referencia interna, no modelo para distribución. ISSUE-2026-11-05-weapon-pickup.png y ISSUE-2026-11-05-rifle-hold.png son capturas de prueba del autor con error WorldPickup y problemas de agarre/animación; no muestras aprobadas.

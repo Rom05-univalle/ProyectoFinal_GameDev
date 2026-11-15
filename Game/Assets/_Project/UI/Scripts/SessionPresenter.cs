@@ -124,6 +124,8 @@ namespace LineaDeRuptura.UI
                 bool success = mission.Stage == MissionStage.Success;
                 string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
                 string detail = success ? "Has alcanzado el punto seguro." : "Repite la etapa o vuelve al inicio.";
+                if (success && session.SoloReward > 0)
+                    detail += $"\n+{session.SoloReward} créditos · {Progression.ClassProfile.Label(player.Operator)}";
                 if (session.Runner != null && !session.Runner.IsServer)
                     detail = "El anfitrión puede reiniciar la misión.";
                 result.text = title + "\n" + detail;

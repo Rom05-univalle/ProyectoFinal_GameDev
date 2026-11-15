@@ -8,6 +8,8 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Implementado
 
+- Operaciones, Preparación, Clases y Sala tienen pantallas independientes. La imagen de ciudad queda en la portada. Clases guarda la elección para campaña individual. El primer ciclo de Médico guarda créditos y «Reserva de emergencia», que da un botiquín al iniciar. [UI-CLASS-01](Tests/UI-CLASS-01.md).
+
 - La preparación cooperativa abre una sala con código y cuatro plazas. Muestra clase exclusiva y estado listo. El anfitrión inicia «Abrir paso» con los presentes listos. Se probó con dos procesos en laptop, incluida la reconexión y el rechazo tras iniciar. Quedan cuatro participantes simultáneos, equipos separados y la aceptación jugada del nivel. [NET-02A](Tests/NET-02A.md).
 
 - MainMenu ofrece campaña individual y cooperativa, selector de niveles y preparación. Nivel 1 «Abrir paso» es jugable. Nivel 2 figura en desarrollo. La ficha y la carga muestran el patio actual. [POLISH-01](Tests/POLISH-01.md) · [UI-COVER-01](Tests/UI-COVER-01.md).

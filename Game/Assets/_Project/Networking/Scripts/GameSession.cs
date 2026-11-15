@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Fusion;
 using LineaDeRuptura.Player;
+using LineaDeRuptura.Progression;
 using LineaDeRuptura.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,6 +19,9 @@ namespace LineaDeRuptura.Networking
         private readonly System.Collections.Generic.Dictionary<PlayerRef, OperatorClass> classes = new();
         private bool leaving;
         private bool destroying;
+        private OperatorClass soloClass;
+        public int SoloReward { get; private set; }
+        public int StartingMedkits { get; private set; }
         public bool Busy { get; private set; }
         public string Status { get; private set; } = "Elige una partida";
         public NetworkRunner Runner => runner;
@@ -46,6 +50,9 @@ namespace LineaDeRuptura.Networking
                 MissionLaunch.Pending = null;
                 HardDifficulty = request.Hard;
                 InitialSlot = request.InitialSlot;
+                soloClass = request.Operator;
+                StartingMedkits = request.Mode == GameMode.Single && soloClass == OperatorClass.Medic &&
+                    ClassProfile.HasMedicalKit ? 1 : 0;
                 await StartSession(request.Mode, request.Room);
                 if (runner == null)
                 {
@@ -56,6 +63,15 @@ namespace LineaDeRuptura.Networking
             }
             SceneManager.LoadScene("MainMenu");
         }
+
+        public void RecordSoloSuccess()
+        {
+            if (runner == null || runner.GameMode != GameMode.Single || SoloReward > 0) return;
+            ClassProfile.AwardSuccess(soloClass);
+            SoloReward = ClassProfile.SuccessCredits;
+        }
+
+        public void ResetSoloResult() => SoloReward = 0;
 
         public async Task StartSession(GameMode mode, string room)
         {
@@ -138,11 +154,15 @@ namespace LineaDeRuptura.Networking
         {
             if (!source.IsServer || source.TryGetPlayerObject(player, out _)) return;
             bool hasClass = classes.TryGetValue(player, out var selection);
+            if (source.GameMode == GameMode.Single) selection = soloClass;
             int offset = hasClass ? (int)selection : player.RawEncoded % LobbyRoom.Capacity;
             if (offset >= 2) offset = 1 - offset;
             var position = spawnPoint.position + Vector3.right * (offset * 1.2f);
             var obj = source.Spawn(playerPrefab, position, Quaternion.identity, player, (_, spawned) =>
-                spawned.GetComponent<PlayerMotor>().Operator = selection);
+            {
+                spawned.GetComponent<PlayerMotor>().Operator = selection;
+                if (StartingMedkits > 0) spawned.GetComponent<Combat.PlayerVitals>().Medkits = StartingMedkits;
+            });
             source.SetPlayerObject(player, obj);
             if (player == source.LocalPlayer) obj.GetComponent<Combat.PlayerCombat>().EquippedSlot = InitialSlot;
         }

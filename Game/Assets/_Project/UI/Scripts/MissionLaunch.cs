@@ -1,5 +1,7 @@
 using System.Collections;
 using Fusion;
+using LineaDeRuptura.Networking;
+using LineaDeRuptura.Progression;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -14,13 +16,15 @@ namespace LineaDeRuptura.UI
             public readonly string Room;
             public readonly bool Hard;
             public readonly int InitialSlot;
+            public readonly OperatorClass Operator;
 
-            public Request(GameMode mode, string room, bool hard, int initialSlot = 0)
+            public Request(GameMode mode, string room, bool hard, int initialSlot = 0, OperatorClass selection = default)
             {
                 Mode = mode;
                 Room = room;
                 Hard = hard;
                 InitialSlot = initialSlot;
+                Operator = selection;
             }
         }
 
@@ -52,7 +56,7 @@ namespace LineaDeRuptura.UI
             }
             return mode switch
             {
-                "solo" => new Request(GameMode.Single, room, false),
+                "solo" => new Request(GameMode.Single, room, false, selection: ClassProfile.Selected),
                 "host" => new Request(GameMode.Host, room, false),
                 "client" => new Request(GameMode.Client, room, false),
                 _ => null

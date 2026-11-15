@@ -225,6 +225,8 @@ namespace LineaDeRuptura.Missions
             SealSettledTimer = default;
             HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
             WaveTimer = TickTimer.CreateFromSeconds(Runner, 2);
+            if (stage == MissionStage.Success && Runner.GameMode == GameMode.Single)
+                FindAnyObjectByType<Networking.GameSession>()?.RecordSoloSuccess();
         }
 
         private void SaveWorldCheckpoint(MissionStage stage)
@@ -430,6 +432,8 @@ namespace LineaDeRuptura.Missions
             // The host owns the shared retry; clients keep a working return-to-menu action.
             if (info.Source != PlayerRef.None && info.Source != Runner.LocalPlayer) return;
             bool useCheckpoint = Stage == MissionStage.Failure && CheckpointActive && !HardDifficulty;
+            var solo = Runner.GameMode == GameMode.Single ? FindAnyObjectByType<Networking.GameSession>() : null;
+            solo?.ResetSoloResult();
             foreach (var enemy in enemies) if (enemy != null && enemy.IsValid) Runner.Despawn(enemy);
             enemies.Clear();
             foreach (var pickup in FindObjectsByType<WorldPickup>())
@@ -439,7 +443,8 @@ namespace LineaDeRuptura.Missions
                 if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
                 bool resume = useCheckpoint && snapshots.ContainsKey(player);
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
-                    { Loadout = LoadoutRules.CreateInitial(), Health = 100, Stamina = 100, FieldCrates = 1 };
+                    { Loadout = LoadoutRules.CreateInitial(), Health = 100, Stamina = 100, FieldCrates = 1,
+                      Medkits = solo?.StartingMedkits ?? 0 };
                 obj.GetComponent<Fusion.NetworkCharacterController>().Teleport(
                     resume ? state.Position + Vector3.up * 0.05f : new Vector3(0, 0.1f, -4),
                     resume ? state.Rotation : Quaternion.identity);
