@@ -30,6 +30,8 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+- ENV-01 amplía el entorno de «Abrir paso» con distrito industrial, terreno continuo, cubierta de acceso, vegetación, cielo cubierto y límites físicos. Las líneas de guía dejan de verse y el rombo permanece como guía. [Pruebas y capturas](Tests/ENV-01.md).
+
 - Mission01 usa un rombo carmesí en el HUD para localizar el objetivo activo. Se retiraron los ocho letreros flotantes. [UI-OBJECTIVE-01](Tests/UI-OBJECTIVE-01.md).
 
 - POLISH-01 integra selector de niveles, pausa translúcida y reacción breve del jugador al daño. Nivel 1 disponible y Nivel 2 visible en desarrollo. Consulta [pruebas](Tests/POLISH-01.md) y [decisiones pendientes](Tasks/POLISH-NEXT.md).

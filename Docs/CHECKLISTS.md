@@ -94,6 +94,8 @@ Cierre por pausa del autor (2026-11-03): código Single/Host/Client y controlado
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+ENV-01 amplía el escenario de Mission01, con muestreo físico del límite, rutas NavMesh y capturas de cuatro sectores. Requiere aceptación visual, recorrido completo y prueba cooperativa. [ENV-01](Tests/ENV-01.md).
+
 POLISH-01 añade selección de nivel, pausa translúcida y reacción al daño del jugador. Validación dirigida individual en [POLISH-01](Tests/POLISH-01.md). Materiales del escenario y orientación sin líneas ni texto expositivo siguen pendientes. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 
 UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba dirigida del recorrido individual realizada. La aprobación visual y las opciones siguen abiertas. [UI-FLOW-02](Tests/UI-FLOW-02.md).
