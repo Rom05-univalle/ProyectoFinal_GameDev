@@ -61,6 +61,8 @@ Registrar versiones de Unity, paquetes, MCP y skills. Instalar herramientas loca
 
 ## Skills y calidad visual
 
+Antes de entregar arte o una secuencia, consultar las observaciones del autor en [Revisión de producción](PRODUCTION_REVIEW.md) y aplicar las comprobaciones pertinentes de [Cinemáticas](CINEMATICS.md).
+
 Hay 28 skills de proyecto en .agents/skills: catorce Unity (siete oficiales adaptadas, cuatro comunitarias y tres propias) y catorce Blender comunitarias. SKILLS.md registra procedencia, licencia, selección y límites. Comprobar catálogo en un chat recargado; no instalar otra colección global ni otro puente de editor para satisfacer sus referencias.
 
 Separar cobertura técnica de UI de dirección artística: definir referencias, tipografía, colores, espaciado, estados de interacción y revisiones en resolución objetivo. Para game feel revisar movimiento, cámara, anticipación, impactos, audio y animaciones dentro del contexto multiplayer.

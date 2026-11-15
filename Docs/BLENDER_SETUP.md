@@ -32,6 +32,8 @@ Adaptaciones: preámbulo con AGENTS, archivo/instancia explícitos, fuentes edit
 
 ## Uso por los agentes
 
+Para reproducir el acabado de Mission01 y revisar UV repetibles, atlas, materiales y superficies bajo la iluminación del juego, consultar [Revisión de producción](PRODUCTION_REVIEW.md).
+
 Elegir blender-core y la guía específica por criterio, sin esperar invocación manual. Identificar primero Blender, versión, archivo y objetos; un agente modifica cada instancia/.blend a la vez. Guardar .blend editable, materiales/texturas y exportación explícita cuando corresponda. No vaciar ni reemplazar escenas abiertas ajenas. Preferir adaptar un asset con licencia adecuada cuando cumpla la necesidad. Mantener fuentes fuera de Game/Assets hasta decidir el destino y los patrones Git LFS del lote; exportaciones finales se importan por el flujo Unity preservando .meta.
 
 Para humanoides: referencia y proporciones, topología/UV, rig y pesos, poses de esfuerzo, animación con contacto de pies, bake a esqueleto deformante, exportación FBX, Avatar y clips en Unity. Para props revisar silueta, escala, normales, materiales y colisiones cuando se implementen. No prometer calidad por un QA numérico: revisar vistas, wireframe y reproducción. Rigid Body es física distinta de rigging; Blender incluye herramientas de física, pero no fueron parte de la prueba de esta instalación.

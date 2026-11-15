@@ -30,6 +30,8 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+- Las observaciones del autor y la forma de evitar regresiones se reúnen en [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md).
+
 - ENV-03 reemplaza los mapas con diagonales, añade cerrojos e indicadores a los portones, ajusta el rombo durante las defensas y despeja la estación de munición de la galería. [Pruebas](Tests/ENV-03.md).
 
 - UI-COVER-01 renueva la imagen de preparación y carga de «Abrir paso» con una toma del patio de ENV-02 a 2560 × 1440. [Prueba](Tests/UI-COVER-01.md).
