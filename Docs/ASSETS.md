@@ -45,5 +45,5 @@ Tripo, Meshy y Hunyuan3D forman parte del flujo autorizado de producción; ver G
 ## Portada e iconos de equipo
 
 - `Game/Assets/_Project/UI/Art/OvergrownCity.png` (1672 × 941). Imagen original generada con OpenAI ImageGen el 2026-11-13 para Línea de Ruptura. La descripción pidió ruinas urbanas industriales, vegetación y sombra natural a la izquierda para el menú. Uso en la portada y como fondo de preparación. [Condiciones de OpenAI](https://openai.com/policies/row-terms-of-use/).
-- `Game/Assets/_Project/UI/Art/AbrirPaso.png`. Captura propia de Mission01 conservada en la ficha y en la carga de «Abrir paso». La ficha aplica un recorte central y un tinte tenue mediante uGUI.
+- `Game/Assets/_Project/UI/Art/AbrirPaso.png` (2560 × 1440). Captura propia del patio actualizado de Mission01. La ficha usa un recorte vertical proporcional y la carga muestra el encuadre completo. [UI-COVER-01](Tests/UI-COVER-01.md).
 - `Game/Assets/_Project/UI/Art/Equipment/{pistol,rifle,machete,bat}.png` (384 × 160 RGBA). Renders ortográficos de las colecciones originales de `ArtSource/Props/FieldEquipment.blend`, con Blender 5.2.3 LTS y Cycles. El encuadre deja márgenes comparables para los dos espacios del HUD. La receta reproducible está en `Tools/Art/render_equipment_icons.py`.
