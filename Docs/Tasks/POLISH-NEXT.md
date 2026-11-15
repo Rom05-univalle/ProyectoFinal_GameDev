@@ -2,6 +2,8 @@
 
 ## Pendientes confirmados
 
+Las letras flotantes ya fueron sustituidas por un marcador de HUD. La revisión de líneas del suelo, luminarias y materiales sigue pendiente. [UI-OBJECTIVE-01](../Tests/UI-OBJECTIVE-01.md).
+
 - Mission01. Revisar luminarias visibles bajo cielo abierto y darles un propósito creíble. Mejorar texturas y materiales industriales por zona. Sustituir las líneas del suelo y la rotulación que explica la ruta por puntos de referencia, composición, iluminación y señales propias del lugar. Probar si alguien llega a compuerta, bombas y evacuación jugando por primera vez.
 - Progresión. Diseñar experiencia, clases y desbloqueo de perks. Definir qué persiste, quién autoriza el resultado cooperativo y cómo se evita entregar dos veces la recompensa. Ver GDD, PROG-01, CLASS-01 y SAVE-01.
 - Contenido. Definir qué arma y nivel nuevos se producirán primero. Respetar el límite Tier 2 y usar el selector existente para mostrar contenido disponible.

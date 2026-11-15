@@ -30,6 +30,8 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+- Mission01 usa un rombo carmesí en el HUD para localizar el objetivo activo. Se retiraron los ocho letreros flotantes. [UI-OBJECTIVE-01](Tests/UI-OBJECTIVE-01.md).
+
 - POLISH-01 integra selector de niveles, pausa translúcida y reacción breve del jugador al daño. Nivel 1 disponible y Nivel 2 visible en desarrollo. Consulta [pruebas](Tests/POLISH-01.md) y [decisiones pendientes](Tasks/POLISH-NEXT.md).
 
 La escucha del autor de AUDIO-01B dejó aprobados el hover y la música del menú. AUDIO-01C renovó clics, voces, disparos e impactos y ligó las pisadas de caminata y carrera al Animator. Quedan la escucha y la prueba jugada de sincronía. [AUDIO-01C](Tests/AUDIO-01C.md).

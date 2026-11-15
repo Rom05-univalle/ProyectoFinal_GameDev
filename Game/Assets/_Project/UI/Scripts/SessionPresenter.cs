@@ -40,6 +40,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject pauseOverview;
         [SerializeField] private GameObject pauseControls;
         [SerializeField] private Text objective;
+        [SerializeField] private RectTransform objectiveMarker;
         [SerializeField] private Text interaction;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private Text result;
@@ -48,6 +49,8 @@ namespace LineaDeRuptura.UI
         [SerializeField] private CinematicPresenter cinematics;
         private Text retryLabel;
         private bool wasFinished;
+        private Vector3 markerPosition;
+        private bool hasMarkerTarget;
 
         private void Awake()
         {
@@ -81,6 +84,7 @@ namespace LineaDeRuptura.UI
 
         private void Update()
         {
+            hasMarkerTarget = false;
             var player = session.LocalPlayer;
             bool active = player != null;
             var mission = FindAnyObjectByType<MissionDirector>();
@@ -144,6 +148,8 @@ namespace LineaDeRuptura.UI
             if (vitals.Healing) resources.text += "    ·    CURANDO";
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
+                markerPosition = mission.ObjectivePosition + Vector3.up * 0.65f;
+                hasMarkerTarget = true;
                 string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
                 objective.text = mission.Stage switch
                 {
@@ -182,6 +188,32 @@ namespace LineaDeRuptura.UI
             else
                 interaction.text = "E · Recoger " + pickup.Label + "  /  Tier " + LoadoutRules.Tier(pickup.Weapon) +
                     "\nSustituye " + LoadoutRules.Name(weapon.Id).ToLowerInvariant() + " · 1 / 2 para elegir";
+        }
+
+        private void LateUpdate()
+        {
+            if (objectiveMarker == null || !hud.activeSelf) return;
+            var camera = Camera.main;
+            bool show = hasMarkerTarget && camera != null;
+            objectiveMarker.gameObject.SetActive(show);
+            if (!show) return;
+
+            var canvasRect = (RectTransform)objectiveMarker.parent;
+            var canvas = canvasRect.GetComponentInParent<Canvas>().rootCanvas;
+            var viewport = camera.WorldToViewportPoint(markerPosition);
+            var offset = new Vector2(viewport.x - 0.5f, viewport.y - 0.5f);
+            if (viewport.z <= 0)
+            {
+                offset = -offset;
+                if (offset.sqrMagnitude < 0.0001f) offset = Vector2.down;
+                offset = offset.normalized;
+            }
+            float edge = Mathf.Max(Mathf.Abs(offset.x) / 0.46f, Mathf.Abs(offset.y) / 0.39f);
+            if (edge > 1) offset /= edge;
+            var screen = camera.ViewportToScreenPoint(new Vector3(0.5f + offset.x, 0.5f + offset.y));
+            var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, uiCamera, out var local))
+                objectiveMarker.anchoredPosition = local - canvasRect.rect.center;
         }
 
         private void UpdateSlot(Text label, Image icon, int slot, WeaponId weapon, bool equipped)
