@@ -84,6 +84,7 @@ namespace LineaDeRuptura.Player
             }
             SelectAppearance();
             var animator = activeAppearance.animator;
+            bool medicPose = activeAppearance == medic;
             uint playerId = motor.Object.Id.Raw;
             if (observedPlayerId != playerId)
             {
@@ -112,6 +113,7 @@ namespace LineaDeRuptura.Player
             activeAppearance.bat.SetActive(!holdingMedkit && weapon == WeaponId.Bat);
             bool usingBat = weapon == WeaponId.Bat;
             string melee = usingBat ? "BatSwing" : "Melee";
+            string upperMelee = usingBat ? "BatSwingUpper" : "MeleeUpper";
             if (!observingShots)
             {
                 previousShot = combat.ShotSerial;
@@ -142,8 +144,9 @@ namespace LineaDeRuptura.Player
                 if (weapon == combat.LastMeleeWeapon && vitals.Alive && !motor.Dodging)
                 {
                     actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
-                    animator.CrossFadeInFixedTime(melee, usingBat ? 0.10f : 0.06f, 0, 0);
-                    animationState = melee;
+                    animator.CrossFadeInFixedTime(medicPose ? upperMelee : melee, usingBat ? 0.10f : 0.06f, medicPose ? 1 : 0, 0);
+                    if (medicPose) upperState = upperMelee;
+                    else animationState = melee;
                 }
             }
             tracer.enabled = Time.time < traceUntil;
@@ -171,10 +174,12 @@ namespace LineaDeRuptura.Player
                 visibleAirborne = true;
             }
             wasGrounded = grounded;
+            bool meleeActive = Time.time < actionUntil && LoadoutRules.IsMelee(weapon) && vitals.Alive && !motor.Dodging;
+            string crouch = medicPose ? "CrouchCentered" : "Crouch";
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
-                Time.time < actionUntil && LoadoutRules.IsMelee(weapon) ? melee : visibleAirborne ?
+                !medicPose && meleeActive ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
-                motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
+                motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : crouch) : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
                 "Idle";
             if (next == "Walk" && motor.Velocity.magnitude > 4) next = "Run";
             playerAudio?.Observe(next, next != animationState, animator);
@@ -190,8 +195,8 @@ namespace LineaDeRuptura.Player
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
             bool fullBody = next == "Down" || next == melee || next == "Dodge" ||
-                (next == "Run" && weapon != WeaponId.Rifle);
-            bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !combat.Reloading && next != melee;
+                (next == "Run" && weapon != WeaponId.Rifle && !meleeActive);
+            bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !combat.Reloading && !meleeActive;
             if (hurt && canReact && Time.time >= hitUntil)
             {
                 hitUntil = Time.time + 0.29f;
@@ -202,7 +207,7 @@ namespace LineaDeRuptura.Player
             animator.SetLayerWeight(1, fullBody && !reacting ? 0 : 1);
             if (reacting) return;
             string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
-                LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
+                medicPose && meleeActive ? upperMelee : LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
                 motor.WeaponFacing || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
             int upperHash = Animator.StringToHash(upper);
             if (fired && upper == "Fire")

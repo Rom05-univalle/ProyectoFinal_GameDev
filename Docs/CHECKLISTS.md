@@ -102,6 +102,8 @@ ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa 
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+ART-UG-03 compara las poses de Ugeer con el maniquí gris, ajusta fusil, golpes y agachado y unifica los botones de portada y acciones del menú. [ART-UG-03](Tests/ART-UG-03.md).
+
 ART-UG-02 corrige las armas montadas de Ugeer y revisa silueta inferior, cuello, nuca y visor. Prueba individual contra enemigos activos con recogida, disparos, recarga, impactos cuerpo a cuerpo y curación. Quedan revisión del autor y contacto de pies. [ART-UG-02](Tests/ART-UG-02.md).
 
 ART-UG-01 integra a Ugeer como apariencia jugable de Médico y reusa los clips Humanoid de combate y locomoción. Validación dirigida en Unity y revisión multiángulo en Blender. CLASS-01A, ART-01A y ANIM-01A siguen abiertos por la aceptación visual, los pesos en poses extremas y el ajuste de apoyos. [ART-UG-01](Tests/ART-UG-01.md).

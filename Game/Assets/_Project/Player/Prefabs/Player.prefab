@@ -119,7 +119,7 @@ Transform:
   m_GameObject: {fileID: 113386805895199831}
   serializedVersion: 2
   m_LocalRotation: {x: -0.036921028, y: 0.3856479, z: 0.015446803, w: 0.9217776}
-  m_LocalPosition: {x: -0.016, y: -0.039, z: 0.196}
+  m_LocalPosition: {x: -0.027, y: -0.047, z: 0.163}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1518,7 +1518,7 @@ Transform:
   m_GameObject: {fileID: 6807328943260266132}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.022, z: -0.275}
+  m_LocalPosition: {x: 0, y: -0.022, z: -0.293}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1840,6 +1840,7 @@ MonoBehaviour:
   pistolSupportGrip: {fileID: 7144967096391500002}
   rifleStock: {fileID: 6294517586547162731}
   fitRifleToBothHands: 1
+  balanceUpperBody: 1
   bindHeadYawCorrection: 180
 --- !u!4 &3133839004409656019 stripped
 Transform:

@@ -1,12 +1,14 @@
 # Estado actual
 
-Actualizado el 2026-11-15, America/La_Paz. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. El alcance del primer MVP ya fue acordado. La entrega académica está prevista para el 1 de diciembre de 2026.
+Actualizado el 2026-11-16, America/La_Paz. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. El alcance del primer MVP ya fue acordado. La entrega académica está prevista para el 1 de diciembre de 2026.
 
 ## Instalado
 
 Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animation Rigging 1.4.1, Blender 5.2.3 y Coplay 10.3.0 se documentaron previamente. Ver [SETUP](SETUP.md), [TOOLS](TOOLS.md) y las pruebas SET. La disponibilidad del MCP debe comprobarse en la sesión cuando haga falta.
 
 ## Implementado
+
+- ART-UG-03 asigna el hueso de pecho de Ugeer en el Avatar, adelanta el fusil al nivel del hombro y centra el agachado con ambas botas sobre el suelo en reposo. Los golpes usan la capa superior para conservar la base de locomoción. La portada y los botones pares de Operaciones, Preparación y Clases comparten tamaño y estilo dentro de sus grupos. [ART-UG-03](Tests/ART-UG-03.md).
 
 - Ugeer es la apariencia jugable de Médico en `Player.prefab`. ART-UG-02 rehace la silueta de piernas con pantalón continuo, ajusta la unión del cuello con el rostro, añade cabello sobre la nuca y oscurece el visor. Los cuatro montajes de armas y los apoyos de la mano izquierda se revisaron en dos enfrentamientos con infectados. Se comprobó que el HUD de salud sigue el daño y la curación. Quedan la aceptación visual, el contacto de pies, el pulido en poses extremas y la comprobación cooperativa. [ART-UG-02](Tests/ART-UG-02.md).
 
