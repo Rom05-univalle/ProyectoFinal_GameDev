@@ -57,21 +57,22 @@ def reshape_point(co: Vector, is_bone: bool = False) -> Vector:
     chest_w = smoothstep(1.10, 1.24, z) * (1.0 - smoothstep(1.40, 1.47, z))
     neck_w = smoothstep(1.38, 1.44, z) * (1.0 - smoothstep(1.50, 1.54, z))
     head_w = smoothstep(1.49, 1.54, z)
+    boot_damp = smoothstep(0.05, 0.18, z)  # Keep boot sole proportional without splaying wide
 
     sx_core = (
         1.0
-        + 0.16 * leg_w
-        + 0.24 * waist_w
+        + (0.08 + 0.07 * boot_damp) * leg_w
+        + 0.22 * waist_w
         + 0.19 * chest_w
-        + 0.24 * neck_w
+        + 0.22 * neck_w
         + 0.055 * head_w
     )
     sy_core = (
         1.0
-        + 0.16 * leg_w
-        + 0.20 * waist_w
+        + (0.08 + 0.07 * boot_damp) * leg_w
+        + 0.19 * waist_w
         + 0.17 * chest_w
-        + 0.22 * neck_w
+        + 0.20 * neck_w
         + 0.055 * head_w
     )
 
@@ -511,27 +512,38 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
         collection=col_cuerpo,
     )
 
+    # Tuck ears slightly closer to head for masculine proportions
+    for ear_name, sgn in (("Oreja L", 1.0), ("Oreja R", -1.0)):
+        ear_ob = bpy.data.objects.get(ear_name)
+        if ear_ob:
+            for v in ear_ob.data.vertices:
+                wco = ear_ob.matrix_world @ v.co
+                wco.x = (wco.x - 0.074 * sgn) * 0.72 + 0.072 * sgn
+                v.co = ear_ob.matrix_world.inverted() @ wco
+            ear_ob.data.update()
+
     # 1B. Full short boxed beard, sideburns, and mustache extracted directly from Rostro's lower face
     def is_beard_face(c: Vector, n: Vector) -> bool:
-        # Exclude only the actual lips opening (leave soul patch & entire chin covered by beard)
-        if abs(c.x) < 0.022 and 1.637 <= c.z <= 1.651 and c.y < -0.075:
+        # Exclude only the actual lips opening (leave soul patch & entire chin covered cleanly)
+        if abs(c.x) < 0.023 and 1.638 <= c.z <= 1.652 and c.y < -0.072:
             return False
         # Mustache & philtrum ridge
-        if abs(c.x) <= 0.032 and 1.650 <= c.z <= 1.668 and c.y <= -0.070:
+        if abs(c.x) <= 0.032 and 1.650 <= c.z <= 1.667 and c.y <= -0.068:
             return True
-        # Sideburns connecting temples to jaw
-        if abs(c.x) >= 0.056 and 1.660 <= c.z <= 1.732 and -0.050 <= c.y <= -0.002:
-            return True
-        # Lower jaw, cheeks, and chin
-        if 1.585 <= c.z <= 1.666 and c.y <= -0.008 and n.z < 0.45:
+        # Smooth parametric cheek/sideburn/jawline wrapping cleanly to beneath the ear without step notches
+        cheek_top = 1.656 + 0.062 * smoothstep(0.036, 0.074, abs(c.x))
+        if c.z <= cheek_top and c.z >= 1.588 and c.y <= 0.024 and n.z < 0.55:
+            # Sideburn back boundary tapers neatly ahead of the ear
+            if c.z > 1.665 and (c.y > 0.004 or abs(c.x) < 0.054):
+                return False
             return True
         return False
 
     def beard_outward_offset(co: Vector, n: Vector) -> float:
         chin_w = smoothstep(1.65, 1.60, co.z) * smoothstep(-0.04, -0.085, co.y)
         stache_w = smoothstep(1.65, 1.662, co.z) * (1.0 - smoothstep(0.015, 0.032, abs(co.x)))
-        tex = 0.0005 * math.sin(co.x * 220.0 + co.z * 180.0)
-        return 0.0024 + 0.0022 * chin_w + 0.0016 * stache_w + tex
+        tex = 0.0004 * math.sin(co.x * 220.0 + co.z * 180.0)
+        return 0.0032 + 0.0014 * chin_w + 0.0010 * stache_w + tex
 
     extract_solid_shell_from_mesh(
         "Barba | mandíbula, bigote y patillas",
@@ -551,17 +563,17 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
         (0.0, 0.006, 1.145),
         (0.0, 0.005, 1.265),
         (0.0, 0.006, 1.395),
-        (0.0, 0.008, 1.488),
-        (0.0, 0.010, 1.538),
+        (0.0, 0.007, 1.482),
+        (0.0, 0.010, 1.534),
     ]
     shirt_radii = [
-        (0.198, 0.128),
-        (0.186, 0.122),
-        (0.184, 0.124),
-        (0.200, 0.134),
-        (0.218, 0.138),
-        (0.182, 0.118),
-        (0.092, 0.082),
+        (0.194, 0.124),
+        (0.184, 0.120),
+        (0.182, 0.122),
+        (0.196, 0.130),
+        (0.218, 0.132),
+        (0.208, 0.118),
+        (0.090, 0.080),
     ]
     shirt_ob = make_lofted_tube(
         "Camisa | torso y faldón oliva",
@@ -572,32 +584,31 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
         segments=36,
         up_hint=Vector((0.0, 1.0, 0.0)),
     )
-    # Add white undershirt material as slot 1 on the shirt so the V-neck triangles use Algodón blanco directly!
+    # Add white undershirt material as slot 1 on the shirt for clean V-neck crew undershirt
     shirt_ob.data.materials.append(mats["algodon_blanco"])
     for v in shirt_ob.data.vertices:
-        if v.co.z > 1.445 and v.co.y < -0.045 and abs(v.co.x) < 0.058:
-            # Slightly recess the V-neck undershirt area
-            v.co.y += 0.008 * smoothstep(1.445, 1.52, v.co.z) * (1.0 - abs(v.co.x) / 0.058)
+        if v.co.z > 1.445 and v.co.y < -0.045 and abs(v.co.x) < 0.056:
+            v.co.y += 0.007 * smoothstep(1.445, 1.52, v.co.z) * (1.0 - abs(v.co.x) / 0.056)
     shirt_ob.data.update()
     for p in shirt_ob.data.polygons:
         c = p.center
-        if c.z > 1.450 and c.y < -0.055 and abs(c.x) < 0.052 * smoothstep(1.440, 1.535, c.z):
+        if c.z > 1.448 and c.y < -0.055 and abs(c.x) < 0.048 * smoothstep(1.438, 1.532, c.z):
             p.material_index = 1
 
     for sgn, suf in ((1.0, "L"), (-1.0, "R")):
         make_beveled_box(
             f"Camisa | cuello solapa.{suf}",
-            (0.056 * sgn, -0.058, 1.528),
-            (0.036, 0.072, 0.044),
+            (0.054 * sgn, -0.062, 1.522),
+            (0.038, 0.068, 0.036),
             mats["costura_oliva"],
             col_cuerpo,
-            rot_deg=(14.0, -24.0 * sgn, 22.0 * sgn),
+            rot_deg=(18.0, -22.0 * sgn, 24.0 * sgn),
             bevel_width=0.005,
         )
     make_beveled_box(
         "Camisa | cuello posterior",
-        (0.0, 0.066, 1.552),
-        (0.142, 0.044, 0.048),
+        (0.0, 0.056, 1.544),
+        (0.138, 0.052, 0.044),
         mats["costura_oliva"],
         col_cuerpo,
         rot_deg=(-10.0, 0.0, 0.0),
@@ -605,8 +616,8 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
     )
     make_beveled_box(
         "Camisa | tapeta central",
-        (0.0, -0.124, 1.215),
-        (0.032, 0.022, 0.455),
+        (0.0, -0.120, 1.215),
+        (0.030, 0.020, 0.445),
         mats["costura_oliva"],
         col_cuerpo,
         bevel_width=0.004,
@@ -616,8 +627,8 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
     for sgn, suf in ((1.0, "L"), (-1.0, "R")):
         make_beveled_box(
             f"Camisa | bolsillo pectoral.{suf}",
-            (0.092 * sgn, -0.122, 1.335),
-            (0.082, 0.028, 0.094),
+            (0.090 * sgn, -0.118, 1.335),
+            (0.080, 0.026, 0.092),
             mats["sarga_oliva"],
             col_cuerpo,
             rot_deg=(0.0, 0.0, -4.0 * sgn),
@@ -625,8 +636,8 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
         )
         make_beveled_box(
             f"Camisa | solapa pectoral.{suf}",
-            (0.092 * sgn, -0.127, 1.384),
-            (0.086, 0.030, 0.028),
+            (0.090 * sgn, -0.123, 1.384),
+            (0.084, 0.028, 0.026),
             mats["costura_oliva"],
             col_cuerpo,
             rot_deg=(0.0, 0.0, -4.0 * sgn),
@@ -635,35 +646,47 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
 
     # Fitted upper-arm sleeves + rolled sleeve cuffs at the elbow
     for sgn, suf in ((1.0, "L"), (-1.0, "R")):
+        sh = Vector((0.192 * sgn, 0.005, 1.468))
+        el = Vector((0.398 * sgn, 0.020, 1.246))
+        arm_vec = el - sh
+        arm_len = arm_vec.length
+        arm_axis = arm_vec.normalized()
+
         arm_ob = bpy.data.objects.get(f"Brazo completo.{suf}")
         if arm_ob:
-            # Extract upper-arm sleeve shell directly from Brazo completo down to |x| <= 0.415
+            # First taper bulky deltoid peak so shoulder cap slopes smoothly with shirt shoulder
+            for v in arm_ob.data.vertices:
+                wco = arm_ob.matrix_world @ v.co
+                if abs(wco.x) < 0.310 and wco.z > 1.450:
+                    damp = 1.0 - smoothstep(0.175, 0.310, abs(wco.x))
+                    wco.z = 1.450 + (wco.z - 1.450) * (1.0 - 0.68 * damp)
+                    v.co = arm_ob.matrix_world.inverted() @ wco
+            arm_ob.data.update()
+
+            # Extract upper-arm sleeve shell tucked into torso shoulder (abs(x) >= 0.172)
+            # and terminating cleanly inside the rolled cuff (along arm <= 0.90)
             extract_solid_shell_from_mesh(
                 f"Camisa | manga superior.{suf}",
                 arm_ob,
-                lambda c, n: abs(c.x) <= 0.415,
-                lambda co, n: 0.0065 + 0.0025 * smoothstep(0.32, 0.41, abs(co.x)),
-                inward_depth=0.004,
+                lambda c, n, _sh=sh, _ax=arm_axis, _ln=arm_len: abs(c.x) >= 0.172 and ((c - _sh).dot(_ax) / _ln) <= 0.90,
+                lambda co, n: 0.0055 + 0.0020 * smoothstep(0.30, 0.37, abs(co.x)),
+                inward_depth=0.0035,
                 mat=mats["sarga_oliva"],
                 collection=col_cuerpo,
             )
-            # Shrink the hidden upper-arm skin of Brazo completo under the sleeve so it can never poke through
+            # Shrink hidden upper-arm skin of Brazo completo under the sleeve so skin never pokes out
             for v in arm_ob.data.vertices:
                 wco = arm_ob.matrix_world @ v.co
-                if abs(wco.x) < 0.395:
-                    sh = Vector((0.198 * sgn, 0.004, 1.476))
-                    el = Vector((0.402 * sgn, 0.022, 1.242))
-                    axis = (el - sh).normalized()
-                    proj = sh + axis * (wco - sh).dot(axis)
-                    v.co = arm_ob.matrix_world.inverted() @ (proj + (wco - proj) * 0.82)
+                t_along = (wco - sh).dot(arm_axis) / arm_len
+                if t_along < 0.84:
+                    proj = sh + arm_axis * (wco - sh).dot(arm_axis)
+                    v.co = arm_ob.matrix_world.inverted() @ (proj + (wco - proj) * 0.72)
             arm_ob.data.update()
 
-        sh = Vector((0.188 * sgn, 0.006, 1.468))
-        el = Vector((0.402 * sgn, 0.020, 1.242))
-        cuff_a = sh.lerp(el, 0.84)
-        cuff_b = sh.lerp(el, 1.05)
+        cuff_a = sh.lerp(el, 0.76)
+        cuff_b = sh.lerp(el, 0.98)
         cuff_pts = [cuff_a.lerp(cuff_b, t) for t in (0.0, 0.35, 0.70, 1.0)]
-        cuff_rad = [(0.072, 0.071), (0.078, 0.077), (0.077, 0.076), (0.068, 0.067)]
+        cuff_rad = [(0.070, 0.069), (0.076, 0.075), (0.075, 0.074), (0.067, 0.066)]
         make_lofted_tube(
             f"Camisa | rollo manga.{suf}",
             cuff_pts,
@@ -675,12 +698,12 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
         )
 
     # --- 3. MILITARY & GRENADIER EQUIPMENT (03 Equipo) ---
-    # 3A. Throat comms collar
+    # 3A. Snug Throat comms collar
     make_capped_cylinder(
         "Comunicador | collar de garganta",
-        (0.0, 0.002, 1.568),
-        radius=0.068,
-        depth=0.022,
+        (0.0, 0.004, 1.564),
+        radius=0.056,
+        depth=0.020,
         mat=mats["polimero_negro"],
         collection=col_equipo,
         verts=24,
@@ -688,78 +711,87 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
     for sgn, suf in ((1.0, "L"), (-1.0, "R")):
         make_beveled_box(
             f"Comunicador | transductor.{suf}",
-            (0.038 * sgn, -0.054, 1.568),
-            (0.028, 0.024, 0.026),
+            (0.032 * sgn, -0.044, 1.564),
+            (0.024, 0.020, 0.022),
             mats["polimero_negro"],
             col_equipo,
             rot_deg=(0.0, 0.0, -25.0 * sgn),
             bevel_width=0.004,
         )
 
-    # 3B. Coyote Tactical H-Harness & Chest Rig
+    # 3B. Fitted Coyote Tactical H-Harness & Chest Rig + Front Utility Pouches
     make_beveled_box(
         "Arnés | faja pectoral coyote",
-        (0.0, -0.002, 1.245),
-        (0.398, 0.270, 0.145),
+        (0.0, 0.000, 1.245),
+        (0.376, 0.244, 0.122),
         mats["nylon_coyote"],
         col_equipo,
         bevel_width=0.010,
     )
+    for idx_p, px in enumerate((-0.098, 0.0, 0.098), start=1):
+        make_beveled_box(
+            f"Arnés | bolsillo táctico 0{idx_p}",
+            (px, -0.118, 1.242),
+            (0.066, 0.028, 0.104),
+            mats["cinta_coyote"],
+            col_equipo,
+            bevel_width=0.005,
+        )
     make_beveled_box(
         "Arnés | cierre pectoral central",
-        (0.0, -0.135, 1.255),
-        (0.048, 0.026, 0.036),
-        mats["cinta_coyote"],
+        (0.0, -0.136, 1.252),
+        (0.042, 0.018, 0.032),
+        mats["polimero_negro"],
         col_equipo,
         bevel_width=0.003,
     )
     for sgn, suf in ((1.0, "L"), (-1.0, "R")):
         make_beveled_box(
             f"Arnés | tirante hombro.{suf}",
-            (0.118 * sgn, -0.005, 1.415),
-            (0.058, 0.268, 0.195),
+            (0.114 * sgn, -0.004, 1.410),
+            (0.054, 0.244, 0.188),
             mats["nylon_coyote"],
             col_equipo,
             bevel_width=0.008,
         )
         make_beveled_box(
             f"Arnés | hebilla pectoral.{suf}",
-            (0.118 * sgn, -0.125, 1.385),
-            (0.052, 0.028, 0.038),
+            (0.114 * sgn, -0.122, 1.380),
+            (0.048, 0.024, 0.034),
             mats["cinta_coyote"],
             col_equipo,
             bevel_width=0.003,
         )
     make_capped_cylinder(
         "Arnés | nodo radio PTT.L",
-        (0.115, -0.124, 1.448),
-        radius=0.024,
-        depth=0.022,
+        (0.112, -0.120, 1.442),
+        radius=0.021,
+        depth=0.020,
         mat=mats["polimero_negro"],
         collection=col_equipo,
         rot_deg=(82.0, 0.0, 0.0),
     )
 
     # 3C. Diagonal 40mm Grenade Bandolier + 6 x 40mm Rounds
-    p_top = Vector((0.105, -0.134, 1.435))
-    p_bot = Vector((-0.145, -0.130, 1.145))
+    p_top = Vector((0.102, -0.132, 1.430))
+    p_bot = Vector((-0.140, -0.132, 1.150))
     band_center = (p_top + p_bot) * 0.5
     make_beveled_box(
         "Bandolera 40mm | correa diagonal",
         tuple(band_center),
-        (0.072, 0.028, (p_top - p_bot).length + 0.05),
+        (0.064, 0.022, (p_top - p_bot).length + 0.04),
         mats["cinta_coyote"],
         col_equipo,
-        rot_deg=(0.0, -40.8, 0.0),
+        rot_deg=(0.0, 40.8, 0.0),
         bevel_width=0.004,
     )
     make_beveled_box(
         "Bandolera 40mm | correa dorsal",
-        (0.0, 0.132, 1.295),
-        (0.068, 0.024, 0.385),
+        (0.0, 0.124, 1.295),
+        (0.064, 0.022, 0.365),
         mats["cinta_coyote"],
         col_equipo,
-        rot_deg=(0.0, 40.8, 0.0),
+        rot_deg=(0.0, -40.8, 0.0),
         bevel_width=0.004,
     )
 
@@ -1390,10 +1422,11 @@ def main():
             w_dict = {"LeftLowerLeg": 0.74, "LeftUpperLeg": 0.26}
         elif cat == 7:
             w_dict = {"RightLowerLeg": 0.74, "RightUpperLeg": 0.26}
-        elif cat == 8:
-            # Torso shirt: pure spine/chest/shoulders on central torso so aiming arms never pull chest/V-neck
+        elif cat in (8, 9, 10) or (cat == 0 and 0.165 <= abs(co.x) < 0.385 and 1.24 < co.z < 1.56):
+            # Shared spatial shoulder-arm weight function across Camisa | torso, Camisa | manga superior,
+            # and upper Brazo completo so torso, shoulder cap, and sleeve deform identically without gaps.
             ax = abs(co.x)
-            if ax < 0.175:
+            if ax < 0.165 and cat == 8:
                 if co.z < 1.06:
                     t_s = smoothstep(0.94, 1.06, co.z)
                     w_dict = {"Hips": 1.0 - t_s, "Spine": t_s}
@@ -1402,23 +1435,26 @@ def main():
                     w_dict = {"Spine": 1.0 - t_c, "Chest": t_c}
                 else:
                     t_n = smoothstep(1.48, 1.58, co.z)
-                    sh_w = smoothstep(0.08, 0.175, ax) * smoothstep(1.36, 1.46, co.z) * 0.35
-                    sh_bone = "LeftShoulder" if co.x >= 0.0 else "RightShoulder"
-                    rem = max(0.0, 1.0 - sh_w)
-                    w_dict = {"Chest": rem * (1.0 - 0.5 * t_n), "Neck": rem * (0.5 * t_n), sh_bone: sh_w}
+                    w_dict = {"Chest": 1.0 - 0.55 * t_n, "Neck": 0.55 * t_n}
+            elif ax < 0.255:
+                side_p = "Left" if co.x >= 0.0 else "Right"
+                t_arm = smoothstep(0.165, 0.255, ax)
+                w_chest = (1.0 - t_arm) * (0.72 if co.z >= 1.28 else 0.45)
+                w_spine = (1.0 - t_arm) * (0.0 if co.z >= 1.28 else 0.27)
+                w_sh = 0.28 + 0.20 * math.sin(math.pi * t_arm)
+                w_ua = 0.72 * t_arm
+                w_dict = {f"{side_p}UpperArm": w_ua, f"{side_p}Shoulder": w_sh, "Chest": w_chest}
+                if w_spine > 0.01:
+                    w_dict["Spine"] = w_spine
             else:
                 side_p = "Left" if co.x >= 0.0 else "Right"
-                t_arm = smoothstep(0.175, 0.245, ax)
-                w_dict = {f"{side_p}UpperArm": 0.75 * t_arm, f"{side_p}Shoulder": 0.55 * (1.0 - 0.5 * t_arm), "Chest": 0.45 * (1.0 - t_arm)}
-        elif cat in (9, 10):
-            side_p = "Left" if cat == 9 else "Right"
-            t_sh = smoothstep(1.42, 1.52, co.z)
-            t_lo = smoothstep(1.29, 1.22, co.z)
-            w_dict = {
-                f"{side_p}UpperArm": max(0.15, 1.0 - 0.45 * t_sh - 0.35 * t_lo),
-                f"{side_p}Shoulder": 0.45 * t_sh,
-                f"{side_p}LowerArm": 0.35 * t_lo,
-            }
+                t_sh = smoothstep(0.285, 0.245, ax)
+                t_lo = smoothstep(0.320, 0.400, ax)
+                w_dict = {
+                    f"{side_p}UpperArm": max(0.20, 1.0 - 0.18 * t_sh - 0.36 * t_lo),
+                    f"{side_p}Shoulder": 0.18 * t_sh,
+                    f"{side_p}LowerArm": 0.36 * t_lo,
+                }
         else:
             neighbors = kd.find_n(co, 4)
             accum = {}

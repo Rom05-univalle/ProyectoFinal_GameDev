@@ -33,20 +33,20 @@ El generador mantenido `Tools/Art/build_grenadier.py` construye `ArtSource/Chara
 | Altura de esqueleto (`Root.head` a `Head.tail`) | `1.7300 m` | `1.8442 m` | `+0.1142 m` (`+6.60 %`) |
 | Estatura en reposo hasta tope de cabello (Blender) | `1.7550 m` | `1.8609 m` | `+0.1059 m` (`+6.03 %`) |
 | Estatura total en reposo (Ugeer con casco vs Granadero sin casco) | `1.7895 m` | `1.8609 m` | `+0.0714 m` (`+3.99 %`) |
-| Altura horneada en Unity Play Mode (`Idle + PistolHold`) | `1.7439 m` | `1.8048 m` | `+0.0609 m` (`+3.49 %`) |
+| Altura horneada en Unity Play Mode (`Idle + PistolHold`) | `1.7367 m` | `1.8017 m` | `+0.0650 m` (`+3.74 %`) |
 | Anchura entre articulaciones de hombro (`LeftUpperArm` a `RightUpperArm`) | `0.3380 m` | `0.3971 m` | `+0.0591 m` (`+17.49 %`) |
-| Dimensiones de malla exportada (`X, Y, Z` en Blender) | `1.1080 × 0.4837 × 1.7895 m` | `1.2148 × 0.4770 × 1.8609 m` | Mayor envergadura y estatura |
+| Dimensiones de malla exportada (`X, Y, Z` en Blender) | `1.1080 × 0.4837 × 1.7895 m` | `1.2148 × 0.4750 × 1.8609 m` | Mayor envergadura y estatura |
 
 ## 4. Resultados de QA en Blender (`qa_check.py` y validación de rig/pesos)
 
 Salida real de `.agents/skills/blender-asset-qa/scripts/qa_check.py --objects Grenadier_Body --profile game`:
 - `pass`: `true`, `errors`: `[]`
-- `verts`: `33230`, `faces`: `65764`, `tris`: `65764`, `ngons`: `0`
+- `verts`: `33504`, `faces`: `66308`, `tris`: `66308`, `ngons`: `0`
 - `boundary_edges`: `0`, `nonmanifold_edges`: `0`, `wire_edges`: `0`, `loose_verts`: `0`, `degenerate_faces`: `0`, `inconsistent_normals_edges`: `0`, `inside_out_islands`: `0`
 - `zfighting`: `[]` (`0` pares coplanares), `floating`: `[]` (`0` islas flotantes), `ground_z`: `0.0`
 - `scale`: `[1.0, 1.0, 1.0]`, `materials`: `1` (`M_Grenadier_Body`)
 - `unweighted_verts`: `0`, `verts_over_4_influences`: `0` (máximo 3 influencias normalizadas por vértice, `unnormalized`: `0`)
-- `uv_maps`: `1`, `uv_oob_pct`: `0.0`, `uv_overlap_pct`: `0.0`, `uv_coverage_pct`: `12.9`
+- `uv_maps`: `1`, `uv_oob_pct`: `0.0`, `uv_overlap_pct`: `0.0`, `uv_coverage_pct`: `12.0`
 - Huesos en `Grenadier_Rig`: `52` huesos (`51` deformantes + `Root`), con `Chest -> Chest` explícitamente mapeado en el `HumanDescription` de Unity (`47` huesos Humanoid mapeados, `isValid = true`, `isHuman = true`).
 
 ## 5. Mapas PBR 2048 × 2048 y material URP
@@ -62,27 +62,30 @@ Horneados en Cycles a `2048 × 2048` y exportados a `Game/Assets/_Project/Art/Ch
 
 ## 6. Pruebas en Unity Play Mode (`MainMenu` -> `Mission01`)
 
-Se verificó en Play Mode:
+Se verificó en Play Mode multiframe real (`EditorApplication.update`, 3 ticks renderizados por postura):
 1. **Flujo de interfaz (`MainMenu`):**
    - Pantalla `Clases` muestra `Granadero · EQUIPADA`, título `Granadero` y descripción `Perfil de primera línea.` (`Docs/Tests/Evidence/ART-GR-01/ui-clases.png`).
    - Pantalla `Preparación` (`Abrir paso`) muestra `Clase equipada / Granadero` y lanza `Mission01` (`Docs/Tests/Evidence/ART-GR-01/ui-preparacion.png`).
-2. **Integración en `Player.prefab` y `Mission01`:**
-   - Al iniciar `Mission01` con `Granadero`, `PlayerPresentation` activa `Visual Grenadier` (`activeSelf = true`) y mantiene `Visual Ugeer` y `Visual` desactivados.
-   - Se verificaron los 5 objetos de equipamiento (`Pistol`, `Rifle`, `Machete`, `Bat`, `Botiquín en mano`) y todos los estados de `MannequinGameplay.controller` (`Idle`, `Walk`, `Run`, `Crouch`, `CrouchCentered`, `CrouchWalk`, `JumpStart`, `Jump`, `Land`, `Dodge`, `Melee`, `BatSwing`, `Down`, `PistolHold`, `Aim`, `Fire`, `Reload`, `SwordHold`, `MeleeUpper`, `BatSwingUpper`, `Heal`, `HitReaction`).
-   - Métricas de agarre medidas en Play Mode:
-     - `Pistol` (`Idle`/`Aim`/`Walk`): `rGrip = 0.1021 m`, `lSupp = 0.0491 m` (contacto palmar exacto con `leftPalmContact`), `muzDot = 0.955`, `minY = -0.0007 m`.
-     - `Rifle` (`Aim`/`Fire`/`CrouchCentered`): `rGrip = 0.1369 m`, `lSupp = 0.0491 m` (contacto palmar exacto en guardamanos), `stockDist = 0.1826–0.1933 m`, `muzDot = 0.958`.
-     - `Machete` (`SwordHold`/`MeleeUpper`): `rGrip = 0.0490 m`.
-     - `Bat` (`SwordHold`/`BatSwingUpper`): `rGrip = 0.0589 m`.
-     - `Botiquín en mano` (`Heal`): `lGrip = 0.0320 m`.
+2. **Integración en `Player.prefab` y regresión (`Mission01`):**
+   - `OperatorClass` conserva exactamente 4 valores (`Combatant=0, Medic=1, Technician=2, Scout=3`).
+   - En `Combatant=0`, `PlayerPresentation` activa únicamente `Visual Grenadier`. En `Medic=1`, activa únicamente `Visual Ugeer` (regresión verificada). En `Technician=2`, activa únicamente el maniquí gris `Visual`.
+   - Verificados los 5 objetos de equipamiento (`Pistol`, `Rifle`, `Machete`, `Bat`, `Botiquín en mano`) y la existencia y ejecución de todos los estados de `MannequinGameplay.controller` (13 estados de capa base y 9 estados de capa superior).
+   - Métricas de agarre, puntería y contacto con suelo medidas en Play Mode tras estabilizar el frame:
+     - `Pistol` (`Idle`/`Aim`/`Fire`/`Reload`): `rGrip = 0.1021 m`, `lSupp = 0.0491 m` (contacto palmar exacto), `muzDot = 0.955` (`1.000` al apuntar y disparar), `minY = -0.0006 m`.
+     - `Rifle` (`Aim`/`Fire`/`Reload`/`CrouchCentered`): `rGrip = 0.1369 m`, `lSupp = 0.0491 m` (contacto palmar exacto en guardamanos), `stockDist = 0.1269–0.1913 m`, `muzDot = 1.000` al apuntar/disparar/agachado; en `CrouchCentered`, ambas botas apoyadas en suelo (`minY = -0.0085 m`, `maxY = 1.3347 m`).
+     - `Machete` (`SwordHold`/`MeleeUpper`): `rGrip = 0.0490 m`, muñeca y antebrazo acompañan el barrido sin flotar.
+     - `Bat` (`SwordHold`/`BatSwingUpper`): `rGrip = 0.0589–0.0590 m`, agarre y barrido alineados.
+     - `Botiquín en mano` (`Heal`): `lGrip = 0.0320 m`, mano izquierda sostiene la caja al inclinarse.
+     - `Dodge` (`maxY = 1.0695 m`) y `Down` (`maxY = 0.3458 m`): deformación completa de cuerpo entero sin desprendimientos.
+     - Cámara al hombro (`unity-camara-normal.png`, `unity-camara-aim.png`): la mochila y hombros no obstruyen la retícula ni el campo de visión.
 
 ## 7. Evidencia visual generada (`Docs/Tests/Evidence/ART-GR-01/`)
 
-- Blender: `blender-frente.png`, `blender-perfil.png`, `blender-espalda.png`, `blender-detalle.png`, `blender-rostro.png`, `blender-mandibula.png`, `blender-nuca.png`, `blender-piernas.png`, `blender-hombros.png`, `blender-flexion.png`.
+- Blender: `blender-frente.png`, `blender-perfil.png`, `blender-espalda.png`, `blender-detalle.png`, `blender-rostro.png`, `blender-mandibula.png`, `blender-nuca.png`, `blender-piernas.png`, `blender-hombros.png`, `blender-flexion.png`, `blender-brazos-abajo.png`.
 - Unity UI y comparativa: `ui-clases.png`, `ui-preparacion.png`, `unity-frente.png`, `unity-perfil.png`, `unity-espalda.png`, `unity-comparacion-ugeer.png`, `unity-camara-normal.png`, `unity-camara-aim.png`.
 - Unity armas y estados: `unity-pistola-idle.png`, `unity-pistola-aim.png`, `unity-pistola-fire.png`, `unity-pistola-reload.png`, `unity-rifle-idle.png`, `unity-rifle-aim.png`, `unity-rifle-fire.png`, `unity-rifle-reload.png`, `unity-machete-idle.png`, `unity-machete-attack.png`, `unity-bate-idle.png`, `unity-bate-swing.png`, `unity-botiquin-heal.png`, `unity-crouch.png`, `unity-dodge.png`, `unity-down.png`.
 
-## 8. Qué queda pendiente para la siguiente sesión
+## 8. Qué queda pendiente
 
-1. **Verificación visual tras el reempaquetado final de `Player.prefab`:** Tras corregir las rotaciones de huesos conectados en `Grenadier.fbx`, se volvió a ejecutar `integrate_grenadier_prefab.cs` para reconstruir `Visual Grenadier` limpio desde el FBX actualizado (en la captura intermedia previa al reempaquetado de `Player.prefab`, el `SkinnedMeshRenderer` desempaquetado antiguo había quedado desincronizado en las tomas de `machete-attack`/`crouch`/`down`). Queda re-capturar esas tomas puntuales en Play Mode con el `Player.prefab` ya re-sincronizado y unificar la función espacial de pesos entre `Camisa | torso` y `Camisa | manga superior` para eliminar cualquier holgura en el deltoides al bajar el brazo.
-2. **Prueba jugable humana del autor:** Recorrido jugable completo en `Mission01` con `Granadero` y prueba cooperativa con dos clientes (`Granadero` + `Médico`).
+1. **Prueba jugable humana del autor:** Revisión visual en juego real y recorrido completo de `Mission01` con `Granadero`.
+2. **Prueba cooperativa en dos clientes:** Verificar sincronización de apariencias y combate simultáneo (`Granadero` + `Médico`) entre host y cliente.
