@@ -102,6 +102,8 @@ ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa 
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+ART-GR-01 produce e integra al segundo personaje jugable «Granadero» (`OperatorClass.Combatant`), con fuente Blender 5.2.3 LTS, mapas PBR 2048 × 2048, Avatar Humanoid con hueso `Chest` asignado y `Visual Grenadier` en `Player.prefab`. Pendiente aceptación visual y jugable del autor. [ART-GR-01](Tests/ART-GR-01.md).
+
 ART-UG-03 compara las poses de Ugeer con el maniquí gris, ajusta fusil, golpes y agachado y unifica los botones de portada y acciones del menú. [ART-UG-03](Tests/ART-UG-03.md).
 
 ART-UG-02 corrige las armas montadas de Ugeer y revisa silueta inferior, cuello, nuca y visor. Prueba individual contra enemigos activos con recogida, disparos, recarga, impactos cuerpo a cuerpo y curación. Quedan revisión del autor y contacto de pies. [ART-UG-02](Tests/ART-UG-02.md).

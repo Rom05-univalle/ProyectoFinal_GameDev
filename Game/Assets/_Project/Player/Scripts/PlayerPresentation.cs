@@ -18,6 +18,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private Renderer rifleFlash;
         [SerializeField] private PlayerAudio playerAudio;
         [SerializeField] private Appearance medic;
+        [SerializeField] private Appearance grenadier;
         private Appearance standard;
         private Appearance activeAppearance;
         private PlayerMotor motor;
@@ -84,7 +85,7 @@ namespace LineaDeRuptura.Player
             }
             SelectAppearance();
             var animator = activeAppearance.animator;
-            bool medicPose = activeAppearance == medic;
+            bool customPose = activeAppearance == medic || activeAppearance == grenadier;
             uint playerId = motor.Object.Id.Raw;
             if (observedPlayerId != playerId)
             {
@@ -144,8 +145,8 @@ namespace LineaDeRuptura.Player
                 if (weapon == combat.LastMeleeWeapon && vitals.Alive && !motor.Dodging)
                 {
                     actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
-                    animator.CrossFadeInFixedTime(medicPose ? upperMelee : melee, usingBat ? 0.10f : 0.06f, medicPose ? 1 : 0, 0);
-                    if (medicPose) upperState = upperMelee;
+                    animator.CrossFadeInFixedTime(customPose ? upperMelee : melee, usingBat ? 0.10f : 0.06f, customPose ? 1 : 0, 0);
+                    if (customPose) upperState = upperMelee;
                     else animationState = melee;
                 }
             }
@@ -175,9 +176,9 @@ namespace LineaDeRuptura.Player
             }
             wasGrounded = grounded;
             bool meleeActive = Time.time < actionUntil && LoadoutRules.IsMelee(weapon) && vitals.Alive && !motor.Dodging;
-            string crouch = medicPose ? "CrouchCentered" : "Crouch";
+            string crouch = customPose ? "CrouchCentered" : "Crouch";
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
-                !medicPose && meleeActive ? melee : visibleAirborne ?
+                !customPose && meleeActive ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
                 motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : crouch) : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
                 "Idle";
@@ -207,7 +208,7 @@ namespace LineaDeRuptura.Player
             animator.SetLayerWeight(1, fullBody && !reacting ? 0 : 1);
             if (reacting) return;
             string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
-                medicPose && meleeActive ? upperMelee : LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
+                customPose && meleeActive ? upperMelee : LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
                 motor.WeaponFacing || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
             int upperHash = Animator.StringToHash(upper);
             if (fired && upper == "Fire")
@@ -221,7 +222,8 @@ namespace LineaDeRuptura.Player
 
         private void SelectAppearance()
         {
-            var next = motor.Operator == OperatorClass.Medic && medic?.animator != null ? medic : standard;
+            var next = motor.Operator == OperatorClass.Medic && medic?.animator != null ? medic :
+                motor.Operator == OperatorClass.Combatant && grenadier?.animator != null ? grenadier : standard;
             if (next == activeAppearance) return;
             ClearFlash();
             activeAppearance.animator.gameObject.SetActive(false);

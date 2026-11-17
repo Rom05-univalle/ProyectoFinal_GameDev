@@ -34,7 +34,7 @@ namespace LineaDeRuptura.Progression
             OperatorClass.Medic => "Médico",
             OperatorClass.Technician => "Técnica",
             OperatorClass.Scout => "Explorador",
-            _ => "Combatiente"
+            _ => "Granadero"
         };
 
         public static int Credits(OperatorClass selection) => Read(selection).credits;
