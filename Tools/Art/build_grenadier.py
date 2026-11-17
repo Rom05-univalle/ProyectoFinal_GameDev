@@ -485,7 +485,33 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
     rostro = bpy.data.objects["Rostro | volumen primario"]
 
     # --- 1. SURFACE-CONFORMING SHORT MILITARY HAIR & BOXED BEARD / MUSTACHE (02 Cuerpo) ---
-    # 1A. Short military haircut extracted directly from the skull/scalp of Rostro
+    # 1A. Clean anatomically proportioned male neck replacing Ugeer's protruding nape mesh
+    old_neck = bpy.data.objects.get("Cuello | trapecio, garganta y nuca")
+    if old_neck:
+        bpy.data.objects.remove(old_neck, do_unlink=True)
+    make_lofted_tube(
+        "Cuello | columna y trapecio",
+        [
+            (0.0, 0.008, 1.470),
+            (0.0, 0.006, 1.525),
+            (0.0, 0.004, 1.564),
+            (0.0, 0.003, 1.608),
+            (0.0, 0.002, 1.648),
+        ],
+        [
+            (0.064, 0.056),
+            (0.054, 0.050),
+            (0.050, 0.048),
+            (0.048, 0.049),
+            (0.047, 0.048),
+        ],
+        mats["piel"],
+        col_cuerpo,
+        segments=28,
+        up_hint=Vector((0.0, 1.0, 0.0)),
+    )
+
+    # 1B. Short military haircut extracted directly from the skull/scalp of Rostro
     def is_scalp_face(c: Vector, n: Vector) -> bool:
         # Forehead hairline starts above z=1.785; sides above ears z>1.725; back of head down to nape z>1.620
         if c.z >= 1.785 and c.y >= -0.082:
@@ -607,8 +633,8 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
         )
     make_beveled_box(
         "Camisa | cuello posterior",
-        (0.0, 0.056, 1.544),
-        (0.138, 0.052, 0.044),
+        (0.0, 0.046, 1.534),
+        (0.128, 0.046, 0.040),
         mats["costura_oliva"],
         col_cuerpo,
         rot_deg=(-10.0, 0.0, 0.0),
@@ -702,7 +728,7 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
     make_capped_cylinder(
         "Comunicador | collar de garganta",
         (0.0, 0.004, 1.564),
-        radius=0.056,
+        radius=0.058,
         depth=0.020,
         mat=mats["polimero_negro"],
         collection=col_equipo,
@@ -711,7 +737,7 @@ def build_grenadier_body_and_gear(mats: dict, col_cuerpo: bpy.types.Collection, 
     for sgn, suf in ((1.0, "L"), (-1.0, "R")):
         make_beveled_box(
             f"Comunicador | transductor.{suf}",
-            (0.032 * sgn, -0.044, 1.564),
+            (0.034 * sgn, -0.046, 1.564),
             (0.024, 0.020, 0.022),
             mats["polimero_negro"],
             col_equipo,
@@ -1345,6 +1371,8 @@ def main():
         cat_id = 0
         if any(nm.startswith(p) for p in ("Pelo |", "Barba |", "Ceja ", "Rostro |", "Ojo ", "Iris ", "Pupila ", "Oreja ", "Párpado", "Labio", "Línea de labios")):
             cat_id = 1  # HEAD_ANATOMY
+        elif nm.startswith("Cuello"):
+            cat_id = 12  # NECK_ANATOMY
         elif nm.startswith("Comunicador") or nm.startswith("Camisa | cuello"):
             cat_id = 2  # NECK_COLLAR
         elif any(nm.startswith(p) for p in ("Granada 40mm", "Bandolera 40mm", "Cuchillo", "Mochila", "Granada mochila", "Arnés", "Camisa | bolsillo", "Camisa | solapa", "Camisa | tapeta")):
@@ -1410,6 +1438,13 @@ def main():
         elif cat == 2:
             w_n = smoothstep(1.48, 1.58, co.z)
             w_dict = {"Neck": 0.45 + 0.45 * w_n, "Chest": 0.55 - 0.45 * w_n}
+        elif cat == 12:
+            if co.z < 1.55:
+                t_n = smoothstep(1.47, 1.55, co.z)
+                w_dict = {"Chest": 1.0 - t_n, "Neck": t_n}
+            else:
+                t_h = smoothstep(1.58, 1.65, co.z)
+                w_dict = {"Neck": 1.0 - t_h, "Head": t_h}
         elif cat == 3:
             w_chest = smoothstep(1.12, 1.30, co.z)
             w_dict = {"Chest": 0.35 + 0.65 * w_chest, "Spine": 0.65 * (1.0 - w_chest)}

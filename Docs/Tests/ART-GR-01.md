@@ -41,7 +41,7 @@ El generador mantenido `Tools/Art/build_grenadier.py` construye `ArtSource/Chara
 
 Salida real de `.agents/skills/blender-asset-qa/scripts/qa_check.py --objects Grenadier_Body --profile game`:
 - `pass`: `true`, `errors`: `[]`
-- `verts`: `33504`, `faces`: `66308`, `tris`: `66308`, `ngons`: `0`
+- `verts`: `33214`, `faces`: `65728`, `tris`: `65728`, `ngons`: `0`
 - `boundary_edges`: `0`, `nonmanifold_edges`: `0`, `wire_edges`: `0`, `loose_verts`: `0`, `degenerate_faces`: `0`, `inconsistent_normals_edges`: `0`, `inside_out_islands`: `0`
 - `zfighting`: `[]` (`0` pares coplanares), `floating`: `[]` (`0` islas flotantes), `ground_z`: `0.0`
 - `scale`: `[1.0, 1.0, 1.0]`, `materials`: `1` (`M_Grenadier_Body`)
