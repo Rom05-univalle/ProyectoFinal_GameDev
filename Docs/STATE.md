@@ -44,6 +44,8 @@ Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señ
 
 ## Continuación
 
+- 2026-11-17. El autor confirma progresión únicamente con monedas de cada personaje y compra secuencial de niveles. Normal concede monedas y difícil concede más. Los costes de 300/400/600/1000 son ejemplos para balance. Propuesta de habilidades y migración en [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md). La implementación actual sigue con 100 créditos por éxito individual y la compra de Médico.
+
 - El [orden propuesto](Tasks/POLISH-NEXT.md) parte de validar «Abrir paso» de punta a punta y después cerrar una primera recompensa persistente. Incluye decisiones abiertas de cooperación, pulido y segundo nivel.
 
 - ENV-05 integra grietas con pavimento fracturado, raíces y hongos de repisa en las 29 entradas de infectados. Añade hiedra y helechos junto a fachadas. [Pruebas y capturas](Tests/ENV-05.md).

@@ -2,6 +2,12 @@
 
 Registro de observaciones del autor y comprobaciones para reutilizar al producir otro nivel. El [GDD](GDD.md) sigue siendo la fuente de diseño. Las pruebas enlazadas indican qué se verificó en cada revisión.
 
+## Personajes y agarres
+
+- La revisión de Ugeer terminó aceptada por el autor en a89f980. El autoasignado de Humanoid omitía Chest aunque el FBX contenía el hueso. Comprobar el mapeo real de pecho, cuello y cabeza antes de calibrar poses. Mantener identificadores de clase y comparar altura y hombros en la misma escena.
+- Medir muñeca y cañón dejó pasar armas invertidas. Revisar volumen real del mango, palma, pulgar, dedos, parte superior del arma y boca de fuego. La culata se calibra desde su cara de apoyo al hombro y se resuelve el alcance de ambos brazos. Tomar frente, perfil y cámara del jugador tras varios fotogramas.
+- En cuclillas revisar pelvis, inclinación lateral y ambas plantas. Los golpes de Ugeer y Granadero usan la capa superior y conservan la locomoción base. Observar anticipación, contacto y recuperación. La prueba dirigida se completa con entradas, recogida y enemigos activos desde MainMenu. Distinguir los estados muestreados de la prueba jugada. [ART-UG-03](Tests/ART-UG-03.md).
+
 ## Entorno, materiales y UV
 
 - **Diagonales y rombos.** En Mission01 estaban impresos en los mapas compartidos de hormigón, acero oxidado, ocre y tejido fúngico. ENV-03 los sustituyó por grano y manchas irregulares. Si reaparecen rayas, abrir primero el albedo sin iluminación y revisar la normal por separado. Si el patrón ya existe en el mapa, corregir la fuente y localizar todos los materiales que la comparten. Si aparece al aplicarlo, revisar aspecto del UV, densidad, costuras, escala del objeto, tiling y posibles caras coplanares. Comparar planos cercanos y de combate con la luz de la escena. [ENV-03](Tests/ENV-03.md).
