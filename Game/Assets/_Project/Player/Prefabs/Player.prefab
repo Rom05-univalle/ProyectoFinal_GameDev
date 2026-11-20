@@ -6159,7 +6159,7 @@ MonoBehaviour:
   rifleStock: {fileID: 6311642064923051884}
   fitRifleToBothHands: 1
   balanceUpperBody: 1
-  bindHeadYawCorrection: 180
+  bindHeadYawCorrection: 0
 --- !u!4 &2915152083482094196 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f61448cb74286d644a09153875e93014, type: 3}

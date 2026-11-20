@@ -54,7 +54,12 @@ Horneados en Cycles a `2048 × 2048` en `Game/Assets/_Project/Art/Characters/Rif
 - `T_Rifleman_Albedo.png` (`sRGB = true`), `T_Rifleman_Normal.png` (`NormalMap`), `T_Rifleman_Roughness.png`, `T_Rifleman_AO.png`, `T_Rifleman_Metallic.png`, `T_Rifleman_UnitySmoothness.png` (`R = Metallic`, `A = 1 - Roughness`, lineales).
 - `M_Rifleman_Body.mat` (`Universal Render Pipeline/Lit`, `_BumpScale = 0.85`, `_Smoothness = 1.0`, `_OcclusionStrength = 0.75`).
 - `Rifleman.fbx` importado como Humanoid con `avatarValid = true`, `avatarHuman = true`, `47` huesos mapeados y `Chest -> Chest` confirmado explícitamente.
-- `Player.prefab` actualizado de forma persistente con `Visual Rifleman` (inactivo por defecto), `Animator` (`MannequinGameplay.controller` + `RiflemanAvatar`), `WeaponGrip` (`fitRifleToBothHands = true`, `balanceUpperBody = true`, `bindHeadYawCorrection = 180`), `WeaponSocket` (`Pistol`, `Rifle`, `Machete`, `Bat`, bocas/fogonazos) bajo `RightHand` y `Botiquín en mano` bajo `LeftHand`.
+- `Player.prefab` actualizado de forma persistente con `Visual Rifleman` (inactivo por defecto), `Animator` (`MannequinGameplay.controller` + `RiflemanAvatar`), `WeaponGrip` (`fitRifleToBothHands = true`, `balanceUpperBody = true`, `bindHeadYawCorrection = 0` acorde al rig en bind pose mirando a `+Z`), `WeaponSocket` (`Pistol`, `Rifle`, `Machete`, `Bat`, bocas/fogonazos) bajo `RightHand` y `Botiquín en mano` bajo `LeftHand`.
+
+### Corrección de orientación de cabeza al apuntar (2026-11-19)
+- **Defecto detectado por el autor:** Al apuntar con Fusilero, la cabeza giraba 180 grados mirando hacia la cámara.
+- **Causa raíz:** `Visual Rifleman` había heredado `bindHeadYawCorrection = 180` de `Visual Grenadier`, pero `Rifleman_Rig` entra en bind pose mirando a `+Z` (`localEulerAngles = (270, 0, 0)`, `Hips = (89.9, 0, 0)`), igual que el maniquí `Visual` (`0`), a diferencia de `Ugeer_Rig` y `Grenadier_Rig` (`(90, 0, 0)`, `Hips = (270, 180, 180)`, que requieren `180`).
+- **Corrección y verificación:** Se cambió `bindHeadYawCorrection` de `180` a `0` en `Visual Rifleman` dentro de `Player.prefab`. Se validó en Play Mode con `WeaponFacing = true` sostenido (pistola y fusil) y `Crouching = true`, comprobando `headFwdInMotor = (+0.167, -0.006, +0.986)` para Fusilero (mismo signo `+Z` que `Visual`: `(+0.162, -0.086, +0.983)`), regresión intacta en Ugeer y Granadero, y captura visual actualizada de cámara al hombro (`unity-camara-aim.png`) con nuca y cabeza alineadas hacia la retícula. Regla permanente añadida en `AGENTS.md` (regla 17) y `Docs/PRODUCTION_REVIEW.md`.
 
 ## 6. Comprobaciones ejecutadas en Unity (Play Mode y dos procesos)
 
