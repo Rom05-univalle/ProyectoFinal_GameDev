@@ -160,7 +160,7 @@ Evitar atravesar paredes, ocultar la mira detrás del personaje o disparar a tra
 | Cuerpo a cuerpo | F, propuesta por revisar |
 | Interactuar | E |
 | Recargar | R |
-| Herramienta | Q |
+| Granada de Granadero | Mantener Q para apuntar, soltar Q para lanzar |
 | Marcar punto contextual | Botón central |
 | Soltar objetivo transportado | G |
 | Menú de sesión y opciones | Escape |
@@ -249,15 +249,17 @@ Ideas anteriores para la entrevista de clases. Los roles de las plazas pendiente
 | Exploración | Leer entorno | Escáner con marcas temporales de recursos o amenazas | No revelar automáticamente todo el mapa |
 | Apoyo | Mantener al equipo activo | Mejor eficiencia de ayuda y carga médica | No volver obligatoria su presencia |
 
-El elenco inicial tendrá cuatro personajes, cada uno con una clase y una apariencia fija. Dos participantes de la misma sala no pueden llevar la misma clase. Ya se puede elegir a Granadero y a Ugeer, Médico de campo, con sus apariencias propias. Técnica y Explorador son nombres provisionales de las otras dos plazas, que usan maniquí gris. Quedan por definir sus roles y las habilidades de los cuatro personajes. La misión debe funcionar con una persona sin bots y sin depender de una clase concreta. La presión y las interacciones se validan con distintos tamaños de equipo.
+El elenco inicial tendrá cuatro personajes, cada uno con una clase y una apariencia fija. Dos participantes de la misma sala no pueden llevar la misma clase. Ya se puede elegir a Granadero y a Ugeer, Médico de campo, con sus apariencias propias. Técnica y Explorador son nombres provisionales de las otras dos plazas, que usan maniquí gris. Quedan por definir sus roles y el resto de habilidades del elenco. La misión debe funcionar con una persona sin bots y sin depender de una clase concreta. La presión y las interacciones se validan con distintos tamaños de equipo.
 
-Propuesta del autor para Granadero, 2026-11-19. El nivel 1 concede una granada por partida o nivel. El nivel 2 concede dos. El nivel 3 repone una aproximadamente cada dos minutos, hasta un máximo de tres. El efecto del nivel 4 y las reglas de reposición están por definir. Los cuatro niveles son una primera propuesta. En la revisión actual las granadas del modelo son utilería.
+Granadero desbloquea su granada con el nivel 1 y empieza cada misión con una. En nivel 2 empieza con dos. En nivel 3 sigue saliendo con dos y recupera una cada dos minutos de misión hasta acumular tres. En nivel 4, la explosión interrumpe brevemente a los infectados que sobreviven. El temporizador se detiene al alcanzar el tope y vuelve a arrancar al gastar una carga.
+
+Mantener Q muestra el arco hasta el primer contacto con el escenario. Soltar Q lanza la granada tras una breve anticipación. Rebota y daña a infectados expuestos según la distancia. La cobertura protege y los aliados conservan su salud. El HUD muestra cargas y reposición. Normal restaura ambas del checkpoint. Difícil reinicia con las cargas de inicio. Cifras y efectos quedan por validar en partida.
 
 ### 6.3 Equipamiento [GEAR-01]
 
 El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. El MVP empieza con pistola y machete equipable; un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance; para el MVP la carga inicial acordada es pistola y machete. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
 
-Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete y bate son Tier 1. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Las granadas quedan para el diseño de la habilidad de Granadero en la sección 6.2.
+Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete y bate son Tier 1. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Las granadas usan cargas de la habilidad del Granadero, independientes de las ranuras y de las cajas de munición.
 
 Cada jugador puede llevar dos armas Tier 1 o una Tier 1 y una Tier 2. Si ya lleva un arma Tier 2, puede recoger otra al seleccionar el espacio donde lleva la primera. Al cambiar, el arma sustituida queda en el suelo con su munición. Si selecciona el otro espacio, el HUD indica cómo cambiar y el objeto sigue disponible.
 
@@ -309,9 +311,9 @@ Decisión del 2026-11-03: las mejoras dependen de cada personaje; no se elige po
 
 El autor quiere progreso persistente de personaje y perks que se lleva a cualquier partida. La moneda ganada al jugar una clase se acumula en el saldo de esa clase y se gasta solo en sus mejoras. Decisión del 2026-11-17: se usan únicamente monedas del personaje. Los niveles se compran de forma secuencial, primero el nivel 1, después el 2 y así sucesivamente. Se proponen costes crecientes de 300, 400, 600 y 1000 monedas como ejemplo inicial. Las misiones normales conceden monedas y las difíciles conceden más. Los importes definitivos, el pago por fracaso y los efectos de cada nivel quedan abiertos. Los desbloqueos muestran su efecto antes de gastar.
 
-Primer ciclo para probar en individual. Cada éxito de «Abrir paso» acredita una vez 100 créditos a la clase jugada. En este ciclo, fracasar no concede créditos. «Reserva de emergencia» cuesta 100 créditos de Médico, queda equipada al comprar y concede un botiquín al comenzar. La selección y la compra se guardan localmente. Los valores son de prueba. Recompensa y efectos en cooperativo quedan para su validación propia.
+El primer ciclo de Granadero usa los cuatro costes provisionales en orden. «Abrir paso» paga 150 monedas en normal y 225 en difícil, una vez por resultado al personaje jugado de cada participante presente. Fracasar paga cero en este ciclo. El perfil local guarda saldo, nivel y el último recibo del personaje. La compra previa de «Reserva de emergencia» conserva el botiquín inicial en individual.
 
-Los perks son uno de los ejes de preparación y rejugabilidad. El jugador debe entender su efecto antes de comprar. El autor propone cuatro niveles comprables por personaje como punto de partida. Los efectos de los cuatro personajes se definen antes del siguiente incremento jugable. La progresión de armas independiente se conserva como ampliación inspirada en la referencia del usuario a World War Z.
+Los perks apoyan la preparación y rejugabilidad. El jugador debe entender su efecto antes de comprar. Los cuatro niveles de Granadero sirven como punto de partida. Las demás clases se definen con el autor. La progresión de armas independiente queda como ampliación inspirada en World War Z.
 
 ### 8.2 Economía [ECON-01]
 
@@ -321,7 +323,7 @@ Pendiente de entrevista: pagar cero al fracasar o reconocer parte del avance. La
 
 En una misión exitosa, un miembro caído que permanezca conectado recibe la recompensa base de equipo para no penalizar el rol de apoyo. Solo en variantes con extracción, los bonos personales de ese cierre requieren salir. Abandonar voluntariamente o desconectarse antes de resultados no paga automáticamente ni guarda una recompensa parcial oculta.
 
-Como referencia de balance, el autor propone 100–150 monedas por misión normal y un pago mayor en difícil. Los costes de la sección 8.1 y estos pagos quedan por ajustar juntos para que el tiempo hasta la primera compra sea razonable.
+Los pagos de 150 en normal y 225 en difícil se probarán junto con los costes de la sección 8.1. La primera compra de Granadero requiere dos éxitos completos en normal o en difícil al partir de saldo cero.
 
 ### 8.3 Guardado [SAVE-01]
 

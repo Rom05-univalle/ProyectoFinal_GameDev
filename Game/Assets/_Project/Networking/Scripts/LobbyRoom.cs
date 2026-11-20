@@ -13,6 +13,7 @@ namespace LineaDeRuptura.Networking
     {
         public OperatorClass Class;
         public NetworkBool Ready;
+        public int GrenadierLevel;
     }
 
     public sealed class LobbyRoom : NetworkBehaviour
@@ -62,14 +63,17 @@ namespace LineaDeRuptura.Networking
                 member.Class == selection || !Available(selection, info.Source)) return;
             member.Class = selection;
             member.Ready = false;
+            member.GrenadierLevel = 0;
             Members.Set(info.Source, member);
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-        public void RPC_SetReady(bool ready, RpcInfo info = default)
+        public void RPC_SetReady(bool ready, int grenadierLevel, RpcInfo info = default)
         {
             if (Launching || !Members.TryGet(info.Source, out var member)) return;
             member.Ready = ready;
+            member.GrenadierLevel = ready && member.Class == OperatorClass.Combatant
+                ? Progression.GrenadierLevels.Clamp(grenadierLevel) : 0;
             Members.Set(info.Source, member);
         }
 
@@ -95,7 +99,7 @@ namespace LineaDeRuptura.Networking
             Runner.SessionInfo.IsOpen = false;
             LobbyTravel.Hard = hard;
             LobbyTravel.InitialSlot = initialSlot;
-            foreach (var member in Members) LobbyTravel.Classes[member.Key] = member.Value.Class;
+            foreach (var member in Members) LobbyTravel.Members[member.Key] = member.Value;
             Runner.LoadScene(MissionPath, LoadSceneMode.Single);
         }
     }
@@ -105,7 +109,7 @@ namespace LineaDeRuptura.Networking
         internal static NetworkRunner Runner;
         internal static bool Hard;
         internal static int InitialSlot;
-        internal static readonly Dictionary<PlayerRef, OperatorClass> Classes = new();
+        internal static readonly Dictionary<PlayerRef, LobbyMember> Members = new();
 
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void Clear()
@@ -113,7 +117,7 @@ namespace LineaDeRuptura.Networking
             Runner = null;
             Hard = false;
             InitialSlot = 0;
-            Classes.Clear();
+            Members.Clear();
         }
     }
 }

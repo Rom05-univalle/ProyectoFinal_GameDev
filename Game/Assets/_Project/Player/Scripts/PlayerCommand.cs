@@ -3,7 +3,11 @@ using UnityEngine;
 
 namespace LineaDeRuptura.Player
 {
-    public enum PlayerButton { Run, Crouch, Jump, Dodge, Aim, Fire, Reload, Interact, Heal, Slot0, Slot1, DeployAmmo }
+    public enum PlayerButton
+    {
+        Run, Crouch, Jump, Dodge, Aim, Fire, Reload, Interact, Heal, Slot0, Slot1, DeployAmmo,
+        PrepareGrenade, ThrowGrenade
+    }
 
     public struct PlayerCommand : INetworkInput
     {

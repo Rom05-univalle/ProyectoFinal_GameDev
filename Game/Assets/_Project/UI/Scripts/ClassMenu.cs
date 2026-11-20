@@ -45,6 +45,7 @@ namespace LineaDeRuptura.UI
             viewed = selection;
             bool equipped = ClassProfile.Selected == selection;
             bool medical = selection == OperatorClass.Medic;
+            bool grenadier = selection == OperatorClass.Combatant;
             int available = ClassProfile.Credits(selection);
             bool owned = medical && ClassProfile.HasMedicalKit;
             title.text = ClassProfile.Label(selection);
@@ -56,14 +57,15 @@ namespace LineaDeRuptura.UI
                 OperatorClass.Scout => "Perfil de reconocimiento.",
                 _ => "Perfil de primera línea."
             };
-            credits.text = $"{available:N0} créditos";
+            credits.text = $"{available:N0} monedas";
             perkTitle.text = medical ? "Reserva de emergencia" : "Mejoras de clase";
             perkDetail.text = medical
                 ? "Empieza las operaciones individuales con un botiquín. Se equipa al comprar."
                 : "El catálogo de esta clase está en preparación.";
             buy.gameObject.SetActive(medical);
             buy.interactable = medical && !owned && available >= ClassProfile.MedicalKitPrice;
-            buyLabel.text = owned ? "ADQUIRIDA" : $"COMPRAR  /  {ClassProfile.MedicalKitPrice} CR";
+            buyLabel.text = owned ? "ADQUIRIDA" : $"COMPRAR  /  {ClassProfile.MedicalKitPrice}";
+            if (grenadier) ShowGrenadier(available);
             equip.interactable = !equipped;
             equipLabel.text = equipped ? "CLASE EQUIPADA" : "EQUIPAR CLASE";
             for (int index = 0; index < tabs.Length; index++)
@@ -78,6 +80,18 @@ namespace LineaDeRuptura.UI
             }
         }
 
+        private void ShowGrenadier(int available)
+        {
+            int level = ClassProfile.GrenadierLevel;
+            int next = level + 1;
+            int price = GrenadierLevels.Price(next);
+            perkTitle.text = $"Granadas · Nivel {level}/{GrenadierLevels.Maximum}";
+            perkDetail.text = price > 0 ? $"Nivel {next} · {GrenadierLevels.Effect(next)}" : GrenadierLevels.Effect(level);
+            buy.gameObject.SetActive(true);
+            buy.interactable = price > 0 && available >= price;
+            buyLabel.text = price > 0 ? $"COMPRAR NIVEL {next}  /  {price}" : "NIVEL MÁXIMO";
+        }
+
         private void Equip()
         {
             ClassProfile.Selected = viewed;
@@ -86,7 +100,9 @@ namespace LineaDeRuptura.UI
 
         private void Buy()
         {
-            if (ClassProfile.TryBuyMedicalKit(viewed)) Show(viewed);
+            bool bought = viewed == OperatorClass.Combatant
+                ? ClassProfile.TryBuyGrenadierLevel() : ClassProfile.TryBuyMedicalKit(viewed);
+            if (bought) Show(viewed);
         }
     }
 }

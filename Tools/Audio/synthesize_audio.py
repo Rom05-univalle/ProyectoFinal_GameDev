@@ -264,6 +264,13 @@ def final_mix():
             decay(.088, low * .75, high * .45, .56, .015)], peak=.51)
 
 
+def grenade_burst():
+    effect("GrenadeBurst", 1.52, [
+        decay(0.057, 240, 7800, 1.8), decay(0.37, 32, 390, 3.6, 0.005),
+        decay(0.77, 78, 1400, 1.35, 0.052), decay(0.40, 280, 4400, 0.26, 0.18),
+    ], [(0.58, 79, 31, 0.72, 0.007)], peak=0.84, room=0.48)
+
+
 def main():
     for variant in (1, 2, 3):
         weapon(f"Pistol{variant}", False, variant)
@@ -330,6 +337,7 @@ def main():
         0.28, 2, 0.46)
     ambience("Pumps", 9, [(58, 0.17, 36), (116, 0.085, 18), (174, 0.037, 27), (238, 0.034, 9)],
         0.24, 1, 0.47)
+    grenade_burst()
     revision()
     final_mix()
 
@@ -343,6 +351,8 @@ if __name__ == "__main__":
         controls_and_shots()
     elif sys.argv[1:] == ["--mission-signals"]:
         mission_signals()
+    elif sys.argv[1:] == ["--grenade"]:
+        grenade_burst()
     elif sys.argv[1:] == ["--evacuation-success"]:
         evacuation_success()
     elif sys.argv[1:] == ["--pickup-and-infected"]:

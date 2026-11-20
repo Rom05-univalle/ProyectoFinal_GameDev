@@ -46,6 +46,7 @@ namespace LineaDeRuptura.Missions
         [Networked] public NetworkBool CheckpointActive { get; set; }
         [Networked] public int CheckpointSerial { get; private set; }
         [Networked] public NetworkBool HardDifficulty { get; set; }
+        [Networked] public NetworkString<_32> RewardReceipt { get; private set; }
         private Vector3 closedGatePosition;
         private Vector3 closedYardGatePosition;
         private Vector3 closedExtractionGatePosition;
@@ -91,6 +92,8 @@ namespace LineaDeRuptura.Missions
             public float Stamina;
             public int Medkits;
             public int FieldCrates;
+            public int Grenades;
+            public float GrenadeReplenish;
             public Vector3 Position;
             public Quaternion Rotation;
         }
@@ -114,6 +117,7 @@ namespace LineaDeRuptura.Missions
             var session = FindAnyObjectByType<Networking.GameSession>();
             HardDifficulty = session != null && session.HardDifficulty;
             Stage = MissionStage.Advance;
+            RewardReceipt = System.Guid.NewGuid().ToString("N");
             SpawnSupplies();
         }
 
@@ -225,8 +229,24 @@ namespace LineaDeRuptura.Missions
             SealSettledTimer = default;
             HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
             WaveTimer = TickTimer.CreateFromSeconds(Runner, 2);
-            if (stage == MissionStage.Success && Runner.GameMode == GameMode.Single)
-                FindAnyObjectByType<Networking.GameSession>()?.RecordSoloSuccess();
+        }
+
+        internal void ApplyGrenadeBlast(Vector3 position, float radius, bool interrupts)
+        {
+            foreach (var obj in enemies)
+            {
+                if (obj == null || !obj.IsValid) continue;
+                var enemy = obj.GetComponent<EnemyAgent>();
+                if (!enemy.Alive) continue;
+                var center = enemy.transform.position + Vector3.up * 0.9f;
+                var offset = center - position;
+                float distance = offset.magnitude;
+                if (distance > radius || Physics.Linecast(position, center, GrenadeProjectile.WorldMask,
+                        QueryTriggerInteraction.Ignore)) continue;
+                var direction = new Vector3(offset.x, 0, offset.z).normalized;
+                enemy.TakeDamage(Mathf.Lerp(120f, 24f, distance / radius), direction,
+                    interrupts ? 1.15f : 0f, interrupts ? 0.45f : 0f);
+            }
         }
 
         private void SaveWorldCheckpoint(MissionStage stage)
@@ -254,11 +274,13 @@ namespace LineaDeRuptura.Missions
         private void SavePlayerCheckpoint(PlayerRef player, NetworkObject obj)
         {
             var vitals = obj.GetComponent<PlayerVitals>();
+            var grenade = obj.GetComponent<GrenadeAbility>();
             snapshots[player] = new CheckpointSnapshot
             {
                 Loadout = obj.GetComponent<PlayerCombat>().Loadout,
                 Health = vitals.Health, Medkits = vitals.Medkits,
                 FieldCrates = obj.GetComponent<PlayerCombat>().FieldCrates,
+                Grenades = grenade.Charges, GrenadeReplenish = grenade.ReplenishRemaining,
                 Stamina = obj.GetComponent<Player.PlayerMotor>().Stamina,
                 Position = obj.transform.position, Rotation = obj.transform.rotation
             };
@@ -433,7 +455,9 @@ namespace LineaDeRuptura.Missions
             if (info.Source != PlayerRef.None && info.Source != Runner.LocalPlayer) return;
             bool useCheckpoint = Stage == MissionStage.Failure && CheckpointActive && !HardDifficulty;
             var solo = Runner.GameMode == GameMode.Single ? FindAnyObjectByType<Networking.GameSession>() : null;
-            solo?.ResetSoloResult();
+            RewardReceipt = System.Guid.NewGuid().ToString("N");
+            foreach (var grenade in FindObjectsByType<GrenadeProjectile>())
+                if (grenade.Object != null && grenade.Object.IsValid) Runner.Despawn(grenade.Object);
             foreach (var enemy in enemies) if (enemy != null && enemy.IsValid) Runner.Despawn(enemy);
             enemies.Clear();
             foreach (var pickup in FindObjectsByType<WorldPickup>())
@@ -452,6 +476,9 @@ namespace LineaDeRuptura.Missions
                 obj.GetComponent<PlayerCombat>().RestoreLoadout(state.Loadout);
                 obj.GetComponent<PlayerCombat>().FieldCrates = state.FieldCrates;
                 obj.GetComponent<PlayerCombat>().ResetActions();
+                var grenade = obj.GetComponent<GrenadeAbility>();
+                grenade.Restore(resume ? state.Grenades : Progression.GrenadierLevels.InitialCharges(grenade.Level),
+                    resume ? state.GrenadeReplenish : Progression.GrenadierLevels.ReplenishSeconds);
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
             Stage = useCheckpoint ? checkpointStage : MissionStage.Advance;

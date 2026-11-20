@@ -28,6 +28,8 @@ namespace LineaDeRuptura.Player
         private Quaternion neutralHead;
         private Quaternion leftPalmBasis;
         private Vector3 leftPalmContact;
+        private Quaternion rightPalmBasis;
+        private Vector3 rightPalmContact;
         private bool hasPalmBasis;
         private float meleeBalance;
         private static readonly int CrouchCentered = Animator.StringToHash("CrouchCentered");
@@ -44,6 +46,16 @@ namespace LineaDeRuptura.Player
             spine = animator.GetBoneTransform(HumanBodyBones.Spine);
             neutralHead = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
                 Quaternion.Inverse(motor.transform.rotation) * head.rotation;
+            var rightIndex = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
+            var rightMiddle = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            var rightLittle = animator.GetBoneTransform(HumanBodyBones.RightLittleProximal);
+            if (rightIndex != null && rightMiddle != null && rightLittle != null)
+            {
+                var fingers = rightMiddle.position - right.Hand.position;
+                var palm = Vector3.Cross(fingers, rightIndex.position - rightLittle.position).normalized;
+                rightPalmBasis = Quaternion.Inverse(right.Hand.rotation) * Quaternion.LookRotation(fingers, palm);
+                rightPalmContact = right.Hand.InverseTransformVector(fingers * 0.76f + palm * 0.011f);
+            }
             if (fitRifleToBothHands || pistolSupportGrip != null)
             {
                 var index = animator.GetBoneTransform(HumanBodyBones.LeftIndexProximal);
@@ -63,6 +75,36 @@ namespace LineaDeRuptura.Player
         }
 
         public Transform GetMuzzle(WeaponId weapon) => weapon == WeaponId.Rifle ? rifleMuzzle : pistolMuzzle;
+
+        public void ApplyGrenadePose(GrenadeAbility grenade, Transform prop)
+        {
+            var body = motor.transform;
+            BalanceTorso(body);
+            var ready = new Vector3(0.18f, -0.05f, 0.28f);
+            var backswing = new Vector3(0.14f, 0.24f, -0.19f);
+            var release = new Vector3(0.10f, -0.01f, 0.40f);
+            var target = ready;
+            float weight = 1f;
+            if (grenade.WindingUp)
+            {
+                float phase = grenade.WindupProgress;
+                target = phase < 0.48f ? Vector3.Lerp(ready, backswing, Mathf.SmoothStep(0, 1, phase / 0.48f)) :
+                    Vector3.Lerp(backswing, release, Mathf.SmoothStep(0, 1, (phase - 0.48f) / 0.52f));
+            }
+            else if (grenade.Recovering)
+            {
+                float phase = grenade.RecoveryProgress;
+                target = Vector3.Lerp(release, new Vector3(-0.12f, -0.30f, 0.23f), Mathf.SmoothStep(0, 1, phase));
+                weight = 1f - Mathf.SmoothStep(0, 1, phase);
+            }
+            var handTarget = right.Shoulder + body.TransformDirection(target);
+            var palmBasis = Quaternion.LookRotation((body.forward + body.up * 0.6f).normalized, -body.right);
+            var wrist = palmBasis * Quaternion.Inverse(rightPalmBasis);
+            right.Reach(Vector3.Lerp(right.Hand.position, handTarget, weight),
+                body.right - body.up * 0.4f, Quaternion.Slerp(right.Hand.rotation, wrist, weight));
+            var palmCenter = right.Hand.TransformPoint(rightPalmContact) - body.right * 0.032f;
+            prop.SetPositionAndRotation(palmCenter - body.up * 0.061f, body.rotation);
+        }
 
         private void OnAnimatorIK(int layerIndex)
         {

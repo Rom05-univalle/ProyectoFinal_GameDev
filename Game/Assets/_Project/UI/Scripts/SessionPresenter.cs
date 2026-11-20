@@ -20,6 +20,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject hud;
         [SerializeField] private Text status;
         [SerializeField] private Text resources;
+        [SerializeField] private Text grenadeResources;
         [SerializeField] private Image slotOneIcon;
         [SerializeField] private Image slotTwoIcon;
         [SerializeField] private Sprite pistolIcon;
@@ -90,6 +91,8 @@ namespace LineaDeRuptura.UI
             bool active = player != null;
             var mission = FindAnyObjectByType<MissionDirector>();
             bool finished = active && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished;
+            if (finished && mission.Stage == MissionStage.Success)
+                session.RecordSuccess(player.Operator, mission.HardDifficulty, mission.RewardReceipt.ToString());
             if (finished && !wasFinished) input.Capture(false);
             if (!finished && wasFinished && active) input.Capture(true);
             wasFinished = finished;
@@ -124,10 +127,10 @@ namespace LineaDeRuptura.UI
                 bool success = mission.Stage == MissionStage.Success;
                 string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
                 string detail = success ? "Has alcanzado el punto seguro." : "Repite la etapa o vuelve al inicio.";
-                if (success && session.SoloReward > 0)
-                    detail += $"\n+{session.SoloReward} créditos · {Progression.ClassProfile.Label(player.Operator)}";
                 if (session.Runner != null && !session.Runner.IsServer)
-                    detail = "El anfitrión puede reiniciar la misión.";
+                    detail += "\nEl anfitrión puede reiniciar la misión.";
+                if (success && session.MissionReward > 0)
+                    detail += $"\n+{session.MissionReward} monedas · {Progression.ClassProfile.Label(player.Operator)}";
                 result.text = title + "\n" + detail;
                 retryLabel.text = success ? "Jugar de nuevo" : "Reintentar";
                 UpdateResultSelection(openingResult);
@@ -146,6 +149,15 @@ namespace LineaDeRuptura.UI
             healthFill.localScale = new Vector3(Mathf.Clamp01(vitals.Health / 100f), 1, 1);
             staminaFill.localScale = new Vector3(Mathf.Clamp01(player.Stamina / 100f), 1, 1);
             resources.text = "H  BOTIQUINES " + vitals.Medkits + "    ·    G  CAJAS " + combat.FieldCrates;
+            var grenade = player.GetComponent<GrenadeAbility>();
+            grenadeResources.transform.parent.gameObject.SetActive(grenade.Level > 0);
+            if (grenade.Level > 0)
+            {
+                int seconds = Mathf.CeilToInt(grenade.ReplenishRemaining);
+                grenadeResources.text = seconds > 0
+                    ? $"Q  GRANADAS {grenade.Charges}    ·    {seconds / 60}:{seconds % 60:00}"
+                    : $"Q  GRANADAS {grenade.Charges}";
+            }
             if (combat.Reloading) ammoCount.text = "RECARGANDO";
             if (vitals.Healing) resources.text += "    ·    CURANDO";
             if (mission != null && mission.Object != null && mission.Object.IsValid)

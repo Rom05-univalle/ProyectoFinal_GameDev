@@ -46,6 +46,7 @@ namespace LineaDeRuptura.Combat
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         private PlayerMotor motor;
         private PlayerVitals vitals;
+        private GrenadeAbility grenades;
         private MissionDirector mission;
         public bool Reloading => !ReloadTimer.ExpiredOrNotRunning(Runner);
         public float ReloadRemaining => ReloadTimer.RemainingTime(Runner) ?? 0;
@@ -65,6 +66,7 @@ namespace LineaDeRuptura.Combat
         {
             motor = GetComponent<PlayerMotor>();
             vitals = GetComponent<PlayerVitals>();
+            grenades = GetComponent<GrenadeAbility>();
             mission = FindAnyObjectByType<MissionDirector>();
             if (HasStateAuthority)
             {
@@ -86,6 +88,14 @@ namespace LineaDeRuptura.Combat
                 Melee(MeleeDamage, MeleeYaw, loadout.Equipped.Id == WeaponId.Bat);
             }
             bool switching = pressed.IsSet(PlayerButton.Slot0) || pressed.IsSet(PlayerButton.Slot1);
+            bool grenadeAction = grenades.ReadThrow(input, switching || vitals.Healing || motor.Dodging ||
+                Reloading || !AttackTimer.ExpiredOrNotRunning(Runner) || pressed.IsSet(PlayerButton.Reload) ||
+                pressed.IsSet(PlayerButton.Heal) || pressed.IsSet(PlayerButton.Dodge));
+            if (grenadeAction)
+            {
+                motor.ClearFireRequest();
+                return;
+            }
             if (switching)
             {
                 LoadoutRules.TryEquip(ref loadout, pressed.IsSet(PlayerButton.Slot0) ? 0 : 1);

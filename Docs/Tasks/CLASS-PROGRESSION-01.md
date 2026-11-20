@@ -10,7 +10,7 @@ Definir con el autor las dos clases que faltan y las habilidades de los cuatro p
 
 | Clase visible | Identificador persistido | Estado |
 | --- | --- | --- |
-| Granadero | `Combatant = 0` | Personaje jugable y seleccionable. El equipo con granadas en el modelo es utilería. [ART-GR-01](../Tests/ART-GR-01.md) · [ART-GR-02](../Tests/ART-GR-02.md). |
+| Granadero | `Combatant = 0` | Personaje jugable con granada lanzable y cuatro niveles de prueba. [ART-GR-01](../Tests/ART-GR-01.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md). |
 | Médico (Ugeer) | `Medic = 1` | Personaje jugable y seleccionable. Tiene «Reserva de emergencia» en el prototipo. Las habilidades definitivas quedan por definir. [ART-UG-03](../Tests/ART-UG-03.md). |
 | Técnica | `Technician = 2` | Plaza seleccionable con maniquí gris. Nombre, rol, apariencia y habilidades sujetos a decisión. |
 | Explorador | `Scout = 3` | Plaza seleccionable con maniquí gris. Nombre, rol, apariencia y habilidades sujetos a decisión. |
@@ -22,22 +22,24 @@ Cada clase corresponde a un personaje de apariencia fija y se reserva a un parti
 - Las misiones pagan monedas al personaje que se jugó. Su saldo se gasta en sus propias mejoras y se conserva entre sesiones. El sistema usa solo monedas. Cada nivel se compra después del anterior.
 - Difícil debe pagar más que normal. Como referencia inicial, el autor planteó 100–150 por misión normal y costes de 300, 400, 600 y 1000 para cuatro niveles. Importes y recompensa al fracasar quedan por acordar.
 
-## Granadero · propuesta del autor
+## Granadero · primer incremento jugable
 
-Cuatro niveles comprables como punto de partida provisional. Las granadas son la habilidad base propuesta para Granadero.
+Cuatro niveles comprables para probar en «Abrir paso». En nivel 0 se puede jugar con el equipo común. El nivel 1 abre la habilidad.
 
-| Nivel | Mejora propuesta | Por definir |
+| Nivel | Coste | Efecto que se prueba |
 | --- | --- | --- |
-| 1 | Una granada por partida o nivel. | La unidad que repone la carga. |
-| 2 | Dos granadas. | Inicio y reposición de cargas. |
-| 3 | Recuperar una granada aproximadamente cada dos minutos, con un máximo de tres acumuladas. | Cargas iniciales y estado del temporizador al reintentar en normal o reiniciar en difícil. |
-| 4 | Pendiente. | Efecto y balance con el resto de clases. |
+| 1 | 300 | Una granada al comienzo de la misión. |
+| 2 | 400 | Dos al comienzo. |
+| 3 | 600 | Empieza con dos. Repone una cada 120 s hasta tres. |
+| 4 | 1000 | La explosión interrumpe a los infectados que sobreviven. |
+
+Mantén Q para preparar y ver el arco. Suelta Q para ejecutar el lanzamiento. La explosión comprueba distancia y cobertura y afecta a los infectados. El checkpoint normal restaura las cargas y el tiempo restante guardados. Difícil repone el equipo inicial del nivel comprado. Los premios de prueba son 150 monedas en normal, 225 en difícil y cero por derrota. El saldo y la compra pertenecen al personaje jugado.
 
 Para Médico revisar si «Reserva de emergencia» encaja con lo que plantee el autor. Para las plazas de Técnica y Explorador, definir primero sus roles. En la siguiente conversación se completará la tabla de los cuatro personajes con el autor.
 
-## Prototipo que debe seguir funcionando
+## Compatibilidad del perfil
 
-`ClassProfile` guarda saldo y la compra de «Reserva de emergencia» en PlayerPrefs por índice de clase. `GameSession` acredita 100 al completar «Abrir paso» en individual en cualquier dificultad y evita repetir el abono al volver a mostrar el mismo resultado durante la sesión. El fracaso da cero en el prototipo. «Reserva de emergencia» cuesta 100 y da un botiquín al iniciar en individual. Llevan su propia aceptación la compra secuencial, la recompensa cooperativa, la persistencia del recibo y los nuevos efectos. [UI-CLASS-01](../Tests/UI-CLASS-01.md).
+`ClassProfile` conserva las claves de PlayerPrefs por índice de clase y añade el nivel del Granadero y el último recibo de misión. Al guardar una compra o resultado se escribe la ficha del personaje en una sola operación. El ciclo previo de Médico documenta la prueba de «Reserva de emergencia». [UI-CLASS-01](../Tests/UI-CLASS-01.md).
 
 Puntos de entrada para una futura implementación. [ClassProfile](../../Game/Assets/_Project/Progression/Scripts/ClassProfile.cs) guarda el perfil local. [GameSession](../../Game/Assets/_Project/Networking/Scripts/GameSession.cs) conecta la clase con el inicio y la recompensa individual. [PlayerPresentation](../../Game/Assets/_Project/Player/Scripts/PlayerPresentation.cs) elige el visual del personaje.
 

@@ -31,6 +31,7 @@ namespace LineaDeRuptura.Player
         private CharacterController capsule;
         private Combat.PlayerVitals vitals;
         private Combat.PlayerCombat combat;
+        private Combat.GrenadeAbility grenades;
         private Missions.MissionDirector mission;
         public PlayerCommand Command { get; private set; }
         public NetworkButtons PressedButtons { get; private set; }
@@ -38,7 +39,8 @@ namespace LineaDeRuptura.Player
         public bool Dodging => !DodgeTimer.ExpiredOrNotRunning(Runner);
         public Vector3 Velocity => motor != null ? motor.Velocity : Vector3.zero;
         public bool FireQueued => !FireBuffer.ExpiredOrNotRunning(Runner);
-        public bool WeaponFacing => Aiming || FireQueued || (combat != null && combat.GunRecovering);
+        public bool WeaponFacing => Aiming || FireQueued || (combat != null && combat.GunRecovering) ||
+            (grenades != null && (grenades.Holding || grenades.Recovering));
 
         public override void Spawned()
         {
@@ -46,6 +48,7 @@ namespace LineaDeRuptura.Player
             capsule = GetComponent<CharacterController>();
             vitals = GetComponent<Combat.PlayerVitals>();
             combat = GetComponent<Combat.PlayerCombat>();
+            grenades = GetComponent<Combat.GrenadeAbility>();
             mission = FindFirstObjectByType<Missions.MissionDirector>();
             if (HasStateAuthority) Stamina = 100f;
         }
@@ -77,7 +80,8 @@ namespace LineaDeRuptura.Player
                 DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.8f);
                 DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
             }
-            if (Dodging || vitals.Healing || combat.Reloading || !combat.HasGun || combat.Equipped.Magazine <= 0 ||
+            if (Dodging || vitals.Healing || grenades.Holding || grenades.Recovering ||
+                combat.Reloading || !combat.HasGun || combat.Equipped.Magazine <= 0 ||
                 PressedButtons.IsSet(PlayerButton.Reload) || PressedButtons.IsSet(PlayerButton.Slot0) ||
                 PressedButtons.IsSet(PlayerButton.Slot1))
                 FireBuffer = default;

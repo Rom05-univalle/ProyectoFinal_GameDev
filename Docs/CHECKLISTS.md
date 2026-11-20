@@ -98,6 +98,8 @@ ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa 
 - [ ] GEAR-01A: equipo inicial elegible y armas recogibles en el mapa; separar propiedad permanente y adquisición temporal.
 - [ ] SAVE-01A: cerrar/abrir conserva compra y opciones; archivo inválido tiene recuperación clara.
 - [ ] CLASS-01A: definir con el autor las dos clases restantes y las habilidades y mejoras de las cuatro. Tras aprobar el diseño, integrar las especialidades por incrementos y comprobar que cada clase es viable en individual.
+
+GR-ABILITY-01 cubre el primer incremento de Granadero. Los valores de compra y la sensación de lanzamiento quedan por aceptar en partida. [Prueba](Tests/GR-ABILITY-01.md).
 - [ ] H3-QA: jugador entiende qué ganó, qué compró y qué cambia al repetir.
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]

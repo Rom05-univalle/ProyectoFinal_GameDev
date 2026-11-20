@@ -24,6 +24,7 @@ namespace LineaDeRuptura.Player
         private PlayerMotor motor;
         private PlayerCombat combat;
         private PlayerVitals vitals;
+        private GrenadeAbility grenade;
         private WeaponGrip grip;
         private Fusion.NetworkCharacterController controller;
         private int previousShot;
@@ -55,6 +56,7 @@ namespace LineaDeRuptura.Player
             public GameObject machete;
             public GameObject bat;
             public GameObject medkit;
+            public GameObject grenade;
             public Renderer pistolFlash;
             public Renderer rifleFlash;
         }
@@ -64,6 +66,7 @@ namespace LineaDeRuptura.Player
             motor = GetComponent<PlayerMotor>();
             combat = GetComponent<PlayerCombat>();
             vitals = GetComponent<PlayerVitals>();
+            grenade = GetComponent<GrenadeAbility>();
             standard = new Appearance
             {
                 animator = animator, pistol = pistol, rifle = rifle, machete = machete, bat = bat,
@@ -107,11 +110,16 @@ namespace LineaDeRuptura.Player
                 ClearFlash();
             }
             bool holdingMedkit = activeAppearance.medkit != null && vitals.Healing;
+            bool handlingGrenade = activeAppearance.grenade != null && vitals.Alive && !motor.Dodging &&
+                (grenade.Holding || grenade.Recovering);
+            if (activeAppearance.grenade != null)
+                activeAppearance.grenade.SetActive(handlingGrenade && grenade.Holding);
+            bool holdingWeapon = !holdingMedkit && !handlingGrenade;
             if (activeAppearance.medkit != null) activeAppearance.medkit.SetActive(holdingMedkit);
-            activeAppearance.pistol.SetActive(!holdingMedkit && weapon == WeaponId.Pistol);
-            activeAppearance.rifle.SetActive(!holdingMedkit && weapon == WeaponId.Rifle);
-            activeAppearance.machete.SetActive(!holdingMedkit && weapon == WeaponId.Machete);
-            activeAppearance.bat.SetActive(!holdingMedkit && weapon == WeaponId.Bat);
+            activeAppearance.pistol.SetActive(holdingWeapon && weapon == WeaponId.Pistol);
+            activeAppearance.rifle.SetActive(holdingWeapon && weapon == WeaponId.Rifle);
+            activeAppearance.machete.SetActive(holdingWeapon && weapon == WeaponId.Machete);
+            activeAppearance.bat.SetActive(holdingWeapon && weapon == WeaponId.Bat);
             bool usingBat = weapon == WeaponId.Bat;
             string melee = usingBat ? "BatSwing" : "Melee";
             string upperMelee = usingBat ? "BatSwingUpper" : "MeleeUpper";
@@ -121,8 +129,9 @@ namespace LineaDeRuptura.Player
                 observingShots = true;
             }
             bool newShot = combat.ShotSerial != previousShot;
-            bool fired = newShot && weapon == combat.LastShotWeapon && !holdingMedkit && vitals.Alive;
-            grip.ApplyPose(weapon, fired);
+            bool fired = newShot && weapon == combat.LastShotWeapon && holdingWeapon && vitals.Alive;
+            if (handlingGrenade) grip.ApplyGrenadePose(grenade, activeAppearance.grenade.transform);
+            else grip.ApplyPose(weapon, fired);
             if (newShot)
             {
                 previousShot = combat.ShotSerial;
@@ -197,7 +206,8 @@ namespace LineaDeRuptura.Player
             animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
             bool fullBody = next == "Down" || next == melee || next == "Dodge" ||
                 (next == "Run" && weapon != WeaponId.Rifle && !meleeActive);
-            bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !combat.Reloading && !meleeActive;
+            bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !combat.Reloading &&
+                !meleeActive && !handlingGrenade;
             if (hurt && canReact && Time.time >= hitUntil)
             {
                 hitUntil = Time.time + 0.29f;
@@ -207,7 +217,7 @@ namespace LineaDeRuptura.Player
             bool reacting = canReact && Time.time < hitUntil;
             animator.SetLayerWeight(1, fullBody && !reacting ? 0 : 1);
             if (reacting) return;
-            string upper = vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
+            string upper = handlingGrenade ? "PistolHold" : vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
                 customPose && meleeActive ? upperMelee : LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
                 motor.WeaponFacing || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
             int upperHash = Animator.StringToHash(upper);

@@ -238,3 +238,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 06ef67697a8aeea40b3384e31858d972, type: 3}
     volume: {x: 0.44, y: 0.58}
     pitch: {x: 0.88, y: 1.07}
+  - cue: 44
+    clips:
+    - {fileID: 8300000, guid: 4cac4ef7f5ff6e146bbad4d17e1a2f24, type: 3}
+    volume: {x: 0.79, y: 0.87}
+    pitch: {x: 0.94, y: 1.04}

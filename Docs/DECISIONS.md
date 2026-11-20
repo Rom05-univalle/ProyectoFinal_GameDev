@@ -1,5 +1,11 @@
 # Decisiones aceptadas
 
+## 2026-11-19 — Incremento jugable de Granadero
+
+- El autor pidió implementar y probar los cuatro niveles provisionales de Granadero. El punto de partida usa una granada inicial en nivel 1, dos desde nivel 2 y reposición cada 120 s hasta tres desde nivel 3. El nivel 4 interrumpe a los infectados que sobreviven a la explosión.
+- Q prepara el lanzamiento y muestra el arco. Soltar Q lanza. La cobertura protege del daño y los aliados conservan su salud. En normal se restaura el estado del checkpoint. En difícil se reinicia con las cargas iniciales.
+- Para probar la progresión se usan 300, 400, 600 y 1000 monedas como precios. Completar la misión paga 150 en normal y 225 en difícil al personaje jugado. El fracaso paga cero en esta pasada. Queda el balance del autor. [Prueba](Tests/GR-ABILITY-01.md).
+
 ## 2026-11-19 — Siguiente encargo de clases
 
 - Definir con el autor las dos clases restantes y las habilidades de los cuatro personajes antes de delimitar la siguiente implementación. Granadero y Ugeer/Médico ya son jugables. Técnica y Explorador siguen como plazas provisionales.

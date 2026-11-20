@@ -16,11 +16,12 @@ namespace LineaDeRuptura.Networking
         [SerializeField] private Transform spawnPoint;
         private NetworkRunner runner;
         private NetworkEvents events;
-        private readonly System.Collections.Generic.Dictionary<PlayerRef, OperatorClass> classes = new();
+        private readonly System.Collections.Generic.Dictionary<PlayerRef, LobbyMember> members = new();
         private bool leaving;
         private bool destroying;
         private OperatorClass soloClass;
-        public int SoloReward { get; private set; }
+        private string observedReceipt;
+        public int MissionReward { get; private set; }
         public int StartingMedkits { get; private set; }
         public bool Busy { get; private set; }
         public string Status { get; private set; } = "Elige una partida";
@@ -39,7 +40,7 @@ namespace LineaDeRuptura.Networking
                 runner = LobbyTravel.Runner;
                 HardDifficulty = LobbyTravel.Hard;
                 InitialSlot = LobbyTravel.InitialSlot;
-                foreach (var member in LobbyTravel.Classes) classes.Add(member.Key, member.Value);
+                foreach (var member in LobbyTravel.Members) members.Add(member.Key, member.Value);
                 LobbyTravel.Clear();
                 BindRunner();
                 StartCoroutine(EnterFromLobby());
@@ -64,14 +65,12 @@ namespace LineaDeRuptura.Networking
             SceneManager.LoadScene("MainMenu");
         }
 
-        public void RecordSoloSuccess()
+        public void RecordSuccess(OperatorClass selection, bool hard, string receipt)
         {
-            if (runner == null || runner.GameMode != GameMode.Single || SoloReward > 0) return;
-            ClassProfile.AwardSuccess(soloClass);
-            SoloReward = ClassProfile.SuccessCredits;
+            if (string.IsNullOrEmpty(receipt) || observedReceipt == receipt) return;
+            observedReceipt = receipt;
+            MissionReward = ClassProfile.AwardSuccess(selection, hard, receipt);
         }
-
-        public void ResetSoloResult() => SoloReward = 0;
 
         public async Task StartSession(GameMode mode, string room)
         {
@@ -153,8 +152,8 @@ namespace LineaDeRuptura.Networking
         private void PlayerJoined(NetworkRunner source, PlayerRef player)
         {
             if (!source.IsServer || source.TryGetPlayerObject(player, out _)) return;
-            bool hasClass = classes.TryGetValue(player, out var selection);
-            if (source.GameMode == GameMode.Single) selection = soloClass;
+            bool hasClass = members.TryGetValue(player, out var member);
+            var selection = source.GameMode == GameMode.Single ? soloClass : member.Class;
             int offset = hasClass ? (int)selection : player.RawEncoded % LobbyRoom.Capacity;
             if (offset >= 2) offset = 1 - offset;
             var position = spawnPoint.position + Vector3.right * (offset * 1.2f);
@@ -163,6 +162,9 @@ namespace LineaDeRuptura.Networking
                 spawned.GetComponent<PlayerMotor>().Operator = selection;
                 if (StartingMedkits > 0) spawned.GetComponent<Combat.PlayerVitals>().Medkits = StartingMedkits;
             });
+            int grenadierLevel = hasClass ? member.GrenadierLevel :
+                player == source.LocalPlayer ? ClassProfile.GrenadierLevel : 0;
+            obj.GetComponent<Combat.GrenadeAbility>().Initialize(grenadierLevel);
             source.SetPlayerObject(player, obj);
             if (player == source.LocalPlayer) obj.GetComponent<Combat.PlayerCombat>().EquippedSlot = InitialSlot;
         }

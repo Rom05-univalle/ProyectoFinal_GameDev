@@ -4049,8 +4049,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Completa operaciones individuales para ganar cr\xE9ditos de la clase que
-    juegues."
+  m_Text: Completa operaciones para ganar monedas con el personaje que juegues.
 --- !u!222 &574113522
 CanvasRenderer:
   m_ObjectHideFlags: 0
