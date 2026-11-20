@@ -6,7 +6,8 @@ namespace LineaDeRuptura.Equipment
         Pistol = 1,
         Rifle = 2,
         Machete = 3,
-        Bat = 4
+        Bat = 4,
+        Axe = 5
     }
 
     // El constructor conserva los datos recibidos: la validación se hace en las
@@ -55,12 +56,12 @@ namespace LineaDeRuptura.Equipment
         private const int PistolMagazine = 12;
         private const int PistolReserve = 48;
 
-        public static LoadoutState CreateInitial()
+        public static LoadoutState CreateInitial(bool startWithAxe = false)
         {
             LoadoutState state = default;
             state.Slot0 = new WeaponState(WeaponId.Pistol, PistolMagazine, PistolReserve);
-            state.Slot1 = new WeaponState(WeaponId.Machete, 0, 0);
-            state.EquippedSlot = 0;
+            state.Slot1 = new WeaponState(startWithAxe ? WeaponId.Axe : WeaponId.Machete, 0, 0);
+            state.EquippedSlot = startWithAxe ? 1 : 0;
             return state;
         }
 
@@ -136,7 +137,9 @@ namespace LineaDeRuptura.Equipment
             return id == WeaponId.Pistol || id == WeaponId.Rifle;
         }
 
-        public static bool IsMelee(WeaponId id) => id == WeaponId.Machete || id == WeaponId.Bat;
+        public static bool IsMelee(WeaponId id) => id == WeaponId.Machete || UsesHeavySwing(id);
+
+        public static bool UsesHeavySwing(WeaponId id) => id == WeaponId.Bat || id == WeaponId.Axe;
 
         public static int Tier(WeaponId id) => id == WeaponId.Rifle ? 2 :
             IsFirearm(id) || IsMelee(id) ? 1 : 0;
@@ -147,6 +150,7 @@ namespace LineaDeRuptura.Equipment
             WeaponId.Rifle => "Fusil",
             WeaponId.Machete => "Machete",
             WeaponId.Bat => "Bate",
+            WeaponId.Axe => "Hacha",
             _ => "Sin arma"
         };
 

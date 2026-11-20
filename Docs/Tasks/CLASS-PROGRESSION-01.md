@@ -13,7 +13,7 @@ Definir con el autor las dos clases que faltan y las habilidades de los cuatro p
 | Granadero | `Combatant = 0` | Personaje jugable con granada lanzable y cuatro niveles de prueba. [ART-GR-01](../Tests/ART-GR-01.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md). |
 | Médico (Ugeer) | `Medic = 1` | Personaje jugable y seleccionable. Tiene «Reserva de emergencia» en el prototipo. Las habilidades definitivas quedan por definir. [ART-UG-03](../Tests/ART-UG-03.md). |
 | Fusilero | `Technician = 2` | Personaje jugable con apariencia propia (`Visual Rifleman`, equipo inicial pistola y machete). Borrador de habilidades pendiente de aprobación. [ART-RF-01](../Tests/ART-RF-01.md) · [Borrador](CLASS-RIFLEMAN-DRAFT.md). |
-| Explorador | `Scout = 3` | Plaza seleccionable con maniquí gris. Nombre, rol, apariencia y habilidades sujetos a decisión. |
+| Bombero | `Scout = 3` | Especialista cuerpo a cuerpo. Primera prueba jugable con apariencia propia (`Visual Firefighter`), pistola y hacha de rescate equipada. [ART-FF-01](../Tests/ART-FF-01.md) · [CLASS-FIREFIGHTER-01](CLASS-FIREFIGHTER-01.md). |
 
 Cada clase corresponde a un personaje de apariencia fija y se reserva a un participante por sala. Toda clase debe poder completar la misión en individual. Conservar los identificadores persistidos para mantener los saldos y selecciones existentes.
 

@@ -13,6 +13,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private GameObject rifle;
         [SerializeField] private GameObject machete;
         [SerializeField] private GameObject bat;
+        [SerializeField] private GameObject axe;
         [SerializeField] private LineRenderer tracer;
         [SerializeField] private Renderer pistolFlash;
         [SerializeField] private Renderer rifleFlash;
@@ -20,6 +21,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private Appearance medic;
         [SerializeField] private Appearance grenadier;
         [SerializeField] private Appearance rifleman;
+        [SerializeField] private Appearance firefighter;
         private Appearance standard;
         private Appearance activeAppearance;
         private PlayerMotor motor;
@@ -89,7 +91,7 @@ namespace LineaDeRuptura.Player
             }
             SelectAppearance();
             var animator = activeAppearance.animator;
-            bool customPose = activeAppearance == medic || activeAppearance == grenadier || activeAppearance == rifleman;
+            bool customPose = activeAppearance != standard;
             uint playerId = motor.Object.Id.Raw;
             if (observedPlayerId != playerId)
             {
@@ -121,9 +123,11 @@ namespace LineaDeRuptura.Player
             activeAppearance.rifle.SetActive(holdingWeapon && weapon == WeaponId.Rifle);
             activeAppearance.machete.SetActive(holdingWeapon && weapon == WeaponId.Machete);
             activeAppearance.bat.SetActive(holdingWeapon && weapon == WeaponId.Bat);
-            bool usingBat = weapon == WeaponId.Bat;
-            string melee = usingBat ? "BatSwing" : "Melee";
-            string upperMelee = usingBat ? "BatSwingUpper" : "MeleeUpper";
+            bool holdingAxe = holdingWeapon && weapon == WeaponId.Axe;
+            axe.SetActive(holdingAxe);
+            bool heavySwing = LoadoutRules.UsesHeavySwing(weapon);
+            string melee = heavySwing ? "BatSwing" : "Melee";
+            string upperMelee = heavySwing ? "BatSwingUpper" : "MeleeUpper";
             if (!observingShots)
             {
                 previousShot = combat.ShotSerial;
@@ -132,6 +136,7 @@ namespace LineaDeRuptura.Player
             bool newShot = combat.ShotSerial != previousShot;
             bool fired = newShot && weapon == combat.LastShotWeapon && holdingWeapon && vitals.Alive;
             if (handlingGrenade) grip.ApplyGrenadePose(grenade, activeAppearance.grenade.transform);
+            else if (holdingAxe) grip.ApplyAxePose(axe.transform);
             else grip.ApplyPose(weapon, fired);
             if (newShot)
             {
@@ -155,7 +160,7 @@ namespace LineaDeRuptura.Player
                 if (weapon == combat.LastMeleeWeapon && vitals.Alive && !motor.Dodging)
                 {
                     actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
-                    animator.CrossFadeInFixedTime(customPose ? upperMelee : melee, usingBat ? 0.10f : 0.06f, customPose ? 1 : 0, 0);
+                    animator.CrossFadeInFixedTime(customPose ? upperMelee : melee, heavySwing ? 0.10f : 0.06f, customPose ? 1 : 0, 0);
                     if (customPose) upperState = upperMelee;
                     else animationState = melee;
                 }
@@ -235,7 +240,8 @@ namespace LineaDeRuptura.Player
         {
             var next = motor.Operator == OperatorClass.Medic && medic?.animator != null ? medic :
                 motor.Operator == OperatorClass.Combatant && grenadier?.animator != null ? grenadier :
-                motor.Operator == OperatorClass.Technician && rifleman?.animator != null ? rifleman : standard;
+                motor.Operator == OperatorClass.Technician && rifleman?.animator != null ? rifleman :
+                motor.Operator == OperatorClass.Scout && firefighter?.animator != null ? firefighter : standard;
             if (next == activeAppearance) return;
             ClearFlash();
             activeAppearance.animator.gameObject.SetActive(false);

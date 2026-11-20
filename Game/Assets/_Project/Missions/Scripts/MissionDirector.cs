@@ -467,7 +467,7 @@ namespace LineaDeRuptura.Missions
                 if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
                 bool resume = useCheckpoint && snapshots.ContainsKey(player);
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
-                    { Loadout = LoadoutRules.CreateInitial(), Health = 100, Stamina = 100, FieldCrates = 1,
+                    { Loadout = obj.GetComponent<PlayerCombat>().CreateInitialLoadout(), Health = 100, Stamina = 100, FieldCrates = 1,
                       Medkits = solo?.StartingMedkits ?? 0 };
                 obj.GetComponent<Fusion.NetworkCharacterController>().Teleport(
                     resume ? state.Position + Vector3.up * 0.05f : new Vector3(0, 0.1f, -4),

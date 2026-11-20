@@ -106,6 +106,25 @@ namespace LineaDeRuptura.Player
             prop.SetPositionAndRotation(palmCenter - body.up * 0.061f, body.rotation);
         }
 
+        public void ApplyAxePose(Transform axe)
+        {
+            if (!vitals.Alive || motor.Dodging) return;
+            var body = motor.transform;
+            if (balanceUpperBody) BalanceTorso(body);
+            var palm = right.Hand.rotation * rightPalmBasis;
+            var center = right.Hand.TransformPoint(rightPalmContact) + palm * (Vector3.up * 0.017f);
+            var shaft = palm * Vector3.right;
+            var support = left.Hand.position - center;
+            if (support.sqrMagnitude > 0.01f)
+                shaft = Vector3.Slerp(shaft, support.normalized, 0.42f).normalized;
+            var blade = Vector3.ProjectOnPlane(palm * Vector3.forward, shaft).normalized;
+            axe.SetPositionAndRotation(center, Quaternion.LookRotation(blade, shaft));
+            if (!hasPalmBasis) return;
+            var goal = center + shaft * 0.19f;
+            var wrist = Quaternion.LookRotation(-blade, -(palm * Vector3.up)) * Quaternion.Inverse(leftPalmBasis);
+            left.Reach(goal - wrist * leftPalmContact, -body.right - body.up, wrist);
+        }
+
         private void OnAnimatorIK(int layerIndex)
         {
             if (layerIndex != 0 || !balanceUpperBody || !motor.Crouching || !controller.Grounded ||

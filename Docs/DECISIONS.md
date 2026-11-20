@@ -1,9 +1,13 @@
 # Decisiones aceptadas
 
+## 2026-11-19 — Primera prueba del Bombero
+
+- Mantener la camiseta azul de manga corta, el tirante oliva, el pantalón oscuro y el hacha amarilla y roja de la referencia del autor. Bombero es el nombre provisional de la clase. Conserva el identificador persistente `Scout = 3`.
+- Probar pistola y hacha equipada al iniciar. El hacha prioriza el daño y conserva el coste de estamina común. Quedan por acordar el nombre propio y las mejoras comprables. [CLASS-FIREFIGHTER-01](Tasks/CLASS-FIREFIGHTER-01.md).
+
 ## 2026-11-19 — Integración del personaje jugable Fusilero (Rifleman)
 
 - El autor aprobó integrar al tercer personaje jugable con etiqueta visible **«Fusilero»** (`Rifleman` en assets técnicos) ocupando la plaza `OperatorClass.Technician = 2`, manteniendo intactos los índices persistidos `0..3`, las claves de `PlayerPrefs`, los saldos individuales y la exclusividad de clase en `LobbyRoom`.
-- `OperatorClass.Scout = 3` («Explorador») queda reservado para la cuarta clase.
 - El alcance de ART-RF-01 cubre arte, rig, prefab e integración visual/UI sin alterar habilidades, progresión ni equipo inicial aprobado (pistola y machete; el fusil se recoge en la misión). Las habilidades propuestas para Fusilero quedan en borrador pendiente de aprobación (`Docs/Tasks/CLASS-RIFLEMAN-DRAFT.md`). [Prueba](Tests/ART-RF-01.md).
 
 ## 2026-11-19 — Incremento jugable de Granadero

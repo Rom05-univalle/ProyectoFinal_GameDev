@@ -13,6 +13,7 @@ namespace LineaDeRuptura.Equipment.Tests
         private static int Main()
         {
             Run("estado inicial", CreateInitialState);
+            Run("bombero empieza con hacha equipable y recuperable", FirefighterAxeLoadout);
             Run("equipar ambos espacios", EquipBothSlots);
             Run("indice de espacio invalido", RejectInvalidEquipIndex);
             Run("equipar espacio vacio", RejectEquipOnEmptySlot);
@@ -68,6 +69,18 @@ namespace LineaDeRuptura.Equipment.Tests
                 AssertTrue(LoadoutRules.TryReplaceEquipped(ref state, pickup, out dropped), "cambio en el espacio del fusil");
                 AssertWeapon(rifle, dropped, "fusil anterior con su munición");
             }
+        }
+
+        private static void FirefighterAxeLoadout()
+        {
+            var firefighter = LoadoutRules.CreateInitial(startWithAxe: true);
+            AssertWeapon(W(WeaponId.Pistol, 12, 48), firefighter.Slot0, "pistola en primera ranura");
+            AssertWeapon(W(WeaponId.Axe, 0, 0), firefighter.Equipped, "hacha inicial equipada");
+            AssertTrue(LoadoutRules.IsMelee(WeaponId.Axe), "hacha cuerpo a cuerpo");
+            AssertEqual(1, LoadoutRules.Tier(WeaponId.Axe), "tier del hacha");
+            AssertFalse(LoadoutRules.TryConsumeRound(ref firefighter), "el hacha no consume balas");
+            AssertTrue(LoadoutRules.TryReplaceEquipped(ref firefighter, W(WeaponId.Machete, 0, 0), out var dropped), "puede soltar el hacha");
+            AssertTrue(LoadoutRules.TryReplaceEquipped(ref firefighter, dropped, out _), "puede recoger el hacha");
         }
 
         private static void CreateInitialState()

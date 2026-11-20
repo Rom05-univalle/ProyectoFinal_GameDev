@@ -4,6 +4,8 @@ Actualizado el 2026-11-19. Abrir la raíz `ProyectoFinal_GameDev` en el agente y
 
 ## Punto de partida
 
+El estado más reciente se registra en [STATE](STATE.md). Bombero tiene modelo y hacha jugables en `task/firefighter`, con prueba individual y de dos clientes. El trabajo del Fusilero se gestiona en paralelo. Consultar [CLASS-FIREFIGHTER-01](Tasks/CLASS-FIREFIGHTER-01.md) y [ART-FF-01](Tests/ART-FF-01.md) antes de integrar los cambios compartidos.
+
 - El siguiente encargo es definir con el autor las dos plazas restantes y las habilidades de los cuatro personajes. Los niveles se compran en orden con monedas del personaje. La propuesta de cuatro niveles para Granadero está en [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md).
 - Granadero (`Combatant = 0`) y Ugeer/Médico (`Medic = 1`) tienen modelos propios. Técnica y Explorador son plazas provisionales con maniquí gris. Revisar las correcciones de silueta, cuello y agarres antes de crear más personajes. [ART-UG-03](Tests/ART-UG-03.md) · [ART-GR-01](Tests/ART-GR-01.md) · [ART-GR-02](Tests/ART-GR-02.md).
 - La portada abre Clases y mejoras, campaña individual o cooperativa. La elección individual se guarda. La sala admite de uno a cuatro jugadores, clase exclusiva y estado listo. El prototipo individual paga 100 créditos por éxito y ofrece «Reserva de emergencia» de Médico. [UI-CLASS-01](Tests/UI-CLASS-01.md) · [NET-02A](Tests/NET-02A.md).

@@ -166,7 +166,8 @@ namespace LineaDeRuptura.Networking
                 player == source.LocalPlayer ? ClassProfile.GrenadierLevel : 0;
             obj.GetComponent<Combat.GrenadeAbility>().Initialize(grenadierLevel);
             source.SetPlayerObject(player, obj);
-            if (player == source.LocalPlayer) obj.GetComponent<Combat.PlayerCombat>().EquippedSlot = InitialSlot;
+            if (player == source.LocalPlayer && selection != OperatorClass.Scout)
+                obj.GetComponent<Combat.PlayerCombat>().EquippedSlot = InitialSlot;
         }
 
         private void PlayerLeft(NetworkRunner source, PlayerRef player)

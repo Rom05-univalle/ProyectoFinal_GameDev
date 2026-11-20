@@ -36,7 +36,7 @@ namespace LineaDeRuptura.Progression
         {
             OperatorClass.Medic => "Médico",
             OperatorClass.Technician => "Fusilero",
-            OperatorClass.Scout => "Explorador",
+            OperatorClass.Scout => "Bombero",
             _ => "Granadero"
         };
 

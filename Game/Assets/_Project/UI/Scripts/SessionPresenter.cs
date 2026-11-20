@@ -27,6 +27,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Sprite rifleIcon;
         [SerializeField] private Sprite macheteIcon;
         [SerializeField] private Sprite batIcon;
+        [SerializeField] private Sprite axeIcon;
         [SerializeField] private Text weaponTitle;
         [SerializeField] private Text ammoCount;
         [SerializeField] private Text slotOne;
@@ -261,6 +262,7 @@ namespace LineaDeRuptura.UI
                 WeaponId.Rifle => rifleIcon,
                 WeaponId.Machete => macheteIcon,
                 WeaponId.Bat => batIcon,
+                WeaponId.Axe => axeIcon,
                 _ => null
             };
             icon.enabled = icon.sprite != null;

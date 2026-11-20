@@ -44911,7 +44911,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 81ee0237dd78f17498cc341b3412f5c1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.SessionPresenter
   session: {fileID: 1226101845}
   input: {fileID: 1226101844}
@@ -44926,6 +44926,7 @@ MonoBehaviour:
   rifleIcon: {fileID: 21300000, guid: 6a9f1545e89be1c47b336a75d681a9cb, type: 3}
   macheteIcon: {fileID: 21300000, guid: 67e54ba58dcb31049abc3af07ea8a3aa, type: 3}
   batIcon: {fileID: 21300000, guid: f6744f8b9ddc2f5488201d113f462697, type: 3}
+  axeIcon: {fileID: 21300000, guid: de1117cac715f52418924bf9bafd9bbd, type: 3}
   weaponTitle: {fileID: 577619033}
   ammoCount: {fileID: 1064681028}
   slotOne: {fileID: 28695869}
