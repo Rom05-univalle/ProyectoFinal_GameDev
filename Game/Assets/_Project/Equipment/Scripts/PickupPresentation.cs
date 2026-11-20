@@ -9,6 +9,7 @@ namespace LineaDeRuptura.Equipment
         [SerializeField] private GameObject machete;
         [SerializeField] private GameObject medkit;
         [SerializeField] private GameObject bat;
+        [SerializeField] private GameObject axe;
         [SerializeField] private GameObject station;
         [SerializeField] private GameObject field;
         private WorldPickup pickup;
@@ -21,6 +22,7 @@ namespace LineaDeRuptura.Equipment
             rifle.SetActive(weapon && pickup.Weapon == WeaponId.Rifle);
             machete.SetActive(weapon && pickup.Weapon == WeaponId.Machete);
             bat.SetActive(weapon && pickup.Weapon == WeaponId.Bat);
+            axe.SetActive(weapon && pickup.Weapon == WeaponId.Axe);
             medkit.SetActive(pickup.IsMedkit);
             station.SetActive(pickup.Ammo == AmmoSupply.Station);
             field.SetActive(pickup.Ammo == AmmoSupply.Field);

@@ -88,7 +88,9 @@ namespace LineaDeRuptura.Player
             else if (PressedButtons.IsSet(PlayerButton.Fire))
                 FireBuffer = TickTimer.CreateFromSeconds(Runner, 0.45f);
 
-            bool facing = !Dodging && (WeaponFacing ||
+            bool attackingWithAxe = combat.Equipped.Id == Equipment.WeaponId.Axe &&
+                (input.Buttons.IsSet(PlayerButton.Fire) || combat.MeleeRecovering);
+            bool facing = !Dodging && (WeaponFacing || attackingWithAxe ||
                 (combat.HasGun && input.Buttons.IsSet(PlayerButton.Fire)));
             bool running = !Crouching && !facing && !Dodging && input.Move.sqrMagnitude > 0.01f &&
                 input.Buttons.IsSet(PlayerButton.Run) && Stamina >= runDrain * Runner.DeltaTime;

@@ -104,6 +104,8 @@ GR-ABILITY-01 cubre el primer incremento de Granadero. Los valores de compra y l
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+ART-FF-01 añade a Bombero, especialista cuerpo a cuerpo en la plaza `Scout = 3`. Conserva avatar Humanoid, agarre y equipo inicial en la prueba independiente. Falta aceptar el arte, balancear el hacha y definir las mejoras comprables con el autor. [ART-FF-01](Tests/ART-FF-01.md).
+
 ART-GR-01 produce e integra al segundo personaje jugable «Granadero» (`OperatorClass.Combatant`), con fuente Blender 5.2.3 LTS, mapas PBR 2048 × 2048, Avatar Humanoid con hueso `Chest` asignado y `Visual Grenadier` en `Player.prefab`. Quedan la aceptación jugada y la comprobación cooperativa. [ART-GR-01](Tests/ART-GR-01.md) · [ART-GR-02](Tests/ART-GR-02.md).
 
 ART-UG-03 compara las poses de Ugeer con el maniquí gris, ajusta fusil, golpes y agachado y unifica los botones de portada y acciones del menú. El autor aprobó esta revisión. Quedan el contacto de pies en movimiento y la comprobación cooperativa. [ART-UG-03](Tests/ART-UG-03.md).

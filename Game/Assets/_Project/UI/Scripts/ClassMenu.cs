@@ -54,7 +54,7 @@ namespace LineaDeRuptura.UI
             {
                 OperatorClass.Medic => "Perfil de apoyo médico.",
                 OperatorClass.Technician => "Perfil de operación y reparación.",
-                OperatorClass.Scout => "Perfil de reconocimiento.",
+                OperatorClass.Scout => "Especialista cuerpo a cuerpo. Empieza con pistola y hacha.",
                 _ => "Perfil de primera línea."
             };
             credits.text = $"{available:N0} monedas";

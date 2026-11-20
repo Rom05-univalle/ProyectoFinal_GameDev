@@ -4,6 +4,7 @@ Actualizado el 2026-11-19. El [estado](STATE.md) resume el avance, el [GDD](GDD.
 
 | Cambio | Implementación y comprobación | Criterio para continuar |
 | --- | --- | --- |
+| Bombero, ART-FF-01 | Lámina, fuente Blender, modelo Humanoid, hacha y ejecución en Unity sobre `task/firefighter`. [ART-FF-01](Tests/ART-FF-01.md) | Revisar silueta, agarres, balance y fusión del prefab con el trabajo del Fusilero. |
 | Granadas de Granadero, GR-ABILITY-01 | Modelo propio, arco, lanzamiento, rebote, explosión, compras y reintentos. Pruebas dirigidas de daño, reposición y pago en individual. Lanzamiento desde cliente remoto comprobado en dos procesos. [GR-ABILITY-01](Tests/GR-ABILITY-01.md) | Jugar el recorrido completo y ajustar sensación, cadencia y costes con el autor. |
 | Diseño de clases, 2026-11-19 | El autor pide definir dos clases más y las habilidades de las cuatro. Borrador de Granadero con cuatro niveles y granadas. [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md) | Recoger las ideas del autor, definir efectos y acordar balance antes de programar. |
 | Revisión de Granadero, `90d07fc` | Coplay confirmó Avatar Humanoid, `Chest` y equipo referenciado en prefab. La entrada a Mission01 no completó una repetición independiente. [ART-GR-02](Tests/ART-GR-02.md) | Mantener por separado la evidencia anterior y lo que falta probar. Monedas por personaje confirmadas. |

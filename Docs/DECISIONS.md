@@ -1,5 +1,10 @@
 # Decisiones aceptadas
 
+## 2026-11-19 — Primera prueba del Bombero
+
+- Mantener la camiseta azul de manga corta, el tirante oliva, el pantalón oscuro y el hacha amarilla y roja de la referencia del autor. Bombero es el nombre provisional de la clase. Conserva el identificador persistente `Scout = 3`.
+- Probar pistola y hacha equipada al iniciar. El hacha prioriza el daño y conserva el coste de estamina común. Quedan por acordar el nombre propio y las mejoras comprables. [CLASS-FIREFIGHTER-01](Tasks/CLASS-FIREFIGHTER-01.md).
+
 ## 2026-11-19 — Incremento jugable de Granadero
 
 - El autor pidió implementar y probar los cuatro niveles provisionales de Granadero. El punto de partida usa una granada inicial en nivel 1, dos desde nivel 2 y reposición cada 120 s hasta tres desde nivel 3. El nivel 4 interrumpe a los infectados que sobreviven a la explosión.

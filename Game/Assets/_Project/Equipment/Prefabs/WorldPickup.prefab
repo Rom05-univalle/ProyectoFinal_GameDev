@@ -168,6 +168,7 @@ Transform:
   - {fileID: 5978066697340969281}
   - {fileID: 8115538617456981100}
   - {fileID: 5209032320562545288}
+  - {fileID: 313810389238882576}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6376964601333830015
@@ -261,13 +262,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a250e22cd0a97924abbb1b48df1f4d66, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Equipment.PickupPresentation
   pistol: {fileID: 2823855859828343916}
   rifle: {fileID: 9078254207194885682}
   machete: {fileID: 1634670824125608732}
   medkit: {fileID: 5719257786744217328}
   bat: {fileID: 6945257392276758278}
+  axe: {fileID: 1085702098682215338}
   station: {fileID: 8929512107428064982}
   field: {fileID: 4828390829281810482}
 --- !u!1 &9078254207194885682
@@ -753,4 +755,79 @@ Transform:
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c3d6d55a83eaa3443af345b8475da734, type: 3}
   m_PrefabInstance: {fileID: 8586840714871149447}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &274818119251543803
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5906604216882909630}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.025
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: 06d6cae77c04ae54f9a88eb240cca564, type: 2}
+    - target: {fileID: 919132149155446097, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_Name
+      value: Rescue Axe pickup
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+--- !u!4 &313810389238882576 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+  m_PrefabInstance: {fileID: 274818119251543803}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1085702098682215338 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: cf275bf90bcbfbb4382f85541f36a1c9, type: 3}
+  m_PrefabInstance: {fileID: 274818119251543803}
   m_PrefabAsset: {fileID: 0}
