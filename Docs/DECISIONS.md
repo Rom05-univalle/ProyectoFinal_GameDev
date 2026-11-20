@@ -1,5 +1,11 @@
 # Decisiones aceptadas
 
+## 2026-11-19 — Integración del personaje jugable Fusilero (Rifleman)
+
+- El autor aprobó integrar al tercer personaje jugable con etiqueta visible **«Fusilero»** (`Rifleman` en assets técnicos) ocupando la plaza `OperatorClass.Technician = 2`, manteniendo intactos los índices persistidos `0..3`, las claves de `PlayerPrefs`, los saldos individuales y la exclusividad de clase en `LobbyRoom`.
+- `OperatorClass.Scout = 3` («Explorador») queda reservado para la cuarta clase.
+- El alcance de ART-RF-01 cubre arte, rig, prefab e integración visual/UI sin alterar habilidades, progresión ni equipo inicial aprobado (pistola y machete; el fusil se recoge en la misión). Las habilidades propuestas para Fusilero quedan en borrador pendiente de aprobación (`Docs/Tasks/CLASS-RIFLEMAN-DRAFT.md`). [Prueba](Tests/ART-RF-01.md).
+
 ## 2026-11-19 — Incremento jugable de Granadero
 
 - El autor pidió implementar y probar los cuatro niveles provisionales de Granadero. El punto de partida usa una granada inicial en nivel 1, dos desde nivel 2 y reposición cada 120 s hasta tres desde nivel 3. El nivel 4 interrumpe a los infectados que sobreviven a la explosión.

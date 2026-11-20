@@ -19,6 +19,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private PlayerAudio playerAudio;
         [SerializeField] private Appearance medic;
         [SerializeField] private Appearance grenadier;
+        [SerializeField] private Appearance rifleman;
         private Appearance standard;
         private Appearance activeAppearance;
         private PlayerMotor motor;
@@ -88,7 +89,7 @@ namespace LineaDeRuptura.Player
             }
             SelectAppearance();
             var animator = activeAppearance.animator;
-            bool customPose = activeAppearance == medic || activeAppearance == grenadier;
+            bool customPose = activeAppearance == medic || activeAppearance == grenadier || activeAppearance == rifleman;
             uint playerId = motor.Object.Id.Raw;
             if (observedPlayerId != playerId)
             {
@@ -233,7 +234,8 @@ namespace LineaDeRuptura.Player
         private void SelectAppearance()
         {
             var next = motor.Operator == OperatorClass.Medic && medic?.animator != null ? medic :
-                motor.Operator == OperatorClass.Combatant && grenadier?.animator != null ? grenadier : standard;
+                motor.Operator == OperatorClass.Combatant && grenadier?.animator != null ? grenadier :
+                motor.Operator == OperatorClass.Technician && rifleman?.animator != null ? rifleman : standard;
             if (next == activeAppearance) return;
             ClearFlash();
             activeAppearance.animator.gameObject.SetActive(false);

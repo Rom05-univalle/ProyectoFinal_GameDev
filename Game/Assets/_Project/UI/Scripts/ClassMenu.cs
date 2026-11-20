@@ -53,7 +53,7 @@ namespace LineaDeRuptura.UI
             role.text = selection switch
             {
                 OperatorClass.Medic => "Perfil de apoyo médico.",
-                OperatorClass.Technician => "Perfil de operación y reparación.",
+                OperatorClass.Technician => "Perfil de fuego sostenido.",
                 OperatorClass.Scout => "Perfil de reconocimiento.",
                 _ => "Perfil de primera línea."
             };

@@ -27,3 +27,6 @@ Game/Assets/_Project/Art/Characters/Ugeer/Ugeer_Medic.fbx filter=lfs diff=lfs me
 ArtSource/Characters/Grenadier/Grenadier.blend filter=lfs diff=lfs merge=lfs -text
 ArtSource/Exports/Grenadier.fbx filter=lfs diff=lfs merge=lfs -text
 Game/Assets/_Project/Art/Characters/Grenadier/Grenadier.fbx filter=lfs diff=lfs merge=lfs -text
+ArtSource/Characters/Rifleman/Rifleman.blend filter=lfs diff=lfs merge=lfs -text
+ArtSource/Exports/Rifleman.fbx filter=lfs diff=lfs merge=lfs -text
+Game/Assets/_Project/Art/Characters/Rifleman/Rifleman.fbx filter=lfs diff=lfs merge=lfs -text

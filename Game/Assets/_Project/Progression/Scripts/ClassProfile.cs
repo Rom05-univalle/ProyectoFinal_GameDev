@@ -35,7 +35,7 @@ namespace LineaDeRuptura.Progression
         public static string Label(OperatorClass selection) => selection switch
         {
             OperatorClass.Medic => "Médico",
-            OperatorClass.Technician => "Técnica",
+            OperatorClass.Technician => "Fusilero",
             OperatorClass.Scout => "Explorador",
             _ => "Granadero"
         };

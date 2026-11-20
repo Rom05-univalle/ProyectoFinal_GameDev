@@ -20,7 +20,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button launch;
         [SerializeField] private Button leave;
 
-        private static readonly string[] ClassNames = { "Granadero", "Médico", "Técnica", "Explorador" };
+        private static readonly string[] ClassNames = { "Granadero", "Médico", "Fusilero", "Explorador" };
         private NetworkRunner runner;
         private NetworkEvents events;
         private MissionLaunch.Request request;
