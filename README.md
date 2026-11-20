@@ -2,7 +2,7 @@
 
 Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Línea de Ruptura**. Campaña centrada en avanzar por mapas, checkpoints y puntos de aguante, con perks persistentes y extracciones ocasionales; referencia principal de cámara y jugabilidad: World War Z, sin fijar ambientación.
 
-Estado al 2026-11-13. «Abrir paso» es el primer nivel jugable, con menú, preparación, carga, tres tramos, equipo y checkpoints. La validación completa sigue abierta. Consulta [cómo probarlo](Docs/MVP_RESUME.md) y [cómo continuar](Docs/CHAT_HANDOFF.md). Repositorio privado: [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
+Estado al 2026-11-19. «Abrir paso» es el primer nivel jugable. Tiene campaña individual y sala cooperativa de hasta cuatro participantes. Ugeer/Médico y Granadero tienen modelos propios. El siguiente objetivo es definir las dos clases restantes y las habilidades de las cuatro. La validación completa de la misión sigue abierta. [Cómo probar](Docs/MVP_RESUME.md) · [Cómo continuar](Docs/CHAT_HANDOFF.md). Repositorio privado [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
 
 ## Para el docente
 
@@ -19,9 +19,7 @@ Las cifras de base son propuestas para revisar, no funciones ya implementadas. E
 3. Consultar las secciones pertinentes del GDD y elegir una tarea concreta.
 4. Seguir [el flujo de desarrollo](Docs/WORKFLOW.md): validar, documentar, commit y prueba humana.
 
-Prompt recomendado:
-
-> Lee AGENTS.md y Docs/STATE.md; revisa el hito activo en Docs/CHECKLISTS.md. Comprueba rama y cambios locales. Usa Docs/GDD.md como diseño vigente y distingue propuestas de requisitos confirmados. Continúa únicamente con la tarea que te indique; valida y documenta antes del commit, y deja pasos de prueba humana.
+Para retomar el diseño de clases desde otra IA, copiar el [mensaje para un chat nuevo](Docs/CHAT_HANDOFF.md#mensaje-para-un-chat-nuevo).
 
 ## Abrir Unity y preparar ambos equipos
 
@@ -38,6 +36,7 @@ Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Versión comprobada tambi�
 | [BRIEFING](Docs/BRIEFING.md) | Respuestas y preguntas pendientes |
 | [ROADMAP](Docs/ROADMAP.md) | Calendario y objetivos de revisión |
 | [CHECKLISTS](Docs/CHECKLISTS.md) | Tareas por hitos |
+| [CLASS-PROGRESSION-01](Docs/Tasks/CLASS-PROGRESSION-01.md) | Próximo diseño de clases, monedas y habilidades |
 | [SETUP](Docs/SETUP.md) | Instalación, Unity y nuevos chats |
 | [TOOLS](Docs/TOOLS.md) | Versiones y comprobaciones por equipo |
 | [MCP_SETUP](Docs/MCP_SETUP.md) | Configuración comprobada de Coplay para Codex/Antigravity |
@@ -61,7 +60,7 @@ La fuente es `Docs/GDD.md`. Tras un cambio de diseño, regenerar y revisar el PD
 
 Preparación de agentes: [skills compartidas](Docs/SKILLS.md) y [continuación en laptop](Docs/LAPTOP_HANDOFF.md).
 
-Antes de H1: [paquetes y pendientes priorizados](Docs/PREDEVELOPMENT.md). Los agentes seleccionan las skills por tarea sin invocación manual (AGENTS, regla 13).
+La [preparación anterior a H1](Docs/PREDEVELOPMENT.md) queda como referencia histórica. Los agentes seleccionan las skills por tarea sin invocación manual (AGENTS, regla 13).
 
 Producción/adaptación de modelos y animaciones cuando hagan falta: [Blender y rigs](Docs/BLENDER_SETUP.md), con MCP, Rigify y skills compartidas.
 

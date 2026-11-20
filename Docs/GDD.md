@@ -2,9 +2,9 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 15 de noviembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 19 de noviembre de 2026.
 
-Estado: propuesta inicial completa para revisión del autor y del docente. No representa funcionalidades implementadas. El título es provisional. Los requisitos confirmados se distinguen de las decisiones de diseño propuestas y de los valores que requieren pruebas.
+Documento de diseño vigente para revisión del autor y del docente. El título es provisional. Las secciones distinguen requisitos, propuestas y valores por probar. El estado de implementación y de pruebas se mantiene en Docs/STATE.md.
 
 ## Resumen ejecutivo
 
@@ -237,9 +237,11 @@ La antigua propuesta Recuperar núcleo [MIS-REC-01] se conserva como variante se
 
 El autor eligió personajes con especialidad y habilidades propias. Cada personaje referencia su conjunto de habilidades/perks; no se puede asignar cualquier especialidad a cualquier personaje. Equipamiento es otro sistema: armas/herramientas elegidas o encontradas, con restricciones por clase pendientes. Las variantes cosméticas no implican habilidades nuevas. Esta decisión reemplaza la propuesta anterior de operador y especialidad independientes.
 
-El juego tiene varios personajes humanos con clases y no un protagonista único. Para el MVP se acepta un humanoide provisional con identificación por jugador; combatiente es el candidato más probable, sin implementar todavía habilidades propias ni árbol de perks. Se retoman después; no se elimina el requisito del juego completo. El foco es combatir con armas, no improvisar herramientas como actividad central. Catálogo y desbloqueo de personajes dependerán de assets y tiempo; validar un conjunto de habilidades antes de multiplicar árboles.
+El juego sigue a un elenco de personajes humanos. El maniquí aceptado para el MVP sirve como sustituto hasta completar sus apariencias. El combate con armas sigue siendo la acción central. La sección 6.2 describe el elenco actual y la sección 8 describe su progresión.
 
 ### 6.2 Especialidades [CLASS-01]
+
+Ideas anteriores para la entrevista de clases. Los roles de las plazas pendientes y las habilidades finales se acuerdan con el autor.
 
 | Especialidad | Función | Ventaja inicial propuesta | Restricción de diseño |
 | --- | --- | --- | --- |
@@ -247,13 +249,15 @@ El juego tiene varios personajes humanos con clases y no un protagonista único.
 | Exploración | Leer entorno | Escáner con marcas temporales de recursos o amenazas | No revelar automáticamente todo el mapa |
 | Apoyo | Mantener al equipo activo | Mejor eficiencia de ayuda y carga médica | No volver obligatoria su presencia |
 
-El elenco inicial tendrá cuatro personajes, cada uno con una clase y una apariencia fija. Dos participantes de la misma sala no pueden llevar la misma clase. Combatiente, Médico, Técnica y Explorador son rótulos provisionales del selector. Las apariencias, habilidades y perks se definen por personaje. La misión debe funcionar con una persona sin bots y sin depender de una clase concreta. La presión y las interacciones se validan con distintos tamaños de equipo.
+El elenco inicial tendrá cuatro personajes, cada uno con una clase y una apariencia fija. Dos participantes de la misma sala no pueden llevar la misma clase. Ya se puede elegir a Granadero y a Ugeer, Médico de campo, con sus apariencias propias. Técnica y Explorador son nombres provisionales de las otras dos plazas, que usan maniquí gris. Quedan por definir sus roles y las habilidades de los cuatro personajes. La misión debe funcionar con una persona sin bots y sin depender de una clase concreta. La presión y las interacciones se validan con distintos tamaños de equipo.
+
+Propuesta del autor para Granadero, 2026-11-19. El nivel 1 concede una granada por partida o nivel. El nivel 2 concede dos. El nivel 3 repone una aproximadamente cada dos minutos, hasta un máximo de tres. El efecto del nivel 4 y las reglas de reposición están por definir. Los cuatro niveles son una primera propuesta. En la revisión actual las granadas del modelo son utilería.
 
 ### 6.3 Equipamiento [GEAR-01]
 
 El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. El MVP empieza con pistola y machete equipable; un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance; para el MVP la carga inicial acordada es pistola y machete. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
 
-Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete y bate son Tier 1. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Granadas quedan fuera de este incremento.
+Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete y bate son Tier 1. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Las granadas quedan para el diseño de la habilidad de Granadero en la sección 6.2.
 
 Cada jugador puede llevar dos armas Tier 1 o una Tier 1 y una Tier 2. Si ya lleva un arma Tier 2, puede recoger otra al seleccionar el espacio donde lleva la primera. Al cambiar, el arma sustituida queda en el suelo con su munición. Si selecciona el otro espacio, el HUD indica cómo cambiar y el objeto sigue disponible.
 
@@ -307,7 +311,7 @@ El autor quiere progreso persistente de personaje y perks que se lleva a cualqui
 
 Primer ciclo para probar en individual. Cada éxito de «Abrir paso» acredita una vez 100 créditos a la clase jugada. En este ciclo, fracasar no concede créditos. «Reserva de emergencia» cuesta 100 créditos de Médico, queda equipada al comprar y concede un botiquín al comenzar. La selección y la compra se guardan localmente. Los valores son de prueba. Recompensa y efectos en cooperativo quedan para su validación propia.
 
-Los perks son uno de los ejes de preparación y rejugabilidad: deben permitir elegir un estilo de juego y tener su efecto explicado antes de equiparlos. Su diseño concreto sigue abierto: ventajas que cambien acciones, mejoras numéricas o mezcla. Los cinco rangos de la propuesta inicial no son un compromiso confirmado. Validar primero una mejora comprable y una ventaja del personaje. La progresión de armas independiente se conserva como ampliación inspirada en la referencia del usuario a World War Z.
+Los perks son uno de los ejes de preparación y rejugabilidad. El jugador debe entender su efecto antes de comprar. El autor propone cuatro niveles comprables por personaje como punto de partida. Los efectos de los cuatro personajes se definen antes del siguiente incremento jugable. La progresión de armas independiente se conserva como ampliación inspirada en la referencia del usuario a World War Z.
 
 ### 8.2 Economía [ECON-01]
 
@@ -317,11 +321,11 @@ Pendiente de entrevista: pagar cero al fracasar o reconocer parte del avance. La
 
 En una misión exitosa, un miembro caído que permanezca conectado recibe la recompensa base de equipo para no penalizar el rol de apoyo. Solo en variantes con extracción, los bonos personales de ese cierre requieren salir. Abandonar voluntariamente o desconectarse antes de resultados no paga automáticamente ni guarda una recompensa parcial oculta.
 
-Valores para probar el primer ciclo: contrato 100 créditos, objetivo opcional 40, primera mejora 200. Son ejemplos de balance y no requisitos fijos. La primera sesión debe permitir entender y alcanzar una mejora sin repetir excesivamente la misma tarea.
+Como referencia de balance, el autor propone 100–150 monedas por misión normal y un pago mayor en difícil. Los costes de la sección 8.1 y estos pagos quedan por ajustar juntos para que el tiempo hasta la primera compra sea razonable.
 
 ### 8.3 Guardado [SAVE-01]
 
-Perfil local con versión de esquema: créditos, experiencia, desbloqueos, equipamiento y opciones. Guardar al confirmar compras y resultados, con escritura que evite dejar un archivo parcial y una copia de recuperación. Un archivo inválido debe producir una recuperación explícita; no borrar silenciosamente el progreso.
+El perfil local versionado debe conservar saldos, niveles y desbloqueos por personaje, además de equipamiento y opciones. Guardar al confirmar compras y resultados, con escritura que evite dejar un archivo parcial y una copia de recuperación. Un archivo inválido debe producir una recuperación explícita.
 
 Cada equipo conserva su perfil de juego local. Sincronizar el repositorio de desarrollo no sincroniza partidas del jugador. Guardado en nube, cuentas propias, economía segura contra trampas y progreso cruzado quedan fuera del alcance base.
 
@@ -615,3 +619,5 @@ Aclaración de checkpoint durante implementación (2026-11-03): el autor pide «
 Actualización del 8 de noviembre de 2026. El autor eligió The Last of Us como referencia para los infectados y pidió probar una voltereta evasiva. La versión inicial prueba una voltereta terrestre. La variante con salto queda por evaluar. Los valores de velocidad, alcance y tiempo de reacción siguen sujetos a prueba jugable.
 
 Nivel 1 — Abrir paso (2026-11-08). El autor convierte la misión industrial del MVP en la primera experiencia del juego. El personaje aparece ya dentro del complejo, sin una explicación previa. La escena inicial presenta el lugar y orienta hacia la compuerta. El primer encuentro se activa al dejar la zona de llegada. Los infectados entran escalonados y la defensa de la compuerta presenta el combate bajo presión. Cruzar abre el corredor de servicio como enlace narrativo. Se mantiene por evaluar el motivo de llegada y el contenido del nivel siguiente.
+
+Actualización del 17 al 19 de noviembre de 2026. Se acuerdan monedas propias de cada personaje y compra secuencial. El siguiente encargo define las dos clases restantes y las habilidades de las cuatro. Se registra un borrador de granadas para Granadero con cuatro niveles provisionales.

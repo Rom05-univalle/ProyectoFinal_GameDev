@@ -1,6 +1,6 @@
 # Preparar la laptop y continuar el proyecto
 
-Estado: ejecutado y verificado en laptop el 28 de octubre de 2026 (SET-02, SET-04 en Antigravity, SET-05, SET-06 y SET-07 completados). Se conserva este documento como guía de referencia para traspaso entre equipos.
+Registro histórico de la preparación en laptop del 28 de octubre de 2026 (SET-02, SET-04 en Antigravity, SET-05, SET-06 y SET-07). Para una instalación o transferencia actual, usar [SETUP](SETUP.md), [WORKFLOW](WORKFLOW.md) y [CHAT_HANDOFF](CHAT_HANDOFF.md). El [estado actual](STATE.md) recoge las versiones y el [catálogo compartido](SKILLS.md) recoge las skills vigentes.
 
 ## Tener el GDD disponible para la presentación
 

@@ -1,10 +1,10 @@
 # Prueba jugable y continuación del MVP
 
-Actualizado el 2026-11-14. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen avances implementados con verificación parcial. Consulta [STATE](STATE.md) y [CHECKLISTS](CHECKLISTS.md).
+Actualizado el 2026-11-19. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen avances implementados con verificación parcial. El siguiente encargo de diseño es completar las clases. [STATE](STATE.md) · [CHECKLISTS](CHECKLISTS.md).
 
 ## Cómo probar «Abrir paso»
 
-1. Abre Game en Unity 6000.5.6f1. En MainMenu pulsa Play, elige Campaña individual, selecciona Nivel 1 e inicia la misión desde preparación.
+1. Abre `Game/` en Unity 6000.5.6f1 y entra en Play Mode desde MainMenu. En «Clases y mejoras», equipa a Ugeer/Médico o Granadero. Técnica y Explorador usan el maniquí gris. En «Campaña individual», elige «Abrir paso» e inicia desde preparación. En cooperativo, crea o únete por código, elige una clase libre y marca listo. El anfitrión inicia desde la sala.
 2. Usa WASD y ratón para moverte. Shift corre, Ctrl agacha, Espacio salta, Alt hace la voltereta, clic derecho apunta y clic izquierdo dispara o ataca. Usa 1 y 2 para equipar, R para recargar, E para recoger o activar, H para usar botiquín, G para desplegar munición y Esc para el menú.
 3. En el banco inicial puedes recoger fusil o bate. Empiezas con pistola y machete. Equipa el espacio que quieres sustituir. Si ya llevas fusil, prueba a recoger otro desde el espacio Tier 1. El HUD muestra qué espacio debes elegir y el fusil sigue en el suelo. Equipa tu fusil y repite para cambiarlo. Prueba el bate con y sin stamina y observa el arco, el empuje y la recuperación. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
 4. Activa la compuerta y resiste. Cruza a la galería, restablece bomba A, activa bomba B y defiende la sala. En el patio, abre la salida y cruza a evacuación. En cooperativo, espera a que crucen todos los vivos. Comprueba que la persiana se selle y elimina a cualquier infectado que haya entrado en el corredor antes de llegar a resultados. [ENV-04](Tests/ENV-04.md).
@@ -14,12 +14,12 @@ Actualizado el 2026-11-14. H1 sigue activo para aceptación de la base jugable. 
 
 - Para una prueba de aceptación, registra revisión, equipo, duración por etapa, FPS en el patio y resultado. En cooperativo, anota lo observado desde cada cliente. Consulta el [orden de continuación](Tasks/POLISH-NEXT.md).
 
-- Flujo de interfaz probado en individual. Preparación cooperativa y aviso de sala inexistente comprobados. [UI-FLOW-01](Tests/UI-FLOW-01.md).
+- La elección de clase y la compra persistente de Médico se probaron en individual. El prototipo paga 100 créditos a la clase jugada por éxito. La sala con participantes, clases exclusivas y estado listo se probó con dos procesos en laptop. [UI-CLASS-01](Tests/UI-CLASS-01.md) · [NET-02A](Tests/NET-02A.md).
 - UI carmesí y audio cargaron juntos desde MainMenu. En la galería se comprobaron tres variantes PBR y los seis estados del infectado con hasta diez activos en una prueba dirigida. Quedan la escucha, aprobación visual y medición comparativa de rendimiento. [AUDIO-01A](Tests/AUDIO-01A.md) · [INFECTADO-02](Tests/INFECTADO-02.md).
 - Etapas, retry del patio y refuerzos probados de forma dirigida. Sigue pendiente cronometrar 10–15 minutos en partidas completas. [NIVEL1-02](Tests/NIVEL1-02.md) y [NIVEL1-04](Tests/NIVEL1-04.md).
 - Equipo, cajas, headshots, impactos y checkpoint comprobados en Single. Dos procesos en laptop conectaron para probar reposición desde el host. Quedan por validar ambos puntos de vista y la ruta cooperativa completa. [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
-- En la revisión actual se observó desde el cliente Windows el aviso y la munición del nuevo fusil. La interacción de la prueba se ejecutó desde el host para el jugador remoto. El bate se comprobó en individual. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
-- Siguen pendientes la aceptación del autor de cámara, animaciones, agarres, dificultad y balance. Opciones, participantes/listos, progreso por modo y selección completa de personajes siguen abiertos. Las builds locales históricas corresponden a sus propias revisiones.
+- En la revisión de MVP-GEAR-03 se observó desde el cliente Windows el aviso y la munición del nuevo fusil. La interacción de la prueba se ejecutó desde el host para el jugador remoto. El bate se comprobó en individual. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
+- Siguen pendientes la aceptación de la misión completa, las pruebas PC/laptop, opciones y la progresión posterior al prototipo. Los registros de personajes indican las poses probadas y las limitaciones de esas pruebas. Las builds locales históricas corresponden a sus propias revisiones. [ART-UG-03](Tests/ART-UG-03.md) · [ART-GR-01](Tests/ART-GR-01.md) · [ART-GR-02](Tests/ART-GR-02.md).
 - La sala, las habilidades y la progresión del producto se rigen por [GDD](GDD.md). Para nuevos encargos y criterios, consulta [RECENT_WORK](RECENT_WORK.md) y [CHAT_HANDOFF](CHAT_HANDOFF.md).
 
 ## Evidencia histórica del 5 de noviembre

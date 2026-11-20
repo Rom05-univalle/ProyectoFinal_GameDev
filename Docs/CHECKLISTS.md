@@ -91,24 +91,24 @@ ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa 
 
 ## H3 - Progresión [PROG-01, ECON-01, SAVE-01]
 
-2026-11-15. Primer ciclo individual disponible. Éxito acredita a la clase jugada y Médico puede comprar una mejora persistente. Quedan catálogo, guardado con recuperación y recompensa cooperativa. [UI-CLASS-01](Tests/UI-CLASS-01.md).
+2026-11-19. Próximo encargo del autor: definir las dos clases restantes y las habilidades de las cuatro. La progresión acordada usa monedas por personaje y compra secuencial. El primer ciclo individual ya acredita a la clase jugada y Médico tiene una mejora persistente. [Diseño pendiente](Tasks/CLASS-PROGRESSION-01.md) · [Prototipo probado](Tests/UI-CLASS-01.md).
 
 - [ ] ECON-01A: desglose de recompensas, elegibilidad y prevención de doble pago normal.
-- [ ] PROG-01A: comprar y equipar una mejora con efecto verificable.
+- [ ] PROG-01A: comprar niveles en secuencia con el saldo del personaje y comprobar el efecto desbloqueado.
 - [ ] GEAR-01A: equipo inicial elegible y armas recogibles en el mapa; separar propiedad permanente y adquisición temporal.
 - [ ] SAVE-01A: cerrar/abrir conserva compra y opciones; archivo inválido tiene recuperación clara.
-- [ ] CLASS-01A: introducir personaje con especialidad/habilidades propias, viable también solo; perks concretos por decidir.
+- [ ] CLASS-01A: definir con el autor las dos clases restantes y las habilidades y mejoras de las cuatro. Tras aprobar el diseño, integrar las especialidades por incrementos y comprobar que cada clase es viable en individual.
 - [ ] H3-QA: jugador entiende qué ganó, qué compró y qué cambia al repetir.
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
-ART-GR-01 produce e integra al segundo personaje jugable «Granadero» (`OperatorClass.Combatant`), con fuente Blender 5.2.3 LTS, mapas PBR 2048 × 2048, Avatar Humanoid con hueso `Chest` asignado y `Visual Grenadier` en `Player.prefab`. Pendiente aceptación visual y jugable del autor. [ART-GR-01](Tests/ART-GR-01.md).
+ART-GR-01 produce e integra al segundo personaje jugable «Granadero» (`OperatorClass.Combatant`), con fuente Blender 5.2.3 LTS, mapas PBR 2048 × 2048, Avatar Humanoid con hueso `Chest` asignado y `Visual Grenadier` en `Player.prefab`. Quedan la aceptación jugada y la comprobación cooperativa. [ART-GR-01](Tests/ART-GR-01.md) · [ART-GR-02](Tests/ART-GR-02.md).
 
-ART-UG-03 compara las poses de Ugeer con el maniquí gris, ajusta fusil, golpes y agachado y unifica los botones de portada y acciones del menú. [ART-UG-03](Tests/ART-UG-03.md).
+ART-UG-03 compara las poses de Ugeer con el maniquí gris, ajusta fusil, golpes y agachado y unifica los botones de portada y acciones del menú. El autor aprobó esta revisión. Quedan el contacto de pies en movimiento y la comprobación cooperativa. [ART-UG-03](Tests/ART-UG-03.md).
 
-ART-UG-02 corrige las armas montadas de Ugeer y revisa silueta inferior, cuello, nuca y visor. Prueba individual contra enemigos activos con recogida, disparos, recarga, impactos cuerpo a cuerpo y curación. Quedan revisión del autor y contacto de pies. [ART-UG-02](Tests/ART-UG-02.md).
+ART-UG-02 corrige las armas montadas de Ugeer y revisa silueta inferior, cuello, nuca y visor. Prueba individual contra enemigos activos con recogida, disparos, recarga, impactos cuerpo a cuerpo y curación. [ART-UG-02](Tests/ART-UG-02.md).
 
-ART-UG-01 integra a Ugeer como apariencia jugable de Médico y reusa los clips Humanoid de combate y locomoción. Validación dirigida en Unity y revisión multiángulo en Blender. CLASS-01A, ART-01A y ANIM-01A siguen abiertos por la aceptación visual, los pesos en poses extremas y el ajuste de apoyos. [ART-UG-01](Tests/ART-UG-01.md).
+ART-UG-01 integra a Ugeer como apariencia jugable de Médico y reusa los clips Humanoid de combate y locomoción. Validación dirigida en Unity y revisión multiángulo en Blender. ART-01A y ANIM-01A siguen abiertos para poses extremas, apoyos y el elenco restante. [ART-UG-01](Tests/ART-UG-01.md).
 
 ENV-01 amplía el escenario de Mission01, con muestreo físico del límite, rutas NavMesh y capturas de cuatro sectores. Requiere aceptación visual, recorrido completo y prueba cooperativa. [ENV-01](Tests/ENV-01.md).
 

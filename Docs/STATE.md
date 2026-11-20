@@ -1,6 +1,6 @@
 # Estado actual
 
-Actualizado el 2026-11-17, America/La_Paz. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. El alcance del primer MVP ya fue acordado. La entrega académica está prevista para el 1 de diciembre de 2026.
+Actualizado el 2026-11-19, America/La_Paz. Próximo encargo del autor: definir las dos clases de personaje restantes y las habilidades de los cuatro personajes. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026.
 
 ## Instalado
 
@@ -10,9 +10,11 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 - ART-GR-01 crea e integra al segundo personaje jugable «Granadero» sobre `OperatorClass.Combatant` (`0`), renombrando su etiqueta visible de «Combatiente» a «Granadero» en `ClassProfile`, `LobbyMenu` y `MainMenu.unity` sin añadir una quinta clase. Añade `ArtSource/Characters/Grenadier/Grenadier.blend`, `Tools/Art/build_grenadier.py`, `Grenadier.fbx`, seis mapas PBR 2048 × 2048 horneados en Cycles, `M_Grenadier_Body.mat` y la jerarquía `Visual Grenadier` en `Player.prefab` con `WeaponGrip` y los 5 objetos de equipo (`Pistol`, `Rifle`, `Machete`, `Bat`, `Botiquín en mano`), preservando a `Ugeer` en `OperatorClass.Medic` y el maniquí gris en `Technician`/`Scout`. Validado en Blender (`qa_check.py`: 0 errores, pesos hombros continuos) y en Play Mode multiframe en Unity (`Idle`, `Pistol`, `Rifle`, `Machete`, `Bat`, `Heal`, `CrouchCentered`, `Dodge`, `Down`, cámaras y regresión de `Ugeer`). Quedan la aceptación visual/jugable del autor y la prueba cooperativa en dos clientes. [ART-GR-01](Tests/ART-GR-01.md).
 
+- La revisión técnica posterior de Granadero comprobó el cableado y la importación. Queda pendiente repetir Play Mode de forma independiente. Las granadas visibles del modelo son utilería. Ugeer y Granadero tienen modelos propios. Técnica y Explorador conservan el maniquí y son plazas provisionales. [ART-GR-02](Tests/ART-GR-02.md).
+
 - ART-UG-03 asigna el hueso de pecho de Ugeer en el Avatar, adelanta el fusil al nivel del hombro y centra el agachado con ambas botas sobre el suelo en reposo. Los golpes usan la capa superior para conservar la base de locomoción. La portada y los botones pares de Operaciones, Preparación y Clases comparten tamaño y estilo dentro de sus grupos. [ART-UG-03](Tests/ART-UG-03.md).
 
-- Ugeer es la apariencia jugable de Médico en `Player.prefab`. ART-UG-02 rehace la silueta de piernas con pantalón continuo, ajusta la unión del cuello con el rostro, añade cabello sobre la nuca y oscurece el visor. Los cuatro montajes de armas y los apoyos de la mano izquierda se revisaron en dos enfrentamientos con infectados. Se comprobó que el HUD de salud sigue el daño y la curación. Quedan la aceptación visual, el contacto de pies, el pulido en poses extremas y la comprobación cooperativa. [ART-UG-02](Tests/ART-UG-02.md).
+- Ugeer es la apariencia jugable de Médico en `Player.prefab`. ART-UG-02 rehace la silueta de piernas con pantalón continuo, ajusta la unión del cuello con el rostro, añade cabello sobre la nuca y oscurece el visor. Los cuatro montajes de armas y los apoyos de la mano izquierda se revisaron en dos enfrentamientos con infectados. Se comprobó que el HUD de salud sigue el daño y la curación. El autor aprobó la revisión posterior ART-UG-03. Quedan el contacto dinámico de pies, el pulido en poses extremas y la comprobación cooperativa. [ART-UG-02](Tests/ART-UG-02.md) · [ART-UG-03](Tests/ART-UG-03.md).
 
 - Operaciones, Preparación, Clases y Sala tienen pantallas independientes. La imagen de ciudad queda en la portada. Clases guarda la elección para campaña individual. El primer ciclo de Médico guarda créditos y «Reserva de emergencia», que da un botiquín al iniciar. [UI-CLASS-01](Tests/UI-CLASS-01.md).
 
@@ -40,13 +42,13 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 Las pruebas dirigidas en Play Mode cubren etapas, reintentos, interfaz, equipo, impactos, fogonazo y las 29 entradas en NavMesh. Con dos procesos en laptop se comprobaron casos de reposición desde el host, presión adaptativa y sellado de evacuación. Las builds locales corresponden a las revisiones indicadas en sus registros. [RECENT_WORK](RECENT_WORK.md).
 
-Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones, cooperación observada desde ambos jugadores y conexión PC/laptop. Opciones, apariencias de las otras clases, panel de equipo en misión, reanimación, habilidades, compras y progreso se mantienen en sus etapas correspondientes. La moneda por clase ya se acordó como diseño. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
+Quedan pendientes la escucha y balance de audio del autor, la prueba de sus señales en dos clientes, una partida completa del autor, cronometraje de 10–15 minutos, balance, aceptación de controles y animaciones en la ruta completa, cooperación observada desde ambos jugadores y conexión PC/laptop. También siguen pendientes opciones, panel de equipo en misión y reanimación. Tier 3, rúbrica y alcance final de contenido siguen abiertos. Ver [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md).
 
 ## Continuación
 
-- 2026-11-17. El autor confirma progresión únicamente con monedas de cada personaje y compra secuencial de niveles. Normal concede monedas y difícil concede más. Los costes de 300/400/600/1000 son ejemplos para balance. Propuesta de habilidades y migración en [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md). La implementación actual sigue con 100 créditos por éxito individual y la compra de Médico.
+- 2026-11-19. Próximo objetivo: definir con el autor las dos plazas restantes y las habilidades de los cuatro personajes. El borrador de cuatro niveles de Granadero propone una granada en nivel 1, dos en nivel 2 y recarga de una cada dos minutos con tope de tres en nivel 3. El efecto de nivel 4, reposición, reinicios y balance siguen abiertos. [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md).
 
-- El [orden propuesto](Tasks/POLISH-NEXT.md) parte de validar «Abrir paso» de punta a punta y después cerrar una primera recompensa persistente. Incluye decisiones abiertas de cooperación, pulido y segundo nivel.
+- 2026-11-17. El autor confirma progreso solo con monedas de cada personaje y compra secuencial de niveles. Difícil deberá pagar más que normal. La implementación actual sigue con 100 créditos por éxito individual en ambas dificultades y «Reserva de emergencia» de Médico. La ruta completa de «Abrir paso» conserva su propia aceptación en H1. [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 
 - ENV-05 integra grietas con pavimento fracturado, raíces y hongos de repisa en las 29 entradas de infectados. Añade hiedra y helechos junto a fachadas. [Pruebas y capturas](Tests/ENV-05.md).
 

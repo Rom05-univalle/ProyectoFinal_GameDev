@@ -1,10 +1,19 @@
 # Decisiones aceptadas
 
+## 2026-11-19 — Siguiente encargo de clases
+
+- Definir con el autor las dos clases restantes y las habilidades de los cuatro personajes antes de delimitar la siguiente implementación. Granadero y Ugeer/Médico ya son jugables. Técnica y Explorador siguen como plazas provisionales.
+- El autor propone cuatro niveles y granadas para Granadero. Nivel 1 con una por partida o nivel, nivel 2 con dos y nivel 3 con reposición aproximada de una cada dos minutos hasta acumular tres. El nivel 4, la reposición y el balance siguen abiertos. [Borrador de habilidades](Tasks/CLASS-PROGRESSION-01.md).
+
+## 2026-11-17 — Monedas por personaje
+
+- Cada personaje gana y gasta solo sus propias monedas. Compra sus niveles en orden. Difícil debe pagar más que normal. El autor ilustró el balance con 100–150 por misión normal y costes de 300, 400, 600 y 1000. Los importes finales y el pago al fracasar siguen abiertos. [GDD](GDD.md#8-progresión-economía-y-guardado).
+
 ## 2026-11-15 — Sala previa, clases y progreso
 
 - Sala por código y menú para uno a cuatro jugadores. Muestra participantes, clase y estado listo. El anfitrión decide cuándo lanzar la misión con los participantes listos. La entrada tardía queda por decidir.
-- Cuatro clases base. Cada personaje tiene clase y apariencia propias. La clase se reserva a un solo participante por sala. Los cuatro rótulos del selector son provisionales. Habilidades, apariencia final y perks requieren diseño.
-- La moneda se gana y se gasta en la clase jugada. Quedan por decidir XP adicional, pago al fracasar, importes y primera mejora. El panel de equipo durante la misión, si se incorpora, marcará «Tú» con blanco y acentos carmesí o ámbar.
+- Cuatro clases base. Cada personaje tiene clase y apariencia propias. La clase se reserva a un solo participante por sala. La definición del elenco y sus habilidades continúa en el encargo del 19 de noviembre.
+- El panel de equipo durante la misión, si se incorpora, marcará «Tú» con blanco y acentos carmesí o ámbar.
 
 ## 2026-11-13 — Decisiones consolidadas del 8 al 10 de noviembre
 

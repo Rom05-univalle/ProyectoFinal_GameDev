@@ -1,36 +1,46 @@
-# CLASS-PROGRESSION-01 · Monedas y niveles de personaje
+# CLASS-PROGRESSION-01 · Elenco, monedas y habilidades
 
-2026-11-17. PROG-01A, ECON-01A, SAVE-01A y CLASS-01A. Diseño vigente en GDD.md, apartados 6.2 y 8.
+Actualizado el 2026-11-19. Relacionado con CLASS-01A, PROG-01A, ECON-01A y SAVE-01A. El diseño vigente está en las secciones 6.2 y 8 del [GDD](../GDD.md).
 
-## Decisión del autor
+## Próximo encargo
 
-Cada personaje recibe sus propias monedas al jugar misiones con él. Los niveles se compran en orden y cada compra desbloquea una habilidad o mejora. La dificultad difícil concede más monedas. No existe XP ni subida de nivel automática.
+Definir con el autor las dos clases que faltan y las habilidades de los cuatro personajes. Primero recoger sus ideas para cada rol. Para cada habilidad, acordar qué hace, cómo se usa en solitario y en equipo, y qué cambia con cada nivel comprado. La implementación se delimita después de aprobar ese diseño.
 
-Como ejemplos de balance inicial el autor indicó 300, 400, 600 y 1000 monedas para cuatro niveles y 100–150 monedas por misión normal. Los importes definitivos y la recompensa al fallar quedan abiertos.
+## Elenco en la revisión actual
 
-## Implementación actual
+| Clase visible | Identificador persistido | Estado |
+| --- | --- | --- |
+| Granadero | `Combatant = 0` | Personaje jugable y seleccionable. El equipo con granadas en el modelo es utilería. [ART-GR-01](../Tests/ART-GR-01.md) · [ART-GR-02](../Tests/ART-GR-02.md). |
+| Médico (Ugeer) | `Medic = 1` | Personaje jugable y seleccionable. Tiene «Reserva de emergencia» en el prototipo. Las habilidades definitivas quedan por definir. [ART-UG-03](../Tests/ART-UG-03.md). |
+| Técnica | `Technician = 2` | Plaza seleccionable con maniquí gris. Nombre, rol, apariencia y habilidades sujetos a decisión. |
+| Explorador | `Scout = 3` | Plaza seleccionable con maniquí gris. Nombre, rol, apariencia y habilidades sujetos a decisión. |
 
-ClassProfile guarda créditos y la compra de Reserva de emergencia de Médico en PlayerPrefs por índice de clase. Un éxito individual concede 100 créditos, con independencia de dificultad. GameSession impide repetir el pago del mismo resultado mientras SoloReward sea mayor que cero. Un reintento reinicia esa marca para la nueva tentativa. Faltan niveles secuenciales, catálogo de habilidades y recompensa cooperativa.
+Cada clase corresponde a un personaje de apariencia fija y se reserva a un participante por sala. Toda clase debe poder completar la misión en individual. Conservar los identificadores persistidos para mantener los saldos y selecciones existentes.
 
-Granadero conserva Combatant = 0 y Médico conserva Medic = 1. La migración debe mantener saldos y la compra previa de Médico.
+## Progresión acordada
 
-## Propuesta de habilidades pendiente de aprobación
+- Las misiones pagan monedas al personaje que se jugó. Su saldo se gasta en sus propias mejoras y se conserva entre sesiones. El sistema usa solo monedas. Cada nivel se compra después del anterior.
+- Difícil debe pagar más que normal. Como referencia inicial, el autor planteó 100–150 por misión normal y costes de 300, 400, 600 y 1000 para cuatro niveles. Importes y recompensa al fracasar quedan por acordar.
 
-| Clase | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
-| --- | --- | --- | --- | --- |
-| Granadero | Granada de fragmentación con daño y empuje | Una carga adicional | Mayor área de empuje | Recibir una carga al completar una defensa, hasta el límite |
-| Médico | Usar botiquín sobre sí mismo o un aliado cercano | Reserva de emergencia, un botiquín inicial | Curación más rápida | Más salud restaurada por botiquín |
-| Técnica | Barricada desplegable que retrasa infectados | Mayor resistencia de barricada | Colocación más rápida | Una carga adicional |
-| Explorador | Pulso que marca amenazas y recursos próximos | Marcas más duraderas | Mayor radio | Menor tiempo de reutilización |
+## Granadero · propuesta del autor
 
-Toda clase debe completar la misión en solitario. Granadas, cura a aliados, barricadas y pulso son funcionalidades propuestas. Las granadas del modelo del Granadero siguen siendo utilería.
+Cuatro niveles comprables como punto de partida provisional. Las granadas son la habilidad base propuesta para Granadero.
 
-## Primer incremento propuesto
+| Nivel | Mejora propuesta | Por definir |
+| --- | --- | --- |
+| 1 | Una granada por partida o nivel. | La unidad que repone la carga. |
+| 2 | Dos granadas. | Inicio y reposición de cargas. |
+| 3 | Recuperar una granada aproximadamente cada dos minutos, con un máximo de tres acumuladas. | Cargas iniciales y estado del temporizador al reintentar en normal o reiniciar en difícil. |
+| 4 | Pendiente. | Efecto y balance con el resto de clases. |
 
-1. Cuatro niveles secuenciales, costes visibles, saldo por personaje y compra única.
-2. Recompensa sugerida de 150 monedas en normal y 225 en difícil. Mantener cero al fallar en el primer incremento, sujeto a confirmación del autor.
-3. Guardado versionado con migración, escritura recuperable y tratamiento de datos inválidos. El Médico que ya compró Reserva de emergencia conserva el efecto y recibe el nivel equivalente sin pagar otra vez.
-4. Catálogo de Granadero y Médico con efectos funcionales aceptados. No cobrar por efectos que todavía no existen.
-5. Resultados, compra, checkpoint, reinicio difícil, doble cobro, cierre/reapertura y verificación host/cliente.
+Para Médico revisar si «Reserva de emergencia» encaja con lo que plantee el autor. Para las plazas de Técnica y Explorador, definir primero sus roles. En la siguiente conversación se completará la tabla de los cuatro personajes con el autor.
 
-El pago se liquida una vez por tentativa. Un identificador y recibo persistente deben impedir doble cobro al repetir resultados o reiniciar el juego.
+## Prototipo que debe seguir funcionando
+
+`ClassProfile` guarda saldo y la compra de «Reserva de emergencia» en PlayerPrefs por índice de clase. `GameSession` acredita 100 al completar «Abrir paso» en individual en cualquier dificultad y evita repetir el abono al volver a mostrar el mismo resultado durante la sesión. El fracaso da cero en el prototipo. «Reserva de emergencia» cuesta 100 y da un botiquín al iniciar en individual. Llevan su propia aceptación la compra secuencial, la recompensa cooperativa, la persistencia del recibo y los nuevos efectos. [UI-CLASS-01](../Tests/UI-CLASS-01.md).
+
+Puntos de entrada para una futura implementación. [ClassProfile](../../Game/Assets/_Project/Progression/Scripts/ClassProfile.cs) guarda el perfil local. [GameSession](../../Game/Assets/_Project/Networking/Scripts/GameSession.cs) conecta la clase con el inicio y la recompensa individual. [PlayerPresentation](../../Game/Assets/_Project/Player/Scripts/PlayerPresentation.cs) elige el visual del personaje.
+
+## Criterios para el futuro incremento jugable
+
+Tras acordar el diseño, delimitar una primera habilidad funcional y su efecto visible. Mostrar saldo, coste y efecto antes de comprar. Verificar que una misión paga una vez a la clase jugada, que la compra respeta el orden y que saldo y compra sobreviven al cierre. Preservar saldos y «Reserva de emergencia» al migrar. Verificar checkpoint y reinicio difícil según las reglas acordadas y probar host y cliente en la misma revisión si cambia el flujo cooperativo.

@@ -1,9 +1,14 @@
 # Cambios recientes y criterios para agentes
 
-Incluye cambios hasta ENV-05. El [estado](STATE.md) resume el avance, el [GDD](GDD.md) reúne las decisiones y [POLISH-NEXT](Tasks/POLISH-NEXT.md) recoge el orden propuesto.
+Actualizado el 2026-11-19. El [estado](STATE.md) resume el avance, el [GDD](GDD.md) reúne las decisiones y [POLISH-NEXT](Tasks/POLISH-NEXT.md) recoge el orden propuesto.
 
 | Cambio | Implementación y comprobación | Criterio para continuar |
 | --- | --- | --- |
+| Diseño de clases, 2026-11-19 | El autor pide definir dos clases más y las habilidades de las cuatro. Borrador de Granadero con cuatro niveles y granadas. [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md) | Recoger las ideas del autor, definir efectos y acordar balance antes de programar. |
+| Revisión de Granadero, `90d07fc` | Coplay confirmó Avatar Humanoid, `Chest` y equipo referenciado en prefab. La entrada a Mission01 no completó una repetición independiente. [ART-GR-02](Tests/ART-GR-02.md) | Mantener por separado la evidencia anterior y lo que falta probar. Monedas por personaje confirmadas. |
+| Granadero, `f84e52c`, `b0b88de`, `4eeb5d5` | Modelo jugable sobre `Combatant = 0`. Ajustes de pesos en hombros, barba, bandolera y nuca. Evidencias Blender y Play Mode dirigido. [ART-GR-01](Tests/ART-GR-01.md) | Comprobar silueta, cuello, agarres desde distintos ángulos y variantes de pose. Pendientes aceptación jugada y cooperativa. |
+| Ugeer y botones, `a89f980` | Fusil, agachado y golpes revisados contra la referencia del maniquí. Botones pares uniformes. Revisión aprobada por el autor. [ART-UG-03](Tests/ART-UG-03.md) | Conservar medidas y tomas desde Unity para futuras regresiones. Verificar pies en movimiento y cooperativo. |
+| Clases y sala, `f4be0a9`, `99c8460` | Elección individual, compra persistente de Médico, sala de cuatro plazas, clase exclusiva y estado listo. Pruebas individuales y de sala con dos procesos. [UI-CLASS-01](Tests/UI-CLASS-01.md) · [NET-02A](Tests/NET-02A.md) | Mantener saldos, selección y unicidad. Verificar cuatro jugadores y decidir entrada tardía. |
 | ENV-05, `541fc0a` | Grietas en las 29 entradas, vegetación y prueba dirigida de cuatro etapas. Las 29 tenían suelo y NavMesh. [ENV-05](Tests/ENV-05.md) | Revisar lectura y FPS con horda durante el recorrido. |
 | ENV-04, `3e97195` | Vegetación, fogonazo y salida sellada. Se probó el cierre con un infectado dentro y la reapertura con un compañero que retrocede. [ENV-04](Tests/ENV-04.md) | Probar la salida en una partida completa y definir el enlace con el nivel 2. |
 | ENV-03 y UI-COVER-01, `ab1a79e` y `f5b8529` | Mapas sin diagonales, guía al portón, cerrojos, estación despejada e imagen nueva de preparación y carga. Pruebas dirigidas en Play Mode. [ENV-03](Tests/ENV-03.md) · [UI-COVER-01](Tests/UI-COVER-01.md) | Revisar legibilidad en combate y transiciones de menú en una sesión completa. |
