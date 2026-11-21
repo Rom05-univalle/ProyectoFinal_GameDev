@@ -37,7 +37,7 @@ namespace LineaDeRuptura.Player
         private Transform[] rightThumb;
         private Transform[] leftThumb;
         private float meleeBalance;
-        private static readonly int CrouchCentered = Animator.StringToHash("CrouchCentered");
+        private static readonly int CrouchState = Animator.StringToHash("Crouch");
         private float shotTime = float.NegativeInfinity;
 
         private void Awake()
@@ -303,13 +303,13 @@ namespace LineaDeRuptura.Player
         private void OnAnimatorIK(int layerIndex)
         {
             if (layerIndex != 0 || !balanceUpperBody || !motor.Crouching || !controller.Grounded ||
-                motor.Dodging || !vitals.Alive || animator.GetCurrentAnimatorStateInfo(0).shortNameHash != CrouchCentered)
+                motor.Dodging || !vitals.Alive || animator.GetCurrentAnimatorStateInfo(0).shortNameHash != CrouchState)
                 return;
 
             float weight = 1 - Mathf.InverseLerp(0.02f, 0.3f, motor.Velocity.sqrMagnitude);
             if (weight <= 0) return;
+            // In tactical one-knee Crouch, plant the flat forward boot while keeping the kneeling rear leg/toe natural.
             PlantFoot(AvatarIKGoal.LeftFoot, animator.leftFeetBottomHeight, weight);
-            PlantFoot(AvatarIKGoal.RightFoot, animator.rightFeetBottomHeight, weight);
         }
 
         private void PlantFoot(AvatarIKGoal foot, float soleHeight, float weight)

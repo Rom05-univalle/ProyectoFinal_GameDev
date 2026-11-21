@@ -202,11 +202,10 @@ namespace LineaDeRuptura.Player
             }
             wasGrounded = grounded;
             bool meleeActive = Time.time < actionUntil && LoadoutRules.IsMelee(weapon) && vitals.Alive && !motor.Dodging;
-            string crouch = customPose ? "CrouchCentered" : "Crouch";
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
                 !customPose && meleeActive ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
-                motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : crouch) : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
+                motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
                 "Idle";
             if (next == "Walk" && motor.Velocity.magnitude > 4) next = "Run";
             playerAudio?.Observe(next, next != animationState, animator);

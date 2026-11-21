@@ -32,6 +32,11 @@ Herramientas: Blender 5.2.3 LTS + Unity 6000.5.6f1 (URP 17.5.0, Fusion 2.1.3, Co
      - Se rehizo el ritmo y recorrido del corte a dos manos en `WeaponGrip.ApplyAxePose` (sin alterar daño ni alcance): carga rápida y alta sobre hombro derecho (`+44°` repartidos entre `Spine` y `Chest`), corte diagonal explosivo sincronizado con `MeleeImpactTimer`, barrido amplio hasta cadera izquierda (`-46°`), breve detención con peso y recuperación rápida a `0.86`.
    - **Evidencia añadida:** `unity-ff-power-windup.png`, `unity-ff-power-midchop.png`, `unity-ff-power-slash.png`, `unity-ff-power-follow.png`, `unity-ff-pistol-reload.png`, `unity-ff-pistol-aim-fixed.png`, `unity-ff-rifle-reload.png`, `unity-rf-pistol-reload.png`.
 
+5. **Agachado estático táctico con una rodilla y guía estándar de producción (`Docs/CHARACTER_PIPELINE.md`):**
+   - **Causa:** `PlayerPresentation.cs` forzaba `CrouchCentered` (mezcla espejo 50/50 de `Crouch_Idle_Loop` heredada de `ART-UG-03`) en todos los personajes custom, produciendo una sentadilla simétrica ancha poco natural.
+   - **Corrección:** Se restauró `Crouch` (`Crouch_Idle_Loop` táctico con una rodilla abajo) para el agachado estático en los 4 personajes manteniendo `BalanceTorso` (torso recto sin inclinación lateral) y apoyo IK solo en la bota delantera (`LeftFoot`), dejando `CrouchWalk` exclusivamente al caminar agachado. Se documentó el flujo completo en `Docs/CHARACTER_PIPELINE.md` y se enlazó desde `AGENTS.md` (Regla 17) y `Docs/PRODUCTION_REVIEW.md`.
+   - **Evidencia añadida:** `unity-ff-crouch-front.png`, `unity-ff-crouch-profile.png`, `unity-ff-crouch-axe.png`, `unity-rf-crouch-front.png`, `unity-ug-crouch-front.png`.
+
 ## 3. Verificación en Play Mode (`MainMenu` -> `Mission01`)
 
 Console en Unity cerró con `0` errores de compilación y `0` excepciones de gameplay.
