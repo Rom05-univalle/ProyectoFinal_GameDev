@@ -26,6 +26,8 @@ namespace LineaDeRuptura.Player
         private Transform hips;
         private Transform spine;
         private Transform chest;
+        private Transform leftUpperLeg;
+        private Transform rightUpperLeg;
         private Quaternion neutralHead;
         private Quaternion leftPalmBasis;
         private Vector3 leftPalmContact;
@@ -50,6 +52,8 @@ namespace LineaDeRuptura.Player
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             spine = animator.GetBoneTransform(HumanBodyBones.Spine);
             chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+            leftUpperLeg = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            rightUpperLeg = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             neutralHead = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
                 Quaternion.Inverse(motor.transform.rotation) * head.rotation;
             var rightIndex = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
@@ -142,115 +146,156 @@ namespace LineaDeRuptura.Player
             var readyShaft = running ? new Vector3(-0.52f, 0.72f, 0.46f).normalized : new Vector3(-0.42f, 0.84f, 0.34f).normalized;
             var readyBlade = new Vector3(0.22f, 0.05f, 0.97f).normalized;
 
-            // Fast, massive 210-degree two-handed cleave: hands slide together near pommel (axe-slide grip) so both arms stay comfortably locked while the long axe sweeps a 2.6m arc clearly visible from behind the shoulder.
-            var windupOffset = new Vector3(0.11f, 0.20f, 0.10f);
-            var windupShaft = new Vector3(0.38f, 0.84f, -0.39f).normalized;
-            var windupBlade = new Vector3(-0.25f, 0.46f, 0.85f).normalized;
+            // Natural-grip two-handed cleave: HIGH-LEFT -> WIDE-LEFT WHIP -> FRONT-RIGHT CLEAVE -> WIDE LOW-RIGHT FOLLOW-THROUGH.
+            // Matches ready stance (left hand high, right hand low) with full-body hip/torso weight transfer for real impact feel.
+            var windupOffset = new Vector3(-0.05f, 0.18f, 0.25f);
+            var windupShaft = new Vector3(-0.50f, 0.78f, -0.38f).normalized;
+            var windupBlade = new Vector3(0.36f, 0.48f, 0.80f).normalized;
 
-            var apexOffset = new Vector3(0.19f, 0.12f, 0.22f);
-            var apexShaft = new Vector3(0.82f, 0.34f, 0.46f).normalized;
-            var apexBlade = new Vector3(-0.46f, -0.44f, 0.77f).normalized;
+            var apexOffset = new Vector3(-0.14f, 0.12f, 0.28f);
+            var apexShaft = new Vector3(-0.74f, 0.42f, 0.52f).normalized;
+            var apexBlade = new Vector3(0.48f, -0.46f, 0.75f).normalized;
 
-            var slashOffset = new Vector3(-0.06f, -0.05f, 0.30f);
-            var slashShaft = new Vector3(-0.64f, -0.10f, 0.76f).normalized;
-            var slashBlade = new Vector3(-0.74f, -0.38f, -0.55f).normalized;
+            var slashOffset = new Vector3(0.08f, -0.05f, 0.32f);
+            var slashShaft = new Vector3(0.62f, -0.08f, 0.78f).normalized;
+            var slashBlade = new Vector3(0.74f, -0.38f, -0.55f).normalized;
 
-            var followOffset = new Vector3(-0.17f, -0.22f, 0.18f);
-            var followShaft = new Vector3(-0.88f, -0.40f, 0.25f).normalized;
-            var followBlade = new Vector3(-0.36f, -0.40f, -0.84f).normalized;
+            var followOffset = new Vector3(0.18f, -0.22f, 0.24f);
+            var followShaft = new Vector3(0.88f, -0.40f, 0.25f).normalized;
+            var followBlade = new Vector3(0.36f, -0.40f, -0.84f).normalized;
 
             Vector3 localOffset = readyOffset;
             Vector3 localShaft = readyShaft;
             Vector3 localBlade = readyBlade;
+            Vector3 hipsShift = Vector3.zero;
+            float hipsYaw = 0f;
             float torsoYaw = 0f;
             float torsoPitch = 0f;
+            float torsoRoll = 0f;
             float gripSlide = 0f;
 
-            if (swingPhase >= 0f && swingPhase < 0.66f)
+            if (swingPhase >= 0f && swingPhase < 0.68f)
             {
-                if (swingPhase < 0.12f)
+                if (swingPhase < 0.13f)
                 {
-                    float t = swingPhase / 0.12f;
-                    // Fast overhead-right coil as left hand slides down toward right hand for full-leverage whip
+                    float t = swingPhase / 0.13f;
+                    // Load weight back-left and coil hips + shoulders high over left shoulder
                     t = 1f - (1f - t) * (1f - t);
                     localOffset = Vector3.Lerp(readyOffset, windupOffset, t);
                     localShaft = Vector3.Slerp(readyShaft, windupShaft, t).normalized;
                     localBlade = Vector3.Slerp(readyBlade, windupBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(0f, 46f, t);
-                    torsoPitch = Mathf.Lerp(0f, -10f, t);
+                    hipsShift = Vector3.Lerp(Vector3.zero, new Vector3(-0.04f, -0.02f, -0.05f), t);
+                    hipsYaw = Mathf.Lerp(0f, -18f, t);
+                    torsoYaw = Mathf.Lerp(0f, -46f, t);
+                    torsoPitch = Mathf.Lerp(0f, -12f, t);
+                    torsoRoll = Mathf.Lerp(0f, 9f, t);
                     gripSlide = t;
                 }
-                else if (swingPhase < 0.19f)
+                else if (swingPhase < 0.20f)
                 {
-                    float t = (swingPhase - 0.12f) / 0.07f;
-                    // Explosive whip acceleration wide outside right shoulder
+                    float t = (swingPhase - 0.13f) / 0.07f;
+                    // Hips snap forward-right first (kinetic chain whip) while axe explodes wide-left
                     t = t * t;
                     localOffset = Vector3.Lerp(windupOffset, apexOffset, t);
                     localShaft = Vector3.Slerp(windupShaft, apexShaft, t).normalized;
                     localBlade = Vector3.Slerp(windupBlade, apexBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(46f, 22f, t);
-                    torsoPitch = Mathf.Lerp(-10f, 6f, t);
+                    hipsShift = Vector3.Lerp(new Vector3(-0.04f, -0.02f, -0.05f), new Vector3(0.01f, -0.045f, 0.06f), t);
+                    hipsYaw = Mathf.Lerp(-18f, 4f, t);
+                    torsoYaw = Mathf.Lerp(-46f, -20f, t);
+                    torsoPitch = Mathf.Lerp(-12f, 6f, t);
+                    torsoRoll = Mathf.Lerp(9f, -2f, t);
                     gripSlide = 1f;
                 }
-                else if (swingPhase < 0.26f)
+                else if (swingPhase < 0.27f)
                 {
-                    float t = (swingPhase - 0.19f) / 0.07f;
-                    // Full-power cleave whipping diagonally across front-left through strike window
+                    float t = (swingPhase - 0.20f) / 0.07f;
+                    // Full-body forward lunge driving the heavy blade across front-right
                     localOffset = Vector3.Lerp(apexOffset, slashOffset, t);
                     localShaft = Vector3.Slerp(apexShaft, slashShaft, t).normalized;
                     localBlade = Vector3.Slerp(apexBlade, slashBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(22f, -34f, t);
-                    torsoPitch = Mathf.Lerp(6f, 16f, t);
+                    hipsShift = Vector3.Lerp(new Vector3(0.01f, -0.045f, 0.06f), new Vector3(0.05f, -0.055f, 0.10f), t);
+                    hipsYaw = Mathf.Lerp(4f, 16f, t);
+                    torsoYaw = Mathf.Lerp(-20f, 34f, t);
+                    torsoPitch = Mathf.Lerp(6f, 20f, t);
+                    torsoRoll = Mathf.Lerp(-2f, -11f, t);
                     gripSlide = 1f;
                 }
-                else if (swingPhase < 0.34f)
+                else if (swingPhase < 0.35f)
                 {
-                    float t = (swingPhase - 0.26f) / 0.08f;
+                    float t = (swingPhase - 0.27f) / 0.08f;
                     t = 1f - (1f - t) * (1f - t);
-                    // Wide low-left follow-through with full steel momentum
+                    // Weight carries wide low-right outside right hip (clearly readable over right shoulder)
                     localOffset = Vector3.Lerp(slashOffset, followOffset, t);
                     localShaft = Vector3.Slerp(slashShaft, followShaft, t).normalized;
                     localBlade = Vector3.Slerp(slashBlade, followBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(-34f, -48f, t);
-                    torsoPitch = Mathf.Lerp(16f, 10f, t);
+                    hipsShift = Vector3.Lerp(new Vector3(0.05f, -0.055f, 0.10f), new Vector3(0.06f, -0.045f, 0.07f), t);
+                    hipsYaw = Mathf.Lerp(16f, 20f, t);
+                    torsoYaw = Mathf.Lerp(34f, 48f, t);
+                    torsoPitch = Mathf.Lerp(20f, 14f, t);
+                    torsoRoll = Mathf.Lerp(-11f, -9f, t);
                     gripSlide = 1f;
                 }
-                else if (swingPhase < 0.42f)
+                else if (swingPhase < 0.43f)
                 {
-                    // Crisp heavy-steel inertia settle at far left
-                    float t = Mathf.Sin((swingPhase - 0.34f) / 0.08f * Mathf.PI);
-                    localOffset = followOffset + new Vector3(-0.02f, -0.02f, -0.02f) * t;
+                    // Crisp heavy-steel inertia settle at low-right
+                    float t = Mathf.Sin((swingPhase - 0.35f) / 0.08f * Mathf.PI);
+                    localOffset = followOffset + new Vector3(0.02f, -0.02f, -0.02f) * t;
                     localShaft = followShaft;
                     localBlade = followBlade;
-                    torsoYaw = -48f - 3f * t;
-                    torsoPitch = 10f + 2f * t;
+                    hipsShift = new Vector3(0.06f, -0.045f, 0.07f) + new Vector3(0.01f, -0.015f, 0.01f) * t;
+                    hipsYaw = 20f + 2f * t;
+                    torsoYaw = 48f + 3f * t;
+                    torsoPitch = 14f + 2f * t;
+                    torsoRoll = -9f - 1.5f * t;
                     gripSlide = 1f;
                 }
                 else
                 {
-                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.42f) / 0.24f);
+                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.43f) / 0.25f);
                     localOffset = Vector3.Lerp(followOffset, readyOffset, t);
                     localShaft = Vector3.Slerp(followShaft, readyShaft, t).normalized;
                     localBlade = Vector3.Slerp(followBlade, readyBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(-48f, 0f, t);
-                    torsoPitch = Mathf.Lerp(10f, 0f, t);
+                    hipsShift = Vector3.Lerp(new Vector3(0.06f, -0.045f, 0.07f), Vector3.zero, t);
+                    hipsYaw = Mathf.Lerp(20f, 0f, t);
+                    torsoYaw = Mathf.Lerp(48f, 0f, t);
+                    torsoPitch = Mathf.Lerp(14f, 0f, t);
+                    torsoRoll = Mathf.Lerp(-9f, 0f, t);
                     gripSlide = 1f - t;
                 }
             }
 
-            if (Mathf.Abs(torsoYaw) > 0.01f || Mathf.Abs(torsoPitch) > 0.01f)
+            // Full-body weight shift & hip coil (scaled down while crouching to keep kneeling knee clean).
+            float crouchScale = motor.Crouching ? 0.35f : 1f;
+            if (hips != null && (hipsShift.sqrMagnitude > 0.00001f || Mathf.Abs(hipsYaw) > 0.01f))
+            {
+                hips.position += body.TransformDirection(hipsShift * crouchScale);
+                float appliedHipsYaw = hipsYaw * crouchScale;
+                if (Mathf.Abs(appliedHipsYaw) > 0.01f)
+                {
+                    hips.rotation = Quaternion.AngleAxis(appliedHipsYaw, body.up) * hips.rotation;
+                    // Counter-rotate thighs partially so boots stay planted on the ground during the hip drive.
+                    var legCounter = Quaternion.AngleAxis(-appliedHipsYaw * 0.65f, body.up);
+                    if (leftUpperLeg != null) leftUpperLeg.rotation = legCounter * leftUpperLeg.rotation;
+                    if (rightUpperLeg != null) rightUpperLeg.rotation = legCounter * rightUpperLeg.rotation;
+                }
+            }
+
+            if (Mathf.Abs(torsoYaw) > 0.01f || Mathf.Abs(torsoPitch) > 0.01f || Mathf.Abs(torsoRoll) > 0.01f)
             {
                 if (chest != null)
                 {
                     spine.rotation = Quaternion.AngleAxis(torsoYaw * 0.45f, body.up) *
-                        Quaternion.AngleAxis(torsoPitch * 0.45f, body.right) * spine.rotation;
+                        Quaternion.AngleAxis(torsoPitch * 0.45f, body.right) *
+                        Quaternion.AngleAxis(torsoRoll * 0.45f, body.forward) * spine.rotation;
                     chest.rotation = Quaternion.AngleAxis(torsoYaw * 0.55f, body.up) *
-                        Quaternion.AngleAxis(torsoPitch * 0.55f, body.right) * chest.rotation;
+                        Quaternion.AngleAxis(torsoPitch * 0.55f, body.right) *
+                        Quaternion.AngleAxis(torsoRoll * 0.55f, body.forward) * chest.rotation;
                 }
                 else
                 {
                     spine.rotation = Quaternion.AngleAxis(torsoYaw, body.up) *
-                        Quaternion.AngleAxis(torsoPitch, body.right) * spine.rotation;
+                        Quaternion.AngleAxis(torsoPitch, body.right) *
+                        Quaternion.AngleAxis(torsoRoll, body.forward) * spine.rotation;
                 }
             }
             if (motor.Crouching || swingPhase >= 0f)
@@ -268,21 +313,21 @@ namespace LineaDeRuptura.Player
             // Right hand grips from +right side (palm inward = -right, knuckles outward = +right, thumb up along shaft).
             var rightInward = rotation * Vector3.left;
             FitAxeHand(right, primaryGrip.position, shaft, rightInward, true,
-                rightPalmBasis, rightPalmContact, body.right * 0.85f - body.up * 0.7f);
+                rightPalmBasis, rightPalmContact, body.right * 0.75f + body.forward * 0.45f - body.up * 0.65f);
             axe.position += right.Hand.TransformPoint(rightPalmContact) +
                 rightInward * 0.017f - primaryGrip.position;
             CurlAxeFingers(rightFingers, rightThumb, shaft, true);
 
             // Left hand grips from -right side (palm inward = +right, knuckles outward = -right, thumb up along shaft).
-            // During a power swing, slide left hand down near right hand (authentic axe-slide grip) so both arms stay locked on the handle through the full arc.
+            // During a power swing, slide left hand closer to right hand (12.5 cm) so both arms stay comfortably locked through the full left-to-right arc.
             if (hasPalmBasis && supportGrip != null)
             {
                 var leftTarget = gripSlide > 0.001f
-                    ? Vector3.Lerp(supportGrip.position, primaryGrip.position + shaft * 0.105f, gripSlide)
+                    ? Vector3.Lerp(supportGrip.position, primaryGrip.position + shaft * 0.125f, gripSlide)
                     : supportGrip.position;
                 var leftInward = rotation * Vector3.right;
                 FitAxeHand(left, leftTarget, shaft, leftInward, false,
-                    leftPalmBasis, leftPalmContact, -body.right * 0.85f - body.up * 0.7f);
+                    leftPalmBasis, leftPalmContact, -body.right * 0.75f + body.forward * 0.45f - body.up * 0.65f);
                 CurlAxeFingers(leftFingers, leftThumb, shaft, false);
             }
         }
