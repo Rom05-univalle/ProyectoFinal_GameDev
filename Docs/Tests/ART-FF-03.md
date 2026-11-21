@@ -1,0 +1,46 @@
+# ART-FF-03 — Escultura PBR, integración en `Player.prefab` y corrección de animaciones/hacha de Bombero
+
+Fecha: 2026-11-21
+Agentes: Codex (escultura, botas esculpidas, horneado PBR 2048 px y base de `ApplyAxePose`) + Antigravity (cierre de integración en `Player.prefab`, corrección de swing del hacha, orientación de cabeza y validación completa en Play Mode)
+Revisión base: `83be8e4` (`art(bombero): conservar escultura y evidencia previa al horneado`)
+Herramientas: Blender 5.2.3 LTS + Unity 6000.5.6f1 (URP 17.5.0, Fusion 2.1.3, Coplay `unityMCP` 10.3.0)
+
+## 1. Mejoras de arte de Codex conservadas
+
+- Nuevo modelo esculpido en `ArtSource/Characters/Firefighter/Firefighter.blend` (`Tools/Art/build_firefighter.py`, `Tools/Art/firefighter_sculpt.py`, `Tools/Art/export_firefighter.py`) con complexión atlética fiel a `Firefighter_Turnaround.png`, pliegues reales de camiseta y pantalón, rostro esculpido y botas con suela dentada, tacón y cordones (eliminando la suela plana anterior).
+- Exportado a `ArtSource/Exports/Firefighter.fbx` (con regla Git LFS en `.gitattributes`) y `Game/Assets/_Project/Art/Characters/Firefighter/Firefighter.fbx` (`43894` triángulos, `0` errores en `qa.json`, `0` vértices sin peso, `uv_overlap = 0 %`, `ground_z = 0.0`, `Firefighter_Rig` mirando a `+Z` en bind pose).
+- Seis mapas PBR `2048 × 2048` horneados en Cycles CPU (`T_Firefighter_BC`, `N`, `AO`, `M`, `R`, `UnitySmoothness`) cableados en `M_Firefighter.mat` (`Universal Render Pipeline/Lit`, `_BumpScale = 0.65`, `_Smoothness = 1.0`) y remapeados en `ModelImporter` de `Firefighter.fbx`.
+
+## 2. Defectos encontrados tras el corte de cuota y correcciones aplicadas
+
+1. **Sin animaciones y congelamiento al llevar el hacha:**
+   - **Causa:** `PlayerPresentation.cs` incorporaba `[SerializeField] private Transform axePrimaryGrip` y `axeSupportGrip`, pero `Player.prefab` no se había actualizado aún; cada frame lanzaba `UnassignedReferenceException` abortando `LateUpdate()` y bloqueando todas las transiciones del `Animator`.
+   - **Solución:** Se crearon los marcadores persistentes `PrimaryGrip (0, -0.208, 0)` y `SupportGrip (0, +0.063, 0)` bajo `Rescue Axe in hand` (coordenadas exactas de `Docs/Tests/Evidence/ART-FF-03/agarre.json`) y se cablearon en `PlayerPresentation`, añadiendo además guarda contra nulos en `WeaponGrip.ApplyAxePose`.
+2. **Cabeza girada 90/180 grados al apuntar y desfase de huesos:**
+   - **Causa:** `Visual Firefighter` en `Player.prefab` conservaba la jerarquía desempaquetada del FBX anterior (`rot = (90,0,0)`, `hipsRot = (270.2,180,180)`, `bindHeadYawCorrection = 180`), mientras el nuevo `Firefighter.fbx` entra en `(270,0,0)` mirando a `+Z` (`hipsRot = (89.8,180,180)`), produciendo desfases de `21°–180°` en hombros, manos, pies y cabeza.
+   - **Solución:** Se reconstruyó `Visual Firefighter` de forma persistente desde el nuevo `Firefighter.fbx`, conservando `WeaponSocket`, `Botiquín en mano`, `MannequinGameplay.controller`, `FirefighterAvatar` válido (`Chest` mapeado) y fijando `bindHeadYawCorrection = 0` conforme a la Regla 17 de `AGENTS.md`.
+3. **Brazo izquierdo atravesando el pecho durante el golpe de hacha:**
+   - **Causa:** `WeaponGrip.ApplyAxePose` forzaba `FitAxeHand(left, supportGrip.position, ...)` al 100 % incluso durante `BatSwingUpper` (cuyo arco es un golpe amplio de brazo derecho).
+   - **Solución:** Se mantuvo el agarre firme a dos manos en reposo, marcha y agachado (`supportWeight = 1 - meleeBalance`) y se liberó suavemente la mano izquierda durante el arco de golpe (`BatSwingUpper`), conservando la mano derecha anclada a `PrimaryGrip` sobre el eje natural del pulgar (`palm * Vector3.right`).
+
+## 3. Verificación en Play Mode (`MainMenu` -> `Mission01`)
+
+Console en Unity cerró con `0` errores de compilación y `0` excepciones de gameplay.
+
+| Caso | Observado |
+| --- | --- |
+| Hacha en reposo y cámara (`unity-ff-axe-idle.png`, `unity-ff-axe-cam.png`) | `eq = Axe`, `isIdle = True`, `isSwordHold = True`, ambas manos sobre el mango (`rDist = 0.061 m`, `lDist = 0.060 m`), filo rojo al frente, botas esculpidas sobre suelo (`unity-ff-boots-closeup.png`). |
+| Golpe de hacha `BatSwingUpper` (`unity-ff-axe-swing-1/2/3.png`) | Elevación limpia (`t = 0.21`, `axeUp = (+0.34, +0.69, +0.64)`) y corte diagonal completo (`t = 0.36`, `axeUp = (+0.01, +0.68, +0.73)`), sin torsión de muñeca ni brazo atravesando el torso. |
+| Agachado con hacha y fusil (`unity-ff-axe-crouch.png`, `unity-ff-rifle-crouch.png`) | `CrouchCentered` activo, botas asentadas (`minY = 0.0000 m`, `maxY = 1.3426 m`), cabeza mirando al frente (`headFwd = (+0.035, +0.027, +0.999)` con hacha y `(+0.075, +0.055, +0.996)` con fusil). |
+| Apuntado sostenido con pistola y fusil (Regla 17) | `WeaponFacing = True`: `unity-ff-pistol-cam-aim.png` (`headFwd = (+0.166, -0.002, +0.986)`) y `unity-ff-rifle-cam-aim.png` (`headFwd = (+0.240, -0.001, +0.971)`), nuca alineada al frente hacia la retícula con fogonazo visible. |
+| Regresión de los 4 operadores | `Bombero` (`+0.989`), `Fusilero` (`+0.986`), `Granadero` (`-0.986`, rig 90° + corr 180) y `Ugeer` (`-0.986`, rig 90° + corr 180), todos con su orientación correcta y un único visual activo. |
+
+## 4. Evidencia (`Docs/Tests/Evidence/ART-FF-03/`)
+
+- Blender (Codex): `uniforme.png`, `rostro.png`, `nuca.png`, `agachado.png`, `brazos-abajo.png`, `agarre.png`, `agarre-Left.png`, `agarre-Right.png`, `qa.json`, `geometria.json`, `agarre.json`.
+- Unity Play Mode: `unity-ff-axe-idle.png`, `unity-ff-axe-cam.png`, `unity-ff-axe-swing-1.png`, `unity-ff-axe-swing-2.png`, `unity-ff-axe-swing-3.png`, `unity-ff-axe-crouch.png`, `unity-ff-pistol-cam-aim.png`, `unity-ff-pistol-aim.png`, `unity-ff-rifle-cam-aim.png`, `unity-ff-rifle-aim.png`, `unity-ff-rifle-crouch.png`, `unity-ff-boots-closeup.png`.
+
+## 5. Pendiente de aceptación humana
+
+1. Probar en juego real con **Bombero** desde `MainMenu` -> `Clases` -> **«Abrir paso»**: locomoción, golpe de hacha contra infectados en reposo y agachado, cambio a pistola/fusil, apuntado sostenido y contacto visual de las nuevas botas.
+2. Evaluar si este nuevo estándar de escultura y botas (`Firefighter_Sculpt.blend` / `firefighter_sculpt.py`) se replica a continuación en **Fusilero**, **Granadero** y **Médico (Ugeer)**.

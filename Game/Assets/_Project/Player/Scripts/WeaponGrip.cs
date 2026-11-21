@@ -106,23 +106,43 @@ namespace LineaDeRuptura.Player
             prop.SetPositionAndRotation(palmCenter - body.up * 0.061f, body.rotation);
         }
 
-        public void ApplyAxePose(Transform axe)
+        public void ApplyAxePose(Transform axe, Transform primaryGrip, Transform supportGrip)
         {
-            if (!vitals.Alive || motor.Dodging) return;
+            if (!vitals.Alive || motor.Dodging || axe == null || primaryGrip == null) return;
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
+            if (motor.Crouching) FaceView(body, false);
             var palm = right.Hand.rotation * rightPalmBasis;
             var center = right.Hand.TransformPoint(rightPalmContact) + palm * (Vector3.up * 0.017f);
-            var shaft = palm * Vector3.right;
-            var support = left.Hand.position - center;
-            if (support.sqrMagnitude > 0.01f)
-                shaft = Vector3.Slerp(shaft, support.normalized, 0.42f).normalized;
-            var blade = Vector3.ProjectOnPlane(palm * Vector3.forward, shaft).normalized;
-            axe.SetPositionAndRotation(center, Quaternion.LookRotation(blade, shaft));
-            if (!hasPalmBasis) return;
-            var goal = center + shaft * 0.19f;
-            var wrist = Quaternion.LookRotation(-blade, -(palm * Vector3.up)) * Quaternion.Inverse(leftPalmBasis);
-            left.Reach(goal - wrist * leftPalmContact, -body.right - body.up, wrist);
+            var readyShaft = body.TransformDirection(new Vector3(-0.40f, 0.78f, 0.47f)).normalized;
+            var swingShaft = (palm * Vector3.right).normalized;
+            var shaft = Vector3.Slerp(readyShaft, swingShaft, meleeBalance).normalized;
+            var blade = Vector3.ProjectOnPlane(Vector3.Slerp(body.forward, palm * Vector3.forward,
+                meleeBalance), shaft);
+            if (blade.sqrMagnitude < 0.001f) blade = Vector3.Cross(body.right, shaft);
+            var rotation = Quaternion.LookRotation(blade, shaft);
+            var ready = right.Shoulder + body.TransformDirection(new Vector3(-0.08f, -0.30f, 0.23f));
+            center = Vector3.Lerp(ready, center, meleeBalance);
+            axe.SetPositionAndRotation(center - rotation * primaryGrip.localPosition, rotation);
+            FitAxeHand(right, primaryGrip.position, shaft, rotation * Vector3.right,
+                rightPalmBasis, rightPalmContact, body.right - body.up, .017f, 1f);
+            // The animation can reach its limit during the swing. Keep the rubber grip attached.
+            axe.position += right.Hand.TransformPoint(rightPalmContact) +
+                rotation * (Vector3.right * .017f) - primaryGrip.position;
+            float supportWeight = 1f - meleeBalance;
+            if (hasPalmBasis && supportGrip != null && supportWeight > 0.001f)
+                FitAxeHand(left, supportGrip.position, shaft, rotation * Vector3.left,
+                    leftPalmBasis, leftPalmContact, -body.right - body.up, .015f, supportWeight);
+        }
+
+        private static void FitAxeHand(Arm arm, Vector3 grip, Vector3 shaft, Vector3 inward,
+            Quaternion basis, Vector3 contact, Vector3 elbowHint, float radius, float weight)
+        {
+            var alongFingers = Vector3.Cross(shaft, inward);
+            var wrist = Quaternion.LookRotation(alongFingers, inward) * Quaternion.Inverse(basis);
+            var target = grip - inward * radius - wrist * contact;
+            arm.Reach(Vector3.Lerp(arm.Hand.position, target, weight), elbowHint,
+                Quaternion.Slerp(arm.Hand.rotation, wrist, weight));
         }
 
         private void OnAnimatorIK(int layerIndex)
@@ -200,11 +220,14 @@ namespace LineaDeRuptura.Player
                 left.Reach(rifleForegrip.position, -body.right * 0.65f - Vector3.up, left.Hand.rotation);
 
             if (motor.Crouching || aim)
-            {
-                float pitch = aim ? Mathf.Clamp(motor.ViewPitch, -25, 25) * 0.45f : 0;
-                var look = body.rotation * Quaternion.Euler(pitch, 0, 0) * neutralHead;
-                head.rotation = Quaternion.Slerp(head.rotation, look, motor.Crouching ? 0.9f : 0.65f);
-            }
+                FaceView(body, aim);
+        }
+
+        private void FaceView(Transform body, bool aim)
+        {
+            float pitch = aim ? Mathf.Clamp(motor.ViewPitch, -25, 25) * 0.45f : 0;
+            var look = body.rotation * Quaternion.Euler(pitch, 0, 0) * neutralHead;
+            head.rotation = Quaternion.Slerp(head.rotation, look, motor.Crouching ? 0.9f : 0.65f);
         }
 
         private void BalanceTorso(Transform body)

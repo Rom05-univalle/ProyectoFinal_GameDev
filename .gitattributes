@@ -21,6 +21,7 @@ Game/Assets/ThirdParty/**/*.fbx filter=lfs diff=lfs merge=lfs -text
 ArtSource/ThirdParty/**/*.blend filter=lfs diff=lfs merge=lfs -text
 ArtSource/ThirdParty/**/*.bin filter=lfs diff=lfs merge=lfs -text
 ArtSource/Characters/Firefighter/Firefighter.blend filter=lfs diff=lfs merge=lfs -text
+ArtSource/Exports/Firefighter.fbx filter=lfs diff=lfs merge=lfs -text
 ArtSource/Characters/Firefighter/Firefighter_Sculpt.blend filter=lfs diff=lfs merge=lfs -text
 Game/Assets/_Project/Art/Characters/Firefighter/Firefighter.fbx filter=lfs diff=lfs merge=lfs -text
 ArtSource/Characters/*_LowPoly.blend filter=lfs diff=lfs merge=lfs -text

@@ -482,6 +482,25 @@ def render_portraits(body, directory, axe=None):
                     centers[side] = joint(side + "MiddleProximal") + palm * .026
                 rp = centers["Right"]
                 axis = (centers["Left"] - rp).normalized()
+                # Solve the arm to the yellow handle. Hand spacing must not move
+                # the support contact toward the head of the axe.
+                upper = joint("LeftUpperArm")
+                elbow = joint("LeftLowerArm")
+                hand = rig.pose.bones["LeftHand"]
+                wrist = joint("LeftHand")
+                wrist_rotation = hand.matrix.to_quaternion()
+                target = wrist + rp + axis * .275 - centers["Left"]
+                direction = (target - upper).normalized()
+                a, b = (elbow - upper).length, (wrist - elbow).length
+                span = min(a + b - .0001, max(abs(a-b) + .0001, (target - upper).length))
+                along = (a*a - b*b + span*span) / (2*span)
+                pole = elbow - upper
+                pole = (pole - direction * pole.dot(direction)).normalized()
+                new_elbow = upper + direction * along + pole * max(0, a*a-along*along)**.5
+                point_bone("LeftUpperArm", new_elbow - upper)
+                point_bone("LeftLowerArm", target - joint("LeftLowerArm"))
+                hand.matrix = Matrix.LocRotScale(hand.head, wrist_rotation, hand.matrix.to_scale())
+                bpy.context.view_layer.update()
                 blade = Vector((0, -1, 0))
                 blade = (blade - axis * blade.dot(axis)).normalized()
                 axe.rotation_euler = Matrix((axis.cross(blade), -blade, axis)).transposed().to_euler()

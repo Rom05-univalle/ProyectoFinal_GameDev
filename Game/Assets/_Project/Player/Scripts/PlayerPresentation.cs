@@ -14,6 +14,8 @@ namespace LineaDeRuptura.Player
         [SerializeField] private GameObject machete;
         [SerializeField] private GameObject bat;
         [SerializeField] private GameObject axe;
+        [SerializeField] private Transform axePrimaryGrip;
+        [SerializeField] private Transform axeSupportGrip;
         [SerializeField] private LineRenderer tracer;
         [SerializeField] private Renderer pistolFlash;
         [SerializeField] private Renderer rifleFlash;
@@ -136,7 +138,7 @@ namespace LineaDeRuptura.Player
             bool newShot = combat.ShotSerial != previousShot;
             bool fired = newShot && weapon == combat.LastShotWeapon && holdingWeapon && vitals.Alive;
             if (handlingGrenade) grip.ApplyGrenadePose(grenade, activeAppearance.grenade.transform);
-            else if (holdingAxe) grip.ApplyAxePose(axe.transform);
+            else if (holdingAxe) grip.ApplyAxePose(axe.transform, axePrimaryGrip, axeSupportGrip);
             else grip.ApplyPose(weapon, fired);
             if (newShot)
             {

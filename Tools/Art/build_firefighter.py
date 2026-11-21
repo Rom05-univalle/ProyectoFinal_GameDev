@@ -96,8 +96,8 @@ def collect_weights(base):
     return names, tree, weights
 
 
-def separate_surface_contacts(bm):
-    for _ in range(6):
+def separate_surface_contacts(bm, clearance=.00033, passes=6):
+    for _ in range(passes):
         bm.verts.index_update()
         bm.faces.index_update()
         bm.faces.ensure_lookup_table()
@@ -113,13 +113,13 @@ def separate_surface_contacts(bm):
             n = normals[i]
             center = (a+b+c)/3
             for point in (center, center.lerp(a,.6), center.lerp(b,.6), center.lerp(c,.6)):
-                for projected, _, j, _ in tree.find_nearest_range(point,.00033):
+                for projected, _, j, _ in tree.find_nearest_range(point, clearance):
                     if j == i or shared[i] & shared[j] or n.dot(normals[j]) < .999:
                         continue
                     aa,bb,cc = [coords[k] for k in corners[j]]
                     nn = normals[j]
                     free = point - nn * nn.dot(point-aa)
-                    if not all((v-u).cross(free-u).dot(nn) >= -1e-10 for u,v in ((aa,bb),(bb,cc),(cc,aa))):
+                    if not all((v-u).cross(free-u).dot(nn) >= -1e-9 for u,v in ((aa,bb),(bb,cc),(cc,aa))):
                         continue
                     f, g = bm.faces[i], bm.faces[j]
                     chosen = f if f.calc_area() < g.calc_area() else g
@@ -128,7 +128,7 @@ def separate_surface_contacts(bm):
         if not edits:
             return
         for v, n in edits.items():
-            v.co += n * .00052
+            v.co += n * (clearance + .00019)
 
 
 def combine(parts, collection, mesh_name):
