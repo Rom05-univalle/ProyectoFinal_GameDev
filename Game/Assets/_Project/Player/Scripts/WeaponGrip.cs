@@ -25,6 +25,7 @@ namespace LineaDeRuptura.Player
         private Transform head;
         private Transform hips;
         private Transform spine;
+        private Transform chest;
         private Quaternion neutralHead;
         private Quaternion leftPalmBasis;
         private Vector3 leftPalmContact;
@@ -48,6 +49,7 @@ namespace LineaDeRuptura.Player
             head = animator.GetBoneTransform(HumanBodyBones.Head);
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+            chest = animator.GetBoneTransform(HumanBodyBones.Chest);
             neutralHead = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
                 Quaternion.Inverse(motor.transform.rotation) * head.rotation;
             var rightIndex = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
@@ -134,22 +136,26 @@ namespace LineaDeRuptura.Player
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
 
-            // Key poses in body space relative to midpoint of shoulders (two-handed diagonal high-right to low-left cleave).
+            // Key poses relative to mid-shoulders: wide, snappy two-handed overhead-right to low-left heavy cleave.
             var readyOffset = new Vector3(0.11f, -0.24f, 0.31f);
             var readyShaft = new Vector3(-0.42f, 0.84f, 0.34f).normalized;
             var readyBlade = new Vector3(0.22f, 0.05f, 0.97f).normalized;
 
-            var windupOffset = new Vector3(0.24f, 0.14f, 0.16f);
-            var windupShaft = new Vector3(0.20f, 0.86f, -0.47f).normalized;
-            var windupBlade = new Vector3(-0.20f, 0.50f, 0.84f).normalized;
+            var windupOffset = new Vector3(0.34f, 0.25f, 0.02f);
+            var windupShaft = new Vector3(0.32f, 0.72f, -0.61f).normalized;
+            var windupBlade = new Vector3(-0.26f, 0.62f, 0.74f).normalized;
 
-            var impactOffset = new Vector3(0.03f, -0.10f, 0.30f);
-            var impactShaft = new Vector3(-0.14f, 0.34f, 0.93f).normalized;
-            var impactBlade = new Vector3(-0.78f, -0.56f, 0.27f).normalized;
+            var midChopOffset = new Vector3(0.10f, 0.05f, 0.38f);
+            var midChopShaft = new Vector3(0.02f, 0.42f, 0.91f).normalized;
+            var midChopBlade = new Vector3(-0.62f, -0.70f, 0.35f).normalized;
 
-            var followOffset = new Vector3(-0.17f, -0.25f, 0.28f);
-            var followShaft = new Vector3(-0.56f, -0.28f, 0.78f).normalized;
-            var followBlade = new Vector3(-0.60f, -0.52f, -0.61f).normalized;
+            var slashOffset = new Vector3(-0.12f, -0.18f, 0.38f);
+            var slashShaft = new Vector3(-0.48f, -0.16f, 0.86f).normalized;
+            var slashBlade = new Vector3(-0.82f, -0.44f, -0.37f).normalized;
+
+            var followOffset = new Vector3(-0.32f, -0.34f, 0.16f);
+            var followShaft = new Vector3(-0.82f, -0.38f, 0.42f).normalized;
+            var followBlade = new Vector3(-0.46f, -0.40f, -0.79f).normalized;
 
             Vector3 localOffset = readyOffset;
             Vector3 localShaft = readyShaft;
@@ -157,59 +163,84 @@ namespace LineaDeRuptura.Player
             float torsoYaw = 0f;
             float torsoPitch = 0f;
 
-            if (swingPhase >= 0f)
+            if (swingPhase >= 0f && swingPhase < 0.86f)
             {
-                if (swingPhase < 0.24f)
+                if (swingPhase < 0.19f)
                 {
-                    float t = Mathf.SmoothStep(0f, 1f, swingPhase / 0.24f);
+                    float t = swingPhase / 0.19f;
+                    // Snappy ease-out coil over right shoulder
+                    t = 1f - (1f - t) * (1f - t);
                     localOffset = Vector3.Lerp(readyOffset, windupOffset, t);
                     localShaft = Vector3.Slerp(readyShaft, windupShaft, t).normalized;
                     localBlade = Vector3.Slerp(readyBlade, windupBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(0f, 28f, t);
-                    torsoPitch = Mathf.Lerp(0f, -6f, t);
+                    torsoYaw = Mathf.Lerp(0f, 44f, t);
+                    torsoPitch = Mathf.Lerp(0f, -11f, t);
                 }
-                else if (swingPhase < 0.34f)
+                else if (swingPhase < 0.28f)
                 {
-                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.24f) / 0.10f);
-                    localOffset = Vector3.Lerp(windupOffset, impactOffset, t);
-                    localShaft = Vector3.Slerp(windupShaft, impactShaft, t).normalized;
-                    localBlade = Vector3.Slerp(windupBlade, impactBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(28f, -6f, t);
-                    torsoPitch = Mathf.Lerp(-6f, 8f, t);
+                    float t = (swingPhase - 0.19f) / 0.09f;
+                    // Explosive acceleration into downward-forward cleave
+                    t = t * t * (2f - t);
+                    localOffset = Vector3.Lerp(windupOffset, midChopOffset, t);
+                    localShaft = Vector3.Slerp(windupShaft, midChopShaft, t).normalized;
+                    localBlade = Vector3.Slerp(windupBlade, midChopBlade, t).normalized;
+                    torsoYaw = Mathf.Lerp(44f, 6f, t);
+                    torsoPitch = Mathf.Lerp(-11f, 10f, t);
                 }
-                else if (swingPhase < 0.46f)
+                else if (swingPhase < 0.36f)
                 {
-                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.34f) / 0.12f);
-                    localOffset = Vector3.Lerp(impactOffset, followOffset, t);
-                    localShaft = Vector3.Slerp(impactShaft, followShaft, t).normalized;
-                    localBlade = Vector3.Slerp(impactBlade, followBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(-6f, -30f, t);
-                    torsoPitch = Mathf.Lerp(8f, 5f, t);
+                    float t = (swingPhase - 0.28f) / 0.08f;
+                    localOffset = Vector3.Lerp(midChopOffset, slashOffset, t);
+                    localShaft = Vector3.Slerp(midChopShaft, slashShaft, t).normalized;
+                    localBlade = Vector3.Slerp(midChopBlade, slashBlade, t).normalized;
+                    torsoYaw = Mathf.Lerp(6f, -34f, t);
+                    torsoPitch = Mathf.Lerp(10f, 14f, t);
                 }
-                else if (swingPhase < 0.62f)
+                else if (swingPhase < 0.48f)
                 {
-                    float t = (swingPhase - 0.46f) / 0.16f;
-                    localOffset = Vector3.Lerp(followOffset, followOffset + new Vector3(-0.02f, -0.02f, -0.02f), t);
+                    float t = (swingPhase - 0.36f) / 0.12f;
+                    t = 1f - (1f - t) * (1f - t);
+                    localOffset = Vector3.Lerp(slashOffset, followOffset, t);
+                    localShaft = Vector3.Slerp(slashShaft, followShaft, t).normalized;
+                    localBlade = Vector3.Slerp(slashBlade, followBlade, t).normalized;
+                    torsoYaw = Mathf.Lerp(-34f, -46f, t);
+                    torsoPitch = Mathf.Lerp(14f, 7f, t);
+                }
+                else if (swingPhase < 0.56f)
+                {
+                    // Brief weighty stop/recoil at the end of the cleave
+                    float t = Mathf.Sin((swingPhase - 0.48f) / 0.08f * Mathf.PI);
+                    localOffset = followOffset + new Vector3(-0.025f, -0.025f, -0.02f) * t;
                     localShaft = followShaft;
                     localBlade = followBlade;
-                    torsoYaw = Mathf.Lerp(-30f, -26f, t);
-                    torsoPitch = Mathf.Lerp(5f, 3f, t);
+                    torsoYaw = -46f - 2f * t;
+                    torsoPitch = 7f + 2f * t;
                 }
                 else
                 {
-                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.62f) / 0.38f);
+                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.56f) / 0.30f);
                     localOffset = Vector3.Lerp(followOffset, readyOffset, t);
                     localShaft = Vector3.Slerp(followShaft, readyShaft, t).normalized;
                     localBlade = Vector3.Slerp(followBlade, readyBlade, t).normalized;
-                    torsoYaw = Mathf.Lerp(-26f, 0f, t);
-                    torsoPitch = Mathf.Lerp(3f, 0f, t);
+                    torsoYaw = Mathf.Lerp(-46f, 0f, t);
+                    torsoPitch = Mathf.Lerp(7f, 0f, t);
                 }
             }
 
             if (Mathf.Abs(torsoYaw) > 0.01f || Mathf.Abs(torsoPitch) > 0.01f)
             {
-                var twist = Quaternion.AngleAxis(torsoYaw, body.up) * Quaternion.AngleAxis(torsoPitch, body.right);
-                spine.rotation = twist * spine.rotation;
+                if (chest != null)
+                {
+                    spine.rotation = Quaternion.AngleAxis(torsoYaw * 0.45f, body.up) *
+                        Quaternion.AngleAxis(torsoPitch * 0.45f, body.right) * spine.rotation;
+                    chest.rotation = Quaternion.AngleAxis(torsoYaw * 0.55f, body.up) *
+                        Quaternion.AngleAxis(torsoPitch * 0.55f, body.right) * chest.rotation;
+                }
+                else
+                {
+                    spine.rotation = Quaternion.AngleAxis(torsoYaw, body.up) *
+                        Quaternion.AngleAxis(torsoPitch, body.right) * spine.rotation;
+                }
             }
             if (motor.Crouching || swingPhase >= 0f)
                 FaceView(body, false);
@@ -315,7 +346,13 @@ namespace LineaDeRuptura.Player
             if (fittedRifle && weapon == WeaponId.Rifle)
                 FitRifle(body, aim);
             else if (combat.Reloading)
+            {
+                if (weapon == WeaponId.Pistol && pistolMuzzle != null)
+                    FitPistolReload(body);
+                if (motor.Crouching)
+                    FaceView(body, false);
                 return;
+            }
             else if (aim)
             {
                 var muzzle = GetMuzzle(weapon);
@@ -338,6 +375,14 @@ namespace LineaDeRuptura.Player
                 var target = pistolMuzzle.position - turn * (pistolMuzzle.position - right.Hand.position);
                 right.Reach(target, body.right * 0.65f - Vector3.up, turn * right.Hand.rotation);
                 FitPistolSupport(body, 1);
+            }
+            else if (weapon == WeaponId.Pistol && pistolMuzzle != null)
+            {
+                // Keep pistol straight and naturally seated in the right hand while sprinting.
+                var carryDir = (body.forward - body.up * 0.32f + body.right * 0.08f).normalized;
+                var turn = Quaternion.LookRotation(carryDir, body.up) * Quaternion.Inverse(pistolMuzzle.rotation);
+                var target = right.Shoulder + body.TransformDirection(new Vector3(0.06f, -0.20f, 0.30f));
+                right.Reach(target, body.right * 0.7f - body.up, turn * right.Hand.rotation);
             }
 
             if (weapon == WeaponId.Rifle && !fittedRifle)
@@ -383,6 +428,29 @@ namespace LineaDeRuptura.Player
             var target = pistolSupportGrip.position - support * leftPalmContact;
             left.Reach(Vector3.Lerp(left.Hand.position, target, weight),
                 -body.right * 0.65f - body.up, Quaternion.Slerp(left.Hand.rotation, support, weight));
+        }
+
+        private void FitPistolReload(Transform body)
+        {
+            float phase = 1f - Mathf.Clamp01(combat.ReloadRemaining / PlayerCombat.ReloadDuration(WeaponId.Pistol));
+            float tilt = Mathf.SmoothStep(0f, 1f, phase / 0.18f) * Mathf.SmoothStep(1f, 0f, (phase - 0.84f) / 0.16f);
+            // Hold pistol steady in front of right chest, tilted slightly inward and upward (no wild wrist twist).
+            var holdDir = body.TransformDirection(new Vector3(-0.24f * tilt, 0.34f * tilt, 0.92f)).normalized;
+            var holdUp = (body.up + body.right * (0.28f * tilt)).normalized;
+            var turn = Quaternion.LookRotation(holdDir, holdUp) * Quaternion.Inverse(pistolMuzzle.rotation);
+            var handGoal = right.Shoulder + body.TransformDirection(new Vector3(-0.04f * tilt, -0.10f + 0.04f * tilt, 0.34f - 0.04f * tilt));
+            right.Reach(handGoal, body.right * 0.7f - body.up, turn * right.Hand.rotation);
+
+            if (!hasPalmBasis || pistolSupportGrip == null) return;
+            var magWell = pistolSupportGrip.position - body.up * 0.04f;
+            var pouch = body.TransformPoint(new Vector3(-0.20f, motor.Crouching ? 0.68f : 0.96f, 0.14f));
+            float reachPouch = Mathf.SmoothStep(0f, 1f, (phase - 0.12f) / 0.22f) *
+                Mathf.SmoothStep(1f, 0f, (phase - 0.56f) / 0.22f);
+            float insertBump = Mathf.Sin(Mathf.Clamp01((phase - 0.68f) / 0.14f) * Mathf.PI) * 0.025f;
+            var support = LeftGripRotation(pistolSupportGrip);
+            var gripGoal = Vector3.Lerp(magWell + body.up * insertBump, pouch, reachPouch);
+            left.Reach(gripGoal - support * leftPalmContact, -body.right * 0.65f - body.up,
+                Quaternion.Slerp(support, left.Hand.rotation, reachPouch * 0.5f));
         }
 
         private void FitRifle(Transform body, bool aiming)
