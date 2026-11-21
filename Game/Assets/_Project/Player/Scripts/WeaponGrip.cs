@@ -141,9 +141,9 @@ namespace LineaDeRuptura.Player
             if (balanceUpperBody) BalanceTorso(body);
 
             bool running = swingPhase < 0f && !motor.Crouching && motor.Velocity.magnitude > 4f;
-            // Ready pose: athletic diagonal two-handed guard (slightly lower while sprinting).
-            var readyOffset = running ? new Vector3(0.10f, -0.30f, 0.28f) : new Vector3(0.11f, -0.24f, 0.31f);
-            var readyShaft = running ? new Vector3(-0.52f, 0.72f, 0.46f).normalized : new Vector3(-0.42f, 0.84f, 0.34f).normalized;
+            // Ready pose: compact athletic two-handed guard kept closer to the torso with a natural bend in the left elbow.
+            var readyOffset = running ? new Vector3(0.09f, -0.28f, 0.23f) : new Vector3(0.10f, -0.24f, 0.24f);
+            var readyShaft = running ? new Vector3(-0.52f, 0.81f, 0.27f).normalized : new Vector3(-0.48f, 0.87f, 0.14f).normalized;
             var readyBlade = new Vector3(0.22f, 0.05f, 0.97f).normalized;
 
             // Natural-grip two-handed cleave: HIGH-LEFT -> WIDE-LEFT WHIP -> FRONT-RIGHT CLEAVE -> WIDE LOW-RIGHT FOLLOW-THROUGH.
@@ -471,8 +471,8 @@ namespace LineaDeRuptura.Player
             if (torso.y <= 0.05f) return;
             float pitch = Mathf.Atan2(torso.z, torso.y) * Mathf.Rad2Deg;
             float roll = Mathf.Atan2(torso.x, torso.y) * Mathf.Rad2Deg;
-            // In Crouch, preserve natural forward crouch pitch (no backward lumbar yank!) and only level excessive sideways roll.
-            float clampedPitch = motor.Crouching ? Mathf.Clamp(pitch, 5f, 34f) :
+            // In Crouch, keep a light natural tactical forward lean (~16 deg) instead of deep hunching so the abdomen stays smooth without looking stiff.
+            float clampedPitch = motor.Crouching ? Mathf.Clamp(pitch, 8f, 16f) :
                 Mathf.Clamp(pitch, -14f, Mathf.Lerp(45f, 18f, meleeBalance));
             float rollLimit = motor.Crouching ? 6f : Mathf.Lerp(30f, 8f, meleeBalance);
             float clampedRoll = Mathf.Clamp(roll, -rollLimit, rollLimit);

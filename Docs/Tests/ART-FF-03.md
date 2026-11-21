@@ -53,6 +53,10 @@ Herramientas: Blender 5.2.3 LTS + Unity 6000.5.6f1 (URP 17.5.0, Fusion 2.1.3, Co
      - Dirección invertida: carga limpia arriba-izquierda (sin cruce ni clipping de brazo derecho frente al pecho), látigo abierto por la izquierda, corte diagonal frente-derecha con el filo guiando el tajo y remate amplio abajo-derecha completamente visible desde la cámara sobre el hombro derecho.
      - Movimiento de cuerpo completo en `LateUpdate`: desplazamiento y torsión de cadera (`hipsShift` + `hipsYaw` `-18° -> +20°`, escalado a `0.35x` al agacharse) con contrarrotación de muslos (`-65 %`) para mantener las botas plantadas en el suelo, sumado a torsión, inclinación y balanceo lateral en `Spine`/`Chest` (`torsoYaw -46° -> +48°`, `torsoPitch -12° -> +20°`, `torsoRoll +9° -> -11°`, `~126°` de giro corporal total) y deslizamiento suave de mano izquierda (`12.5 cm`) manteniendo ambos puños cerrados sobre el mango.
    - **Evidencia añadida:** `unity-bombero-axe-lr-1-windup.png`, `unity-bombero-axe-lr-2-slash.png`, `unity-bombero-axe-lr-3-follow.png`, `unity-bombero-axe-lr-side-windup.png`, `unity-bombero-axe-lr-side-follow.png`.
+9. **Guardia de hacha más pegada al cuerpo y agachado menos encorvado (`WeaponGrip.cs`):**
+   - **Guardia (`ApplyAxePose`):** se acercó `readyOffset.z` (`0.31 -> 0.24`, corriendo `0.28 -> 0.23`) y se redujo la proyección frontal del mango (`readyShaft.z`: `0.34 -> 0.14`, corriendo `0.46 -> 0.27`), flexionando más el brazo izquierdo y pegando el hacha de forma natural al torso sin recortar pecho.
+   - **Agachado (`BalanceTorso`):** se redujo el límite superior de inclinación en `Crouch` de `34°` a `16°` (`Clamp(pitch, 8f, 16f)`), manteniendo una inclinación táctica ligera sin encorvar demasiado ni comprimir el abdomen con hacha, pistola o fusil.
+   - **Evidencia añadida:** `unity-bombero-guard-tight-side.png`, `unity-bombero-guard-tight-front.png`, `unity-bombero-crouch-axe-upright.png`, `unity-bombero-crouch-axe-leftside.png`, `unity-bombero-crouch-pistol-upright.png`.
 
 ## 3. Verificación en Play Mode (`MainMenu` -> `Mission01`)
 
