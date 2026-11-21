@@ -20,7 +20,7 @@ Documento operativo permanente para crear, mejorar, riggear, hornear, integrar y
    - Esculpir botas reales fieles a la referencia: suela con relieve/tacos, bloque de tacón, arco/puente, puntera reforzada, caña, lengüeta, ojales/cordones y transición natural del dobladillo del pantalón.
 3. **Anatomía y ropa limpia en poses extremas:**
    - Nuca y cuello anatómicos continuos (criterio `4eeb5d5`), sin solapes ni collares postizos que se desprendan al agacharse o apuntar.
-   - Ropa con pliegues y volumen real; equipo táctico y cinturones con pesos coherentes al segmento que los sostiene (sin despegarse en flexión extrema o brazos abajo).
+   - Ropa con pliegues y volumen real; equipo táctico, cinturones y tirantes con pesos coherentes al segmento que los sostiene. En toda la cintura 360° (espalda lumbar, abdomen, camiseta y tirantes, `Z ≈ 1.02–1.34 m`), aplicar un gradiente suave de 3 huesos (`Hips -> Spine -> Chest`, sin cortes bruscos `0.95 -> 0.00`) para evitar pellizcos lumbares/abdominales o tirantes flotando al agacharse; en `WeaponGrip.BalanceTorso`, repartir la corrección entre `Spine` y `Chest` en lugar de concentrarla en un solo hueso.
 4. **Revisión visual previa al horneado:** generar láminas de frente, perfil, espalda, primer plano de rostro/nuca, primer plano de botas, brazos abajo y agachado profundo ANTES de pasar a UV y bake.
 
 ---

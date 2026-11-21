@@ -411,14 +411,26 @@ namespace LineaDeRuptura.Player
             float pitch = Mathf.Atan2(torso.z, torso.y) * Mathf.Rad2Deg;
             float roll = Mathf.Atan2(torso.x, torso.y) * Mathf.Rad2Deg;
             float meleePitch = combat.MeleeRecovering ? 12f : 9f;
-            float pitchLimit = motor.Crouching ? 17f : Mathf.Lerp(45f, meleePitch, meleeBalance);
-            float rollLimit = motor.Crouching ? 4f : Mathf.Lerp(30f, 7f, meleeBalance);
-            float minimumPitch = motor.Crouching ? 5f : -12f;
+            float pitchLimit = motor.Crouching ? 24f : Mathf.Lerp(45f, meleePitch, meleeBalance);
+            float rollLimit = motor.Crouching ? 5f : Mathf.Lerp(30f, 7f, meleeBalance);
+            float minimumPitch = motor.Crouching ? 8f : -12f;
             torso.x = torso.y * Mathf.Tan(Mathf.Clamp(roll, -rollLimit, rollLimit) * Mathf.Deg2Rad);
             torso.z = torso.y * Mathf.Tan(Mathf.Clamp(pitch, minimumPitch, pitchLimit) * Mathf.Deg2Rad);
             var desired = hips.position + body.TransformDirection(torso);
-            // Keep the pelvis and legs on the animation. Correct the lean above the waist.
-            spine.rotation = Quaternion.FromToRotation(shoulders - spine.position, desired - spine.position) * spine.rotation;
+            // Distribute torso balancing across Spine and Chest to avoid a sharp lumbar kink against Hips.
+            var correction = Quaternion.FromToRotation(shoulders - spine.position, desired - spine.position);
+            if (chest != null)
+            {
+                var half = Quaternion.Slerp(Quaternion.identity, correction, 0.45f);
+                spine.rotation = half * spine.rotation;
+                shoulders = (right.Shoulder + left.Shoulder) * 0.5f;
+                var rem = Quaternion.FromToRotation(shoulders - chest.position, desired - chest.position);
+                chest.rotation = Quaternion.Slerp(Quaternion.identity, rem, 0.85f) * chest.rotation;
+            }
+            else
+            {
+                spine.rotation = correction * spine.rotation;
+            }
         }
 
         private void FitPistolSupport(Transform body, float weight)

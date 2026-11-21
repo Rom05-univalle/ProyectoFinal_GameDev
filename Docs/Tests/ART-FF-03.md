@@ -37,6 +37,11 @@ Herramientas: Blender 5.2.3 LTS + Unity 6000.5.6f1 (URP 17.5.0, Fusion 2.1.3, Co
    - **Corrección:** Se restauró `Crouch` (`Crouch_Idle_Loop` táctico con una rodilla abajo) para el agachado estático en los 4 personajes manteniendo `BalanceTorso` (torso recto sin inclinación lateral) y apoyo IK solo en la bota delantera (`LeftFoot`), dejando `CrouchWalk` exclusivamente al caminar agachado. Se documentó el flujo completo en `Docs/CHARACTER_PIPELINE.md` y se enlazó desde `AGENTS.md` (Regla 17) y `Docs/PRODUCTION_REVIEW.md`.
    - **Evidencia añadida:** `unity-ff-crouch-front.png`, `unity-ff-crouch-profile.png`, `unity-ff-crouch-axe.png`, `unity-rf-crouch-front.png`, `unity-ug-crouch-front.png`.
 
+6. **Corrección de pellizco lumbar/abdominal y tirante flotante al agacharse:**
+   - **Causa:** Corte abrupto de pesos en `Z = 1.15 m` (`Hips: 0.95 -> 0.00` de golpe hacia `Spine`/`Chest`) en `Firefighter_Body`, agravado porque `WeaponGrip.BalanceTorso` aplicaba el 100 % de la corrección de torso solo sobre `Spine`.
+   - **Corrección:** Se suavizaron los `4514` vértices de toda la cintura 360° (espalda, tirante y abdomen en `Z = 1.00–1.36 m`) en `Firefighter.blend` y `Firefighter_Sculpt.blend` con gradiente continuo `Hips -> Spine -> Chest` (`qa_check.py`: `pass = true`, `0` errores, `0` vértices sin peso/`>4` influencias), se reexportó `Firefighter.fbx` y se repartió `WeaponGrip.BalanceTorso` entre `Spine` (`45 %`) y `Chest` (`55 %`) con inclinación natural de agachado (`24°`).
+   - **Evidencia añadida:** `unity-ff-back-crouch-axe-right.png`, `unity-ff-back-crouch-axe-left.png`, `unity-ff-back-crouch-rear3q.png`, `unity-ff-back-crouch-rifle.png`.
+
 ## 3. Verificación en Play Mode (`MainMenu` -> `Mission01`)
 
 Console en Unity cerró con `0` errores de compilación y `0` excepciones de gameplay.
