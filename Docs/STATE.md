@@ -1,6 +1,6 @@
 # Estado actual
 
-Actualizado el 2026-11-19, America/La_Paz. Próximo encargo del autor: definir las dos clases de personaje restantes y las habilidades de los cuatro personajes. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026.
+Actualizado el 2026-11-21, America/La_Paz. El encargo actual es revisar los cuatro personajes, empezando por Bombero. Su escultura llegó a la revisión previa al horneado. El agarre izquierdo del hacha y el QA de la malla siguen abiertos. La versión jugable corresponde a ART-FF-01. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026. [Evidencia y punto de retorno](Tests/ART-FF-02.md).
 
 ## Instalado
 

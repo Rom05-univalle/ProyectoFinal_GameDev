@@ -1,0 +1,46 @@
+{
+  "Left": {
+    "Thumb": {
+      "shaft_z_m": 0.1537,
+      "axis_distance_m": 0.0445
+    },
+    "Index": {
+      "shaft_z_m": 0.1591,
+      "axis_distance_m": 0.0247
+    },
+    "Middle": {
+      "shaft_z_m": 0.1773,
+      "axis_distance_m": 0.0259
+    },
+    "Ring": {
+      "shaft_z_m": 0.1956,
+      "axis_distance_m": 0.0273
+    },
+    "Little": {
+      "shaft_z_m": 0.2139,
+      "axis_distance_m": 0.0286
+    }
+  },
+  "Right": {
+    "Thumb": {
+      "shaft_z_m": -0.1887,
+      "axis_distance_m": 0.0467
+    },
+    "Index": {
+      "shaft_z_m": -0.1893,
+      "axis_distance_m": 0.0242
+    },
+    "Middle": {
+      "shaft_z_m": -0.2076,
+      "axis_distance_m": 0.0259
+    },
+    "Ring": {
+      "shaft_z_m": -0.2258,
+      "axis_distance_m": 0.0276
+    },
+    "Little": {
+      "shaft_z_m": -0.2441,
+      "axis_distance_m": 0.0294
+    }
+  }
+}

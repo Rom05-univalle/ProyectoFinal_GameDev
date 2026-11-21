@@ -1,9 +1,10 @@
 # Cambios recientes y criterios para agentes
 
-Actualizado el 2026-11-19. El [estado](STATE.md) resume el avance, el [GDD](GDD.md) reúne las decisiones y [POLISH-NEXT](Tasks/POLISH-NEXT.md) recoge el orden propuesto.
+Actualizado el 2026-11-21. El [estado](STATE.md) resume el avance, el [GDD](GDD.md) reúne las decisiones y [POLISH-NEXT](Tasks/POLISH-NEXT.md) recoge el orden propuesto.
 
 | Cambio | Implementación y comprobación | Criterio para continuar |
 | --- | --- | --- |
+| Escultura de Bombero, ART-FF-02 | Fuente editable, calzado nuevo y renders de reposo, agachado y agarre. [Prueba](Tests/ART-FF-02.md) | Resolver el apoyo izquierdo en el mango y las superficies coplanares antes de hornear o integrar. |
 | Bombero, ART-FF-01 | Lámina, fuente Blender, modelo Humanoid, hacha de rescate y ejecución en Unity fusionados en `main` junto con Fusilero. [ART-FF-01](Tests/ART-FF-01.md) | Revisar silueta, agarres, balance y mejoras comprables con el autor. |
 | Fusilero (Rifleman), ART-RF-01 | Modelo jugable sobre `Technician = 2` (etiqueta «Fusilero»), `Rifleman.blend`, PBR 2048 px, Avatar Humanoid con `Chest`, `Visual Rifleman` en `Player.prefab` y corrección de `bindHeadYawCorrection = 0`. QA Blender (0 errores), Play Mode con combate vivo y regresión, y coop 2 procesos (sala + anfitrión). [ART-RF-01](Tests/ART-RF-01.md) | Aceptación visual/jugable del autor, vista desde ventana del cliente remoto y definición posterior de habilidades de Fusilero. |
 | Granadas de Granadero, GR-ABILITY-01 | Modelo propio, arco, lanzamiento, rebote, explosión, compras y reintentos. Pruebas dirigidas de daño, reposición y pago en individual. Lanzamiento desde cliente remoto comprobado en dos procesos. [GR-ABILITY-01](Tests/GR-ABILITY-01.md) | Jugar el recorrido completo y ajustar sensación, cadencia y costes con el autor. |

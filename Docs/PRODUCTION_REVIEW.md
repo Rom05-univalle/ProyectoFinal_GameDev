@@ -4,6 +4,8 @@ Registro de observaciones del autor y comprobaciones para reutilizar al producir
 
 ## Personajes y agarres
 
+- En la revisión de Bombero, los nudillos derechos quedaron a la altura de la goma, pero el meñique izquierdo llegó casi a la cota inferior de la cabeza del hacha. La pose de prueba deducía el segundo contacto a partir de la separación entre las manos. Para la próxima iteración, fijar los dos puntos sobre el modelo del hacha y resolver el brazo de apoyo hacia el punto superior. Revisar el volumen de los dedos desde cada lado. [Mediciones y primeros planos](Tests/ART-FF-02.md).
+
 - La revisión de Ugeer terminó aceptada por el autor en a89f980. El autoasignado de Humanoid omitía Chest aunque el FBX contenía el hueso. Comprobar el mapeo real de pecho, cuello y cabeza antes de calibrar poses. Mantener identificadores de clase y comparar altura y hombros en la misma escena.
 - Medir muñeca y cañón dejó pasar armas invertidas. Revisar volumen real del mango, palma, pulgar, dedos, parte superior del arma y boca de fuego. La culata se calibra desde su cara de apoyo al hombro y se resuelve el alcance de ambos brazos. Tomar frente, perfil y cámara del jugador tras varios fotogramas.
 - En cuclillas revisar pelvis, inclinación lateral y ambas plantas. Los golpes de Ugeer y Granadero usan la capa superior y conservan la locomoción base. Observar anticipación, contacto y recuperación. La prueba dirigida se completa con entradas, recogida y enemigos activos desde MainMenu. Distinguir los estados muestreados de la prueba jugada. [ART-UG-03](Tests/ART-UG-03.md).
