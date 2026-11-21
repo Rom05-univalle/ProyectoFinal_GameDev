@@ -31,6 +31,10 @@ namespace LineaDeRuptura.Player
         private Quaternion rightPalmBasis;
         private Vector3 rightPalmContact;
         private bool hasPalmBasis;
+        private Transform[] rightFingers;
+        private Transform[] leftFingers;
+        private Transform[] rightThumb;
+        private Transform[] leftThumb;
         private float meleeBalance;
         private static readonly int CrouchCentered = Animator.StringToHash("CrouchCentered");
         private float shotTime = float.NegativeInfinity;
@@ -72,7 +76,25 @@ namespace LineaDeRuptura.Player
                     leftPalmContact = left.Hand.InverseTransformVector(fingers * 0.76f + palm * 0.010f);
                 }
             }
+            rightFingers = CollectFingers(animator, true);
+            leftFingers = CollectFingers(animator, false);
+            rightThumb = new[] { animator.GetBoneTransform(HumanBodyBones.RightThumbProximal), animator.GetBoneTransform(HumanBodyBones.RightThumbIntermediate) };
+            leftThumb = new[] { animator.GetBoneTransform(HumanBodyBones.LeftThumbProximal), animator.GetBoneTransform(HumanBodyBones.LeftThumbIntermediate) };
         }
+
+        private static Transform[] CollectFingers(Animator a, bool rightHand) => rightHand ? new[]
+        {
+            a.GetBoneTransform(HumanBodyBones.RightIndexProximal), a.GetBoneTransform(HumanBodyBones.RightIndexIntermediate), a.GetBoneTransform(HumanBodyBones.RightIndexDistal),
+            a.GetBoneTransform(HumanBodyBones.RightMiddleProximal), a.GetBoneTransform(HumanBodyBones.RightMiddleIntermediate), a.GetBoneTransform(HumanBodyBones.RightMiddleDistal),
+            a.GetBoneTransform(HumanBodyBones.RightRingProximal), a.GetBoneTransform(HumanBodyBones.RightRingIntermediate), a.GetBoneTransform(HumanBodyBones.RightRingDistal),
+            a.GetBoneTransform(HumanBodyBones.RightLittleProximal), a.GetBoneTransform(HumanBodyBones.RightLittleIntermediate), a.GetBoneTransform(HumanBodyBones.RightLittleDistal)
+        } : new[]
+        {
+            a.GetBoneTransform(HumanBodyBones.LeftIndexProximal), a.GetBoneTransform(HumanBodyBones.LeftIndexIntermediate), a.GetBoneTransform(HumanBodyBones.LeftIndexDistal),
+            a.GetBoneTransform(HumanBodyBones.LeftMiddleProximal), a.GetBoneTransform(HumanBodyBones.LeftMiddleIntermediate), a.GetBoneTransform(HumanBodyBones.LeftMiddleDistal),
+            a.GetBoneTransform(HumanBodyBones.LeftRingProximal), a.GetBoneTransform(HumanBodyBones.LeftRingIntermediate), a.GetBoneTransform(HumanBodyBones.LeftRingDistal),
+            a.GetBoneTransform(HumanBodyBones.LeftLittleProximal), a.GetBoneTransform(HumanBodyBones.LeftLittleIntermediate), a.GetBoneTransform(HumanBodyBones.LeftLittleDistal)
+        };
 
         public Transform GetMuzzle(WeaponId weapon) => weapon == WeaponId.Rifle ? rifleMuzzle : pistolMuzzle;
 
@@ -106,43 +128,145 @@ namespace LineaDeRuptura.Player
             prop.SetPositionAndRotation(palmCenter - body.up * 0.061f, body.rotation);
         }
 
-        public void ApplyAxePose(Transform axe, Transform primaryGrip, Transform supportGrip)
+        public void ApplyAxePose(Transform axe, Transform primaryGrip, Transform supportGrip, float swingPhase = -1f)
         {
             if (!vitals.Alive || motor.Dodging || axe == null || primaryGrip == null) return;
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
-            if (motor.Crouching) FaceView(body, false);
-            var palm = right.Hand.rotation * rightPalmBasis;
-            var center = right.Hand.TransformPoint(rightPalmContact) + palm * (Vector3.up * 0.017f);
-            var readyShaft = body.TransformDirection(new Vector3(-0.40f, 0.78f, 0.47f)).normalized;
-            var swingShaft = (palm * Vector3.right).normalized;
-            var shaft = Vector3.Slerp(readyShaft, swingShaft, meleeBalance).normalized;
-            var blade = Vector3.ProjectOnPlane(Vector3.Slerp(body.forward, palm * Vector3.forward,
-                meleeBalance), shaft);
+
+            // Key poses in body space relative to midpoint of shoulders (two-handed diagonal high-right to low-left cleave).
+            var readyOffset = new Vector3(0.11f, -0.24f, 0.31f);
+            var readyShaft = new Vector3(-0.42f, 0.84f, 0.34f).normalized;
+            var readyBlade = new Vector3(0.22f, 0.05f, 0.97f).normalized;
+
+            var windupOffset = new Vector3(0.24f, 0.14f, 0.16f);
+            var windupShaft = new Vector3(0.20f, 0.86f, -0.47f).normalized;
+            var windupBlade = new Vector3(-0.20f, 0.50f, 0.84f).normalized;
+
+            var impactOffset = new Vector3(0.03f, -0.10f, 0.30f);
+            var impactShaft = new Vector3(-0.14f, 0.34f, 0.93f).normalized;
+            var impactBlade = new Vector3(-0.78f, -0.56f, 0.27f).normalized;
+
+            var followOffset = new Vector3(-0.17f, -0.25f, 0.28f);
+            var followShaft = new Vector3(-0.56f, -0.28f, 0.78f).normalized;
+            var followBlade = new Vector3(-0.60f, -0.52f, -0.61f).normalized;
+
+            Vector3 localOffset = readyOffset;
+            Vector3 localShaft = readyShaft;
+            Vector3 localBlade = readyBlade;
+            float torsoYaw = 0f;
+            float torsoPitch = 0f;
+
+            if (swingPhase >= 0f)
+            {
+                if (swingPhase < 0.24f)
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, swingPhase / 0.24f);
+                    localOffset = Vector3.Lerp(readyOffset, windupOffset, t);
+                    localShaft = Vector3.Slerp(readyShaft, windupShaft, t).normalized;
+                    localBlade = Vector3.Slerp(readyBlade, windupBlade, t).normalized;
+                    torsoYaw = Mathf.Lerp(0f, 28f, t);
+                    torsoPitch = Mathf.Lerp(0f, -6f, t);
+                }
+                else if (swingPhase < 0.34f)
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.24f) / 0.10f);
+                    localOffset = Vector3.Lerp(windupOffset, impactOffset, t);
+                    localShaft = Vector3.Slerp(windupShaft, impactShaft, t).normalized;
+                    localBlade = Vector3.Slerp(windupBlade, impactBlade, t).normalized;
+                    torsoYaw = Mathf.Lerp(28f, -6f, t);
+                    torsoPitch = Mathf.Lerp(-6f, 8f, t);
+                }
+                else if (swingPhase < 0.46f)
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.34f) / 0.12f);
+                    localOffset = Vector3.Lerp(impactOffset, followOffset, t);
+                    localShaft = Vector3.Slerp(impactShaft, followShaft, t).normalized;
+                    localBlade = Vector3.Slerp(impactBlade, followBlade, t).normalized;
+                    torsoYaw = Mathf.Lerp(-6f, -30f, t);
+                    torsoPitch = Mathf.Lerp(8f, 5f, t);
+                }
+                else if (swingPhase < 0.62f)
+                {
+                    float t = (swingPhase - 0.46f) / 0.16f;
+                    localOffset = Vector3.Lerp(followOffset, followOffset + new Vector3(-0.02f, -0.02f, -0.02f), t);
+                    localShaft = followShaft;
+                    localBlade = followBlade;
+                    torsoYaw = Mathf.Lerp(-30f, -26f, t);
+                    torsoPitch = Mathf.Lerp(5f, 3f, t);
+                }
+                else
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, (swingPhase - 0.62f) / 0.38f);
+                    localOffset = Vector3.Lerp(followOffset, readyOffset, t);
+                    localShaft = Vector3.Slerp(followShaft, readyShaft, t).normalized;
+                    localBlade = Vector3.Slerp(followBlade, readyBlade, t).normalized;
+                    torsoYaw = Mathf.Lerp(-26f, 0f, t);
+                    torsoPitch = Mathf.Lerp(3f, 0f, t);
+                }
+            }
+
+            if (Mathf.Abs(torsoYaw) > 0.01f || Mathf.Abs(torsoPitch) > 0.01f)
+            {
+                var twist = Quaternion.AngleAxis(torsoYaw, body.up) * Quaternion.AngleAxis(torsoPitch, body.right);
+                spine.rotation = twist * spine.rotation;
+            }
+            if (motor.Crouching || swingPhase >= 0f)
+                FaceView(body, false);
+
+            var shoulders = (right.Shoulder + left.Shoulder) * 0.5f;
+            var shaft = body.TransformDirection(localShaft).normalized;
+            var blade = Vector3.ProjectOnPlane(body.TransformDirection(localBlade), shaft);
             if (blade.sqrMagnitude < 0.001f) blade = Vector3.Cross(body.right, shaft);
+            blade.Normalize();
             var rotation = Quaternion.LookRotation(blade, shaft);
-            var ready = right.Shoulder + body.TransformDirection(new Vector3(-0.08f, -0.30f, 0.23f));
-            center = Vector3.Lerp(ready, center, meleeBalance);
+            var center = shoulders + body.TransformDirection(localOffset);
             axe.SetPositionAndRotation(center - rotation * primaryGrip.localPosition, rotation);
-            FitAxeHand(right, primaryGrip.position, shaft, rotation * Vector3.right,
-                rightPalmBasis, rightPalmContact, body.right - body.up, .017f, 1f);
-            // The animation can reach its limit during the swing. Keep the rubber grip attached.
+
+            // Right hand grips from +right side (palm inward = -right, knuckles outward = +right, thumb up along shaft).
+            var rightInward = rotation * Vector3.left;
+            FitAxeHand(right, primaryGrip.position, shaft, rightInward, true,
+                rightPalmBasis, rightPalmContact, body.right * 0.85f - body.up * 0.7f);
             axe.position += right.Hand.TransformPoint(rightPalmContact) +
-                rotation * (Vector3.right * .017f) - primaryGrip.position;
-            float supportWeight = 1f - meleeBalance;
-            if (hasPalmBasis && supportGrip != null && supportWeight > 0.001f)
-                FitAxeHand(left, supportGrip.position, shaft, rotation * Vector3.left,
-                    leftPalmBasis, leftPalmContact, -body.right - body.up, .015f, supportWeight);
+                rightInward * 0.017f - primaryGrip.position;
+            CurlAxeFingers(rightFingers, rightThumb, shaft, true);
+
+            // Left hand grips from -right side (palm inward = +right, knuckles outward = -right, thumb up along shaft).
+            if (hasPalmBasis && supportGrip != null)
+            {
+                var leftInward = rotation * Vector3.right;
+                FitAxeHand(left, supportGrip.position, shaft, leftInward, false,
+                    leftPalmBasis, leftPalmContact, -body.right * 0.85f - body.up * 0.7f);
+                CurlAxeFingers(leftFingers, leftThumb, shaft, false);
+            }
         }
 
-        private static void FitAxeHand(Arm arm, Vector3 grip, Vector3 shaft, Vector3 inward,
-            Quaternion basis, Vector3 contact, Vector3 elbowHint, float radius, float weight)
+        private static void CurlAxeFingers(Transform[] fingers, Transform[] thumb, Vector3 shaft, bool isRightHand)
         {
-            var alongFingers = Vector3.Cross(shaft, inward);
+            if (fingers == null) return;
+            float sign = isRightHand ? -1f : 1f;
+            for (int i = 0; i < fingers.Length; i++)
+            {
+                var bone = fingers[i];
+                if (bone == null) continue;
+                int seg = i % 3;
+                float angle = seg == 0 ? 54f : seg == 1 ? 66f : 44f;
+                bone.rotation = Quaternion.AngleAxis(sign * angle, shaft) * bone.rotation;
+            }
+            if (thumb == null) return;
+            for (int i = 0; i < thumb.Length; i++)
+                if (thumb[i] != null)
+                    thumb[i].rotation = Quaternion.AngleAxis(-sign * (i == 0 ? 22f : 32f), shaft) * thumb[i].rotation;
+        }
+
+        private static void FitAxeHand(Arm arm, Vector3 grip, Vector3 shaft, Vector3 inward, bool isRightHand,
+            Quaternion basis, Vector3 contact, Vector3 elbowHint)
+        {
+            // Right palm basis has +right = thumb; left palm basis has -right = thumb.
+            var alongFingers = isRightHand ? Vector3.Cross(shaft, inward) : Vector3.Cross(inward, shaft);
             var wrist = Quaternion.LookRotation(alongFingers, inward) * Quaternion.Inverse(basis);
-            var target = grip - inward * radius - wrist * contact;
-            arm.Reach(Vector3.Lerp(arm.Hand.position, target, weight), elbowHint,
-                Quaternion.Slerp(arm.Hand.rotation, wrist, weight));
+            float radius = isRightHand ? 0.017f : 0.015f;
+            arm.Reach(grip - inward * radius - wrist * contact, elbowHint, wrist);
         }
 
         private void OnAnimatorIK(int layerIndex)
@@ -232,7 +356,8 @@ namespace LineaDeRuptura.Player
 
         private void BalanceTorso(Transform body)
         {
-            meleeBalance = Mathf.MoveTowards(meleeBalance, combat.MeleeRecovering ? 1 : 0, 14f * Time.deltaTime);
+            bool holdingMelee = LoadoutRules.IsMelee(combat.Equipped.Id);
+            meleeBalance = Mathf.MoveTowards(meleeBalance, combat.MeleeRecovering || holdingMelee ? 1 : 0, 14f * Time.deltaTime);
             if (!motor.Crouching && meleeBalance <= 0) return;
 
             var shoulders = (right.Shoulder + left.Shoulder) * 0.5f;
@@ -240,9 +365,10 @@ namespace LineaDeRuptura.Player
             if (torso.y <= 0.05f) return;
             float pitch = Mathf.Atan2(torso.z, torso.y) * Mathf.Rad2Deg;
             float roll = Mathf.Atan2(torso.x, torso.y) * Mathf.Rad2Deg;
-            float pitchLimit = motor.Crouching ? 17f : Mathf.Lerp(45f, 13f, meleeBalance);
-            float rollLimit = motor.Crouching ? 4f : Mathf.Lerp(30f, 8f, meleeBalance);
-            float minimumPitch = motor.Crouching ? 5f : -18f;
+            float meleePitch = combat.MeleeRecovering ? 12f : 9f;
+            float pitchLimit = motor.Crouching ? 17f : Mathf.Lerp(45f, meleePitch, meleeBalance);
+            float rollLimit = motor.Crouching ? 4f : Mathf.Lerp(30f, 7f, meleeBalance);
+            float minimumPitch = motor.Crouching ? 5f : -12f;
             torso.x = torso.y * Mathf.Tan(Mathf.Clamp(roll, -rollLimit, rollLimit) * Mathf.Deg2Rad);
             torso.z = torso.y * Mathf.Tan(Mathf.Clamp(pitch, minimumPitch, pitchLimit) * Mathf.Deg2Rad);
             var desired = hips.position + body.TransformDirection(torso);

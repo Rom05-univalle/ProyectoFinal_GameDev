@@ -41,6 +41,8 @@ namespace LineaDeRuptura.Player
         private string upperState;
         private WeaponId previousWeapon;
         private float actionUntil;
+        private float meleeStart;
+        private float meleeDuration;
         private float traceUntil;
         private float fireUntil;
         private float landUntil;
@@ -137,8 +139,26 @@ namespace LineaDeRuptura.Player
             }
             bool newShot = combat.ShotSerial != previousShot;
             bool fired = newShot && weapon == combat.LastShotWeapon && holdingWeapon && vitals.Alive;
+            if (combat.MeleeSerial != previousMelee)
+            {
+                previousMelee = combat.MeleeSerial;
+                if (weapon == combat.LastMeleeWeapon && vitals.Alive && !motor.Dodging)
+                {
+                    meleeStart = Time.time;
+                    meleeDuration = PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
+                    actionUntil = meleeStart + meleeDuration;
+                    if (!holdingAxe)
+                    {
+                        animator.CrossFadeInFixedTime(customPose ? upperMelee : melee, heavySwing ? 0.10f : 0.06f, customPose ? 1 : 0, 0);
+                        if (customPose) upperState = upperMelee;
+                        else animationState = melee;
+                    }
+                }
+            }
+            bool axeSwinging = holdingAxe && Time.time < actionUntil && vitals.Alive && !motor.Dodging && meleeDuration > 0.01f;
+            float axeSwingPhase = axeSwinging ? Mathf.Clamp01((Time.time - meleeStart) / meleeDuration) : -1f;
             if (handlingGrenade) grip.ApplyGrenadePose(grenade, activeAppearance.grenade.transform);
-            else if (holdingAxe) grip.ApplyAxePose(axe.transform, axePrimaryGrip, axeSupportGrip);
+            else if (holdingAxe) grip.ApplyAxePose(axe.transform, axePrimaryGrip, axeSupportGrip, axeSwingPhase);
             else grip.ApplyPose(weapon, fired);
             if (newShot)
             {
@@ -155,17 +175,6 @@ namespace LineaDeRuptura.Player
                 tracer.SetPosition(1, combat.ImpactPoint);
                 traceUntil = blocked ? 0 : Time.time + 0.06f;
                 if (fired) fireUntil = Time.time + 0.11f;
-            }
-            if (combat.MeleeSerial != previousMelee)
-            {
-                previousMelee = combat.MeleeSerial;
-                if (weapon == combat.LastMeleeWeapon && vitals.Alive && !motor.Dodging)
-                {
-                    actionUntil = Time.time + PlayerCombat.MeleeRecovery(weapon, combat.MeleeExhausted);
-                    animator.CrossFadeInFixedTime(customPose ? upperMelee : melee, heavySwing ? 0.10f : 0.06f, customPose ? 1 : 0, 0);
-                    if (customPose) upperState = upperMelee;
-                    else animationState = melee;
-                }
             }
             tracer.enabled = Time.time < traceUntil;
             if (activeFlash != null)
@@ -212,7 +221,8 @@ namespace LineaDeRuptura.Player
                 Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
-            bool fullBody = next == "Down" || next == melee || next == "Dodge" ||
+            bool fullBody = next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
+                (LoadoutRules.IsMelee(weapon) && !meleeActive) ||
                 (next == "Run" && weapon != WeaponId.Rifle && !meleeActive);
             bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !combat.Reloading &&
                 !meleeActive && !handlingGrenade;
