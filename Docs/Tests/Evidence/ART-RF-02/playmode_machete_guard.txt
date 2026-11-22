@@ -1,0 +1,7 @@
+MACHETE_IDLE tipPitchDeg=36.9
+MACHETE_RUN tipPitchDeg=31.1 spd=5.40
+MACHETE_CROUCH tipPitchDeg=36.9
+MACHETE_CROUCHWALK tipPitchDeg=36.9 spd=1.60
+MACHETE_ATTACK meleeRec=True meleeSerial=1
+BAT_IDLE tipPitchDeg=59.3
+BAT_RUN tipPitchDeg=42.8 spd=5.40

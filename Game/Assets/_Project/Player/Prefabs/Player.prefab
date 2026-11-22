@@ -2341,7 +2341,7 @@ MonoBehaviour:
   rifleStock: {fileID: 6311642064923051884}
   fitRifleToBothHands: 1
   balanceUpperBody: 1
-  macheteGuardLift: 0
+  macheteGuardLift: 45
   bindHeadYawCorrection: 0
 --- !u!1 &1218630034720371268
 GameObject:
