@@ -1,12 +1,14 @@
 # Estado actual
 
-Actualizado el 2026-11-22, America/La_Paz. **ART-UG-04 (Médico)** integra la escultura revisada, botas con tacos y cordones, seis mapas PBR 2048 × 2048 y el rig +Z en `Player.prefab`. Queda la aceptación artística y jugable del autor. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026. [Evidencia ART-UG-04](Tests/ART-UG-04.md).
+Actualizado el 2026-11-22, America/La_Paz. **ART-RF-02 (Fusilero)** integra la escultura robusta, botas con tacos y cordones, seis mapas PBR 2048 × 2048, rig +Z con Avatar regenerado (`51` huesos, `Chest -> Chest`) y `Visual Rifleman` reconstruido desempaquetado en `Player.prefab`, sobre la integración previa de **ART-UG-04/ART-UG-05 (Médico)**. Queda la aceptación artística y jugable del autor para ambos personajes. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026. [Evidencia ART-RF-02](Tests/ART-RF-02.md) · [Evidencia ART-UG-04](Tests/ART-UG-04.md).
 
 ## Instalado
 
 Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animation Rigging 1.4.1, Blender 5.2.3 y Coplay 10.3.0 se documentaron previamente. Ver [SETUP](SETUP.md), [TOOLS](TOOLS.md) y las pruebas SET. La disponibilidad del MCP debe comprobarse en la sesión cuando haga falta.
 
 ## Implementado
+
+- ART-RF-02 renueva integralmente a **Fusilero** (`Rifleman`, `OperatorClass.Technician = 2`): escultura robusta de 1,862 m fiel a las tres láminas (rostro calvo con gafas tácticas, jersey grafito `#12` sobre camiseta blanca, tatuajes tribales polinesios en ambos brazos, reloj, 2+2 portacargadores, cuchillo, cadena, riñonera lumbar con correas y botas militares de caña alta con tacos y cordones), pesos 360° continuos en cintura (`Hips -> Spine -> Chest`), 6 mapas PBR `2048 × 2048` en Cycles CPU (`qa_check.py --profile game`: `0` errores, `49.416` triángulos), FBX `+Z` con `RiflemanAvatar` regenerado (`51` huesos, `Chest -> Chest`, `maxPosDiff = 0,000000`) y `Visual Rifleman` reconstruido desempaquetado en `Player.prefab` (`MannequinGameplay`, `bindHeadYawCorrection = 0`, sockets en espacio de palma). Validado en Play Mode (`Mission01`, `0` errores Console, sin build Windows) en `Pistol`, `Rifle`, `Bat`, `Machete`, `Heal`, `Crouch`, `CrouchWalk`, `Run`, `Reload`, `Dodge` (6 tiempos) y regresión de los 4 operadores. Queda la aceptación artística y jugable del autor. [ART-RF-02](Tests/ART-RF-02.md).
 
 - ART-UG-05 afina los agarres de Médico. El machete apunta en diagonal ascendente, la pistola encaja más arriba en el guante y el bate conserva su guardia. Se verificó en Play Mode. Coplay retomó la sesión tras un cierre de WebSocket. Blender MCP respondió. [ART-UG-05](Tests/ART-UG-05.md).
 

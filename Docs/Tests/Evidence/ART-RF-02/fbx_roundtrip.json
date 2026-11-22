@@ -1,0 +1,20 @@
+{
+  "file_kb": 4212.2,
+  "armature": "Rifleman_Rig.001",
+  "armature_scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "bone_count": 52,
+  "has_chest_bone": true,
+  "mesh": "Rifleman_Body.001",
+  "mesh_dims": [
+    1.25,
+    0.4424,
+    1.862
+  ],
+  "mesh_tris": 49416,
+  "uv_maps": 1,
+  "materials": 1
+}

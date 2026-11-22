@@ -1,0 +1,34 @@
+PISTOL_AIM headFwd=(0.17,-0.01,0.99) dot=0.986 wf=True crouch=False reload=False dodge=False
+PISTOL_RUN headFwd=(0.01,-0.34,0.94) dot=1.000 wf=False crouch=False reload=False dodge=False spd=5.40
+RIFLE_AIM headFwd=(0.24,0.00,0.97) dot=0.971 wf=True crouch=False reload=False dodge=False
+RIFLE_RUN headFwd=(0.57,-0.24,0.79) dot=0.812 wf=False crouch=False reload=False dodge=False spd=5.40
+RIFLE_CROUCHWALK headFwd=(0.08,0.06,1.00) dot=0.997 wf=False crouch=True reload=False dodge=False spd=1.60
+PISTOL_CROUCHWALK headFwd=(0.04,0.06,1.00) dot=0.999 wf=False crouch=True reload=False dodge=False spd=1.60
+PISTOL_RELOAD headFwd=(0.38,-0.07,0.92) dot=0.924 wf=False crouch=False reload=True dodge=False
+RIFLE_RELOAD headFwd=(0.66,-0.09,0.74) dot=0.747 wf=False crouch=False reload=True dodge=False
+BAT_IDLE headFwd=(0.06,-0.12,0.99) dot=0.998 wf=False crouch=False reload=False dodge=False
+BAT_RUN headFwd=(0.01,-0.35,0.94) dot=1.000 wf=False crouch=False reload=False dodge=False spd=5.40
+BAT_CROUCHWALK headFwd=(-0.01,0.02,1.00) dot=1.000 wf=False crouch=True reload=False dodge=False
+BAT_ATTACK headFwd=(-0.10,-0.36,0.93) dot=0.994 wf=False crouch=False reload=False dodge=False meleeRec=True
+MACHETE_IDLE headFwd=(0.06,-0.09,0.99) dot=0.998 wf=False crouch=False reload=False dodge=False
+MACHETE_RUN headFwd=(0.01,-0.34,0.94) dot=1.000 wf=False crouch=False reload=False dodge=False spd=5.40
+MACHETE_CROUCHWALK headFwd=(-0.01,0.02,1.00) dot=1.000 wf=False crouch=True reload=False dodge=False
+MACHETE_ATTACK headFwd=(0.48,-0.40,0.78) dot=0.851 wf=False crouch=False reload=False dodge=False meleeRec=True
+DODGE_BAT t=0.12s norm=0.21 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.26s norm=0.46 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.34s norm=0.61 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.40s norm=0.71 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.49s norm=0.86 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.58s norm=1.04 dodging=False handWpnDist=0.059
+DODGE_MACHETE t=0.13s norm=0.18 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.27s norm=0.44 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.35s norm=0.58 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.40s norm=0.69 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.48s norm=0.83 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.59s norm=1.02 dodging=False handWpnDist=0.049
+DODGE_RIFLE t=0.12s norm=0.21 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.26s norm=0.46 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.34s norm=0.60 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.40s norm=0.71 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.48s norm=0.85 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.58s norm=1.05 dodging=False handWpnDist=0.137

@@ -1,0 +1,7 @@
+IDLE_BOUNDS minY=-0.0845 maxY=1.8945 playerY=0.0250 headFwd=(0.464, -0.109, 0.879)
+CROUCH_RIFLE stateHash=-2015693266 crouch=true weaponFacing=True headFwd=(0.074, 0.052, 0.996)
+HEAL healing=True medActive=True
+REGRESSION Combatant activeVis=True totalActive=1 headFwd=(-0.239, -0.003, -0.971)
+REGRESSION Medic activeVis=True totalActive=1 headFwd=(0.239, 0.011, 0.971)
+REGRESSION Technician activeVis=True totalActive=1 headFwd=(0.239, 0.001, 0.971)
+REGRESSION Scout activeVis=True totalActive=1 headFwd=(0.239, 0.003, 0.971)

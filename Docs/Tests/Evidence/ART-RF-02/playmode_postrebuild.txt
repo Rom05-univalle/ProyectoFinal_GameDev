@@ -1,0 +1,6 @@
+SPAWNED_OP=Technician AVATAR=RiflemanAvatar valid=True
+POST_PISTOL_AIM dot=0.986 wf=True
+POST_RIFLE_AIM dot=0.971 wf=True
+POST_CROUCH crouch=True
+POST_DODGE_BAT_040 dodging=True handDist=0.059
+POST_HEAL healing=True medActive=True
