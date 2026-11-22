@@ -64,31 +64,56 @@ Documento operativo permanente para crear, mejorar, riggear, hornear, integrar y
 
 ---
 
-## 6. Estándar de posturas, agachado y combate cuerpo a cuerpo
+## 6. Estándar de posturas, agachado, voltereta y combate cuerpo a cuerpo
 
 1. **Agachado táctico (`Crouch` vs `CrouchWalk`):**
-   - Al agacharse quieto, usar siempre el estado **`Crouch`** (`Crouch_Idle_Loop` con una rodilla abajo y pie izquierdo adelantado), nivelando el torso superior con `WeaponGrip.BalanceTorso` y apoyando únicamente la bota delantera (`PlantFoot(AvatarIKGoal.LeftFoot)`) en `OnAnimatorIK`.
+   - Al agacharse quieto, usar siempre el estado **`Crouch`** (`Crouch_Idle_Loop` con una rodilla abajo y pie izquierdo adelantado), nivelando el torso superior en `WeaponGrip.BalanceTorso` entre `8°` y `16°` (inclinación táctica ligera que evita encorvamiento excesivo y compresión abdominal sin verse rígido), repartiendo la corrección entre `Spine` (`45 %`) y `Chest` (`85 %` del resto) y apoyando únicamente la bota delantera (`PlantFoot(AvatarIKGoal.LeftFoot)`) en `OnAnimatorIK`.
    - **Prohibido** usar mezclas espejo (`CrouchCentered`) que promedian ambas piernas en una sentadilla ancha artificial.
    - Reservar `CrouchWalk` exclusivamente cuando `motor.Velocity.sqrMagnitude > 0.3f`.
-2. **Postura erguida cuerpo a cuerpo:**
-   - No aplicar `SwordHold` encorvado en reposo/marcha (deforma el abdomen). Mantener la capa superior desactivada (`Layer 1 = 0`) en reposo/marcha con armas cuerpo a cuerpo y acotar la inclinación en `BalanceTorso` (`<= 9°–12°`).
-3. **Armas largas a dos manos (ej. hacha de rescate):**
+2. **Carrera (`Run` / `Sprint_Loop`) sin cabeza hacia atrás ni doblez en S:**
+   - **Prohibido** activar `BalanceTorso` al correr o caminar normal con armas cuerpo a cuerpo: tirar de `Spine`/`Chest` hacia atrás contra `Sprint_Loop` produce a la vez una curva en S en abdomen/espalda y lanza la cabeza hacia atrás (porque `Sprint_Loop` ya eleva el cuello para compensar la inclinación atlética). `BalanceTorso` solo debe actuar en `Crouch` o durante golpes cuerpo a cuerpo de una mano (`combat.MeleeRecovering`).
+3. **Armas cuerpo a cuerpo de una mano (`Bat` y `Machete`):**
+   - Desactivar `SwordHold` en reposo/marcha (`Layer 1 = 0` en `PlayerPresentation.fullBody`) para eliminar el encorvamiento del torso, pero **nunca** dejar el brazo colgando sin pose: `WeaponGrip.FitOneHandMelee` debe posicionar el codo derecho ligeramente flexionado a la derecha del cuerpo, llevando el **Bate** inclinado arriba-adelante-afuera y el **Machete** adelante-afuera con el filo hacia abajo, sin atravesar cintura, abdomen ni muslos en `Idle`, `Walk`, `Run`, `Crouch` y `CrouchWalk`. Al atacar (`combat.MeleeRecovering`), ceder de inmediato a `BatSwingUpper`/`MeleeUpper`.
+4. **Armas largas a dos manos (ej. hacha de rescate):**
    - Respetar la quiralidad de `rightPalmBasis` (`+right = pulgar`) y `leftPalmBasis` (`-right = pulgar`): `Cross(shaft, inward)` en mano derecha (`inward = rotation * Vector3.left`) y `Cross(inward, shaft)` en mano izquierda (`inward = rotation * Vector3.right`), garantizando nudillos hacia afuera y palmas pegadas al mango en ambas manos, con cierre de dedos (`CurlAxeFingers`).
-   - Implementar un ataque dedicado a dos manos con giro repartido entre `Spine` y `Chest`, arco amplio y pico de corte alineado a `MeleeImpactTimer`, sin reutilizar clips de una mano.
-4. **Armas de fuego en recarga y sprint:**
+   - Guardia compacta pegada al torso con codo izquierdo flexionado (`readyOffset.z ≈ 0.24`, `readyShaft.z ≈ 0.14`).
+   - Ataque dedicado a dos manos alineado con la dirección natural del agarre (en el hacha, **arriba-izquierda -> abajo-derecha**), usando agarre deslizado (*axe-slide grip*: mano izquierda desliza a `12.5 cm` de la derecha para que ningún brazo se despegue en todo el arco) y transferencia de peso de cuerpo completo (`hipsShift` + `hipsYaw` con contrarrotación de muslos `-65 %` + `Spine`/`Chest` yaw/pitch/roll), escalado a `0.35x` al agacharse.
+5. **Voltereta (`Dodge` / `Roll`) y caída (`Down`) sin armas flotantes ni brazos esposados atrás:**
+   - Todo prop compartido no emparentado a `RightHand` (como `Rescue Axe in hand`) debe seguir explícitamente la palma derecha (`ComputeHandAxePose`) mientras el personaje rueda o cae (`!vitals.Alive`); **nunca** hacer `return` temprano dejándolo flotando en el aire.
+   - Los keyframes del propio clip `Roll` (`50 %–80 %`) empujan ambos brazos detrás de la cadera/espalda al levantarse. Por ello, liberar el modo de giro al `46 %` de `Roll` (apenas termina la inversión y el torso sube `>= 0.14 m`) y barrer **Hacha**, **Bate** y **Machete** hacia adelante rodeando por fuera la cadera derecha (`+body.right * 0.12–0.14 m * sin(pi * t)`), reconectando la mano izquierda del hacha solo cuando el arma ya pasó al frente (`carryT > 0.25`).
+6. **Armas de fuego en recarga y sprint:**
    - Usar rutinas dedicadas (`FitRifle`, `FitPistolReload`) y porte recto al correr para que las armas nunca se descuadren de la mano cuando cede el apuntado.
 
 ---
 
-## 7. Checklist obligatorio de validación en Unity Play Mode
+## 7. Registro consolidado de errores resueltos (prohibido repetir)
 
-Antes de declarar listo un personaje y subirlo a `main`, comprobar visualmente en Play Mode desde `MainMenu` -> `Clases` -> `Preparación` -> `Mission01`:
+| Error histórico | Causa raíz real | Prevención obligatoria |
+| --- | --- | --- |
+| Cabeza girada 90°/180° al apuntar o agacharse | Copiar `bindHeadYawCorrection` entre rigs `+Z` y `-Z` o conservar huesos desempaquetados viejos | Comprobar bind pose real (`+Z = 0`, `-Z = 180`), reconstruir variante en `Player.prefab` y validar con `WeaponFacing = true` sostenido |
+| Pistola/fusil invertidos al apuntar, recargar o correr | Copiar `WeaponSocket` en local crudo entre rig `-Z` y rig `+Z` | Transformar `WeaponSocket` y `Botiquín en mano` en espacio de palma (`fwd=(0,0,+1)`, `up=(+1,0,0)`) |
+| Botas feas tipo plancha plana | Reutilizar plantilla antigua de pies | Esculpir bota completa con suela/tacos/tacón/cordones reales en `<Nombre>_Sculpt.blend` |
+| Pellizco en espalda/abdomen y tirante flotando | Escalón de pesos `Hips 0.95 -> 0.00` en cintura + corrección en un solo hueso `Spine` | Gradiente suave 360° `Hips -> Spine -> Chest` en toda la cintura + reparto `Spine`/`Chest` en `BalanceTorso` |
+| Sentadilla ancha antinatural al agacharse | Estado espejo `CrouchCentered` | Usar siempre `Crouch` táctico (una rodilla) + `PlantFoot(LeftFoot)` + `pitch 8°..16°` |
+| Cabeza echada hacia atrás al correr | `BalanceTorso` tirando de `Spine` hacia atrás contra `Sprint_Loop` | Nunca activar `BalanceTorso` durante `Idle`/`Walk`/`Run` |
+| Bate y machete atravesando cintura/abdomen | Desactivar `SwordHold` dejando el brazo derecho colgando con eje hacia `-X` | Aplicar `FitOneHandMelee` con brazo derecho flexionado y arma despejada por fuera |
+| Hacha flotando en el aire durante la voltereta | `ApplyAxePose` hacía `return` temprano con `motor.Dodging` en un prop no emparentado a `RightHand` | Acoplar a palma derecha (`ComputeHandAxePose`) en `Dodge` y `Down` |
+| Armas cuerpo a cuerpo "esposadas atrás" al levantarse de `Roll` | Keyframes del clip `Roll` (`50 %–80 %`) empujan los brazos detrás de la cadera al ponerse de pie | Liberar giro al `46 %` de `Roll` y barrer el arma al frente rodeando por fuera la cadera derecha |
+| Mano izquierda despegada del hacha o nudillos al revés | Producto cruz invertido para palma izquierda y agarre fijo fuera de alcance en el giro | Quiralidad `Cross(inward, shaft)` en izquierda + *axe-slide grip* (`12.5 cm`) + ataque natural `arriba-izquierda -> abajo-derecha` |
+| Personaje congelado sin animaciones al equipar hacha | Referencias `axePrimaryGrip`/`axeSupportGrip` sin asignar o `Animator.runtimeAnimatorController` vacío | Comprobar todas las referencias serializadas en `PlayerPresentation`/`WeaponGrip` antes de Play Mode |
+
+---
+
+## 8. Checklist obligatorio de validación en Unity Play Mode
+
+Antes de declarar listo un personaje y subirlo a `main`, comprobar visualmente en Play Mode desde `MainMenu` -> `Clases` -> `Preparación` -> `Mission01` (sin generar build Windows salvo entrega o prueba de dos procesos):
 
 - [ ] Console con `0` errores de compilación y `0` excepciones (`NullReferenceException` / `UnassignedReferenceException`).
 - [ ] Activación estricta de un único visual por jugador y conservación de IDs `OperatorClass` (`0..3`).
 - [ ] **Cabeza al apuntar (Regla 17):** sostener `WeaponFacing = true` de forma continua con pistola y fusil, inspeccionando la cámara sobre el hombro (`nuca mirando al frente hacia la retícula`, nunca girada 90°/180°).
-- [ ] **Agachado táctico:** frente, perfil y cámara del jugador quieto en `Crouch` (una rodilla abajo, pie izquierdo firme, torso nivelado, cabeza al frente) con fusil/pistola y arma cuerpo a cuerpo, más transición a `CrouchWalk`.
-- [ ] **Recarga y movimiento con armas:** recarga de pistola y fusil + carrera con pistola, comprobando muñeca natural y cañón recto.
-- [ ] **Cuerpo a cuerpo:** perfil erguido en reposo (sin deformación abdominal), primer plano de manos en el mango (nudillos hacia afuera, dedos cerrados) y 4 fases del ataque.
+- [ ] **Carrera (`Run`):** perfil lateral con cuerpo a cuerpo y armas de fuego comprobando inclinación atlética natural, cabeza recta al frente y cintura/abdomen lisos.
+- [ ] **Agachado táctico (`Crouch` y `CrouchWalk`):** frente, ambos perfiles y cámara del jugador quieto en `Crouch` (una rodilla abajo, pie izquierdo firme, torso `~16°`, espalda y abdomen sin pellizcos, cabeza al frente) y caminando en `CrouchWalk`.
+- [ ] **Voltereta (`Dodge`):** secuencia real (`0.12 s`, `0.26 s`, `0.34 s`, `0.40 s`, `0.48 s`, `0.58 s`) con armas cuerpo a cuerpo y de fuego comprobando que ninguna flota ni queda atrás de la espalda al incorporarse.
+- [ ] **Todas las armas:** `Pistol` (reposo, carrera, apuntado, recarga), `Rifle` (reposo, carrera, apuntado, recarga, `CrouchWalk`), `Bat` y `Machete` (reposo, carrera, agachado, ataque sin atravesar cintura), arma específica de clase y `Botiquín en mano` al curarse.
 - [ ] **Botas en suelo:** primer plano de las botas esculpidas apoyadas limpiamente sin hundirse ni flotar.
-- [ ] **Regresión:** breve verificación de los 4 personajes (`Granadero`, `Médico`, `Fusilero`, `Bombero`) y cooperativo en dos procesos cuando corresponda.
+- [ ] **Regresión:** breve verificación de los 4 personajes (`Granadero`, `Médico`, `Fusilero`, `Bombero`).

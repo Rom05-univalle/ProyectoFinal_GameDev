@@ -1,6 +1,6 @@
 # Estado actual
 
-Actualizado el 2026-11-21, America/La_Paz. El encargo actual es revisar los cuatro personajes, empezando por Bombero. Su escultura llegó a la revisión previa al horneado. El agarre izquierdo del hacha y el QA de la malla siguen abiertos. La versión jugable corresponde a ART-FF-01. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026. [Evidencia y punto de retorno](Tests/ART-FF-02.md).
+Actualizado el 2026-11-21, America/La_Paz. **ART-FF-03 (Bombero)** quedó completado, verificado visualmente en todas las armas y estados y subido a `origin/main` (`6a3ffa4`), dejando consolidado el estándar permanente de personajes en `Docs/CHARACTER_PIPELINE.md`, `Docs/PRODUCTION_REVIEW.md` y Regla 17 de `AGENTS.md`. El siguiente encargo es mejorar **Médico (`Ugeer`, `OperatorClass.Medic = 1`)** al nuevo estándar de escultura, silueta femenina fiel a referencia, rostro, botas reales y rig `+Z`. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026. [Evidencia ART-FF-03](Tests/ART-FF-03.md).
 
 ## Instalado
 
@@ -8,7 +8,7 @@ Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animat
 
 ## Implementado
 
-- ART-FF-03 completa la mejora de escultura PBR 2048 px y botas esculpidas de **Bombero** (`Scout = 3`) iniciada por Codex (`83be8e4`), reconstruye `Visual Firefighter` en `Player.prefab` desde el nuevo `Firefighter.fbx` (`bindHeadYawCorrection = 0`, `MannequinGameplay.controller`, `PrimaryGrip`/`SupportGrip` del hacha cableados) y corrige el arco de `WeaponGrip.ApplyAxePose` (agarre firme a dos manos en reposo/agachado y liberación suave de la mano izquierda en `BatSwingUpper`). Validado en Play Mode (0 errores en Console, hacha, pistola, fusil, agachado, apuntado sostenido según Regla 17 y regresión de los 4 personajes). [ART-FF-03](Tests/ART-FF-03.md).
+- ART-FF-03 completa e integra la mejora integral de **Bombero** (`Scout = 3`): escultura PBR 2048 px y botas esculpidas reales, suavizado 360° de pesos lumbares/abdominales (`4514` vértices, `qa_check.py`: `0` errores), reconstrucción de `Visual Firefighter` en `Player.prefab` (`bindHeadYawCorrection = 0`, `MannequinGameplay.controller`, sockets calibrados en espacio de palma, `PrimaryGrip`/`SupportGrip`), agachado táctico con inclinación ligera (`8°..16°`), carrera sin tirón lumbar ni cabeza hacia atrás, guardia compacta y hachazo a dos manos invertido (`arriba-izquierda -> abajo-derecha`) con *axe-slide grip* y transferencia de peso corporal, porte natural de `Bat`/`Machete` (`FitOneHandMelee`), y barrido limpio al frente al incorporarse de `Roll` (`46 %`) sin arma flotante ni brazos esposados atrás. Auditado visualmente en Play Mode en todas las armas y estados (`0` errores Console, regresión de los 4 personajes). [ART-FF-03](Tests/ART-FF-03.md).
 
 - ART-FF-01 integra la primera versión jugable de Bombero en la plaza `Scout = 3`, fusionada en `main` junto con Fusilero. La fuente Blender y la lámina conservan la dirección de la imagen del autor. Empieza con pistola y hacha equipada. Se comprobó en individual y con dos clientes. Queda la revisión jugable del autor. [Prueba](Tests/ART-FF-01.md).
 
