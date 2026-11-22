@@ -41,7 +41,9 @@ namespace LineaDeRuptura.Player
         private Transform[] rightThumb;
         private Transform[] leftThumb;
         private float meleeBalance;
+        private float axeCarryBlend = 1f;
         private static readonly int CrouchState = Animator.StringToHash("Crouch");
+        private static readonly int DodgeState = Animator.StringToHash("Dodge");
         private float shotTime = float.NegativeInfinity;
 
         private void Awake()
@@ -142,22 +144,43 @@ namespace LineaDeRuptura.Player
             prop.SetPositionAndRotation(palmCenter - body.up * 0.061f, body.rotation);
         }
 
+        private bool IsRolling()
+        {
+            if (animator == null) return false;
+            var cur = animator.GetCurrentAnimatorStateInfo(0);
+            // Release single-hand roll hold once the character is back on their feet (>75% of Roll) so the axe rises cleanly into guard as the roll finishes.
+            if (cur.shortNameHash == DodgeState) return cur.normalizedTime < 0.75f;
+            if (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == DodgeState) return true;
+            return motor.Dodging;
+        }
+
+        private void ComputeHandAxePose(Transform primaryGrip, out Vector3 pos, out Quaternion rot, out Vector3 shaft)
+        {
+            var palmRot = right.Hand.rotation * rightPalmBasis;
+            shaft = palmRot * Vector3.right;
+            var handBlade = palmRot * Vector3.forward;
+            rot = Quaternion.LookRotation(handBlade, shaft);
+            var handInward = rot * Vector3.left;
+            var handGrip = right.Hand.TransformPoint(rightPalmContact) + handInward * 0.017f;
+            pos = handGrip - rot * primaryGrip.localPosition;
+        }
+
         public void ApplyAxePose(Transform axe, Transform primaryGrip, Transform supportGrip, float swingPhase = -1f)
         {
             if (axe == null || primaryGrip == null) return;
-            // During Dodge rolls or Down state, keep the axe seated in the right fist so it moves with the roll instead of floating in mid-air.
-            if (!vitals.Alive || motor.Dodging)
+            var rawShoulders = (right.Shoulder + left.Shoulder) * 0.5f;
+            bool torsoNotUpright = hips != null && (rawShoulders - hips.position).y < 0.24f;
+            // Stay in single-hand right-fist carry while diving/tumbling or until torso is upright so arms never yank behind the back.
+            if (!vitals.Alive || IsRolling() || torsoNotUpright)
             {
-                var palmRot = right.Hand.rotation * rightPalmBasis;
-                var handShaft = palmRot * Vector3.right;
-                var handBlade = palmRot * Vector3.forward;
-                var handAxeRot = Quaternion.LookRotation(handBlade, handShaft);
-                var handInward = handAxeRot * Vector3.left;
-                var handGrip = right.Hand.TransformPoint(rightPalmContact) + handInward * 0.017f;
-                axe.SetPositionAndRotation(handGrip - handAxeRot * primaryGrip.localPosition, handAxeRot);
+                axeCarryBlend = 0f;
+                ComputeHandAxePose(primaryGrip, out var handPos, out var handRot, out var handShaft);
+                axe.SetPositionAndRotation(handPos, handRot);
                 CurlAxeFingers(rightFingers, rightThumb, handShaft, true);
                 return;
             }
+            axeCarryBlend = swingPhase >= 0f ? 1f : Mathf.MoveTowards(axeCarryBlend, 1f, Time.deltaTime / 0.16f);
+            float carryT = Mathf.SmoothStep(0f, 1f, axeCarryBlend);
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
 
@@ -329,27 +352,40 @@ namespace LineaDeRuptura.Player
             blade.Normalize();
             var rotation = Quaternion.LookRotation(blade, shaft);
             var center = shoulders + body.TransformDirection(localOffset);
-            axe.SetPositionAndRotation(center - rotation * primaryGrip.localPosition, rotation);
+            var targetAxePos = center - rotation * primaryGrip.localPosition;
+            if (carryT < 0.999f)
+            {
+                ComputeHandAxePose(primaryGrip, out var handPos, out var handRot, out _);
+                targetAxePos = Vector3.Lerp(handPos, targetAxePos, carryT);
+                rotation = Quaternion.Slerp(handRot, rotation, carryT);
+                shaft = rotation * Vector3.up;
+            }
+            axe.SetPositionAndRotation(targetAxePos, rotation);
 
             // Right hand grips from +right side (palm inward = -right, knuckles outward = +right, thumb up along shaft).
             var rightInward = rotation * Vector3.left;
             FitAxeHand(right, primaryGrip.position, shaft, rightInward, true,
-                rightPalmBasis, rightPalmContact, body.right * 0.75f + body.forward * 0.45f - body.up * 0.65f);
+                rightPalmBasis, rightPalmContact, body.right * 0.75f + body.forward * 0.45f - body.up * 0.65f, carryT);
             axe.position += right.Hand.TransformPoint(rightPalmContact) +
                 rightInward * 0.017f - primaryGrip.position;
             CurlAxeFingers(rightFingers, rightThumb, shaft, true);
 
             // Left hand grips from -right side (palm inward = +right, knuckles outward = -right, thumb up along shaft).
-            // During a power swing, slide left hand closer to right hand (12.5 cm) so both arms stay comfortably locked through the full left-to-right arc.
+            // During a power swing, slide left hand closer to right hand (12.5 cm); when rising from a roll, wait until axe is back in front of chest before re-gripping.
             if (hasPalmBasis && supportGrip != null)
             {
-                var leftTarget = gripSlide > 0.001f
-                    ? Vector3.Lerp(supportGrip.position, primaryGrip.position + shaft * 0.125f, gripSlide)
-                    : supportGrip.position;
-                var leftInward = rotation * Vector3.right;
-                FitAxeHand(left, leftTarget, shaft, leftInward, false,
-                    leftPalmBasis, leftPalmContact, -body.right * 0.75f + body.forward * 0.45f - body.up * 0.65f);
-                CurlAxeFingers(leftFingers, leftThumb, shaft, false);
+                float leftT = carryT >= 0.999f ? 1f : Mathf.InverseLerp(0.25f, 1f, carryT);
+                if (leftT > 0.001f)
+                {
+                    var leftTarget = gripSlide > 0.001f
+                        ? Vector3.Lerp(supportGrip.position, primaryGrip.position + shaft * 0.125f, gripSlide)
+                        : supportGrip.position;
+                    var leftInward = rotation * Vector3.right;
+                    FitAxeHand(left, leftTarget, shaft, leftInward, false,
+                        leftPalmBasis, leftPalmContact, -body.right * 0.75f + body.forward * 0.45f - body.up * 0.65f, leftT);
+                    if (leftT > 0.5f)
+                        CurlAxeFingers(leftFingers, leftThumb, shaft, false);
+                }
             }
         }
 
@@ -372,13 +408,20 @@ namespace LineaDeRuptura.Player
         }
 
         private static void FitAxeHand(Arm arm, Vector3 grip, Vector3 shaft, Vector3 inward, bool isRightHand,
-            Quaternion basis, Vector3 contact, Vector3 elbowHint)
+            Quaternion basis, Vector3 contact, Vector3 elbowHint, float weight = 1f)
         {
+            if (weight <= 0.001f) return;
             // Right palm basis has +right = thumb; left palm basis has -right = thumb.
             var alongFingers = isRightHand ? Vector3.Cross(shaft, inward) : Vector3.Cross(inward, shaft);
             var wrist = Quaternion.LookRotation(alongFingers, inward) * Quaternion.Inverse(basis);
             float radius = isRightHand ? 0.017f : 0.015f;
-            arm.Reach(grip - inward * radius - wrist * contact, elbowHint, wrist);
+            var goalPos = grip - inward * radius - wrist * contact;
+            if (weight < 0.999f)
+            {
+                goalPos = Vector3.Lerp(arm.Hand.position, goalPos, weight);
+                wrist = Quaternion.Slerp(arm.Hand.rotation, wrist, weight);
+            }
+            arm.Reach(goalPos, elbowHint, wrist);
         }
 
         private void OnAnimatorIK(int layerIndex)

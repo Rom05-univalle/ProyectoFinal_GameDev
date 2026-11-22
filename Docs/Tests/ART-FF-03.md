@@ -69,6 +69,10 @@ Herramientas: Blender 5.2.3 LTS + Unity 6000.5.6f1 (URP 17.5.0, Fusion 2.1.3, Co
       - `unity-bombero-audit-3-machete-axecrouch.png` (`Machete`: Idle, Run, Crouch, CrouchWalk, Attack + `Axe` Crouched Attack).
       - `unity-bombero-audit-4-guns.png` (`Machete` Crouch, `Bat` Dodge, `Pistol` Aim/Run, `Rifle` Aim/CrouchWalk).
       - `unity-bombero-audit-5-reloads-dodge.png` (`Pistol` Reload, `Rifle` Reload, `Rifle` Dodge mid-roll).
+11. **Transición limpia de voltereta (`Dodge`) -> guardia con hacha sin brazos hacia atrás (`WeaponGrip.cs`):**
+    - **Causa:** Al expirar `motor.Dodging` mientras el clip `Roll` seguía saliendo o con el torso aún inclinado/rodando, `ApplyAxePose` reactivaba de golpe el IK a dos manos en un solo frame, tirando de ambos brazos hacia atrás de la espalda para agarrar el hacha.
+    - **Corrección:** `IsRolling()` + verificación de torso erguido (`(shoulders - hips).y >= 0.24 m`) mantienen el agarre de una sola mano derecha durante todo el giro real (`Roll < 75 %`), y al ponerse de pie (`>= 75 %`) mezclan suavemente (`axeCarryBlend` en `0.16 s`) la subida del hacha desde la mano derecha hasta la guardia frontal, reconectando la mano izquierda solo cuando el hacha ya está al frente (`carryT > 0.25`).
+    - **Evidencia añadida:** `unity-bombero-axe-roll-sequence.png` (6 cuadros en tiempo real: `0.12 s`, `0.26 s`, `0.40 s`, `0.50 s`, `0.58 s`, `0.72 s`).
 
 ## 3. Verificación en Play Mode (`MainMenu` -> `Mission01`)
 
