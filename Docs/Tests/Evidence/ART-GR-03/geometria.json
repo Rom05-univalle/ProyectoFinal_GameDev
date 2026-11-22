@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "Grenadier_Body: duplicate verts=24 loose verts=0",
+    "hidden back-to-back faces: Grenadier_Body (203 pairs) - delete to save tris"
+  ],
+  "ground_z": -0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [
+    {
+      "where": "Grenadier_Body",
+      "tri_pairs": 203
+    }
+  ],
+  "enclosed": [],
+  "objects": {
+    "Grenadier_Body": {
+      "verts": 32530,
+      "faces": 64052,
+      "tris": 64052,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 24,
+      "islands": 291,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 25,
+      "unweighted_verts": 0,
+      "verts_over_4_influences": 0
+    }
+  }
+}

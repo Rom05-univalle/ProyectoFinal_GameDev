@@ -1,0 +1,12 @@
+SILHOUETTE minY=0.0241 maxY=1.8260 playerY=0.0250
+PISTOL_AIM wf=True headFwd=(0.168, -0.018, 0.986) dot=0.986
+PISTOL_RUN spd=5.40 headFwd=(0.022, -0.282, 0.959) wf=False
+PISTOL_RELOAD reloading=True mag=5
+RIFLE_AIM wf=True headFwd=(0.188, -0.010, 0.982) dot=0.982
+RIFLE_RUN spd=5.40 headFwd=(0.928, 0.117, 0.354) wf=False
+RIFLE_RELOAD reloading=True mag=12
+CROUCH_IDLE crouch=true wf=True headFwd=(0.052, 0.059, 0.997) isCrouchState=True
+CROUCH_WALK crouch=true spd=1.60 headFwd=(0.077, 0.058, 0.995)
+GRENADE_PREP level=2 charges=2 preparing=true holding=True propActive=True handDist=0.071
+GRENADE_THROW charges=1 winding=False recovering=True
+HEAL healing=True medActive=True handDist=0.032

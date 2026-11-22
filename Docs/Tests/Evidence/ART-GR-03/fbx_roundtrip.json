@@ -1,0 +1,20 @@
+{
+  "file_kb": 5393.2,
+  "armature": "Grenadier_Rig.001",
+  "armature_scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "bone_count": 52,
+  "has_chest_bone": true,
+  "mesh": "Grenadier_Body.001",
+  "mesh_dims": [
+    1.2305,
+    0.5264,
+    1.862
+  ],
+  "mesh_tris": 64052,
+  "uv_maps": 1,
+  "materials": 1
+}

@@ -1,0 +1,32 @@
+MACHETE_IDLE tipDeg=35.3 headFwd=(0.059, -0.116, 0.991)
+MACHETE_RUN spd=5.40 tipDeg=29.5 headFwd=(0.021, -0.290, 0.957)
+MACHETE_CROUCH crouch=true tipDeg=35.3
+MACHETE_CROUCHWALK crouch=true spd=1.60 tipDeg=35.3
+MACHETE_ATTACK meleeRec=True serialDelta=1
+BAT_IDLE tipDeg=58.9 headFwd=(0.057, -0.157, 0.986)
+BAT_CROUCH crouch=true tipDeg=60.5
+BAT_CROUCHWALK crouch=true spd=1.60 tipDeg=59.7
+BAT_RUN spd=5.40 tipDeg=42.4 headFwd=(0.022, -0.281, 0.959)
+BAT_ATTACK meleeRec=True serialDelta=1
+DODGE_BAT t=0.12s norm=0.21 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.26s norm=0.47 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.34s norm=0.61 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.41s norm=0.73 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.48s norm=0.86 dodging=True handWpnDist=0.059
+DODGE_BAT t=0.58s norm=1.04 dodging=False handWpnDist=0.059
+DODGE_MACHETE t=0.12s norm=0.21 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.27s norm=0.47 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.34s norm=0.61 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.40s norm=0.72 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.48s norm=0.87 dodging=True handWpnDist=0.049
+DODGE_MACHETE t=0.59s norm=1.05 dodging=False handWpnDist=0.049
+DODGE_RIFLE t=0.12s norm=0.21 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.27s norm=0.47 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.34s norm=0.61 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.40s norm=0.72 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.48s norm=0.87 dodging=True handWpnDist=0.137
+DODGE_RIFLE t=0.58s norm=1.05 dodging=False handWpnDist=0.137
+REGRESSION Combatant activeVis=Visual Grenadier totalActive=1 wf=True headFwd=(0.168, -0.015, 0.986) dot=0.986
+REGRESSION Medic activeVis=Visual Ugeer totalActive=1 wf=True headFwd=(0.167, 0.002, 0.986) dot=0.986
+REGRESSION Technician activeVis=Visual Rifleman totalActive=1 wf=True headFwd=(0.167, -0.008, 0.986) dot=0.986
+REGRESSION Scout activeVis=Visual Firefighter totalActive=1 wf=True headFwd=(0.167, -0.006, 0.986) dot=0.986
