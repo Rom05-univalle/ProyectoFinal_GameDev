@@ -1,6 +1,6 @@
 # ProyectoFinal_GameDev
 
-Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Línea de Ruptura**. Campaña centrada en avanzar por mapas, checkpoints y puntos de aguante, con perks persistentes y extracciones ocasionales; referencia principal de cámara y jugabilidad: World War Z, sin fijar ambientación.
+Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Línea de Ruptura**. Campaña centrada en avanzar por mapas, checkpoints y puntos de aguante, con perks persistentes y extracciones ocasionales. La referencia principal de cámara y jugabilidad es World War Z. «Abrir paso» transcurre en un complejo industrial.
 
 Estado al 2026-11-22. «Abrir paso» es el primer nivel jugable, con campaña individual y sala cooperativa de hasta cuatro participantes. Los cuatro operadores (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) son jugables con arte propio en `main`: `Bombero` (`ART-FF-03`), `Médico` (`ART-UG-04`/`ART-UG-05`) y `Fusilero` (`ART-RF-02`) están renovados con escultura, botas con tacos/cordones, mapas PBR `2048 × 2048` y rig `+Z`; `Granadero` integra la granada lanzable (`GR-ABILITY-01`). Siguen abiertas las habilidades/mejoras de `Médico`, `Fusilero` y `Bombero`, la eventual renovación artística de `Granadero` y la validación jugada completa (individual y cooperativa) de «Abrir paso». [Cómo probar](Docs/MVP_RESUME.md) · [Cómo continuar](Docs/CHAT_HANDOFF.md). Repositorio privado [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
 
@@ -47,7 +47,7 @@ Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Versión comprobada tambi�
 | [IDEAS](Docs/IDEAS.md) | Alternativas fuera del alcance activo |
 | [ASSETS](Docs/ASSETS.md) | Procedencia y licencias de recursos |
 
-Obsidian puede abrir `Docs/` como vault. Los Markdown viajan por Git junto con el código; los chats completos son referencias complementarias.
+En Obsidian, abrir la raíz del repositorio como vault y empezar por este índice o por [estado actual](Docs/STATE.md). Las notas compartidas son los mismos Markdown de Git. [Configuración del vault](Docs/WORKFLOW.md).
 
 ## Exportar el GDD
 

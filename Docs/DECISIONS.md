@@ -21,10 +21,10 @@
 - Q prepara el lanzamiento y muestra el arco. Soltar Q lanza. La cobertura protege del daño y los aliados conservan su salud. En normal se restaura el estado del checkpoint. En difícil se reinicia con las cargas iniciales.
 - Para probar la progresión se usan 300, 400, 600 y 1000 monedas como precios. Completar la misión paga 150 en normal y 225 en difícil al personaje jugado. El fracaso paga cero en esta pasada. Queda el balance del autor. [Prueba](Tests/GR-ABILITY-01.md).
 
-## 2026-11-19 — Siguiente encargo de clases
+## 2026-11-19 — Propuesta previa a la integración de Fusilero y Bombero
 
-- Definir con el autor las dos clases restantes y las habilidades de los cuatro personajes antes de delimitar la siguiente implementación. Granadero y Ugeer/Médico ya son jugables. Técnica y Explorador siguen como plazas provisionales.
-- El autor propone cuatro niveles y granadas para Granadero. Nivel 1 con una por partida o nivel, nivel 2 con dos y nivel 3 con reposición aproximada de una cada dos minutos hasta acumular tres. El nivel 4, la reposición y el balance siguen abiertos. [Borrador de habilidades](Tasks/CLASS-PROGRESSION-01.md).
+- Definir con el autor las dos clases restantes y las habilidades de los cuatro personajes antes de delimitar la siguiente implementación. En ese momento solo Granadero y Ugeer/Médico tenían arte propio. Las plazas provisionales se concretaron después como Fusilero y Bombero.
+- El autor propone cuatro niveles y granadas para Granadero. Nivel 1 con una por partida o nivel, nivel 2 con dos y nivel 3 con reposición aproximada de una cada dos minutos hasta acumular tres. El nivel 4, la reposición y el balance estaban abiertos en esa propuesta. El incremento posterior implementó los cuatro niveles de Granadero. [Estado actual de clases](Tasks/CLASS-PROGRESSION-01.md).
 
 ## 2026-11-17 — Monedas por personaje
 

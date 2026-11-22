@@ -26,4 +26,6 @@ Para ajustar o deshacer: abrir Settings > Files and links > Excluded files y qui
 
 Actualización 2026-11-22: en el vault local (`.obsidian/app.json`, excluido de Git) se amplió el filtro regex a `/^(Game|LocalConfig|tmp|ArtSource|Tools|\.agents|output)(/|$)/` y se limpiaron los archivos recientes obsoletos de `.obsidian/workspace.json` para evitar ruido en el grafo y la búsqueda por archivos `.md` de skills, paquetes Unity y recursos binarios.
 
-Referencia del comportamiento nativo: https://obsidian.md/help/settings . Sin cambios de diseño/GDD, código o assets Unity; no corresponde compilar ni generar otra build.
+Auditoría documental del 2026-11-22. Se confirmó que el vault registrado y abierto es la raíz del repositorio. Las diez rutas recientes existen. El filtro local excluye los siete directorios técnicos esperados y conserva README, AGENTS, GDD, STATE y las pruebas. La documentación de instalación y flujo apunta al mismo vault. La comprobación leyó la configuración local y no cambió las preferencias.
+
+La configuración inicial de Obsidian solo afectó las preferencias del vault. Referencia del comportamiento nativo: https://obsidian.md/help/settings .

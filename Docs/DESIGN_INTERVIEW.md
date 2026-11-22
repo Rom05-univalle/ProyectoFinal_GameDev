@@ -1,8 +1,8 @@
 # Entrevista de cierre de diseño
 
-Fecha: 2026-11-03. Relacionada con MVP-01 y REV-01. Fuente: GDD.md, BRIEFING.md y respuestas actuales del autor. Las preguntas no son decisiones ni autorización para ampliar alcance. Responder por rondas; no es necesario resolver el juego completo antes del primer incremento.
+Registro histórico del 2026-11-03, relacionado con MVP-01 y REV-01. Consultar el [GDD vigente](GDD.md) y las [decisiones aceptadas](DECISIONS.md) para ver las reglas actuales.
 
-## Confirmaciones actuales
+## Confirmaciones al iniciar la entrevista
 
 Personaje principal prácticamente humano; se acepta un humanoide provisional. Probar desplazamiento corto como esquiva; no implica elegir definitivamente su balance, invulnerabilidad o interrupciones. Referencias candidatas guardadas en References/Visual/README.md. Misión industrial de puerta/aguante aceptada, movimiento completo, equipo/armas recogibles y cinemáticas incluidos. Presentación individual en laptop no elimina multiplayer del producto.
 
@@ -53,7 +53,7 @@ Registrar cada respuesta aceptada en DECISIONS y BRIEFING, actualizar las seccio
 - En normal, al caer solo se vuelve al checkpoint con salud y munición inicial; enemigos y objetivos de la etapa se reinician. Difícil conserva reinicio completo. Intentos y reglas de caída cooperativa siguen abiertos.
 - Pareja elegida de armas iniciales: pistola y fusil. No cerrar todavía si se llevan ambas o solo una: la respuesta nombra la pareja, sin desarrollar ranuras ni sustitución por hallazgos.
 
-Estado: decisiones registradas para continuidad; falta integrar esta ronda en las secciones del GDD y regenerar/verificar su PDF conjuntamente. No considerar GDD/PDF actualizados con estas respuestas todavía. Sin implementación ni pruebas Unity.
+La ronda siguiente revisó equipo y checkpoint. Las reglas resultantes están en el [GDD vigente](GDD.md).
 
 
 ## 2026-11-03 - Respuestas de entrevista, ronda 2

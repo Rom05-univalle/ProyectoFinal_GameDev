@@ -31,7 +31,7 @@ No copiar rutas locales de esta tabla a comandos de configuración de otro equip
 
 ## Registro de validación
 
-Obsidian laptop: configuración adicional de exclusiones nativas en el vault raíz aplicada y comprobada el 2 de noviembre; ver Tests/OBS-02.md. No se movieron documentos ni se instaló un plugin adicional. Las preferencias quedan locales e ignoradas por Git.
+Obsidian en laptop usa el vault raíz. El 22 de noviembre se ampliaron las exclusiones de búsqueda y grafo para ocultar los directorios técnicos. Las preferencias quedan locales e ignoradas por Git. [OBS-02](Tests/OBS-02.md).
 
 Plugins Asset Store añadidos en laptop: DOTween 1.3.045 y NaughtyAttributes 2.1.6, adquiridos en My Assets con aceptación explícita del autor e importados en Game/. Configuración, alcance y fuentes en UNITY_PLUGINS.md; pruebas y límites en Tests/SET-11.md. Instalación en la otra PC no comprobada.
 
@@ -41,7 +41,7 @@ Recomendaciones de paquetes actuales: PREDEVELOPMENT.md. Esta tabla conserva ver
 
 ## Blender añadido en laptop (2026-10-29)
 
-Blender 5.2.3 LTS (e13b728c6880), servidor mcp-for-blender 2.2.6, addon 1.8/protocolo 15 y Rigify activos. STDIO blender en Codex/Antigravity, autoarranque en 127.0.0.1:9876, `env_report.py` y llamadas MCP nativas (`get_addon_status`, `get_scene_info`) verificadas en Antigravity; llamada nativa con Blender abierto en Codex pendiente. Catorce skills Blender añadidas: total 28 confirmadas en catálogos de ambos clientes. No se verificó instalación en PC. Ver BLENDER_SETUP.md y Tests/SET-09.md.
+Blender 5.2.3 LTS (e13b728c6880), servidor mcp-for-blender 2.2.6, addon 1.8/protocolo 15 y Rigify activos. STDIO blender en Codex/Antigravity, autoarranque en 127.0.0.1:9876, `env_report.py` y llamadas MCP nativas (`get_addon_status`, `get_scene_info`) verificadas en Antigravity; sesión nativa de Codex con `Ugeer_Medic.blend` confirmada el 2026-11-22. [ART-UG-05](Tests/ART-UG-05.md). Catorce skills Blender añadidas: total 28 confirmadas en catálogos de ambos clientes. No se verificó instalación en PC. Ver BLENDER_SETUP.md y Tests/SET-09.md.
 
 ## Paquetes adicionales solicitados (SET-10)
 

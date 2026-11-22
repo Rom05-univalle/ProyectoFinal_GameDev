@@ -17,7 +17,7 @@ ProyectoFinal_GameDev/          <- repositorio y carpeta de agentes
     ProjectSettings/
 ```
 
-No crear un segundo repositorio Git dentro de `Game/`. La raíz contiene un solo `.git`. No abrir la raíz como proyecto en Unity: Unity Hub debe abrir `Game/`. En Codex y Antigravity abrir preferentemente la raíz para tener documentos y juego juntos. En Obsidian abrir `Docs/` como vault si se desea.
+No crear un segundo repositorio Git dentro de `Game/`. La raíz contiene un solo `.git`. No abrir la raíz como proyecto en Unity: Unity Hub debe abrir `Game/`. En Codex y Antigravity abrir preferentemente la raíz para tener documentos y juego juntos. Si se usa Obsidian, abrir la raíz del repositorio como vault.
 
 ## 2. Preparar cada equipo
 
@@ -32,7 +32,7 @@ No crear un segundo repositorio Git dentro de `Game/`. La raíz contiene un solo
 | IDE C# | Edición y análisis de código | Abrir un script y resolver referencias de Unity |
 | Codex y Antigravity | Agentes | Abrir raíz y comprobar lectura de AGENTS.md |
 | Python y uv | Servidor MCP de Coplay | `python --version`, `uv --version` |
-| Obsidian | Visor opcional de la memoria | Abrir Docs y ver STATE.md |
+| Obsidian | Visor opcional de la memoria | Abrir la raíz y consultar [Docs/STATE.md](STATE.md) |
 
 GitHub CLI es opcional. No es necesario para usar Git ni para abrir el repositorio en el navegador. No instalar herramientas adicionales solo porque aparecen en otra colección de skills.
 
@@ -186,7 +186,7 @@ Este orden es una recomendación operativa, no una autorización para instalar p
 
 Preparación suficiente para empezar la base del juego: reglas/contexto compartido, herramientas comprobadas, build ejecutable, skills mínimas seleccionadas y tarea H1 con alcance y aceptación. La laptop puede prepararse en paralelo temporal al trabajo individual en PC; debe estar lista antes de validar conexiones entre equipos. Las decisiones sobre perks, bots, historia detallada y catálogo completo de armas no bloquean esta base.
 
-Obsidian es opcional: permite abrir Docs como vault de Markdown. No sincroniza automáticamente el historial de los agentes ni es requisito para que lean los documentos; la continuidad se mantiene actualizando STATE, DECISIONS, CHECKLISTS y pruebas en Git. No crear un segundo sistema de memoria como requisito previo.
+Obsidian es opcional. Para retomar el proyecto, abrir [STATE](STATE.md), [DECISIONS](DECISIONS.md) y [CHECKLISTS](CHECKLISTS.md) desde el vault raíz. Las notas y pruebas se comparten con Git. Reproducir las exclusiones locales según [OBS-02](Tests/OBS-02.md).
 
 ## Antes de instalar paquetes de desarrollo
 

@@ -12,7 +12,7 @@ Git transporta código y documentación; los chats pueden conservarse como archi
 - `Docs/SETUP.md` y `Docs/TOOLS.md`: preparación y versiones por equipo.
 - `Docs/BRIEFING.md`: respuestas confirmadas y preguntas abiertas; `Docs/ROADMAP.md`: entrega y objetivos de revisión.
 
-Obsidian puede abrir `Docs` como vault en cada equipo. Los archivos Markdown se sincronizarían mediante el mismo repositorio. No es necesario instalar un MCP de Obsidian para que agentes con acceso a archivos mantengan estos documentos. No guardar secretos ni transcripciones sin revisar.
+Obsidian usa la raíz del repositorio como vault. Empezar por [README](../README.md) o [estado actual](STATE.md). Git sincroniza los Markdown compartidos. Las preferencias de `.obsidian/` son locales y están ignoradas por Git. Para reproducir el filtro de búsqueda y grafo, seguir [OBS-02](Tests/OBS-02.md). No guardar secretos ni transcripciones sin revisar.
 
 ## Inicio de sesión
 

@@ -129,4 +129,8 @@ Para comprobar conexión y leer documentación, se puede usar un modelo con esfu
 
 ## Actualización de seguimiento (2026-10-29)
 
-Codex ya realizó selección de instancia y lectura nativa del proyecto, escena, jerarquía, Console e informe de build en laptop; evidencia en Tests/H0-LAPTOP-REVIEW.md (desde Tests, H0-LAPTOP-REVIEW.md). El pendiente anterior de llamada nativa queda superado por esa evidencia. El prompt completo aún requiere enumeración explícita del recurso de instancias; no se repitió en esta revisión documental. El turno actual no expone herramientas Unity MCP; no se verificó nuevamente el estado vivo del servidor.
+Codex seleccionó la instancia y leyó el proyecto, la escena, la jerarquía, Console y el informe de build en laptop. Queda pendiente la enumeración explícita del recurso de instancias en SET-04. [H0-LAPTOP-REVIEW](Tests/H0-LAPTOP-REVIEW.md).
+
+## Seguimiento del 2026-11-22
+
+Durante ART-UG-05 se cerró el WebSocket hacia el editor en Play Mode mientras `/health` seguía respondiendo. Al salir de Play Mode, el panel recuperó la sesión y Coplay volvió a consultar el editor y Console. La disponibilidad se comprobó durante esa prueba. [ART-UG-05](Tests/ART-UG-05.md).

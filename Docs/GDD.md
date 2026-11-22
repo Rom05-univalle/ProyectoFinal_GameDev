@@ -12,7 +12,7 @@ Línea de Ruptura es una propuesta de campaña cooperativa de acción 3D para Wi
 
 El avance por mapas y la progresión constituyen el eje del juego. La extracción aparece ocasionalmente como objetivo o cierre de una misión; las expediciones de recuperación son variantes secundarias. No se fija una proporción numérica ni una cantidad de capítulos antes de medir el prototipo y revisar la rúbrica. La primera misión debe demostrar avance y aguante, sin depender de transportar una carga o activar una extracción. Se priorizan personajes y enemigos humanoides.
 
-La referencia principal de jugabilidad indicada por el autor es World War Z: cámara sobre el hombro que se acerca al apuntar, acción cooperativa, continuidad de animaciones y objetivos encadenados. No se adoptan por ello zombis, su escala de multitudes, armas concretas ni un acabado fotorrealista. La ambientación sigue abierta; el suspense industrial es solo una referencia de trabajo. El juego no depende de una historia larga, un mundo abierto continuo ni generación procedural completa.
+La referencia principal de jugabilidad indicada por el autor es World War Z: cámara sobre el hombro que se acerca al apuntar, acción cooperativa, continuidad de animaciones y objetivos encadenados. No se adoptan por ello zombis, su escala de multitudes, armas concretas ni un acabado fotorrealista. La ambientación global sigue abierta. La primera misión, «Abrir paso», transcurre en un complejo industrial. El juego no depende de una historia larga, un mundo abierto continuo ni generación procedural completa.
 
 ## Índice
 
@@ -130,7 +130,7 @@ El anfitrión inicia cuando todos están listos. La propuesta actual no permite 
 
 ### 3.3 Una sesión ilustrativa
 
-Dos jugadores preparan sus personajes, perks y equipo para Abrir paso. Salen de un acceso seguro, atraviesan un tramo hostil y alcanzan un punto de control. Activan un mecanismo para abrir la siguiente ruta y resisten mientras termina. Después se reagrupan y avanzan hasta el punto de enlace que cierra el capítulo. Un desvío de suministros es opcional. En resultados revisan progreso y opciones de mejora antes de la misión siguiente. Abrir paso es el ejemplo propuesto; su ambientación y geometría se revisarán con el autor.
+Dos jugadores preparan sus personajes, perks y equipo para Abrir paso. Salen de un acceso seguro, atraviesan un tramo hostil y alcanzan un punto de control. Activan un mecanismo para abrir la siguiente ruta y resisten mientras termina. Después se reagrupan y avanzan hasta el punto de enlace que cierra el capítulo. Un desvío de suministros es opcional. En resultados revisan progreso y opciones de mejora antes de la misión siguiente. «Abrir paso» es la primera misión jugable. Quedan la aceptación del recorrido completo y el balance con el autor.
 
 ## 4. Controles, movimiento e interacción
 
@@ -237,7 +237,7 @@ La antigua propuesta Recuperar núcleo [MIS-REC-01] se conserva como variante se
 
 El autor eligió personajes con especialidad y habilidades propias. Cada personaje referencia su conjunto de habilidades/perks; no se puede asignar cualquier especialidad a cualquier personaje. Equipamiento es otro sistema: armas/herramientas elegidas o encontradas, con restricciones por clase pendientes. Las variantes cosméticas no implican habilidades nuevas. Esta decisión reemplaza la propuesta anterior de operador y especialidad independientes.
 
-El juego sigue a un elenco de personajes humanos. El maniquí aceptado para el MVP sirve como sustituto hasta completar sus apariencias. El combate con armas sigue siendo la acción central. La sección 6.2 describe el elenco actual y la sección 8 describe su progresión.
+El juego sigue a un elenco de personajes humanos. Durante el prototipo se usó un maniquí provisional. Los cuatro operadores ya tienen apariencia propia. El combate con armas sigue siendo la acción central. La sección 6.2 describe el elenco actual y la sección 8 describe su progresión.
 
 ### 6.2 Especialidades [CLASS-01]
 
@@ -259,7 +259,7 @@ Bombero es especialista cuerpo a cuerpo. Su equipo inicial de prueba es pistola 
 
 ### 6.3 Equipamiento [GEAR-01]
 
-El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. El MVP empieza con pistola y machete equipable; un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance; para el MVP la carga inicial acordada es pistola y machete. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
+El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. Granadero, Médico y Fusilero empiezan con pistola y machete. Bombero empieza con pistola y hacha de rescate equipada. Un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
 
 Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete, bate y hacha son Tier 1 en la primera prueba del Bombero. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Las granadas usan cargas de la habilidad del Granadero, independientes de las ranuras y de las cajas de munición.
 
@@ -309,7 +309,7 @@ Marcadores contextuales de objetivo, peligro, ayuda y extracción. Los estados e
 
 ### 8.1 Progresión [PROG-01]
 
-Decisión del 2026-11-03: las mejoras dependen de cada personaje; no se elige por ahora una mejora genérica de stamina o munición. Habilidades propias y árbol de perks quedan aplazados durante el primer incremento jugable. El autor quiere avanzar primero con el combate normal. Contenido y momento de introducir progresión se decidirán después; esta decisión no elimina progresión del juego completo ni aprueba automáticamente omitirla del MVP completo.
+Las mejoras dependen de cada personaje. Las habilidades y el árbol de perks se aplazaron durante el primer incremento para validar el combate base. La progresión por clase se retomó con «Reserva de emergencia» en Médico y los cuatro niveles de granada de Granadero. Quedan por acordar las mejoras definitivas de Médico, Fusilero y Bombero.
 
 El autor quiere progreso persistente de personaje y perks que se lleva a cualquier partida. La moneda ganada al jugar una clase se acumula en el saldo de esa clase y se gasta solo en sus mejoras. Decisión del 2026-11-17: se usan únicamente monedas del personaje. Los niveles se compran de forma secuencial, primero el nivel 1, después el 2 y así sucesivamente. Se proponen costes crecientes de 300, 400, 600 y 1000 monedas como ejemplo inicial. Las misiones normales conceden monedas y las difíciles conceden más. Los importes definitivos, el pago por fracaso y los efectos de cada nivel quedan abiertos. Los desbloqueos muestran su efecto antes de gastar.
 
@@ -521,7 +521,7 @@ Catorce guías comunitarias adicionales de [EL4CTEO/blender-skills](https://gith
 | blender-sculpting | Esculpido orgánico |
 | blender-texture-baking | Horneado de texturas |
 
-Se adaptaron a las reglas y versión del proyecto conservando licencia y recursos. La prueba técnica local verificó protocolo MCP, generación Rigify, deformación sencilla, FBX/reimportación y renders; no demuestra un personaje humanoide final ni importación en Unity. Descubrimiento/llamada nativa desde ambos agentes después de recargar sigue pendiente. Docs/BLENDER_SETUP.md y Tests/SET-09.md contienen límites y evidencias. El MCP es comunitario: [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender).
+Las skills se adaptaron a las reglas y versión del proyecto conservando licencia y recursos. La prueba inicial verificó el protocolo MCP, Rigify, deformación, FBX y render local. Antigravity comprobó el puente nativo con SET-09. Codex confirmó la conexión con Blender abierto durante ART-UG-05. Ver BLENDER_SETUP.md y Tests/ART-UG-05.md. El MCP comunitario es [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender).
 
 El criterio de aceptación de un asset incluye silueta/topología, materiales/UV, deformación y contacto de pies en animación, escala y reproducción en Unity. Generar huesos o exportar un archivo no demuestra calidad visual ni jugable. Los modelos/animaciones existentes adecuados se pueden reutilizar con licencia; las herramientas no obligan a producir todo desde cero.
 
@@ -574,7 +574,7 @@ La prueba técnica precede al commit de implementación; después el autor eval�
 - ¿Cuántos intentos permiten los checkpoints y qué recursos se restauran en cooperativo? En normal ya se confirmó instantánea de equipo/recursos al llegar y reinicio de enemigos/objetivos de etapa.
 - ¿Qué se cobra al fracasar/abandonar y qué ocurre con hallazgos temporales?
 - ¿Cómo se obtienen armas y qué permanece al completar o perder una misión?
-- ¿Qué ambientación sustituirá la referencia industrial de trabajo?
+- ¿Cómo se define la ambientación global más allá del complejo industrial de «Abrir paso»?
 - ¿Qué assets y presupuesto están disponibles?
 - ¿Cuál es la hora/rúbrica de revisión? Presentación individual en laptop con internet confirmada para el MVP; red del producto sigue pendiente de validar entre equipos.
 
@@ -625,3 +625,5 @@ Actualización del 8 de noviembre de 2026. El autor eligió The Last of Us como 
 Nivel 1 — Abrir paso (2026-11-08). El autor convierte la misión industrial del MVP en la primera experiencia del juego. El personaje aparece ya dentro del complejo, sin una explicación previa. La escena inicial presenta el lugar y orienta hacia la compuerta. El primer encuentro se activa al dejar la zona de llegada. Los infectados entran escalonados y la defensa de la compuerta presenta el combate bajo presión. Cruzar abre el corredor de servicio como enlace narrativo. Se mantiene por evaluar el motivo de llegada y el contenido del nivel siguiente.
 
 Actualización del 17 al 19 de noviembre de 2026. Se acuerdan monedas propias de cada personaje y compra secuencial. El siguiente encargo define las dos clases restantes y las habilidades de las cuatro. Se registra un borrador de granadas para Granadero con cuatro niveles provisionales.
+
+Actualización del 22 de noviembre de 2026. Se consolida el elenco de cuatro operadores, su equipo inicial y el estado de la progresión. El complejo industrial corresponde a la primera misión y la ambientación global sigue abierta.
