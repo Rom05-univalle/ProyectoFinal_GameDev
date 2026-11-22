@@ -28,6 +28,8 @@ namespace LineaDeRuptura.Player
         private Transform chest;
         private Transform leftUpperLeg;
         private Transform rightUpperLeg;
+        private Transform batProp;
+        private Transform macheteProp;
         private Quaternion neutralHead;
         private Quaternion leftPalmBasis;
         private Vector3 leftPalmContact;
@@ -54,6 +56,12 @@ namespace LineaDeRuptura.Player
             chest = animator.GetBoneTransform(HumanBodyBones.Chest);
             leftUpperLeg = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
             rightUpperLeg = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            var socket = right.Hand != null ? right.Hand.Find("WeaponSocket") : null;
+            if (socket != null)
+            {
+                batProp = socket.Find("Bat");
+                macheteProp = socket.Find("Machete");
+            }
             neutralHead = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
                 Quaternion.Inverse(motor.transform.rotation) * head.rotation;
             var rightIndex = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
@@ -136,7 +144,20 @@ namespace LineaDeRuptura.Player
 
         public void ApplyAxePose(Transform axe, Transform primaryGrip, Transform supportGrip, float swingPhase = -1f)
         {
-            if (!vitals.Alive || motor.Dodging || axe == null || primaryGrip == null) return;
+            if (axe == null || primaryGrip == null) return;
+            // During Dodge rolls or Down state, keep the axe seated in the right fist so it moves with the roll instead of floating in mid-air.
+            if (!vitals.Alive || motor.Dodging)
+            {
+                var palmRot = right.Hand.rotation * rightPalmBasis;
+                var handShaft = palmRot * Vector3.right;
+                var handBlade = palmRot * Vector3.forward;
+                var handAxeRot = Quaternion.LookRotation(handBlade, handShaft);
+                var handInward = handAxeRot * Vector3.left;
+                var handGrip = right.Hand.TransformPoint(rightPalmContact) + handInward * 0.017f;
+                axe.SetPositionAndRotation(handGrip - handAxeRot * primaryGrip.localPosition, handAxeRot);
+                CurlAxeFingers(rightFingers, rightThumb, handShaft, true);
+                return;
+            }
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
 
@@ -444,12 +465,47 @@ namespace LineaDeRuptura.Player
                 var target = right.Shoulder + body.TransformDirection(new Vector3(0.06f, -0.20f, 0.30f));
                 right.Reach(target, body.right * 0.7f - body.up, turn * right.Hand.rotation);
             }
+            else if (weapon == WeaponId.Bat || weapon == WeaponId.Machete)
+            {
+                FitOneHandMelee(body, weapon);
+            }
 
             if (weapon == WeaponId.Rifle && !fittedRifle)
                 left.Reach(rifleForegrip.position, -body.right * 0.65f - Vector3.up, left.Hand.rotation);
 
             if (motor.Crouching || aim)
                 FaceView(body, aim);
+        }
+
+        private void FitOneHandMelee(Transform body, WeaponId weapon)
+        {
+            var prop = weapon == WeaponId.Bat ? batProp : macheteProp;
+            if (prop == null) return;
+            bool running = !motor.Crouching && motor.Velocity.sqrMagnitude > 16f;
+            Vector3 handOffset;
+            Vector3 tipDir;
+            Vector3 propUp;
+            if (weapon == WeaponId.Bat)
+            {
+                // Natural right-side ready carry: elbow lightly bent, bat angled up-forward-outward completely clear of torso & waist.
+                handOffset = running ? new Vector3(0.14f, -0.30f, 0.20f) : new Vector3(0.11f, -0.26f, 0.24f);
+                tipDir = body.TransformDirection(running
+                    ? new Vector3(0.32f, 0.68f, 0.66f)
+                    : new Vector3(0.22f, 0.86f, 0.46f)).normalized;
+                propUp = (body.right * 0.8f - body.up * 0.4f).normalized;
+            }
+            else
+            {
+                // Machete ready carry at right side: blade aimed forward-outward clear of hip and thigh.
+                handOffset = running ? new Vector3(0.14f, -0.32f, 0.18f) : new Vector3(0.11f, -0.30f, 0.22f);
+                tipDir = body.TransformDirection(running
+                    ? new Vector3(0.34f, -0.24f, 0.91f)
+                    : new Vector3(0.22f, -0.14f, 0.96f)).normalized;
+                propUp = (body.right * 0.35f - body.up * 0.94f).normalized;
+            }
+            var turn = Quaternion.LookRotation(tipDir, propUp) * Quaternion.Inverse(prop.rotation);
+            var target = right.Shoulder + body.TransformDirection(handOffset);
+            right.Reach(target, body.right * 0.85f - body.up * 0.7f, turn * right.Hand.rotation);
         }
 
         private void FaceView(Transform body, bool aim)
@@ -461,7 +517,7 @@ namespace LineaDeRuptura.Player
 
         private void BalanceTorso(Transform body)
         {
-            // Never fight Sprint_Loop/Walk/Idle forward lean (pulling Spine backward while sprinting tilts the head back and kinks the waist).
+            // Never fight Idle/Walk/Run posture; only balance Crouch pitch and active one-handed melee swings.
             bool swingingOneHandMelee = combat.MeleeRecovering && combat.Equipped.Id != WeaponId.Axe;
             meleeBalance = Mathf.MoveTowards(meleeBalance, swingingOneHandMelee ? 1 : 0, 14f * Time.deltaTime);
             if (!motor.Crouching && meleeBalance <= 0) return;

@@ -57,6 +57,18 @@ Herramientas: Blender 5.2.3 LTS + Unity 6000.5.6f1 (URP 17.5.0, Fusion 2.1.3, Co
    - **Guardia (`ApplyAxePose`):** se acercó `readyOffset.z` (`0.31 -> 0.24`, corriendo `0.28 -> 0.23`) y se redujo la proyección frontal del mango (`readyShaft.z`: `0.34 -> 0.14`, corriendo `0.46 -> 0.27`), flexionando más el brazo izquierdo y pegando el hacha de forma natural al torso sin recortar pecho.
    - **Agachado (`BalanceTorso`):** se redujo el límite superior de inclinación en `Crouch` de `34°` a `16°` (`Clamp(pitch, 8f, 16f)`), manteniendo una inclinación táctica ligera sin encorvar demasiado ni comprimir el abdomen con hacha, pistola o fusil.
    - **Evidencia añadida:** `unity-bombero-guard-tight-side.png`, `unity-bombero-guard-tight-front.png`, `unity-bombero-crouch-axe-upright.png`, `unity-bombero-crouch-axe-leftside.png`, `unity-bombero-crouch-pistol-upright.png`.
+10. **Hacha acoplada a la mano en voltereta (`Dodge`) / caída (`Down`), agarre natural de bate y machete, y auditoría integral de todas las armas:**
+    - **Causa (hacha flotando en voltereta):** `Rescue Axe in hand` es un prop compartido bajo la raíz de `Player` (no hijo de `RightHand`), y `WeaponGrip.ApplyAxePose` hacía `return` temprano cuando `motor.Dodging || !vitals.Alive`, dejando el hacha suspendida en el aire a la altura del pecho mientras el personaje rodaba.
+    - **Causa (bate y machete atravesando la cintura):** Al desactivar `SwordHold` en `Idle`/`Walk`/`Crouch` para evitar el encorvado, `Bat` y `Machete` quedaron con el brazo derecho colgando y la punta del bate/machete orientada hacia `-X` atravesando abdomen y cintura.
+    - **Corrección (`WeaponGrip.cs`):**
+      - En `ApplyAxePose`, durante `motor.Dodging` o `!vitals.Alive`, el hacha sigue la palma derecha (`right.Hand` + `rightPalmBasis`/`rightPalmContact`) con dedos cerrados alrededor del mango, acompañando toda la voltereta sin flotar ni interferir con la animación `Roll`/`Death01`.
+      - Nuevo `FitOneHandMelee(body, weapon)` en `ApplyPose` (cuando no ataca ni rueda): coloca brazo derecho con codo ligeramente flexionado a la derecha del torso, llevando el **Bate** inclinado arriba-adelante-afuera (postura natural lista para golpear) y el **Machete** adelante-afuera con el filo hacia abajo, sin atravesar cuerpo ni muslos en `Idle`, `Walk`, `Run`, `Crouch` ni `CrouchWalk`; al atacar cede de inmediato a `BatSwingUpper`/`MeleeUpper`.
+    - **Auditoría visual completa (5 hojas de contacto en Play Mode, 0 errores Console):**
+      - `unity-bombero-audit-1-axe-dodge.png` (`Axe`: Idle, Run, Crouch, CrouchWalk, Dodge mid-roll, transición).
+      - `unity-bombero-audit-2-bat.png` (`Bat`: Idle, Run, Crouch, CrouchWalk, Attack, Dodge mid-roll).
+      - `unity-bombero-audit-3-machete-axecrouch.png` (`Machete`: Idle, Run, Crouch, CrouchWalk, Attack + `Axe` Crouched Attack).
+      - `unity-bombero-audit-4-guns.png` (`Machete` Crouch, `Bat` Dodge, `Pistol` Aim/Run, `Rifle` Aim/CrouchWalk).
+      - `unity-bombero-audit-5-reloads-dodge.png` (`Pistol` Reload, `Rifle` Reload, `Rifle` Dodge mid-roll).
 
 ## 3. Verificación en Play Mode (`MainMenu` -> `Mission01`)
 
