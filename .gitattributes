@@ -26,6 +26,7 @@ ArtSource/Characters/Firefighter/Firefighter_Sculpt.blend filter=lfs diff=lfs me
 Game/Assets/_Project/Art/Characters/Firefighter/Firefighter.fbx filter=lfs diff=lfs merge=lfs -text
 ArtSource/Characters/*_LowPoly.blend filter=lfs diff=lfs merge=lfs -text
 ArtSource/Characters/Ugeer/Ugeer_Medic.blend filter=lfs diff=lfs merge=lfs -text
+ArtSource/Characters/Ugeer/Ugeer_Sculpt.blend filter=lfs diff=lfs merge=lfs -text
 ArtSource/Exports/Ugeer_Medic.fbx filter=lfs diff=lfs merge=lfs -text
 Game/Assets/_Project/Art/Characters/Ugeer/Ugeer_Medic.fbx filter=lfs diff=lfs merge=lfs -text
 ArtSource/Characters/Grenadier/Grenadier.blend filter=lfs diff=lfs merge=lfs -text

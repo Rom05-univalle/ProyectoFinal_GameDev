@@ -1,12 +1,14 @@
 # Estado actual
 
-Actualizado el 2026-11-21, America/La_Paz. **ART-FF-03 (Bombero)** quedó completado, verificado visualmente en todas las armas y estados y subido a `origin/main` (`6a3ffa4`), dejando consolidado el estándar permanente de personajes en `Docs/CHARACTER_PIPELINE.md`, `Docs/PRODUCTION_REVIEW.md` y Regla 17 de `AGENTS.md`. El siguiente encargo es mejorar **Médico (`Ugeer`, `OperatorClass.Medic = 1`)** al nuevo estándar de escultura, silueta femenina fiel a referencia, rostro, botas reales y rig `+Z`. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026. [Evidencia ART-FF-03](Tests/ART-FF-03.md).
+Actualizado el 2026-11-22, America/La_Paz. **ART-UG-04 (Médico)** integra la escultura revisada, botas con tacos y cordones, seis mapas PBR 2048 × 2048 y el rig +Z en `Player.prefab`. Queda la aceptación artística y jugable del autor. H1 sigue activo para aceptación de la base jugable. H2 y H4 tienen trabajo implementado y validación parcial. La entrega académica está prevista para el 1 de diciembre de 2026. [Evidencia ART-UG-04](Tests/ART-UG-04.md).
 
 ## Instalado
 
 Unity 6000.5.6f1, URP 17.5.0, Fusion 2.1.3 Build 2390, Cinemachine 3.1.7, Animation Rigging 1.4.1, Blender 5.2.3 y Coplay 10.3.0 se documentaron previamente. Ver [SETUP](SETUP.md), [TOOLS](TOOLS.md) y las pruebas SET. La disponibilidad del MCP debe comprobarse en la sesión cuando haga falta.
 
 ## Implementado
+
+- ART-UG-04 actualiza solo a `Ugeer` (`OperatorClass.Medic = 1`). La malla de 1,767 m conserva el abdomen visible y usa un gradiente continuo en la cintura. Blender verificó escala, suelo, UV, geometría y pesos con cero errores. Unity usa `Chest → Chest`, `MannequinGameplay` y sockets calibrados en palma. Se revisaron el modelo, armas, poses y botiquín en `Mission01`. [ART-UG-04](Tests/ART-UG-04.md).
 
 - ART-FF-03 completa e integra la mejora integral de **Bombero** (`Scout = 3`): escultura PBR 2048 px y botas esculpidas reales, suavizado 360° de pesos lumbares/abdominales (`4514` vértices, `qa_check.py`: `0` errores), reconstrucción de `Visual Firefighter` en `Player.prefab` (`bindHeadYawCorrection = 0`, `MannequinGameplay.controller`, sockets calibrados en espacio de palma, `PrimaryGrip`/`SupportGrip`), agachado táctico con inclinación ligera (`8°..16°`), carrera sin tirón lumbar ni cabeza hacia atrás, guardia compacta y hachazo a dos manos invertido (`arriba-izquierda -> abajo-derecha`) con *axe-slide grip* y transferencia de peso corporal, porte natural de `Bat`/`Machete` (`FitOneHandMelee`), y barrido limpio al frente al incorporarse de `Roll` (`46 %`) sin arma flotante ni brazos esposados atrás. Auditado visualmente en Play Mode en todas las armas y estados (`0` errores Console, regresión de los 4 personajes). [ART-FF-03](Tests/ART-FF-03.md).
 
