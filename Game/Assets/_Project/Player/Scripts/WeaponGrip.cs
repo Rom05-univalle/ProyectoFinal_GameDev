@@ -17,6 +17,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private Transform rifleStock;
         [SerializeField] private bool fitRifleToBothHands;
         [SerializeField] private bool balanceUpperBody;
+        [SerializeField, Range(0f, 60f)] private float macheteGuardLift;
         [SerializeField] private float bindHeadYawCorrection;
         private Arm right;
         private Arm left;
@@ -566,6 +567,8 @@ namespace LineaDeRuptura.Player
                 tipDir = body.TransformDirection(running
                     ? new Vector3(0.34f, -0.24f, 0.91f)
                     : new Vector3(0.22f, -0.14f, 0.96f)).normalized;
+                if (macheteGuardLift > 0f && !motor.Dodging)
+                    tipDir = Vector3.RotateTowards(tipDir, body.up, macheteGuardLift * Mathf.Deg2Rad, 0f);
                 propUp = (body.right * 0.35f - body.up * 0.94f).normalized;
             }
             var turn = Quaternion.LookRotation(tipDir, propUp) * Quaternion.Inverse(prop.rotation);
