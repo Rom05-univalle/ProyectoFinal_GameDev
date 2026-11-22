@@ -148,10 +148,21 @@ namespace LineaDeRuptura.Player
         {
             if (animator == null) return false;
             var cur = animator.GetCurrentAnimatorStateInfo(0);
-            // Release single-hand roll hold once the character is back on their feet (>75% of Roll) so the axe rises cleanly into guard as the roll finishes.
-            if (cur.shortNameHash == DodgeState) return cur.normalizedTime < 0.75f;
+            // Roll clip pins both arms behind the hips while standing up (>48% of Roll); release early as the body rises so weapons sweep cleanly forward around the right side instead of looking handcuffed behind the back.
+            if (cur.shortNameHash == DodgeState) return cur.normalizedTime < 0.46f;
             if (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == DodgeState) return true;
             return motor.Dodging;
+        }
+
+        private float RollStandupWeight()
+        {
+            if (animator == null) return motor.Dodging ? 0f : 1f;
+            var cur = animator.GetCurrentAnimatorStateInfo(0);
+            if (cur.shortNameHash == DodgeState)
+                return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.46f, 0.72f, cur.normalizedTime));
+            if (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == DodgeState)
+                return 0f;
+            return motor.Dodging ? 0f : 1f;
         }
 
         private void ComputeHandAxePose(Transform primaryGrip, out Vector3 pos, out Quaternion rot, out Vector3 shaft)
@@ -169,8 +180,8 @@ namespace LineaDeRuptura.Player
         {
             if (axe == null || primaryGrip == null) return;
             var rawShoulders = (right.Shoulder + left.Shoulder) * 0.5f;
-            bool torsoNotUpright = hips != null && (rawShoulders - hips.position).y < 0.24f;
-            // Stay in single-hand right-fist carry while diving/tumbling or until torso is upright so arms never yank behind the back.
+            bool torsoNotUpright = hips != null && (rawShoulders - hips.position).y < 0.14f;
+            // Stay in single-hand right-fist carry while diving/tumbling upside-down; once rising onto feet, sweep cleanly forward around the right hip.
             if (!vitals.Alive || IsRolling() || torsoNotUpright)
             {
                 axeCarryBlend = 0f;
@@ -179,7 +190,7 @@ namespace LineaDeRuptura.Player
                 CurlAxeFingers(rightFingers, rightThumb, handShaft, true);
                 return;
             }
-            axeCarryBlend = swingPhase >= 0f ? 1f : Mathf.MoveTowards(axeCarryBlend, 1f, Time.deltaTime / 0.16f);
+            axeCarryBlend = swingPhase >= 0f ? 1f : Mathf.MoveTowards(axeCarryBlend, 1f, Time.deltaTime / 0.14f);
             float carryT = Mathf.SmoothStep(0f, 1f, axeCarryBlend);
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
@@ -356,7 +367,9 @@ namespace LineaDeRuptura.Player
             if (carryT < 0.999f)
             {
                 ComputeHandAxePose(primaryGrip, out var handPos, out var handRot, out _);
-                targetAxePos = Vector3.Lerp(handPos, targetAxePos, carryT);
+                // Arc slightly outside the right hip while sweeping forward so the axe clears the torso cleanly instead of cutting through the back.
+                var arcClearance = body.right * (0.14f * Mathf.Sin(carryT * Mathf.PI));
+                targetAxePos = Vector3.Lerp(handPos, targetAxePos, carryT) + arcClearance;
                 rotation = Quaternion.Slerp(handRot, rotation, carryT);
                 shaft = rotation * Vector3.up;
             }
@@ -454,12 +467,21 @@ namespace LineaDeRuptura.Player
         public void ApplyPose(WeaponId weapon, bool fired)
         {
             if (fired) shotTime = Time.time;
-            if (!vitals.Alive || motor.Dodging)
+            if (!vitals.Alive)
             {
                 meleeBalance = 0;
                 return;
             }
             var body = motor.transform;
+            if (motor.Dodging)
+            {
+                meleeBalance = 0;
+                // During the stand-up half of Roll, bring Bat/Machete cleanly forward around the right side so Roll does not pin the weapon behind the back.
+                float rollW = RollStandupWeight();
+                if (rollW > 0.001f && (weapon == WeaponId.Bat || weapon == WeaponId.Machete))
+                    FitOneHandMelee(body, weapon, rollW);
+                return;
+            }
             if (balanceUpperBody)
                 BalanceTorso(body);
             if (vitals.Healing || combat.MeleeRecovering)
@@ -520,10 +542,10 @@ namespace LineaDeRuptura.Player
                 FaceView(body, aim);
         }
 
-        private void FitOneHandMelee(Transform body, WeaponId weapon)
+        private void FitOneHandMelee(Transform body, WeaponId weapon, float weight = 1f)
         {
             var prop = weapon == WeaponId.Bat ? batProp : macheteProp;
-            if (prop == null) return;
+            if (prop == null || weight <= 0.001f) return;
             bool running = !motor.Crouching && motor.Velocity.sqrMagnitude > 16f;
             Vector3 handOffset;
             Vector3 tipDir;
@@ -547,8 +569,14 @@ namespace LineaDeRuptura.Player
                 propUp = (body.right * 0.35f - body.up * 0.94f).normalized;
             }
             var turn = Quaternion.LookRotation(tipDir, propUp) * Quaternion.Inverse(prop.rotation);
-            var target = right.Shoulder + body.TransformDirection(handOffset);
-            right.Reach(target, body.right * 0.85f - body.up * 0.7f, turn * right.Hand.rotation);
+            var goalPos = right.Shoulder + body.TransformDirection(handOffset);
+            var goalRot = turn * right.Hand.rotation;
+            if (weight < 0.999f)
+            {
+                goalPos = Vector3.Lerp(right.Hand.position, goalPos, weight) + body.right * (0.12f * Mathf.Sin(weight * Mathf.PI));
+                goalRot = Quaternion.Slerp(right.Hand.rotation, goalRot, weight);
+            }
+            right.Reach(goalPos, body.right * 0.85f - body.up * 0.7f, goalRot);
         }
 
         private void FaceView(Transform body, bool aim)

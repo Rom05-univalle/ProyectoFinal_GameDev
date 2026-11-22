@@ -73,6 +73,10 @@ Herramientas: Blender 5.2.3 LTS + Unity 6000.5.6f1 (URP 17.5.0, Fusion 2.1.3, Co
     - **Causa:** Al expirar `motor.Dodging` mientras el clip `Roll` seguía saliendo o con el torso aún inclinado/rodando, `ApplyAxePose` reactivaba de golpe el IK a dos manos en un solo frame, tirando de ambos brazos hacia atrás de la espalda para agarrar el hacha.
     - **Corrección:** `IsRolling()` + verificación de torso erguido (`(shoulders - hips).y >= 0.24 m`) mantienen el agarre de una sola mano derecha durante todo el giro real (`Roll < 75 %`), y al ponerse de pie (`>= 75 %`) mezclan suavemente (`axeCarryBlend` en `0.16 s`) la subida del hacha desde la mano derecha hasta la guardia frontal, reconectando la mano izquierda solo cuando el hacha ya está al frente (`carryT > 0.25`).
     - **Evidencia añadida:** `unity-bombero-axe-roll-sequence.png` (6 cuadros en tiempo real: `0.12 s`, `0.26 s`, `0.40 s`, `0.50 s`, `0.58 s`, `0.72 s`).
+12. **Corrección de brazos esposados atrás en la segunda mitad del clip `Roll` (hacha, bate y machete):**
+    - **Causa:** Los keyframes del propio clip `Roll` (`50 %–80 %`) empujan ambos brazos detrás de la cadera/espalda al levantarse del suelo, dejando hacha, bate y machete horizontales detrás de la espalda justo al incorporarse (`t = 0.40 s`).
+    - **Corrección (`WeaponGrip.cs`):** se adelantó la liberación del giro en `IsRolling()` al `46 %` de `Roll` (apenas termina la inversión y los pies tocan el suelo, con umbral de torso `>= 0.14 m`) y se añadió barrido lateral con despeje por fuera de la cadera derecha (`+body.right * 0.14 m * sin(pi * t)`), además de `RollStandupWeight()` (`46 % -> 72 %`) para adelantar también **Bate** y **Machete** por el costado derecho al pararse.
+    - **Evidencia añadida:** `unity-bombero-axe-roll-clean.png`, `unity-bombero-bat-roll-clean.png` (`0.12 s`, `0.26 s`, `0.34 s`, `0.40 s`, `0.48 s`, `0.58 s`: en `0.34 s` y `0.40 s` el arma ya está al frente y nunca queda atrás de la espalda).
 
 ## 3. Verificación en Play Mode (`MainMenu` -> `Mission01`)
 
