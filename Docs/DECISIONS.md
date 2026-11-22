@@ -1,5 +1,10 @@
 # Decisiones aceptadas
 
+## 2026-11-22 — Estándar unificado de personajes, rig +Z y guardia diagonal de machete
+
+- Bombero (`ART-FF-03`), Médico/Ugeer (`ART-UG-04`/`ART-UG-05`) y Fusilero (`ART-RF-02`) adoptan el estándar permanente de [CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md): escultura fiel a sus láminas, botas con suela/tacos/cordones reales, gradiente 360° de pesos en cintura (`Hips -> Spine -> Chest`), seis mapas PBR `2048 × 2048` en Cycles CPU, exportación `+Z` (`bindHeadYawCorrection = 0`), regeneración completa del Avatar Humanoid (`Chest -> Chest`, `maxPosDiff ≈ 0`) y reconstrucción desempaquetada en `Player.prefab` con sockets calibrados en espacio de palma.
+- Por solicitud del autor sobre la naturalidad del agarre cuerpo a cuerpo, la guardia del machete se eleva en diagonal ascendente (`WeaponGrip.macheteGuardLift = 45`, punta `~+36,9°` en reposo/agachado y `~+31,1°` en carrera) en `Visual Ugeer` y `Visual Rifleman`, conservando intactos el ataque, la voltereta y la guardia diagonal ya vigente del bate (`~+59,3°` / `+42,8°`). [ART-UG-05](Tests/ART-UG-05.md) · [ART-RF-02](Tests/ART-RF-02.md).
+
 ## 2026-11-19 — Primera prueba del Bombero
 
 - Mantener la camiseta azul de manga corta, el tirante oliva, el pantalón oscuro y el hacha amarilla y roja de la referencia del autor. Bombero es el nombre provisional de la clase. Conserva el identificador persistente `Scout = 3`.

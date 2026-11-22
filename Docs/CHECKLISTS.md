@@ -91,18 +91,22 @@ ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa 
 
 ## H3 - Progresión [PROG-01, ECON-01, SAVE-01]
 
-2026-11-19. Próximo encargo del autor: definir las dos clases restantes y las habilidades de las cuatro. La progresión acordada usa monedas por personaje y compra secuencial. El primer ciclo individual ya acredita a la clase jugada y Médico tiene una mejora persistente. [Diseño pendiente](Tasks/CLASS-PROGRESSION-01.md) · [Prototipo probado](Tests/UI-CLASS-01.md).
+2026-11-22. Los cuatro personajes jugables ya están definidos e integrados en `main` (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`). La progresión usa monedas por personaje y compra secuencial; `GR-ABILITY-01` implementa los cuatro niveles de granadas de Granadero y pagos de prueba de 150 monedas en normal y 225 en difícil, y Médico conserva «Reserva de emergencia». Quedan por definir e implementar las habilidades/mejoras de Médico, Fusilero y Bombero y validar el balance en partida. [Diseño y borrador](Tasks/CLASS-PROGRESSION-01.md) · [GR-ABILITY-01](Tests/GR-ABILITY-01.md) · [Prototipo probado](Tests/UI-CLASS-01.md).
 
 - [ ] ECON-01A: desglose de recompensas, elegibilidad y prevención de doble pago normal.
 - [ ] PROG-01A: comprar niveles en secuencia con el saldo del personaje y comprobar el efecto desbloqueado.
 - [ ] GEAR-01A: equipo inicial elegible y armas recogibles en el mapa; separar propiedad permanente y adquisición temporal.
 - [ ] SAVE-01A: cerrar/abrir conserva compra y opciones; archivo inválido tiene recuperación clara.
-- [ ] CLASS-01A: definir con el autor las dos clases restantes y las habilidades y mejoras de las cuatro. Tras aprobar el diseño, integrar las especialidades por incrementos y comprobar que cada clase es viable en individual.
-
-GR-ABILITY-01 cubre el primer incremento de Granadero. Los valores de compra y la sensación de lanzamiento quedan por aceptar en partida. [Prueba](Tests/GR-ABILITY-01.md).
+- [ ] CLASS-01A: acordar con el autor las habilidades y mejoras pendientes de Médico, Fusilero y Bombero (Granadero ya tiene el primer incremento `GR-ABILITY-01`), integrarlas por incrementos y comprobar viabilidad individual y cooperativa.
 - [ ] H3-QA: jugador entiende qué ganó, qué compró y qué cambia al repetir.
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
+
+ART-RF-02 renueva a Fusilero (`OperatorClass.Technician = 2`) con escultura robusta (`1,862 m`), botas esculpidas con tacos y cordones, pesos 360° continuos en cintura, 6 mapas PBR `2048 × 2048`, rig `+Z`, `RiflemanAvatar` regenerado (`51` huesos, `Chest -> Chest`, `maxPosDiff = 0,000000`), `Visual Rifleman` desempaquetado en `Player.prefab` y guardia diagonal ascendente del machete (`macheteGuardLift = 45`). Validado en Blender (`qa_check.py`: `0` errores) y Play Mode (`0` errores Console, todas las armas, `Dodge` en 6 tiempos y regresión de los 4 operadores). Queda aceptación artística y jugable del autor. [ART-RF-02](Tests/ART-RF-02.md).
+
+ART-UG-04 y ART-UG-05 renuevan a Ugeer/Médico (`OperatorClass.Medic = 1`) con escultura revisada (`1,767 m`), botas con tacos y cordones, gradiente continuo en cintura, 6 mapas PBR `2048 × 2048`, rig `+Z`, `Visual Ugeer` desempaquetado en `Player.prefab`, guardia diagonal ascendente del machete (`macheteGuardLift = 45`) y ajuste de agarre de pistola. Validado en Blender y Play Mode (`0` errores Console). Queda aceptación artística y jugable del autor. [ART-UG-04](Tests/ART-UG-04.md) · [ART-UG-05](Tests/ART-UG-05.md).
+
+ART-FF-03 renueva e integra a Bombero (`OperatorClass.Scout = 3`) con escultura PBR `2048 × 2048`, botas reales, suavizado 360° de cintura, `Visual Firefighter` reconstruido en `Player.prefab` (`+Z`, `bindHeadYawCorrection = 0`), agachado táctico (`8°..16°`), carrera limpia, hachazo a dos manos con *axe-slide grip*, `FitOneHandMelee` y barrido limpio en `Roll`. Validado en Play Mode (`0` errores Console) y regresión de los 4 operadores. Queda aceptación artística y jugable del autor. [ART-FF-03](Tests/ART-FF-03.md).
 
 ART-FF-01 añade a Bombero, especialista cuerpo a cuerpo en la plaza `Scout = 3`. Conserva avatar Humanoid, agarre y equipo inicial en la prueba independiente. Falta aceptar el arte, balancear el hacha y definir las mejoras comprables con el autor. [ART-FF-01](Tests/ART-FF-01.md).
 

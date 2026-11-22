@@ -8,7 +8,7 @@ Conseguir una ruta jugable de inicio a resultado pronto, incluso con geometría 
 
 ## Objetivos para revisiones
 
-El 2026-11-19 el autor fija como siguiente encargo definir las dos clases restantes y las habilidades de las cuatro. «Abrir paso» ya tiene una ruta jugable y queda pendiente aceptar su duración, balance y recorrido cooperativo. Las fechas de la tabla son objetivos de revisión. [Estado](STATE.md) · [Clases](Tasks/CLASS-PROGRESSION-01.md) · [Guía de prueba](MVP_RESUME.md).
+Actualizado al 2026-11-22: los cuatro personajes (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) ya son jugables con arte propio en `main` (`Granadero` incluye 4 niveles de granada en `GR-ABILITY-01`). Quedan por cerrar las habilidades/mejoras de Médico, Fusilero y Bombero, y completar la aceptación jugada (duración, balance y recorrido cooperativo) de «Abrir paso». Las fechas de la tabla son objetivos de revisión. [Estado](STATE.md) · [Clases](Tasks/CLASS-PROGRESSION-01.md) · [Guía de prueba](MVP_RESUME.md).
 
 | Fecha | Objetivo propuesto | Evidencia mínima |
 | --- | --- | --- |

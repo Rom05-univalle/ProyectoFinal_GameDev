@@ -23,7 +23,7 @@ Evidencia Blender:
 - Exportación `+Z` unificada (`preset = unity_skeletal`) en `ArtSource/Exports/Rifleman.fbx` y `Game/Assets/_Project/Art/Characters/Rifleman/Rifleman.fbx` (`4,21 MB`, `52` huesos, `Chest` presente, `armature_scale = [1, 1, 1]`, `dims = [1.250, 0.442, 1.862]`).
 - Fuentes editables y scripts reproducibles: `ArtSource/Characters/Rifleman/Rifleman_Sculpt.blend` (Git LFS), `ArtSource/Characters/Rifleman/Rifleman.blend` (Git LFS), `Tools/Art/rifleman_boot.py`, `Tools/Art/rifleman_sculpt.py` y `Tools/Art/export_rifleman.py`.
 
-[Informe QA](Evidence/ART-RF-02/qa.json) · [Roundtrip FBX](Evidence/ART-RF-02/fbx_roundtrip.json)
+[Informe QA](Evidence/ART-RF-02/qa.json) · [Roundtrip FBX](Evidence/ART-RF-02/fbx_roundtrip.json) · [Geometría](Evidence/ART-RF-02/geometria.json) · [Pesos cintura 360](Evidence/ART-RF-02/weights_waist.json)
 
 ## 3. Integración en Unity (Fase 2)
 

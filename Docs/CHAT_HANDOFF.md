@@ -1,16 +1,16 @@
 # Continuación en chats nuevos y reparto de agentes
 
-Actualizado el 2026-11-19. Abrir la raíz `ProyectoFinal_GameDev` en el agente y `Game/` en Unity 6000.5.6f1. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
+Actualizado el 2026-11-22. Abrir la raíz `ProyectoFinal_GameDev` en el agente y `Game/` en Unity 6000.5.6f1. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
 
 ## Punto de partida
 
-El estado más reciente se registra en [STATE](STATE.md). Bombero tiene modelo y hacha jugables en `task/firefighter`, con prueba individual y de dos clientes. El trabajo del Fusilero se gestiona en paralelo. Consultar [CLASS-FIREFIGHTER-01](Tasks/CLASS-FIREFIGHTER-01.md) y [ART-FF-01](Tests/ART-FF-01.md) antes de integrar los cambios compartidos.
+El estado más reciente se registra en [STATE](STATE.md). Los cuatro personajes (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) ya están integrados y jugables en `main`.
 
-- El siguiente encargo es definir con el autor las dos plazas restantes y las habilidades de los cuatro personajes. Los niveles se compran en orden con monedas del personaje. La propuesta de cuatro niveles para Granadero está en [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md).
-- Granadero (`Combatant = 0`) y Ugeer/Médico (`Medic = 1`) tienen modelos propios. Técnica y Explorador son plazas provisionales con maniquí gris. Revisar las correcciones de silueta, cuello y agarres antes de crear más personajes. [ART-UG-03](Tests/ART-UG-03.md) · [ART-GR-01](Tests/ART-GR-01.md) · [ART-GR-02](Tests/ART-GR-02.md).
-- La portada abre Clases y mejoras, campaña individual o cooperativa. La elección individual se guarda. La sala admite de uno a cuatro jugadores, clase exclusiva y estado listo. El prototipo individual paga 100 créditos por éxito y ofrece «Reserva de emergencia» de Médico. [UI-CLASS-01](Tests/UI-CLASS-01.md) · [NET-02A](Tests/NET-02A.md).
+- **Elenco y arte actual en `main`:** `Bombero` (`ART-FF-03`), `Médico/Ugeer` (`ART-UG-04`/`ART-UG-05`) y `Fusilero` (`ART-RF-02`) están renovados con escultura, botas con tacos/cordones, pesos 360° en cintura, PBR `2048 × 2048` y rig `+Z` (`bindHeadYawCorrection = 0`) desempaquetado en `Player.prefab`. `Granadero` (`ART-GR-01`/`ART-GR-02`) usa rig `-Z` (`180`) y ya cuenta con 4 niveles de granada lanzable (`GR-ABILITY-01`). Para crear o actualizar cualquier personaje, seguir [CHARACTER_PIPELINE](CHARACTER_PIPELINE.md).
+- **Siguiente encargo de clases y progresión:** cerrar con el autor las habilidades y mejoras de `Médico`, `Fusilero` y `Bombero` (los niveles se compran en orden con monedas del personaje; el ciclo actual paga 150 monedas en normal y 225 en difícil), decidir si se renueva escultura/botas/`+Z` de `Granadero` y recoger aceptación jugable. [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md) · [GR-ABILITY-01](Tests/GR-ABILITY-01.md).
+- La portada abre Clases y mejoras, campaña individual o cooperativa. La elección individual se guarda. La sala admite de uno a cuatro jugadores, clase exclusiva y estado listo. Médico conserva «Reserva de emergencia» y Granadero ofrece cuatro niveles comprables de granada (`Q`). [UI-CLASS-01](Tests/UI-CLASS-01.md) · [NET-02A](Tests/NET-02A.md).
 - «Abrir paso» sigue jugable y conserva su aceptación propia en H1. Faltan la partida jugada completa, duración de 10–15 minutos, rendimiento con horda y recorrido cooperativo desde ambas perspectivas. [MVP_RESUME](MVP_RESUME.md) · [MIS-AV-01-QA](Tests/MIS-AV-01-QA.md) · [POLISH-NEXT](Tasks/POLISH-NEXT.md).
-- Para nuevas escenas y secuencias, consultar [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md). Incluyen los problemas señalados por el autor y sus pruebas.
+- Para nuevas escenas, secuencias y regresiones de producción, consultar [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md).
 
 Los criterios de ejecución, commits y límites de las pruebas recientes están en [RECENT_WORK](RECENT_WORK.md).
 
@@ -31,11 +31,9 @@ Para trabajo paralelo usar ramas/checkouts separados, archivos sin solapamiento,
 
 ## Mensaje para un chat nuevo
 
-> Retoma ProyectoFinal_GameDev desde la raíz del repositorio. Antes de editar, ejecuta `git status` y revisa los commits recientes. Lee `AGENTS.md` y aplica Caveman. Ponte al día con `Docs/STATE.md`, `Docs/CHAT_HANDOFF.md`, `Docs/RECENT_WORK.md`, el hito activo y CLASS-01A en `Docs/CHECKLISTS.md`, las secciones 6.2 y 8 de `Docs/GDD.md` y `Docs/Tasks/CLASS-PROGRESSION-01.md`. Si no tienes acceso a la raíz, pídeme estos archivos.
+> Retoma ProyectoFinal_GameDev desde la raíz del repositorio. Antes de editar, ejecuta `git status` y revisa los commits recientes. Lee `AGENTS.md` y aplica Caveman. Ponte al día con `Docs/STATE.md`, `Docs/CHAT_HANDOFF.md`, `Docs/RECENT_WORK.md`, el hito activo y `CLASS-01A` en `Docs/CHECKLISTS.md`, `Docs/CHARACTER_PIPELINE.md`, las secciones 6.2 y 8 de `Docs/GDD.md` y `Docs/Tasks/CLASS-PROGRESSION-01.md`. Si no tienes acceso a la raíz, pídeme estos archivos.
 >
-> Mi próximo objetivo es definir contigo las dos clases que faltan y las habilidades de los cuatro personajes. Granadero y Ugeer/Médico ya son jugables. Técnica y Explorador son plazas provisionales. Ya tengo ideas para el elenco, así que empecemos por recogerlas y acordar los efectos antes de implementar. Cada personaje gana y gasta solo sus propias monedas. Los niveles se compran en orden y difícil debe pagar más que normal.
->
-> Mi borrador para Granadero tiene cuatro niveles. Nivel 1, una granada por partida o nivel. Nivel 2, dos. Nivel 3, recuperar una aproximadamente cada dos minutos, hasta tres. El cuarto efecto, la recarga inicial y las reglas de reintento quedan abiertos. Toma los números como provisionales. Revisa el prototipo actual y los registros ART-UG-03 y ART-GR-01/02 antes de proponer cambios. Cerremos el diseño y registremos las decisiones. Si después te encargo implementarlo, sigue `Docs/WORKFLOW.md` y deja constancia de lo probado y lo pendiente.
+> Los cuatro personajes (`Granadero`, `Médico/Ugeer`, `Fusilero`, `Bombero`) ya son jugables en `main`: `Bombero` (`ART-FF-03`), `Médico` (`ART-UG-04`/`ART-UG-05`) y `Fusilero` (`ART-RF-02`) están bajo el estándar PBR 2048 px + botas + rig `+Z`, y `Granadero` ya tiene sus 4 niveles de granada (`GR-ABILITY-01`, pagos 150 normal / 225 difícil). Mi próximo objetivo es [elegir: cerrar habilidades de Médico/Fusilero/Bombero | renovar arte/botas/`+Z` de Granadero | validar «Abrir paso» completo en individual y cooperativo]. Sigue `Docs/WORKFLOW.md` y deja constancia de lo probado y lo pendiente.
 
 La referencia NET-01A.md debe leerse por su estado final real, incluido cualquier bloqueo de acceso o prueba de red. No repetir instalación si el SDK ya está importado y comprobado.
 

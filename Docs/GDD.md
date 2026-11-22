@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 19 de noviembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 22 de noviembre de 2026.
 
 Documento de diseño vigente para revisión del autor y del docente. El título es provisional. Las secciones distinguen requisitos, propuestas y valores por probar. El estado de implementación y de pruebas se mantiene en Docs/STATE.md.
 
@@ -241,7 +241,7 @@ El juego sigue a un elenco de personajes humanos. El maniquí aceptado para el M
 
 ### 6.2 Especialidades [CLASS-01]
 
-Ideas anteriores para la entrevista de clases. Los roles de las plazas pendientes y las habilidades finales se acuerdan con el autor.
+Ideas iniciales de la entrevista de clases (referencia histórica); las habilidades y mejoras finales de Médico, Fusilero y Bombero se acuerdan con el autor.
 
 | Especialidad | Función | Ventaja inicial propuesta | Restricción de diseño |
 | --- | --- | --- | --- |

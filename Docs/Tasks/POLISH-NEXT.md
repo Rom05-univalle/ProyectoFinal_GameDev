@@ -2,27 +2,27 @@
 
 ## Punto de partida
 
-Base jugable auditada en `541fc0a`. «Abrir paso» tiene ruta completa desde MainMenu, checkpoints, dificultad, combate, presión adaptativa, evacuación sellada y resultados. El entorno incluye portones señalizados, vegetación, fogonazo y 29 entradas fúngicas. Las pruebas dirigidas cubren escenarios individuales y casos concretos con dos jugadores. El recorrido completo, la medición de FPS con horda y la validación cooperativa desde ambos equipos siguen abiertos. [Estado](../STATE.md) · [ENV-04](../Tests/ENV-04.md) · [ENV-05](../Tests/ENV-05.md).
+Actualizado el 2026-11-22. «Abrir paso» tiene ruta completa desde MainMenu, checkpoints, dificultad, combate, presión adaptativa, evacuación sellada y resultados. Los cuatro operadores (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) son jugables con arte propio en `main` (`Bombero` `ART-FF-03`, `Médico` `ART-UG-04`/`ART-UG-05` y `Fusilero` `ART-RF-02` renovados con escultura PBR 2048 px, botas y rig `+Z`; `Granadero` con cuatro niveles de granada en `GR-ABILITY-01`). El recorrido completo, la medición de FPS con horda y la validación cooperativa desde ambos equipos siguen abiertos. [Estado](../STATE.md) · [ENV-04](../Tests/ENV-04.md) · [ENV-05](../Tests/ENV-05.md).
 
 ## Orden propuesto
 
-El siguiente encargo indicado por el autor el 2026-11-19 es el diseño de clases. La aceptación completa de «Abrir paso» sigue pendiente en H1.
+El elenco base de cuatro clases ya está integrado; el foco inmediato pasa a cerrar habilidades pendientes de Médico/Fusilero/Bombero, la eventual renovación de Granadero y la aceptación completa de «Abrir paso» en H1.
 
 | Prioridad | Trabajo pendiente | Aceptación propuesta |
 | --- | --- | --- |
-| 1. Definir clases y habilidades | Cerrar los roles de las dos plazas pendientes y los efectos de los cuatro personajes con el autor. | Registrar el diseño acordado, los niveles y las reglas de uso. [CLASS-PROGRESSION-01](CLASS-PROGRESSION-01.md). |
+| 1. Cerrar habilidades del elenco | Acordar e implementar los niveles comprables de Médico, Fusilero y Bombero (Granadero ya tiene 4 niveles en `GR-ABILITY-01`) y validar balance de recompensas. | Registrar el diseño acordado, los niveles y las reglas de uso, y comprobar compras/efectos en partida. [CLASS-PROGRESSION-01](CLASS-PROGRESSION-01.md). |
 | 2. Validar «Abrir paso» | Una partida individual completa y una con dos jugadores en la misma revisión. Probar éxito, fracaso, checkpoint normal, reinicio difícil y retorno a menú. | Registrar revisión, equipos, ambas perspectivas, tiempos por etapa, FPS y enemigos activos en el patio. Contrastar la meta de 10–15 minutos. Priorizar bloqueos, desincronización y regresiones reproducibles. [MIS-AV-01-QA](../Tests/MIS-AV-01-QA.md). |
-| 3. Ampliar la progresión | Tras acordar las habilidades, delimitar el primer efecto real y las compras secuenciales con monedas por personaje. | Comprobar un pago por éxito a la clase jugada, compra con efecto, persistencia y resultado cooperativo en ambas perspectivas cuando se implemente. |
-| 4. Completar presentación y cooperación | Opciones, HUD, mezcla, sincronía de pisadas y acabado del jugador e infectados. La sala ya muestra participantes, clases y estado listo. Quedan pruebas adicionales, entrada tardía y diseño de reanimación. | Priorizar según lo observado en la partida completa. Verificar cada ajuste en su contexto, con 720p/1080p cuando corresponda. [NET-02A](../Tests/NET-02A.md) · [Revisión de producción](../PRODUCTION_REVIEW.md). |
+| 3. Aceptación y paridad de arte | Confirmar aceptación artística de Bombero, Médico y Fusilero renovados, y decidir si aplicar el mismo estándar PBR 2048 px + botas + `+Z` a Granadero. | Revisión jugada del autor en `Mission01` con todas las armas y poses. [CHARACTER_PIPELINE](../CHARACTER_PIPELINE.md). |
+| 4. Completar presentación y cooperación | Opciones, HUD, mezcla, sincronía de pisadas y acabado del infectado. La sala ya muestra participantes, clases y estado listo. Quedan pruebas adicionales, entrada tardía y diseño de reanimación. | Priorizar según lo observado en la partida completa. Verificar cada ajuste en su contexto, con 720p/1080p cuando corresponda. [NET-02A](../Tests/NET-02A.md) · [Revisión de producción](../PRODUCTION_REVIEW.md). |
 | 5. Ampliar campaña | Definir el enlace desde el corredor seguro al nivel 2 y un objetivo que cambie la forma de jugar. Acordar el alcance con el calendario y la rúbrica. | Preparar una ficha de misión, reutilizar el flujo de selección y comprobar el nuevo recorrido con aceptación propia. [GDD](../GDD.md) · [Checklists](../CHECKLISTS.md). |
 | 6. Preparar entrega | Empaquetar una build de la revisión validada, revisar créditos y probar instalación, desconexión, salida del host y nueva sala. | Completar la matriz de H6 en la build de entrega, con hardware y requisitos documentados. |
 
-El orden es una propuesta de trabajo. Las decisiones sobre recompensas, perks, sangre y alcance del segundo nivel quedan abiertas.
+El orden es una propuesta de trabajo. Las decisiones sobre recompensas definitivas, perks de Médico/Fusilero/Bombero, sangre y alcance del segundo nivel quedan abiertas.
 
 ## Preguntas para el autor
 
-1. ¿Qué dos roles faltan y qué habilidad identifica a cada uno de los cuatro personajes?
-2. ¿Cómo se reponen las granadas, qué hace el cuarto nivel y qué paga cada dificultad o un intento fallido?
+1. ¿Qué habilidades y niveles comprables definitivos llevarán Médico, Fusilero y Bombero, y qué ajustes de balance requiere Granadero (`GR-ABILITY-01`)?
+2. ¿Se renueva también a Granadero con el estándar de escultura/botas/`+Z` antes de cerrar la fase de arte?
 3. Tras jugar «Abrir paso» completo, ¿qué defecto impide presentar la misión y qué ajuste puede esperar?
 4. ¿Qué opciones y funciones de sala son prioritarias tras la prueba con dos jugadores?
 5. ¿Qué objetivo del nivel 2 cambia la forma de jugar al salir del corredor seguro?

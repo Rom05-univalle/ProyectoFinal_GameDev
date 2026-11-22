@@ -1,19 +1,19 @@
 # CLASS-PROGRESSION-01 · Elenco, monedas y habilidades
 
-Actualizado el 2026-11-19. Relacionado con CLASS-01A, PROG-01A, ECON-01A y SAVE-01A. El diseño vigente está en las secciones 6.2 y 8 del [GDD](../GDD.md).
+Actualizado el 2026-11-22. Relacionado con CLASS-01A, PROG-01A, ECON-01A y SAVE-01A. El diseño vigente está en las secciones 6.2 y 8 del [GDD](../GDD.md).
 
 ## Próximo encargo
 
-Definir con el autor las dos clases que faltan y las habilidades de los cuatro personajes. Primero recoger sus ideas para cada rol. Para cada habilidad, acordar qué hace, cómo se usa en solitario y en equipo, y qué cambia con cada nivel comprado. La implementación se delimita después de aprobar ese diseño.
+Cerrar con el autor las habilidades y mejoras pendientes de `Médico`, `Fusilero` y `Bombero` (`Granadero` ya cuenta con cuatro niveles implementados en `GR-ABILITY-01`). Para cada habilidad, acordar qué hace, cómo se usa en solitario y en equipo, y qué cambia con cada nivel comprado. La implementación se delimita después de aprobar ese diseño.
 
 ## Elenco en la revisión actual
 
 | Clase visible | Identificador persistido | Estado |
 | --- | --- | --- |
-| Granadero | `Combatant = 0` | Personaje jugable con granada lanzable y cuatro niveles de prueba. [ART-GR-01](../Tests/ART-GR-01.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md). |
-| Médico (Ugeer) | `Medic = 1` | Personaje jugable y seleccionable. Tiene «Reserva de emergencia» en el prototipo. Las habilidades definitivas quedan por definir. [ART-UG-03](../Tests/ART-UG-03.md). |
-| Fusilero | `Technician = 2` | Personaje jugable con apariencia propia (`Visual Rifleman`, equipo inicial pistola y machete). Borrador de habilidades pendiente de aprobación. [ART-RF-01](../Tests/ART-RF-01.md) · [Borrador](CLASS-RIFLEMAN-DRAFT.md). |
-| Bombero | `Scout = 3` | Especialista cuerpo a cuerpo. Primera prueba jugable con apariencia propia (`Visual Firefighter`), pistola y hacha de rescate equipada. [ART-FF-01](../Tests/ART-FF-01.md) · [CLASS-FIREFIGHTER-01](CLASS-FIREFIGHTER-01.md). |
+| Granadero | `Combatant = 0` | Personaje jugable con granada lanzable y cuatro niveles de prueba (`GR-ABILITY-01`, pagos 150 normal / 225 difícil). Rig `-Z` pendiente de decidir renovación estética. [ART-GR-01](../Tests/ART-GR-01.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md). |
+| Médico (Ugeer) | `Medic = 1` | Personaje jugable renovado con escultura PBR 2048 px, botas y rig `+Z` (`ART-UG-04`/`ART-UG-05`). Tiene «Reserva de emergencia» en el prototipo; habilidades definitivas por definir. [ART-UG-04](../Tests/ART-UG-04.md) · [ART-UG-05](../Tests/ART-UG-05.md). |
+| Fusilero | `Technician = 2` | Personaje jugable renovado con escultura robusta PBR 2048 px, botas y rig `+Z` (`ART-RF-02`, equipo inicial pistola y machete). Borrador de 4 niveles pendiente de aprobación. [ART-RF-02](../Tests/ART-RF-02.md) · [Borrador](CLASS-RIFLEMAN-DRAFT.md). |
+| Bombero | `Scout = 3` | Especialista cuerpo a cuerpo renovado con escultura PBR 2048 px, botas, rig `+Z` y hacha de rescate equipada al inicio (`ART-FF-03`). Niveles comprables pendientes. [ART-FF-03](../Tests/ART-FF-03.md) · [CLASS-FIREFIGHTER-01](CLASS-FIREFIGHTER-01.md). |
 
 Cada clase corresponde a un personaje de apariencia fija y se reserva a un participante por sala. Toda clase debe poder completar la misión en individual. Conservar los identificadores persistidos para mantener los saldos y selecciones existentes.
 
@@ -35,7 +35,7 @@ Cuatro niveles comprables para probar en «Abrir paso». En nivel 0 se puede jug
 
 Mantén Q para preparar y ver el arco. Suelta Q para ejecutar el lanzamiento. La explosión comprueba distancia y cobertura y afecta a los infectados. El checkpoint normal restaura las cargas y el tiempo restante guardados. Difícil repone el equipo inicial del nivel comprado. Los premios de prueba son 150 monedas en normal, 225 en difícil y cero por derrota. El saldo y la compra pertenecen al personaje jugado.
 
-Para Médico revisar si «Reserva de emergencia» encaja con lo que plantee el autor. Para las plazas de Técnica y Explorador, definir primero sus roles. En la siguiente conversación se completará la tabla de los cuatro personajes con el autor.
+Para Médico revisar si «Reserva de emergencia» encaja como nivel 1 del árbol definitivo. Para Fusilero revisar el [borrador de 4 niveles](CLASS-RIFLEMAN-DRAFT.md) y para Bombero definir sus 4 niveles comprables alrededor del combate cuerpo a cuerpo y el hacha de rescate.
 
 ## Compatibilidad del perfil
 

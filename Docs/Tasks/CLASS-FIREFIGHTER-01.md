@@ -1,6 +1,6 @@
 # CLASS-FIREFIGHTER-01 · Bombero
 
-2026-11-19. Incremento de CLASS-01A y ART-01A. Base `cf86992`, rama `task/firefighter`. Responsable de este incremento, Codex. El proyecto de prueba se abre desde el worktree de Bombero para coordinar la integración con Fusilero.
+Actualizado el 2026-11-22 (origen 2026-11-19 en `task/firefighter`, ya fusionado en `main` y renovado con escultura PBR 2048 px, botas y rig `+Z` en [ART-FF-03](../Tests/ART-FF-03.md)). Incremento de CLASS-01A y ART-01A.
 
 ## Dirección acordada
 
