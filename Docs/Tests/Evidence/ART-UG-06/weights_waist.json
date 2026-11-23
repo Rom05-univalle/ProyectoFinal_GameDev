@@ -113,33 +113,33 @@
       "Chest": 0.0
     },
     "1.04": {
-      "verts": 399,
-      "Hips": 0.063,
-      "Spine": 0.206,
+      "verts": 405,
+      "Hips": 0.062,
+      "Spine": 0.203,
       "Chest": 0.001
     },
     "1.05": {
-      "verts": 266,
-      "Hips": 0.005,
-      "Spine": 0.067,
-      "Chest": 0.003
+      "verts": 374,
+      "Hips": 0.056,
+      "Spine": 0.252,
+      "Chest": 0.002
     },
     "1.06": {
-      "verts": 375,
-      "Hips": 0.035,
-      "Spine": 0.237,
-      "Chest": 0.005
+      "verts": 632,
+      "Hips": 0.093,
+      "Spine": 0.475,
+      "Chest": 0.003
     },
     "1.07": {
-      "verts": 439,
-      "Hips": 0.041,
-      "Spine": 0.343,
+      "verts": 438,
+      "Hips": 0.042,
+      "Spine": 0.342,
       "Chest": 0.005
     },
     "1.08": {
-      "verts": 378,
-      "Hips": 0.024,
-      "Spine": 0.279,
+      "verts": 358,
+      "Hips": 0.021,
+      "Spine": 0.25,
       "Chest": 0.009
     },
     "1.09": {
@@ -149,154 +149,154 @@
       "Chest": 0.018
     },
     "1.10": {
-      "verts": 444,
-      "Hips": 0.02,
-      "Spine": 0.405,
+      "verts": 434,
+      "Hips": 0.019,
+      "Spine": 0.393,
       "Chest": 0.026
     },
     "1.11": {
-      "verts": 430,
-      "Hips": 0.013,
-      "Spine": 0.449,
-      "Chest": 0.045
+      "verts": 402,
+      "Hips": 0.012,
+      "Spine": 0.41,
+      "Chest": 0.041
     },
     "1.12": {
-      "verts": 514,
+      "verts": 518,
       "Hips": 0.003,
-      "Spine": 0.474,
-      "Chest": 0.097
+      "Spine": 0.471,
+      "Chest": 0.096
     },
     "1.13": {
-      "verts": 389,
+      "verts": 375,
       "Hips": 0.001,
-      "Spine": 0.386,
+      "Spine": 0.368,
       "Chest": 0.143
     },
     "1.14": {
-      "verts": 316,
+      "verts": 286,
       "Hips": 0.0,
-      "Spine": 0.31,
-      "Chest": 0.088
+      "Spine": 0.247,
+      "Chest": 0.068
     },
     "1.15": {
-      "verts": 377,
+      "verts": 389,
       "Hips": 0.0,
-      "Spine": 0.414,
-      "Chest": 0.186
+      "Spine": 0.431,
+      "Chest": 0.191
     },
     "1.16": {
-      "verts": 432,
+      "verts": 422,
       "Hips": 0.0,
-      "Spine": 0.381,
-      "Chest": 0.279
+      "Spine": 0.362,
+      "Chest": 0.275
     },
     "1.17": {
-      "verts": 281,
+      "verts": 250,
       "Hips": 0.0,
-      "Spine": 0.293,
-      "Chest": 0.27
+      "Spine": 0.244,
+      "Chest": 0.248
     },
     "1.18": {
-      "verts": 298,
+      "verts": 307,
       "Hips": 0.0,
-      "Spine": 0.345,
-      "Chest": 0.4
+      "Spine": 0.338,
+      "Chest": 0.388
     },
     "1.19": {
-      "verts": 302,
+      "verts": 280,
       "Hips": 0.0,
-      "Spine": 0.411,
-      "Chest": 0.417
+      "Spine": 0.424,
+      "Chest": 0.433
     },
     "1.20": {
-      "verts": 378,
+      "verts": 353,
       "Hips": 0.0,
-      "Spine": 0.4,
-      "Chest": 0.473
+      "Spine": 0.397,
+      "Chest": 0.467
     },
     "1.21": {
-      "verts": 240,
+      "verts": 245,
       "Hips": 0.0,
-      "Spine": 0.29,
-      "Chest": 0.56
+      "Spine": 0.28,
+      "Chest": 0.54
     },
     "1.22": {
-      "verts": 378,
+      "verts": 374,
       "Hips": 0.0,
-      "Spine": 0.383,
-      "Chest": 0.511
+      "Spine": 0.375,
+      "Chest": 0.496
     },
     "1.23": {
-      "verts": 216,
+      "verts": 187,
       "Hips": 0.0,
-      "Spine": 0.257,
-      "Chest": 0.539
+      "Spine": 0.265,
+      "Chest": 0.542
     },
     "1.24": {
-      "verts": 290,
+      "verts": 285,
       "Hips": 0.0,
-      "Spine": 0.216,
-      "Chest": 0.653
+      "Spine": 0.21,
+      "Chest": 0.629
     },
     "1.25": {
-      "verts": 146,
+      "verts": 136,
       "Hips": 0.0,
       "Spine": 0.144,
-      "Chest": 0.555
+      "Chest": 0.547
     },
     "1.26": {
-      "verts": 194,
+      "verts": 237,
       "Hips": 0.0,
-      "Spine": 0.184,
-      "Chest": 0.62
+      "Spine": 0.155,
+      "Chest": 0.533
     },
     "1.27": {
-      "verts": 416,
+      "verts": 507,
       "Hips": 0.0,
-      "Spine": 0.218,
-      "Chest": 0.677
+      "Spine": 0.178,
+      "Chest": 0.554
     },
     "1.28": {
-      "verts": 312,
+      "verts": 388,
       "Hips": 0.0,
-      "Spine": 0.103,
-      "Chest": 0.769
+      "Spine": 0.083,
+      "Chest": 0.633
     },
     "1.29": {
-      "verts": 227,
+      "verts": 302,
       "Hips": 0.0,
-      "Spine": 0.048,
-      "Chest": 0.74
+      "Spine": 0.037,
+      "Chest": 0.572
     },
     "1.30": {
-      "verts": 171,
-      "Hips": 0.0,
-      "Spine": 0.024,
-      "Chest": 0.789
-    },
-    "1.31": {
-      "verts": 254,
+      "verts": 245,
       "Hips": 0.0,
       "Spine": 0.017,
-      "Chest": 0.802
+      "Chest": 0.567
+    },
+    "1.31": {
+      "verts": 327,
+      "Hips": 0.0,
+      "Spine": 0.013,
+      "Chest": 0.645
     },
     "1.32": {
-      "verts": 271,
+      "verts": 346,
       "Hips": 0.0,
-      "Spine": 0.016,
-      "Chest": 0.842
+      "Spine": 0.013,
+      "Chest": 0.692
     },
     "1.33": {
-      "verts": 173,
+      "verts": 302,
       "Hips": 0.0,
-      "Spine": 0.01,
-      "Chest": 0.782
+      "Spine": 0.006,
+      "Chest": 0.475
     },
     "1.34": {
-      "verts": 100,
+      "verts": 124,
       "Hips": 0.0,
       "Spine": 0.0,
-      "Chest": 0.766
+      "Chest": 0.652
     }
   }
 }

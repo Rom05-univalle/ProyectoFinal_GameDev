@@ -1,5 +1,5 @@
 {
-  "file_kb": 5789.7,
+  "file_kb": 6157.6,
   "armature": "Ugeer_Rig.001",
   "armature_scale": [
     1.0,
@@ -15,7 +15,7 @@
         0.3767,
         1.76
       ],
-      "tris": 68592,
+      "tris": 72336,
       "uv_maps": 1,
       "materials": [
         "M_Ugeer_Body.001"

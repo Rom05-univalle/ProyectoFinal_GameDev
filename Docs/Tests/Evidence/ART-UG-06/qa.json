@@ -4,7 +4,7 @@
   "errors": [],
   "warnings": [
     "Ugeer_Body: duplicate verts=25 loose verts=0",
-    "hidden back-to-back faces: Ugeer_Body (125 pairs) - delete to save tris"
+    "hidden back-to-back faces: Ugeer_Body (176 pairs) - delete to save tris"
   ],
   "ground_z": -0.0,
   "zfighting": [],
@@ -12,15 +12,15 @@
   "back_to_back": [
     {
       "where": "Ugeer_Body",
-      "tri_pairs": 125
+      "tri_pairs": 176
     }
   ],
   "enclosed": [],
   "objects": {
     "Ugeer_Body": {
-      "verts": 34806,
-      "faces": 68592,
-      "tris": 68592,
+      "verts": 36706,
+      "faces": 72336,
+      "tris": 72336,
       "ngons": 0,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
@@ -30,7 +30,7 @@
       "zero_length_edges": 0,
       "inconsistent_normals_edges": 0,
       "duplicate_verts": 25,
-      "islands": 294,
+      "islands": 312,
       "inside_out_islands": 0,
       "scale": [
         1.0,
@@ -44,7 +44,7 @@
       "uv_oob_pct": 0.0,
       "uv_zero_area_faces": 0,
       "uv_overlap_pct": 0.0,
-      "uv_coverage_pct": 27.6
+      "uv_coverage_pct": 26.9
     }
   }
 }

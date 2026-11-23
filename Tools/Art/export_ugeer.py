@@ -152,7 +152,7 @@ def _boost_hero_uv_priority(body: bpy.types.Object):
 
         if "Rostro" in dom_mat:
             scale_fac = 2.85  # Highest hero priority for face, eyes, lips, hairline & anatomical neck
-        elif any(k in dom_mat for k in ("Cruz", "Casco", "Piel", "Venda", "Guante", "MultiCam", "Cordura", "Bota ante", "Bota cordura", "Reloj")):
+        elif any(k in dom_mat for k in ("Cruz", "Casco", "Piel", "Polera", "Cabello", "Venda", "Guante", "MultiCam", "Cordura", "Bota ante", "Bota cordura", "Reloj")):
             scale_fac = 1.60  # High priority for MultiCam, bandages, gloves, red crosses, helmet, boots & coyote Cordura
         elif any(k in dom_mat for k in ("Bota ojales", "Bota cordones", "Bota suela", "Polímero", "Acero", "Velcro")):
             scale_fac = 0.42  # Compact uniform solid micro-hardware

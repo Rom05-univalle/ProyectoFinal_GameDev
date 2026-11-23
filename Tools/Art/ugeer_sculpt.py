@@ -550,88 +550,96 @@ def generate_ugeer_face_atlas(skin_srgb: tuple, f3q_topdown: np.ndarray, res: in
     visor_band = np.clip((1.630 - fz) / 0.010, 0.0, 1.0) * np.clip((fz - 1.586) / 0.008, 0.0, 1.0)
     photo[:, :, 0] -= 0.42 * red_excess * visor_band
     photo[:, :, 2] += 0.14 * red_excess * visor_band
-    # Color-normalize photo patch median toward calibrated skin_srgb & fade smoothly outside center face
+    # Color-normalize photo patch median toward calibrated skin_srgb & restrict subtle skin micro-variation to cheeks/temple (avoids dark 3/4 upper-lip/nose shadows!)
     p_med = np.median(photo[(np.abs(fx) < 0.05) & (fz > 1.545) & (fz < 1.595)], axis=0)
     scale_c = np.clip(base / np.maximum(p_med, 0.05), 0.72, 1.38)
-    photo = np.clip(photo * scale_c[None, None, :], base[None, None, :] * 0.58, 1.0)
-    photo_mask = np.clip(1.0 - (np.abs(fx) / 0.068) ** 2, 0.0, 1.0) * np.clip((fz - 1.522) / 0.014, 0.0, 1.0) * np.clip((1.638 - fz) / 0.012, 0.0, 1.0)
-    img = img * (1.0 - 0.34 * photo_mask[:, :, None]) + photo * (0.34 * photo_mask[:, :, None])
+    photo = np.clip(photo * scale_c[None, None, :], base[None, None, :] * 0.72, 1.0)
+    cheek_photo = np.clip((np.abs(fx) - 0.014) / 0.012, 0.0, 1.0) * np.clip((fz - 1.552) / 0.012, 0.0, 1.0)
+    photo_mask = np.clip(1.0 - (np.abs(fx) / 0.068) ** 2, 0.0, 1.0) * np.clip((fz - 1.522) / 0.014, 0.0, 1.0) * np.clip((1.638 - fz) / 0.012, 0.0, 1.0) * cheek_photo
+    img = img * (1.0 - 0.16 * photo_mask[:, :, None]) + photo * (0.16 * photo_mask[:, :, None])
 
-    # Soft anatomical tonal warmth (warm peach-rose across cheeks, nose bridge, brow)
-    cheek_warm = np.exp(-((np.abs(fx) - 0.037) / 0.022) ** 2 - ((fz - 1.578) / 0.016) ** 2)
-    nose_warm = np.exp(-(fx / 0.012) ** 2 - ((fz - 1.572) / 0.022) ** 2)
-    img[:, :, 0] += 0.038 * cheek_warm + 0.024 * nose_warm
-    img[:, :, 1] -= 0.006 * cheek_warm
-    img[:, :, 2] -= 0.018 * cheek_warm + 0.012 * nose_warm
+    # Delicate feminine tonal warmth (soft rose-peach blush on high cheekbones, subtle nose bridge highlight)
+    cheek_warm = np.exp(-((np.abs(fx) - 0.035) / 0.020) ** 2 - ((fz - 1.578) / 0.014) ** 2)
+    nose_warm = np.exp(-(fx / 0.008) ** 2 - ((fz - 1.576) / 0.020) ** 2)
+    img[:, :, 0] += 0.056 * cheek_warm + 0.022 * nose_warm
+    img[:, :, 1] += 0.006 * nose_warm - 0.004 * cheek_warm
+    img[:, :, 2] -= 0.014 * cheek_warm
 
-    # Subtle anatomical shading under nostrils, philtrum, orbital crease & chin
-    nostril_l = np.exp(-((np.abs(fx) - 0.0085) / 0.0038) ** 2 - ((fz - 1.561) / 0.0028) ** 2)
-    alar_fold = np.exp(-((np.abs(fx) - 0.0155) / 0.0036) ** 2 - ((fz - 1.565) / 0.0060) ** 2)
-    philtrum_s = np.exp(-(fx / 0.0032) ** 2 - ((fz - 1.550) / 0.0070) ** 2)
-    chin_sh = np.exp(-(fx / 0.022) ** 2 - ((fz - 1.525) / 0.0050) ** 2)
-    img *= (1.0 - 0.16 * nostril_l - 0.08 * alar_fold - 0.05 * philtrum_s - 0.04 * chin_sh)[:, :, None]
+    # Ultra-clean delicate nasal & philtrum shading (no gray mustache cast)
+    nostril_l = np.exp(-((np.abs(fx) - 0.0072) / 0.0026) ** 2 - ((fz - 1.563) / 0.0019) ** 2)
+    alar_fold = np.exp(-((np.abs(fx) - 0.0126) / 0.0028) ** 2 - ((fz - 1.566) / 0.0046) ** 2)
+    philtrum_s = np.exp(-(fx / 0.0025) ** 2 - ((fz - 1.551) / 0.0052) ** 2)
+    chin_sh = np.exp(-(fx / 0.015) ** 2 - ((fz - 1.524) / 0.0040) ** 2)
+    img *= (1.0 - 0.09 * nostril_l - 0.04 * alar_fold - 0.028 * philtrum_s - 0.025 * chin_sh)[:, :, None]
 
-    # Symmetric East-Asian Eyes (eye center: |x| = 0.0275 m, z = 1.608 m)
-    ex = np.abs(fx) - 0.0275
-    ez = fz - 1.6080
-    ez_tilt = ez - 0.0014 * (ex / 0.015)
-    upper_arc = 0.0056 * np.cos(np.clip(ex / 0.0155, -1.0, 1.0) * (pi * 0.5)) - 0.0004 * (ex / 0.015)
-    lower_arc = -0.0044 * np.cos(np.clip(ex / 0.0155, -1.0, 1.0) * (pi * 0.5))
-    eye_soft = np.clip((upper_arc - ez_tilt) / 0.0014, 0.0, 1.0) * np.clip((ez_tilt - lower_arc) / 0.0014, 0.0, 1.0)
-    eye_soft *= np.clip((0.0155 - np.abs(ex)) / 0.0030, 0.0, 1.0)
+    # Expressive Almond East-Asian Eyes (eye center: |x| = 0.0272 m, z = 1.6085 m)
+    ex = np.abs(fx) - 0.0272
+    ez = fz - 1.6085
+    ez_tilt = ez - 0.0020 * (ex / 0.0165)
+    upper_arc = 0.0064 * np.cos(np.clip(ex / 0.0170, -1.0, 1.0) * (pi * 0.5)) - 0.0003 * (ex / 0.0165)
+    lower_arc = -0.0048 * np.cos(np.clip(ex / 0.0170, -1.0, 1.0) * (pi * 0.5))
+    eye_soft = np.clip((upper_arc - ez_tilt) / 0.0013, 0.0, 1.0) * np.clip((ez_tilt - lower_arc) / 0.0013, 0.0, 1.0)
+    eye_soft *= np.clip((0.0170 - np.abs(ex)) / 0.0028, 0.0, 1.0)
 
-    orbit_sh = np.exp(-(ex / 0.019) ** 2 - ((ez - 0.001) / 0.0115) ** 2)
-    img *= (1.0 - 0.16 * orbit_sh)[:, :, None]
+    orbit_sh = np.exp(-(ex / 0.019) ** 2 - ((ez - 0.002) / 0.0105) ** 2)
+    img *= (1.0 - 0.12 * orbit_sh)[:, :, None]
 
-    sclera = np.array([0.78, 0.74, 0.72], dtype=np.float32) * (1.0 - 0.14 * np.clip((ez_tilt - 0.0015) / 0.004, 0.0, 1.0))[:, :, None]
-    r_iris = np.sqrt(ex * ex + (ez_tilt - 0.0002) ** 2)
-    iris_mask = np.clip((0.0060 - r_iris) / 0.0007, 0.0, 1.0)
-    pupil_mask = np.clip((0.0027 - r_iris) / 0.0005, 0.0, 1.0)
-    limbal = np.exp(-((r_iris - 0.0053) / 0.0007) ** 2)
-    iris_col = np.array([0.11, 0.068, 0.048], dtype=np.float32)[None, None, :] * (1.0 - 0.45 * limbal)[:, :, None]
-    pupil_col = np.array([0.025, 0.018, 0.016], dtype=np.float32)[None, None, :]
-    spec_d = np.sqrt((ex - 0.0018) ** 2 + (ez_tilt - 0.0020) ** 2)
-    spec_mask = np.clip((0.0013 - spec_d) / 0.0006, 0.0, 1.0) * 0.48
+    sclera = np.array([0.85, 0.82, 0.80], dtype=np.float32) * (1.0 - 0.12 * np.clip((ez_tilt - 0.0018) / 0.004, 0.0, 1.0))[:, :, None]
+    r_iris = np.sqrt(ex * ex + (ez_tilt - 0.0004) ** 2)
+    iris_mask = np.clip((0.0064 - r_iris) / 0.0007, 0.0, 1.0)
+    pupil_mask = np.clip((0.0028 - r_iris) / 0.0005, 0.0, 1.0)
+    limbal = np.exp(-((r_iris - 0.0056) / 0.0007) ** 2)
+    iris_col = np.array([0.10, 0.058, 0.040], dtype=np.float32)[None, None, :] * (1.0 - 0.48 * limbal)[:, :, None]
+    pupil_col = np.array([0.020, 0.014, 0.013], dtype=np.float32)[None, None, :]
+    spec_d = np.sqrt((ex - 0.0020) ** 2 + (ez_tilt - 0.0022) ** 2)
+    spec_mask = np.clip((0.0014 - spec_d) / 0.0006, 0.0, 1.0) * 0.56
 
     eyeball = sclera * (1.0 - iris_mask[:, :, None]) + iris_col * iris_mask[:, :, None]
     eyeball = eyeball * (1.0 - pupil_mask[:, :, None]) + pupil_col * pupil_mask[:, :, None]
-    eyeball = np.clip(eyeball + spec_mask[:, :, None], 0.0, 0.96)
+    eyeball = np.clip(eyeball + spec_mask[:, :, None], 0.0, 0.98)
     img = img * (1.0 - eye_soft[:, :, None]) + eyeball * eye_soft[:, :, None]
 
-    lash_dist = np.abs(ez_tilt - (upper_arc + 0.0005))
-    lash_line = np.exp(-(lash_dist / 0.00105) ** 2) * np.clip((0.0168 - np.abs(ex)) / 0.0025, 0.0, 1.0)
-    crease_dist = np.abs(ez_tilt - (upper_arc + 0.0036))
-    lid_crease = np.exp(-(crease_dist / 0.0011) ** 2) * np.clip((0.0145 - np.abs(ex)) / 0.003, 0.0, 1.0)
-    lower_lash = np.exp(-(np.abs(ez_tilt - (lower_arc - 0.0003)) / 0.00095) ** 2) * np.clip((0.013 - np.abs(ex)) / 0.003, 0.0, 1.0)
-    dark_lash = np.array([0.045, 0.032, 0.028], dtype=np.float32)
-    img = img * (1.0 - 0.88 * lash_line[:, :, None]) + dark_lash * (0.88 * lash_line[:, :, None])
-    img *= (1.0 - 0.24 * lid_crease - 0.28 * lower_lash)[:, :, None]
+    # Delicate feminine upper lash eyeliner with subtle outer lift + soft lid crease
+    wing_up = 0.0012 * np.clip((ex - 0.009) / 0.009, 0.0, 1.0)
+    lash_dist = np.abs(ez_tilt - (upper_arc + 0.0005 + wing_up))
+    lash_line = np.exp(-(lash_dist / 0.00110) ** 2) * np.clip((0.0185 - np.abs(ex)) / 0.0025, 0.0, 1.0)
+    crease_dist = np.abs(ez_tilt - (upper_arc + 0.0038))
+    lid_crease = np.exp(-(crease_dist / 0.00095) ** 2) * np.clip((0.0155 - np.abs(ex)) / 0.003, 0.0, 1.0)
+    lower_lash = np.exp(-(np.abs(ez_tilt - (lower_arc - 0.0003)) / 0.00085) ** 2) * np.clip((0.014 - np.abs(ex)) / 0.003, 0.0, 1.0)
+    dark_lash = np.array([0.038, 0.026, 0.022], dtype=np.float32)
+    img = img * (1.0 - 0.90 * lash_line[:, :, None]) + dark_lash * (0.90 * lash_line[:, :, None])
+    img *= (1.0 - 0.20 * lid_crease - 0.22 * lower_lash)[:, :, None]
 
-    # Soft feathered dark-espresso eyebrows (z ~ 1.6225)
+    # Sleek arched feminine dark-espresso eyebrows (z ~ 1.6245)
     bx = np.abs(fx) - 0.0285
-    brow_arch = 1.6225 + 0.0028 * np.cos(np.clip((bx - 0.002) / 0.022, -1.0, 1.0) * (pi * 0.5)) - 0.0015 * np.maximum(0.0, bx) / 0.02
-    brow_taper = np.clip(1.0 - np.abs(bx) / 0.022, 0.0, 1.0) ** 0.65
-    brow_h = 0.0033 * (0.55 + 0.45 * brow_taper)
-    brow_m = np.exp(-((fz - brow_arch) / np.maximum(brow_h, 0.001)) ** 2) * brow_taper
-    hair_grain = 0.72 + 0.28 * np.sin(xx * 0.75 + yy * 0.15)
-    brow_m = np.clip(brow_m * 0.90 * hair_grain, 0.0, 0.92)
-    brow_col = np.array([0.068, 0.050, 0.044], dtype=np.float32)
+    brow_arch = 1.6245 + 0.0036 * np.cos(np.clip((bx - 0.002) / 0.021, -1.0, 1.0) * (pi * 0.5)) - 0.0016 * np.maximum(0.0, bx) / 0.019
+    brow_taper = np.clip(1.0 - np.abs(bx) / 0.021, 0.0, 1.0) ** 0.72
+    brow_h = 0.0024 * (0.45 + 0.55 * brow_taper)
+    brow_m = np.exp(-((fz - brow_arch) / np.maximum(brow_h, 0.0008)) ** 2) * brow_taper
+    hair_grain = 0.76 + 0.24 * np.sin(xx * 0.8 + yy * 0.15)
+    brow_m = np.clip(brow_m * 0.88 * hair_grain, 0.0, 0.90)
+    brow_col = np.array([0.058, 0.042, 0.036], dtype=np.float32)
     img = img * (1.0 - brow_m[:, :, None]) + brow_col * brow_m[:, :, None]
 
-    # Natural sculpted rose-terracotta lips (center z = 1.540 m)
-    lip_x = fx / 0.022
-    cupid = 0.0017 * np.exp(-((np.abs(fx) - 0.0065) / 0.0045) ** 2) - 0.0010 * np.exp(-(fx / 0.0038) ** 2)
-    lip_center_z = 1.5400 - 0.0006 * (lip_x ** 2)
-    up_h = 0.0040 * np.clip(1.0 - lip_x ** 2, 0.0, 1.0) ** 0.65 + cupid * 0.7
-    lo_h = 0.0048 * np.clip(1.0 - (lip_x * 1.04) ** 2, 0.0, 1.0) ** 0.60
+    # Fuller sculpted rose-terracotta lips with soft Cupid's bow & subtle central gloss
+    lip_x = fx / 0.021
+    cupid = 0.0020 * np.exp(-((np.abs(fx) - 0.0062) / 0.0042) ** 2) - 0.0012 * np.exp(-(fx / 0.0034) ** 2)
+    lip_center_z = 1.5410 - 0.0004 * (lip_x ** 2)
+    up_h = 0.0044 * np.clip(1.0 - lip_x ** 2, 0.0, 1.0) ** 0.62 + cupid * 0.85
+    lo_h = 0.0056 * np.clip(1.0 - (lip_x * 1.02) ** 2, 0.0, 1.0) ** 0.58
     dz_lip = fz - lip_center_z
-    up_mask = np.where((dz_lip >= 0.0) & (np.abs(lip_x) < 1.0), np.exp(-((np.abs(dz_lip) / np.maximum(up_h, 1e-4)) ** 2.2)), 0.0)
-    lo_mask = np.where((dz_lip < 0.0) & (np.abs(lip_x) < 1.0), np.exp(-((np.abs(dz_lip) / np.maximum(lo_h, 1e-4)) ** 2.2)), 0.0)
-    lip_mask = np.clip((up_mask + lo_mask) * np.clip(1.0 - (lip_x ** 4), 0.0, 1.0), 0.0, 1.0)
-    lip_col = np.array([0.54, 0.30, 0.27], dtype=np.float32)
-    seam_sh = np.exp(-(dz_lip / 0.0012) ** 2) * np.clip(1.0 - lip_x ** 2, 0.0, 1.0)
-    img = img * (1.0 - 0.80 * lip_mask[:, :, None]) + lip_col[None, None, :] * (0.80 * lip_mask[:, :, None])
-    img *= (1.0 - 0.38 * seam_sh)[:, :, None]
+    up_mask = np.where((dz_lip >= 0.0) & (np.abs(lip_x) < 1.0), np.exp(-((np.abs(dz_lip) / np.maximum(up_h, 1e-4)) ** 2.1)), 0.0)
+    lo_mask = np.where((dz_lip < 0.0) & (np.abs(lip_x) < 1.0), np.exp(-((np.abs(dz_lip) / np.maximum(lo_h, 1e-4)) ** 2.1)), 0.0)
+    lip_upper = up_mask * np.clip(1.0 - (lip_x ** 4), 0.0, 1.0)
+    lip_lower = lo_mask * np.clip(1.0 - (lip_x ** 4), 0.0, 1.0)
+    up_col = np.array([0.58, 0.28, 0.27], dtype=np.float32)
+    lo_col = np.array([0.65, 0.35, 0.33], dtype=np.float32)
+    lip_shine = np.exp(-(fx / 0.008) ** 2 - ((fz - (lip_center_z - 0.0028)) / 0.0018) ** 2) * lip_lower
+    seam_sh = np.exp(-(dz_lip / 0.0011) ** 2) * np.clip(1.0 - (lip_x ** 2), 0.0, 1.0)
+    img = img * (1.0 - 0.84 * lip_upper[:, :, None]) + up_col[None, None, :] * (0.84 * lip_upper[:, :, None])
+    img = img * (1.0 - 0.84 * lip_lower[:, :, None]) + lo_col[None, None, :] * (0.84 * lip_lower[:, :, None])
+    img = np.clip(img + 0.06 * lip_shine[:, :, None], 0.0, 1.0)
+    img *= (1.0 - 0.28 * seam_sh)[:, :, None]
 
     # Soft dark-brown/black hairline at upper forehead & sideburn temples (z > 1.654 m)
     hairline_z = 1.654 + 0.010 * np.cos(np.clip(fx / 0.068, -1.0, 1.0) * pi) - 0.012 * np.clip((np.abs(fx) - 0.055) / 0.025, 0.0, 1.0)
@@ -884,8 +892,8 @@ def build_materials() -> dict:
         "rostro": head_mat,
         "visor": visor_mat,
         "pelo": make_procedural_material(
-            "Ugeer | Cabello recogido", hair_lin, roughness=0.84,
-            noise_scale=54.0, bump_strength=0.16, color_var=0.12,
+            "Ugeer | Cabello largo espresso", (0.014, 0.011, 0.010), roughness=0.68,
+            noise_scale=92.0, bump_strength=0.18, color_var=0.12,
         ),
         "piel": make_procedural_material(
             "Ugeer | Piel cuerpo y brazos", skin_lin, roughness=0.49,
@@ -893,8 +901,8 @@ def build_materials() -> dict:
         ),
         "pantalon_camo": make_multicam_material(camo_img),
         "top_oscuro": make_procedural_material(
-            "Ugeer | Top deportivo carbón", (0.025, 0.027, 0.030), roughness=0.84,
-            noise_scale=40.0, bump_strength=0.16, color_var=0.10, fabric_grain=130.0,
+            "Ugeer | Polera táctica carbón", (0.038, 0.043, 0.050), roughness=0.88,
+            noise_scale=42.0, bump_strength=0.18, color_var=0.10, fabric_grain=155.0,
         ),
         "casco_oliva": make_procedural_material(
             "Ugeer | Casco FAST oliva coyote", (0.105, 0.094, 0.060), roughness=0.68,
@@ -984,39 +992,40 @@ def build_materials() -> dict:
 # ---------------------------------------------------------------------------
 
 # (z_m, half_width_m, front_y_neg_m, back_y_pos_m)
-# Healthy athletic female neck (~7.5 cm collarbone-to-chin) flaring smoothly into sculpted trapezius & clavicles
+# Delicate feminine jawline & slender neck (~8.2 cm wide) flowing cleanly into sculpted collarbones & t-shirt neckline
 HEAD_PROFILE = (
-    (1.714, 0.006, 0.008, 0.012),  # skull apex (-0.014 m shift for natural neck proportion)
+    (1.714, 0.006, 0.008, 0.012),  # skull apex
     (1.706, 0.036, 0.044, 0.050),
     (1.692, 0.056, 0.068, 0.078),
     (1.672, 0.068, 0.083, 0.094),  # upper forehead / hair crown
     (1.648, 0.072, 0.090, 0.100),  # brow / upper temples
     (1.624, 0.073, 0.091, 0.100),  # eyebrow ridge
-    (1.608, 0.073, 0.088, 0.098),  # eye line
-    (1.584, 0.073, 0.089, 0.093),  # cheekbones
-    (1.562, 0.069, 0.089, 0.084),  # mid face / nose base
-    (1.540, 0.063, 0.087, 0.076),  # mouth / lips
-    (1.520, 0.055, 0.081, 0.070),  # smooth oval jaw
-    (1.504, 0.047, 0.072, 0.068),  # soft oval feminine chin
-    (1.490, 0.049, 0.056, 0.068),  # submental throat curve
-    (1.474, 0.051, 0.050, 0.069),  # upper neck
-    (1.454, 0.054, 0.052, 0.072),  # natural athletic neck mid
-    (1.432, 0.062, 0.056, 0.076),  # lower neck & SCM root
-    (1.408, 0.078, 0.064, 0.082),  # smooth neck-to-clavicle base (stays inside torso core!)
-    (1.382, 0.082, 0.066, 0.084),  # continuous blend hidden cleanly inside torso chest
+    (1.608, 0.072, 0.088, 0.098),  # eye line
+    (1.584, 0.070, 0.088, 0.092),  # tapered feminine cheekbones
+    (1.562, 0.063, 0.087, 0.082),  # softer mid cheek taper
+    (1.540, 0.055, 0.085, 0.073),  # mouth / delicate lower cheek
+    (1.520, 0.045, 0.080, 0.065),  # slender oval V-taper jaw
+    (1.505, 0.035, 0.074, 0.061),  # soft oval feminine chin
+    (1.490, 0.040, 0.045, 0.057),  # slender submental throat curve
+    (1.474, 0.040, 0.042, 0.055),  # slender upper neck (~8.0 cm)
+    (1.452, 0.041, 0.043, 0.057),  # slender feminine mid neck (~8.2 cm)
+    (1.428, 0.049, 0.048, 0.063),  # graceful lower neck flare
+    (1.404, 0.068, 0.059, 0.072),  # clavicle base inside t-shirt crew collar
+    (1.380, 0.078, 0.066, 0.078),  # continuous blend hidden cleanly inside torso chest
 )
 
 
 def head_surface_sample(z: float, a: float) -> tuple:
-    """Evaluate sculpted East-Asian female head, continuous anatomical neck/traps, and pose-immune UVs."""
+    """Evaluate sculpted East-Asian female head, slender feminine neck, and pose-immune UVs."""
     w, front, back = interpolate(HEAD_PROFILE, z)
     u, v = sin(a), cos(a)  # u = +X (left), v = +1 front (-Y)
 
     crown_round = smoothstep(1.651, 1.701, z)
-    sq_pow = 0.92 + 0.08 * crown_round
+    jaw_oval = smoothstep(1.585, 1.504, z) * smoothstep(1.460, 1.504, z)
+    sq_pow = 0.94 + 0.06 * crown_round + 0.14 * jaw_oval
     x = w * (abs(u) ** sq_pow) * (1.0 if u >= 0.0 else -1.0)
 
-    p_f = 0.84 + 0.14 * crown_round
+    p_f = 0.88 + 0.10 * crown_round + 0.24 * jaw_oval
     p_b = 0.86 + 0.12 * crown_round
     y = -(front * (abs(v) ** p_f)) if v >= 0.0 else (back * (abs(v) ** p_b))
 
@@ -1024,35 +1033,37 @@ def head_surface_sample(z: float, a: float) -> tuple:
         return exp(-((abs(x) - cx) / sx) ** 2 - ((z - cz) / sz) ** 2)
 
     if v > 0.0:
-        # Delicate feminine East-Asian facial planes (aligned 1:1 with T_UG_FaceFront_Atlas!)
-        nose_bridge = 0.0115 * bump(0.0, 1.596, 0.0090, 0.022)
-        nose_tip = 0.0145 * bump(0.0, 1.572, 0.0115, 0.0125)
-        nostrils = 0.0052 * bump(0.0110, 1.565, 0.0068, 0.0058)
-        brow_arch = 0.0052 * bump(0.024, 1.623, 0.020, 0.0070)
-        orbital = -0.0088 * bump(0.0275, 1.608, 0.0155, 0.0095)
-        eyeball_globe = 0.0044 * bump(0.0275, 1.608, 0.0105, 0.0055)
-        upper_lid = 0.0022 * bump(0.0275, 1.6125, 0.0125, 0.0026)
-        cheekbone = 0.0064 * bump(0.043, 1.585, 0.021, 0.016)
-        philtrum = 0.0014 * bump(0.0, 1.550, 0.0038, 0.008)
-        upper_lip = 0.0064 * bump(0.0065, 1.5435, 0.015, 0.0045)
-        lip_part = -0.0034 * bump(0.0060, 1.5395, 0.016, 0.0020)
-        lower_lip = 0.0068 * bump(0.0060, 1.5345, 0.0145, 0.0048)
-        chin_pad = 0.0042 * bump(0.0, 1.513, 0.019, 0.012)
+        # Refined feminine East-Asian facial planes (aligned 1:1 with T_UG_FaceFront_Atlas!)
+        nose_bridge = 0.0105 * bump(0.0, 1.596, 0.0068, 0.022)
+        nose_tip = 0.0135 * bump(0.0, 1.573, 0.0085, 0.0098)
+        nostrils = 0.0044 * bump(0.0095, 1.566, 0.0052, 0.0050)
+        brow_arch = 0.0048 * bump(0.024, 1.624, 0.019, 0.0068)
+        orbital = -0.0080 * bump(0.0272, 1.6085, 0.0160, 0.0095)
+        eyeball_globe = 0.0046 * bump(0.0272, 1.6085, 0.0110, 0.0058)
+        upper_lid = 0.0020 * bump(0.0272, 1.6130, 0.0130, 0.0025)
+        cheekbone = 0.0068 * bump(0.039, 1.586, 0.019, 0.015)
+        cheek_hollow = -0.0022 * bump(0.046, 1.552, 0.016, 0.018)
+        philtrum = 0.0012 * bump(0.0, 1.551, 0.0032, 0.007)
+        upper_lip = 0.0066 * bump(0.0058, 1.5442, 0.014, 0.0044)
+        lip_part = -0.0030 * bump(0.0055, 1.5405, 0.015, 0.0018)
+        lower_lip = 0.0074 * bump(0.0055, 1.5355, 0.0135, 0.0048)
+        sublabial = -0.0024 * bump(0.0, 1.524, 0.014, 0.0065)
+        chin_pad = 0.0046 * bump(0.0, 1.511, 0.014, 0.010)
         y -= v * (
             nose_bridge + nose_tip + nostrils + brow_arch + orbital + eyeball_globe + upper_lid
-            + cheekbone + philtrum + upper_lip + lip_part + lower_lip + chin_pad
+            + cheekbone + cheek_hollow + philtrum + upper_lip + lip_part + lower_lip + sublabial + chin_pad
         )
     else:
         occiput = 0.0055 * bump(0.0, 1.601, 0.042, 0.032)
-        nape_col = 0.0042 * bump(0.019, 1.461, 0.018, 0.042)
+        nape_col = 0.0022 * bump(0.015, 1.461, 0.014, 0.040)
         y += (-v) * (occiput + nape_col)
 
-    # Subtle SCM neck tendons & front collarbone contours (fixes flat stick neck!)
+    # Delicate feminine neck contours
     if 1.385 < z < 1.490:
-        scm = 0.0032 * exp(-((abs(a) - 0.95) / 0.36) ** 2) * exp(-((z - 1.448) / 0.034) ** 2)
+        scm = 0.0014 * exp(-((abs(a) - 0.95) / 0.34) ** 2) * exp(-((z - 1.448) / 0.034) ** 2)
         x += (1.0 if u >= 0.0 else -1.0) * scm
     if 1.375 < z < 1.425 and v > 0.2:
-        clav = 0.0042 * exp(-((abs(x) - 0.055) / 0.035) ** 2) * exp(-((z - 1.404) / 0.010) ** 2)
+        clav = 0.0030 * exp(-((abs(x) - 0.048) / 0.030) ** 2) * exp(-((z - 1.404) / 0.009) ** 2)
         y -= v * clav
 
     # Sculpted 3D anatomical ears tucked neatly under headset ear cups
@@ -1075,8 +1086,8 @@ def head_surface_sample(z: float, a: float) -> tuple:
 
 
 def build_head_and_hair(collection: bpy.types.Collection, mats: dict) -> tuple:
-    """Build high-res sculpted East-Asian female head, continuous neck/clavicles, and gathered hair bun."""
-    zs = sorted(set([r[0] for r in HEAD_PROFILE] + [1.382 + i * (1.714 - 1.382) / 56.0 for i in range(57)]))
+    """Build high-res sculpted East-Asian female head, slender neck, and long layered hair cascading under FAST helmet."""
+    zs = sorted(set([r[0] for r in HEAD_PROFILE] + [1.380 + i * (1.714 - 1.380) / 56.0 for i in range(57)]))
     segs = 68
     rings = []
     uv_f, uv_rm = [], []
@@ -1100,45 +1111,89 @@ def build_head_and_hair(collection: bpy.types.Collection, mats: dict) -> tuple:
     )
     created = [head_ob]
 
-    # Gathered dark hair bun tucked neatly at nape under rear FAST helmet rim
-    bun_rings = []
-    bun_c = Vector((0.0, 0.088, 1.538))
-    for j in range(11):
-        tj = j / 10.0
-        phi = -0.46 * pi + tj * 0.92 * pi
-        r_ring = 0.036 * cos(phi)
-        dy = 0.026 * sin(phi)
-        ring = []
-        for i in range(20):
-            th = 2.0 * pi * i / 20
-            wave = 1.0 + 0.05 * sin(5.0 * th + 3.0 * tj)
-            ring.append((
-                bun_c.x + r_ring * 1.15 * cos(th) * wave,
-                bun_c.y + dy,
-                bun_c.z + r_ring * 0.88 * sin(th) * wave,
-            ))
-        bun_rings.append(ring)
-    created.append(make_ring_shell("Pelo | moño nuca", bun_rings, mats["pelo"], collection, smooth=True))
+    # Long dark espresso layered hair emerging smoothly under rear/side FAST helmet rim (no rigid handlebars!)
+    # A. Sleek tapered rear hair curtain curving closely behind skull/nape down to upper scapulae
+    veil_zs = [1.622, 1.592, 1.556, 1.518, 1.480, 1.448, 1.422, 1.402]
+    veil_rings = []
+    for idx_v, zv in enumerate(veil_zs):
+        t_v = idx_v / (len(veil_zs) - 1)
+        flare_back = 0.008 * smoothstep(0.15, 0.85, t_v)
+        flare_x = 0.012 * smoothstep(0.20, 0.85, t_v) * (1.0 - 0.25 * smoothstep(0.75, 1.0, t_v))
+        outer_r, inner_r = [], []
+        for k in range(13):
+            tk = (k / 12.0) * 2.0 - 1.0  # -1..+1 around back of head
+            ang = pi + tk * 1.42
+            u_h, v_h = sin(ang), cos(ang)
+            w_h, _, b_h = interpolate(HEAD_PROFILE, clamp(zv, 1.410, 1.648))
+            wave = 0.0018 * sin(tk * 7.0 + t_v * 3.0)
+            rx = (max(w_h, 0.064) + flare_x) * (1.0 - 0.06 * t_v * (tk ** 2))
+            by = min(0.084, max(b_h + 0.010, 0.076) + flare_back * (1.0 - 0.35 * (tk ** 2)))
+            z_cur = zv + (0.014 * (tk ** 2) * smoothstep(0.65, 1.0, t_v))
+            px = rx * u_h
+            py = -min(0.026, (abs(v_h) * 0.036)) if v_h > 0 else (by * abs(v_h) ** 0.76 + wave)
+            outer_r.append((px, py, z_cur))
+            inner_r.append((px * 0.90, py - 0.0055, z_cur))
+        veil_rings.append(outer_r + list(reversed(inner_r)))
+    created.append(make_ring_shell("Pelo | melena base", veil_rings, mats["pelo"], collection, smooth=True))
 
-    # Soft side-hair strands tucked behind ears above headset
-    for side, sgn in (("L", 1.0), ("R", -1.0)):
-        strand = [
-            (sgn * 0.068, -0.028, 1.638),
-            (sgn * 0.072, 0.008, 1.608),
-            (sgn * 0.066, 0.046, 1.572),
-            (sgn * 0.038, 0.078, 1.546),
-            (sgn * 0.015, 0.088, 1.538),
+    # B. Soft layered ribbon locks cascading closely behind neck onto upper back & along collarbones
+    n_locks = 10
+    for idx_l in range(n_locks):
+        s = (idx_l / (n_locks - 1)) * 2.0 - 1.0  # -1 (right) .. +1 (left)
+        ang0 = pi + s * 1.38
+        # Root anchored cleanly inside scalp beneath helmet rim, staggered per lock to avoid coplanar caps
+        z_root = 1.600 + 0.0038 * (idx_l % 3) + 0.0014 * idx_l
+        y_root_off = 0.0025 * ((idx_l % 2) - 0.5)
+        p0 = Vector((0.066 * sin(ang0), 0.080 * abs(cos(ang0)) ** 0.7 - 0.004 + y_root_off, z_root))
+        p1 = Vector((0.075 * sin(ang0), 0.086 * (1.0 - 0.34 * abs(s)) + 0.004, 1.540))
+        # All 10 rear flat ribbon locks cascade smoothly down nape onto upper back / scapulae clear of ears & pack
+        swirl = 0.005 * sin(idx_l * 1.8)
+        side_part = (0.015 if s >= 0 else -0.015) if abs(s) < 0.25 else 0.0
+        len_var = 0.024 * ((idx_l % 2) - 0.5)
+        edge_lift = 0.016 * (max(0.0, abs(s) - 0.55) / 0.45)
+        p2 = Vector((0.084 * sin(ang0) + swirl + side_part * 0.5, 0.086 * (1.0 - 0.25 * abs(s)) + 0.008, 1.486))
+        p3 = Vector((0.092 * sin(ang0) + swirl * 1.2 + side_part, 0.096 * (1.0 - 0.25 * abs(s)) + 0.010, 1.444 + len_var * 0.4 + edge_lift * 0.4))
+        p4 = Vector((0.096 * sin(ang0) + swirl + side_part * 1.1, 0.104 * (1.0 - 0.28 * abs(s)) + 0.010, 1.416 + len_var * 0.5 + edge_lift * 0.8))
+        p5 = Vector((0.094 * sin(ang0) + side_part * 1.1, 0.102 * (1.0 - 0.30 * abs(s)) + 0.008, 1.394 + len_var * 0.7 + edge_lift))
+        radii = [
+            (0.0065, 0.0035), (0.015, 0.0046), (0.017, 0.0045),
+            (0.014, 0.0040), (0.0085, 0.0030), (0.0024, 0.0014),
         ]
         created.append(
             make_lofted_tube(
-                f"Pelo | mechón.{side}",
-                strand,
-                [(0.008, 0.012), (0.010, 0.014), (0.010, 0.014), (0.009, 0.012), (0.006, 0.008)],
+                f"Pelo | mechón espalda {idx_l + 1}",
+                [p0, p1, p2, p3, p4, p5],
+                radii,
                 mats["pelo"],
                 collection,
-                segments=10,
+                segments=8,
+                up_hint=Vector((0.0, 1.0, 0.0)),
             )
         )
+
+    # C. Delicate face-framing cheek/clavicle strands curving neatly onto upper polera inside vest straps
+    for side, sgn in (("L", 1.0), ("R", -1.0)):
+        for k_s, (x_off, y_off, z_end) in enumerate(((0.000, -0.014, 1.386), (0.008, -0.006, 1.368))):
+            z_fl_root = 1.628 if k_s == 0 else 1.622
+            fl_pts = [
+                Vector((sgn * 0.064, -0.036 + y_off * 0.3, z_fl_root)),
+                Vector((sgn * (0.067 + x_off), -0.038 + y_off * 0.5, 1.572)),
+                Vector((sgn * (0.056 + x_off), -0.040 + y_off * 0.8, 1.508)),
+                Vector((sgn * (0.052 + x_off), -0.052 + y_off, 1.448)),
+                Vector((sgn * (0.056 + x_off), -0.068 + y_off, z_end)),
+            ]
+            fl_rad = [(0.0045, 0.0026), (0.0072, 0.0032), (0.0068, 0.0028), (0.0048, 0.0022), (0.0018, 0.0012)]
+            created.append(
+                make_lofted_tube(
+                    f"Pelo | fleco lateral {k_s + 1}.{side}",
+                    fl_pts,
+                    fl_rad,
+                    mats["pelo"],
+                    collection,
+                    segments=8,
+                    up_hint=Vector((0.0, -1.0, 0.0)),
+                )
+            )
 
     return head_ob, created
 
@@ -1409,27 +1464,27 @@ def build_helmet_and_visor(collection: bpy.types.Collection, head_ob: bpy.types.
                 make_lofted_tube(f"Auricular | varilla.{side}.{int(dy*1000)}", arm_pts, [(0.0022, 0.0022)] * 3, mats["acero_oscuro"], collection, segments=6)
             )
 
-    # Slim curved boom microphone from LEFT (+X) headset down to beside mouth corner (ZERO bulky blobs!)
+    # Slim curved boom microphone from LEFT (+X) headset routed slightly lower & outward clear of mouth corner
     mic_pts = [
         (0.096, -0.005, 1.578),
-        (0.090, -0.036, 1.562),
-        (0.072, -0.068, 1.550),
-        (0.044, -0.088, 1.542),
-        (0.024, -0.095, 1.538),
+        (0.092, -0.038, 1.560),
+        (0.079, -0.068, 1.546),
+        (0.060, -0.084, 1.536),
+        (0.046, -0.088, 1.532),
     ]
-    created.append(make_lofted_tube("Auricular | micro brazo", mic_pts, [(0.0024, 0.0024)] * len(mic_pts), mats["polimero_negro"], collection, segments=8))
+    created.append(make_lofted_tube("Auricular | micro brazo", mic_pts, [(0.0019, 0.0019)] * len(mic_pts), mats["polimero_negro"], collection, segments=8))
     created.append(
         make_lofted_tube(
             "Auricular | micro espuma",
-            [(0.024, -0.095, 1.538), (0.014, -0.098, 1.537), (0.006, -0.099, 1.537)],
-            [(0.0045, 0.0042), (0.0055, 0.0048), (0.0038, 0.0035)],
+            [(0.046, -0.088, 1.532), (0.039, -0.090, 1.531), (0.033, -0.091, 1.531)],
+            [(0.0036, 0.0033), (0.0042, 0.0037), (0.0030, 0.0027)],
             mats["polimero_negro"],
             collection,
             segments=10,
         )
     )
 
-    # Snug Contoured Chinstrap hugging jaw & submental chin cleanly (raycasted to head_ob, NO floating blocks!)
+    # Snug Contoured Chinstrap hugging slender jaw & submental chin cleanly (raycasted to head_ob, NO floating blocks!)
     bpy.context.view_layer.update()
     inv_h = head_ob.matrix_world.inverted()
 
@@ -1438,41 +1493,41 @@ def build_helmet_and_visor(collection: bpy.types.Collection, head_ob: bpy.types.
         return (head_ob.matrix_world @ loc) if hit else Vector((x, -0.068, z))
 
     chin_pts = [
-        Vector((0.074, 0.004, 1.588)),
-        Vector((0.066, -0.022, 1.558)),
-        Vector((0.052, -0.046, 1.530)),
+        Vector((0.073, 0.004, 1.588)),
+        Vector((0.064, -0.020, 1.558)),
+        Vector((0.044, -0.044, 1.532)),
     ]
-    for xc, zc in ((0.036, 1.510), (0.020, 1.501), (0.000, 1.497), (-0.020, 1.501), (-0.036, 1.510)):
+    for xc, zc in ((0.032, 1.514), (0.018, 1.505), (0.000, 1.502), (-0.018, 1.505), (-0.032, 1.514)):
         p = face_surf(xc, zc)
-        chin_pts.append(Vector((xc, p.y - 0.0018, zc)))
+        chin_pts.append(Vector((xc, p.y - 0.0014, zc)))
     chin_pts.extend([
-        Vector((-0.052, -0.046, 1.530)),
-        Vector((-0.066, -0.022, 1.558)),
-        Vector((-0.074, 0.004, 1.588)),
+        Vector((-0.044, -0.044, 1.532)),
+        Vector((-0.064, -0.020, 1.558)),
+        Vector((-0.073, 0.004, 1.588)),
     ])
     created.append(
         make_lofted_tube(
             "Casco | barbuquejo",
             chin_pts,
-            [(0.0020, 0.0048)] * len(chin_pts),
+            [(0.0017, 0.0038)] * len(chin_pts),
             mats["cincha_coyote"],
             collection,
             segments=8,
             up_hint=Vector((0.0, 0.0, 1.0)),
         )
     )
-    # Sleek low-profile lateral chin-cup keeper sliders tucked tight against strap
+    # Sleek low-profile lateral chin-cup keeper sliders tucked tight against slender jaw strap
     for side, sgn in (("L", 1.0), ("R", -1.0)):
-        ps = face_surf(sgn * 0.046, 1.522)
+        ps = face_surf(sgn * 0.040, 1.522)
         created.append(
             make_beveled_box(
                 f"Casco | ajuste barbuquejo.{side}",
-                (sgn * 0.046, ps.y - 0.003, 1.522),
-                (0.011, 0.006, 0.012),
+                (sgn * 0.040, ps.y - 0.0025, 1.522),
+                (0.009, 0.005, 0.010),
                 mats["polimero_negro"],
                 collection,
                 rot_deg=(18.0, 0.0, sgn * 36.0),
-                bevel_width=0.0015,
+                bevel_width=0.0012,
             )
         )
 
@@ -1558,19 +1613,20 @@ def build_helmet_and_visor(collection: bpy.types.Collection, head_ob: bpy.types.
 
 
 # ---------------------------------------------------------------------------
-# 3. Athletic Female Torso, Exposed Sculpted Abdomen & Dark Charcoal Crop Top
+# 3. Athletic Female Torso, Exposed Sculpted Abdomen & Fitted Tactical Polera
 # ---------------------------------------------------------------------------
 
 # (z_m, half_width_m, front_y_neg_m, back_y_pos_m)
 FEMALE_TORSO_PROFILE = (
-    (1.438, 0.056, 0.050, 0.068),   # tucked smoothly inside neck core (zero horizontal neck seam!)
-    (1.414, 0.094, 0.068, 0.082),   # sloping athletic trapezius / collarbones
-    (1.386, 0.136, 0.088, 0.094),   # rounded deltoid-chest bridge (zero acromion step!)
-    (1.356, 0.162, 0.099, 0.100),   # upper chest / shoulder line (joins UpperArm smoothly!)
+    (1.428, 0.036, 0.036, 0.048),   # strictly inside slender neck core (zero double-neck seam!)
+    (1.406, 0.052, 0.046, 0.058),   # smooth neck-to-clavicle base strictly inside HEAD_PROFILE & crew collar
+    (1.390, 0.100, 0.068, 0.076),   # sloping athletic feminine trapezius / collarbones
+    (1.376, 0.144, 0.089, 0.094),   # rounded deltoid-chest bridge (zero acromion step!)
+    (1.352, 0.162, 0.098, 0.099),   # upper chest / shoulder line (joins UpperArm smoothly!)
     (1.318, 0.164, 0.111, 0.102),   # upper bust / back lats
     (1.240, 0.150, 0.120, 0.097),   # natural athletic bust peak
     (1.175, 0.138, 0.104, 0.091),   # underbust / ribcage
-    (1.115, 0.130, 0.096, 0.087),   # upper waist (crop top hem at z=1.074)
+    (1.115, 0.130, 0.096, 0.087),   # upper waist (polera hem at z=1.058)
     (1.045, 0.126, 0.091, 0.085),   # sculpted athletic narrow waist (bare midriff!)
     (1.010, 0.132, 0.091, 0.088),   # lower bare midriff tapering cleanly into trouser waistband
     (0.985, 0.124, 0.082, 0.084),   # strictly tucked inside MultiCam trouser waistband (z=1.004)
@@ -1579,7 +1635,7 @@ FEMALE_TORSO_PROFILE = (
 
 
 def female_torso_point(z: float, a: float, crop_top: bool = False) -> tuple:
-    """Evaluate athletic female torso skin surface or snug charcoal crop top overlay."""
+    """Evaluate athletic female torso skin surface or fitted tactical polera overlay."""
     w, front, back = interpolate(FEMALE_TORSO_PROFILE, z)
     u, v = sin(a), cos(a)  # u = +X (left), v = +1 front (-Y)
 
@@ -1593,10 +1649,10 @@ def female_torso_point(z: float, a: float, crop_top: bool = False) -> tuple:
     navel = 0.0042 * exp(-(x / 0.0095) ** 2 - ((z - 1.028) / 0.010) ** 2) if v > 0.5 else 0.0  # recessed (+Y)
 
     if crop_top:
-        # Tight dark athletic crop top sitting +3.2 mm outside skin with smooth tension folds
+        # Fitted tactical crew-neck polera completely enclosing upper torso & shoulder slope (zero skin poke-through)
         fold = 0.0014 * sin(6.0 * a + 28.0 * z) * exp(-((z - 1.13) / 0.06) ** 2)
-        thick = 0.0032
-        x *= 1.022
+        thick = 0.0044
+        x *= 1.030
         if v >= 0.0:
             y = -(front + bust + sternum + fold + thick) * (abs(v) ** 0.84)
         else:
@@ -1607,42 +1663,92 @@ def female_torso_point(z: float, a: float, crop_top: bool = False) -> tuple:
         y = -(front + bust + sternum + oblique - navel) * (abs(v) ** 0.84)
     else:
         y = (back + lats + spine_g) * (abs(v) ** 0.86)
+
+    if z > 1.24:
+        # Sink bare outer shoulder torso skin cleanly inside shirt/sleeves so no skin rim shows in any arm pose
+        sh_in = smoothstep(1.26, 1.36, z) * smoothstep(0.65, 0.95, abs(u))
+        if sh_in > 0.0:
+            x *= (1.0 - 0.055 * sh_in)
+            y -= (0.0060 * sh_in) * (1.0 if y > 0 else -1.0)
     return x, y, z
 
 
 def build_torso_and_croptop(collection: bpy.types.Collection, mats: dict) -> tuple:
-    """Build continuous sculpted female torso/midriff and snug dark charcoal athletic crop top."""
+    """Build sculpted athletic female torso/midriff and clearly readable crew-neck tactical polera."""
     zs = sorted(set([r[0] for r in FEMALE_TORSO_PROFILE] + [0.910 + i * (1.444 - 0.910) / 40.0 for i in range(41)]))
     segs = 48
     skin_rings = [[female_torso_point(z, 2.0 * pi * i / segs, crop_top=False) for i in range(segs)] for z in zs]
     torso_ob = make_ring_shell("Torso | abdomen y cintura", skin_rings, mats["piel"], collection, smooth=True)
     created = [torso_ob]
 
-    # Form-fitting athletic charcoal crop top built via smooth parametric height field (ZERO sawtooth edges!)
-    n_v = 24
+    def neckline_z(a: float) -> float:
+        v = cos(a)
+        # Higher tailored crew neckline z=1.392 front, z=1.414 side traps, z=1.404 back nape
+        return 1.414 - 0.022 * max(0.0, v) - 0.010 * max(0.0, -v)
+
+    # Fitted tactical short-sleeve polera body (bottom hem z=1.058 up to crew neckline around entire shoulder/chest)
+    # Bottom ring j=0 and top ring j=n_v-1 tuck inside torso core so centroid caps stay 100% hidden!
+    n_v = 26
     crop_rings = []
     for j in range(n_v):
-        tz = j / (n_v - 1)
         ring = []
         for i in range(segs):
             a = 2.0 * pi * i / segs
-            u, v = sin(a), cos(a)
-            # Smooth athletic racerback tank top profile:
-            # - Bottom hem flat at z = 1.074
-            # - Front/back neckline scoops smoothly to z = 1.330 at center (u=0)
-            # - Tank straps rise cleanly to z = 1.404 centered under plate-carrier straps (|u| ~ 0.56)
-            # - Armholes curve gracefully down to z = 1.245 at outer side seams (|u| = 1.0)
-            neck_scoop = 0.074 * exp(-(abs(u) / 0.30) ** 2)
-            armhole = 0.160 * (smoothstep(0.62, 1.00, abs(u)) ** 1.3)
-            z_top = 1.404 - neck_scoop - armhole
-            z = 1.074 + tz * (z_top - 1.074)
-            px, py, _ = female_torso_point(z, a, crop_top=True)
-            if tz < 0.08:
-                py *= 1.015
-            ring.append((px, py, z))
+            z_top = neckline_z(a)
+            z_bot = 1.058
+            if j == 0:
+                px, py, _ = female_torso_point(z_bot + 0.005, a, crop_top=False)
+                ring.append((px * 0.93, py * 0.93, z_bot + 0.005))
+            elif j == n_v - 1:
+                px, py, _ = female_torso_point(z_top - 0.005, a, crop_top=False)
+                ring.append((px * 0.80, py * 0.80, z_top - 0.005))
+            else:
+                tz = (j - 1) / (n_v - 3)
+                z = z_bot + tz * (z_top - z_bot)
+                px, py, _ = female_torso_point(z, a, crop_top=True)
+                if tz < 0.08:
+                    px *= 1.012
+                    py *= 1.014
+                ring.append((px, py, z))
         crop_rings.append(ring)
-    crop_ob = make_ring_shell("Top | deportivo carbón", crop_rings, mats["top_oscuro"], collection, smooth=True)
+    crop_ob = make_ring_shell("Top | polera táctica", crop_rings, mats["top_oscuro"], collection, smooth=True)
     created.append(crop_ob)
+
+    # Crisp ribbed crew-neck collar ring and stitched bottom waist hem band (distinct tailored garment silhouette!)
+    collar_pts = []
+    hem_pts = []
+    for i in range(32):
+        a = 2.0 * pi * i / 32
+        z_c = neckline_z(a)
+        px_c, py_c, _ = female_torso_point(z_c, a, crop_top=True)
+        collar_pts.append((px_c * 1.012, py_c * 1.012, z_c))
+        px_h, py_h, _ = female_torso_point(1.058, a, crop_top=True)
+        hem_pts.append((px_h * 1.012, py_h * 1.014, 1.058))
+
+    created.append(
+        make_lofted_tube(
+            "Top | cuello polera",
+            collar_pts,
+            [(0.0048, 0.0062)] * len(collar_pts),
+            mats["top_oscuro"],
+            collection,
+            segments=10,
+            closed=True,
+            up_hint=Vector((0.0, 0.0, 1.0)),
+        )
+    )
+    created.append(
+        make_lofted_tube(
+            "Top | dobladillo polera",
+            hem_pts,
+            [(0.0028, 0.0044)] * len(hem_pts),
+            mats["top_oscuro"],
+            collection,
+            segments=8,
+            closed=True,
+            up_hint=Vector((0.0, 0.0, 1.0)),
+        )
+    )
 
     return torso_ob, crop_ob, created
 
@@ -1701,14 +1807,57 @@ def build_arms_bandages_gloves(
             rd = d + bicep + tricep + extra
             p = center + outside * (rw * u) + Vector((0.0, -rd * v, 0.0))
             if t < 0.06:
-                # Ease inner arm root down inside shoulder socket so top never pokes above collarbone
-                p.z -= 0.011 * smoothstep(0.06, -0.22, t)
+                # Pull inner arm root cleanly down inside torso shoulder core so zero skin pokes through top
+                p.z -= 0.022 * smoothstep(0.06, -0.26, t)
             return p
 
-        # A. Continuous Anatomical Bare Arm (shoulder socket to palm base)
-        arm_ts = [-0.26 + i * (2.04 - (-0.26)) / 36.0 for i in range(37)]
+        # A. Continuous Anatomical Bare Arm (starts inside mid-bicep sleeve cuff t=0.20 so zero shoulder poke-through)
+        arm_ts = [0.20 + i * (2.04 - 0.20) / 30.0 for i in range(31)]
         arm_rings = [[tuple(eval_arm_pt(t, 2.0 * pi * i / 24)) for i in range(24)] for t in arm_ts]
         created.append(make_ring_shell(f"Brazo.{side}", arm_rings, mats["piel"], collection, smooth=True))
+
+        # A2. Fitted Short Tactical Polera Sleeve (encloses full arm socket & deltoid cap with zero gaps)
+        sleeve_specs = [
+            (-0.27, -0.0035),
+            (-0.20, 0.0058),
+            (-0.12, 0.0062),
+            (-0.04, 0.0064),
+            (0.04, 0.0064),
+            (0.12, 0.0063),
+            (0.21, 0.0065),
+            (0.30, 0.0068),
+            (0.37, 0.0072),
+            (0.382, 0.0066),
+            (0.372, -0.0040),
+        ]
+        sleeve_rings = []
+        for ts, ex in sleeve_specs:
+            ring = []
+            for i in range(24):
+                a_s = 2.0 * pi * i / 24
+                drape = 0.0014 * max(0.0, -sin(a_s)) * smoothstep(0.10, 0.37, ts) if ex > 0 else 0.0
+                pt_s = eval_arm_pt(ts, a_s, extra=ex + drape)
+                if ex > 0 and -0.22 <= ts <= 0.12:
+                    pt_s.z += 0.0032 * max(0.0, sin(a_s))
+                ring.append(tuple(pt_s))
+            sleeve_rings.append(ring)
+        created.append(make_ring_shell(f"Manga | polera.{side}", sleeve_rings, mats["top_oscuro"], collection, smooth=True))
+        cuff_pts = [
+            tuple(eval_arm_pt(0.368, 2.0 * pi * i / 24, extra=0.0062 + 0.0014 * max(0.0, -sin(2.0 * pi * i / 24))))
+            for i in range(24)
+        ]
+        created.append(
+            make_lofted_tube(
+                f"Manga | puño.{side}",
+                cuff_pts,
+                [(0.0024, 0.0040)] * len(cuff_pts),
+                mats["top_oscuro"],
+                collection,
+                segments=8,
+                closed=True,
+                up_hint=upper.normalized(),
+            )
+        )
 
         # B. 3D Overlapping Olive Forearm Bandages (10 individual staggered canted cloth wrap layers!)
         # Matches Ugeer_Turnaround_Ortho & Front3Q_Detail: true overlapping 3D bandage wraps from just below elbow to wrist
@@ -2764,12 +2913,18 @@ def skin_ugeer(
         side = "Left" if part.endswith(".L") else "Right" if part.endswith(".R") else ("Left" if co.x >= 0.0 else "Right")
         weights = {}
 
-        if part.startswith(("Casco |", "Auricular |", "Visor |", "Pelo |")):
+        if part.startswith(("Casco |", "Auricular |", "Visor |")):
             if part.startswith("Casco | barbuquejo") or part.startswith("Casco | ajuste"):
                 w_h = smoothstep(1.481, 1.531, co.z)
                 weights = {"Head": w_h, "Neck": 1.0 - w_h}
             else:
                 weights = {"Head": 1.0}
+        elif part.startswith("Pelo |"):
+            # Long loose hair smoothly blends across Head -> Neck -> Chest so back/shoulder locks follow turns & crouch cleanly
+            w_h = smoothstep(1.445, 1.525, co.z)
+            w_c = (1.0 - smoothstep(1.355, 1.465, co.z)) * 0.65
+            w_n = max(0.0, 1.0 - w_h - w_c)
+            weights = {"Head": w_h, "Neck": w_n, "Chest": w_c}
         elif part.startswith("Rostro"):
             # Smooth continuous Chest -> Neck -> Head gradient across clavicles/trapezius/jawline
             w_h = smoothstep(1.468, 1.522, co.z)
@@ -2811,7 +2966,7 @@ def skin_ugeer(
                 weights = {"Hips": w_hip, "LeftUpperLeg": 1.0 - w_hip}
             else:
                 weights = {"LeftUpperLeg": 1.0}
-        elif part.startswith(("Brazo.", "Venda |", "Reloj |", "Guante |")):
+        elif part.startswith(("Brazo.", "Manga |", "Venda |", "Reloj |", "Guante |")):
             if part.startswith("Guante | dedo "):
                 finger = part.split("dedo ")[1].split(".")[0]
                 jnames = [side + finger + j for j in ("Proximal", "Intermediate", "Distal")]
