@@ -1,6 +1,6 @@
 # Prueba jugable y continuación del MVP
 
-Actualizado el 2026-11-22. H1 sigue activo para aceptación de la base jugable. H2, H3 y H4 tienen avances implementados con verificación parcial (los cuatro operadores ya son jugables en `main` y Granadero integra granadas en `GR-ABILITY-01`). [STATE](STATE.md) · [CHECKLISTS](CHECKLISTS.md).
+Actualizado el 2026-11-23. H1 sigue activo para aceptación de la base jugable. H2, H3 y H4 tienen avances implementados con verificación parcial (los cuatro operadores ya son jugables en `main` bajo el estándar PBR 2048 px + `+Z` y Granadero integra granadas en `GR-ABILITY-01`). [STATE](STATE.md) · [CHECKLISTS](CHECKLISTS.md).
 
 ## Cómo probar «Abrir paso»
 
@@ -19,7 +19,7 @@ Actualizado el 2026-11-22. H1 sigue activo para aceptación de la base jugable. 
 - Etapas, retry del patio y refuerzos probados de forma dirigida. Sigue pendiente cronometrar 10–15 minutos en partidas completas. [NIVEL1-02](Tests/NIVEL1-02.md) y [NIVEL1-04](Tests/NIVEL1-04.md).
 - Equipo, cajas, headshots, impactos y checkpoint comprobados en Single. Dos procesos en laptop conectaron para probar reposición desde el host. Quedan por validar ambos puntos de vista y la ruta cooperativa completa. [MVP-GEAR-02](Tests/MVP-GEAR-02.md).
 - En la revisión de MVP-GEAR-03 se observó desde el cliente Windows el aviso y la munición del nuevo fusil. La interacción de la prueba se ejecutó desde el host para el jugador remoto. El bate se comprobó en individual. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
-- Siguen pendientes la aceptación de la misión completa, la aprobación artística/jugable de los cuatro personajes renovados, las pruebas PC/laptop, opciones y la progresión de Médico/Fusilero/Bombero. Las builds locales históricas corresponden a sus propias revisiones. [ART-RF-02](Tests/ART-RF-02.md) · [ART-UG-04](Tests/ART-UG-04.md) · [ART-UG-05](Tests/ART-UG-05.md) · [ART-FF-03](Tests/ART-FF-03.md) · [ART-GR-01](Tests/ART-GR-01.md).
+- Siguen pendientes la aceptación de la misión completa, la aprobación jugable en partida de los cuatro personajes ya unificados bajo PBR 2048 px + `+Z`, cerrar los árboles de habilidades completos de las cuatro clases junto con precios definitivos y rediseño UI estilo World War Z, las pruebas PC/laptop y opciones. Las builds locales históricas corresponden a sus propias revisiones. [ART-GR-03](Tests/ART-GR-03.md) · [ART-UG-06](Tests/ART-UG-06.md) · [ART-RF-02](Tests/ART-RF-02.md) · [ART-FF-03](Tests/ART-FF-03.md).
 - La sala, las habilidades y la progresión del producto se rigen por [GDD](GDD.md). Para nuevos encargos y criterios, consulta [RECENT_WORK](RECENT_WORK.md) y [CHAT_HANDOFF](CHAT_HANDOFF.md).
 
 ## Evidencia histórica del 5 de noviembre

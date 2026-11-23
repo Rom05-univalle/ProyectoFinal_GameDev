@@ -1,17 +1,17 @@
 # CLASS-PROGRESSION-01 · Elenco, monedas y habilidades
 
-Actualizado el 2026-11-22. Relacionado con CLASS-01A, PROG-01A, ECON-01A y SAVE-01A. El diseño vigente está en las secciones 6.2 y 8 del [GDD](../GDD.md).
+Actualizado el 2026-11-23. Relacionado con CLASS-01A, PROG-01A, ECON-01A, UI-01A y SAVE-01A. El diseño vigente está en las secciones 6.2, 8 y 11 del [GDD](../GDD.md).
 
 ## Próximo encargo
 
-Cerrar con el autor las habilidades y mejoras pendientes de `Médico`, `Fusilero` y `Bombero` (`Granadero` ya cuenta con cuatro niveles implementados en `GR-ABILITY-01`). Para cada habilidad, acordar qué hace, cómo se usa en solitario y en equipo, y qué cambia con cada nivel comprado. La implementación se delimita después de aprobar ese diseño.
+Completar los árboles de habilidades definitivos de las cuatro clases (`Granadero`, `Médico`, `Fusilero` y `Bombero`), fijar precios finales y monedas por clase, y realizar una remodelación considerable de la interfaz de Clases/Mejoras, menú y opciones inspirada en los nodos circulares con icono de World War Z ([REF-09](../References/Visual/REF-09-wwz-clases.png), [REF-11](../References/Visual/REF-11-wwz-compra-perks.png), [REF-08](../References/Visual/REF-08-wwz-opciones.png); iconos y assets propios según [README visual](../References/Visual/README.md)). Antes de modificar Unity o el GDD, acordar con el autor el árbol completo de nodos, efectos solo/cooperativo, costes e ingresos por dificultad.
 
 ## Elenco en la revisión actual
 
 | Clase visible | Identificador persistido | Estado |
 | --- | --- | --- |
-| Granadero | `Combatant = 0` | Personaje jugable con granada lanzable y cuatro niveles de prueba (`GR-ABILITY-01`, pagos 150 normal / 225 difícil). Rig `-Z` pendiente de decidir renovación estética. [ART-GR-01](../Tests/ART-GR-01.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md). |
-| Médico (Ugeer) | `Medic = 1` | Personaje jugable renovado con escultura PBR 2048 px, botas y rig `+Z` (`ART-UG-04`/`ART-UG-05`). Tiene «Reserva de emergencia» en el prototipo; habilidades definitivas por definir. [ART-UG-04](../Tests/ART-UG-04.md) · [ART-UG-05](../Tests/ART-UG-05.md). |
+| Granadero | `Combatant = 0` | Personaje jugable renovado con escultura PBR 2048 px, botas y rig `+Z` (`ART-GR-03`) más cuatro niveles de prueba de granada lanzable (`GR-ABILITY-01`, pagos 150 normal / 225 difícil). Árbol completo por cerrar con el autor. [ART-GR-03](../Tests/ART-GR-03.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md). |
+| Médico (Ugeer) | `Medic = 1` | Personaje jugable remodelado integralmente desde cero con melena larga en capas, polera táctica carbón de manga corta, cuello estilizado, rostro femenino refinado, visor translúcido, botas esculpidas, PBR 2048 px y rig `+Z` (`ART-UG-06`, primera valoración visual positiva del autor). Conserva «Reserva de emergencia» en el prototipo; árbol definitivo por cerrar. [ART-UG-06](../Tests/ART-UG-06.md) · [ART-UG-05](../Tests/ART-UG-05.md). |
 | Fusilero | `Technician = 2` | Personaje jugable renovado con escultura robusta PBR 2048 px, botas y rig `+Z` (`ART-RF-02`, equipo inicial pistola y machete). Borrador de 4 niveles pendiente de aprobación. [ART-RF-02](../Tests/ART-RF-02.md) · [Borrador](CLASS-RIFLEMAN-DRAFT.md). |
 | Bombero | `Scout = 3` | Especialista cuerpo a cuerpo renovado con escultura PBR 2048 px, botas, rig `+Z` y hacha de rescate equipada al inicio (`ART-FF-03`). Niveles comprables pendientes. [ART-FF-03](../Tests/ART-FF-03.md) · [CLASS-FIREFIGHTER-01](CLASS-FIREFIGHTER-01.md). |
 
@@ -41,7 +41,7 @@ Para Médico revisar si «Reserva de emergencia» encaja como nivel 1 del árbol
 
 `ClassProfile` conserva las claves de PlayerPrefs por índice de clase y añade el nivel del Granadero y el último recibo de misión. Al guardar una compra o resultado se escribe la ficha del personaje en una sola operación. El ciclo previo de Médico documenta la prueba de «Reserva de emergencia». [UI-CLASS-01](../Tests/UI-CLASS-01.md).
 
-Puntos de entrada para una futura implementación. [ClassProfile](../../Game/Assets/_Project/Progression/Scripts/ClassProfile.cs) guarda el perfil local. [GameSession](../../Game/Assets/_Project/Networking/Scripts/GameSession.cs) conecta la clase con el inicio y la recompensa individual. [PlayerPresentation](../../Game/Assets/_Project/Player/Scripts/PlayerPresentation.cs) elige el visual del personaje.
+Puntos de entrada para la próxima implementación de árboles completos, economía final y rediseño UI: [ClassProfile](../../Game/Assets/_Project/Progression/Scripts/ClassProfile.cs) guarda el perfil local; [GrenadierLevels](../../Game/Assets/_Project/Progression/Scripts/GrenadierLevels.cs) sirve de base secuencial actual de 4 niveles; [ClassMenu](../../Game/Assets/_Project/UI/Scripts/ClassMenu.cs) y [FrontEnd](../../Game/Assets/_Project/UI/Scripts/FrontEnd.cs) gobiernan la UI de Clases/Mejoras y menús en `MainMenu.unity`; [GameSession](../../Game/Assets/_Project/Networking/Scripts/GameSession.cs) conecta la clase con el inicio y la recompensa individual; [PlayerPresentation](../../Game/Assets/_Project/Player/Scripts/PlayerPresentation.cs) elige el visual del personaje. Referencias visuales WWZ para nodos circulares, compra y opciones: [REF-09](../References/Visual/REF-09-wwz-clases.png) · [REF-11](../References/Visual/REF-11-wwz-compra-perks.png) · [REF-08](../References/Visual/REF-08-wwz-opciones.png).
 
 ## Criterios para el futuro incremento jugable
 

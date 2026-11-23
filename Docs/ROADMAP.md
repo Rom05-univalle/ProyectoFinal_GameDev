@@ -8,7 +8,7 @@ Conseguir una ruta jugable de inicio a resultado pronto, incluso con geometría 
 
 ## Objetivos para revisiones
 
-Actualizado al 2026-11-22: los cuatro personajes (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) ya son jugables con arte propio en `main` (`Granadero` incluye 4 niveles de granada en `GR-ABILITY-01`). Quedan por cerrar las habilidades/mejoras de Médico, Fusilero y Bombero, y completar la aceptación jugada (duración, balance y recorrido cooperativo) de «Abrir paso». Las fechas de la tabla son objetivos de revisión. [Estado](STATE.md) · [Clases](Tasks/CLASS-PROGRESSION-01.md) · [Guía de prueba](MVP_RESUME.md).
+Actualizado al 2026-11-23: los cuatro personajes (`Granadero` `ART-GR-03`, `Médico/Ugeer` `ART-UG-06`, `Fusilero` `ART-RF-02` y `Bombero` `ART-FF-03`) ya son jugables en `main` bajo el mismo estándar PBR 2048 px + botas esculpidas + rig `+Z` (`Granadero` incluye 4 niveles de granada en `GR-ABILITY-01`). Siguiente foco inmediato: completar árboles de habilidades de las cuatro clases, fijar precios/monedas y remodelar la UI de Clases/Mejoras y menús al estilo nodos circulares de World War Z, junto con la aceptación jugada de «Abrir paso». Las fechas de la tabla son objetivos de revisión. [Estado](STATE.md) · [Clases](Tasks/CLASS-PROGRESSION-01.md) · [Guía de prueba](MVP_RESUME.md).
 
 | Fecha | Objetivo propuesto | Evidencia mínima |
 | --- | --- | --- |

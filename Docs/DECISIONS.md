@@ -1,5 +1,10 @@
 # Decisiones aceptadas
 
+## 2026-11-23 — Elenco unificado en +Z (ART-GR-03, ART-UG-06) y dirección hacia árboles de habilidades y rediseño UI
+
+- `ART-GR-03` (Granadero) y `ART-UG-06` (remodelado integral desde cero de Médico/Ugeer en `8316549`, con melena larga en capas, polera táctica ajustada de cuello redondo y mangas cortas, cuello estilizado y rostro femenino refinado) cierran la paridad de los cuatro operadores bajo [CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md): botas esculpidas, pesos 360° en cintura, PBR `2048 × 2048`, rig `+Z` (`bindHeadYawCorrection = 0`) y `macheteGuardLift = 45`. El autor dio una primera valoración positiva al acabado de `ART-UG-06`; queda la prueba jugable completa del elenco en misión. [ART-GR-03](Tests/ART-GR-03.md) · [ART-UG-06](Tests/ART-UG-06.md).
+- El autor definió como siguiente prioridad completar los árboles de habilidades de las cuatro clases (`Granadero`, `Médico`, `Fusilero`, `Bombero`), fijar precios definitivos y monedas por clase, y abordar una mejora considerable de la UI de Clases/Mejoras, menú y opciones tomando como referencia estructural los nodos circulares con icono de World War Z ([REF-09](References/Visual/REF-09-wwz-clases.png), [REF-11](References/Visual/REF-11-wwz-compra-perks.png), [REF-08](References/Visual/REF-08-wwz-opciones.png)), utilizando iconos y gráficos propios sin extraer assets de terceros. El diseño final de nodos, precios y pantallas se acuerda con el autor antes de modificar Unity o el GDD.
+
 ## 2026-11-22 — Estándar unificado de personajes, rig +Z y guardia diagonal de machete
 
 - Bombero (`ART-FF-03`), Médico/Ugeer (`ART-UG-04`/`ART-UG-05`) y Fusilero (`ART-RF-02`) adoptan el estándar permanente de [CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md): escultura fiel a sus láminas, botas con suela/tacos/cordones reales, gradiente 360° de pesos en cintura (`Hips -> Spine -> Chest`), seis mapas PBR `2048 × 2048` en Cycles CPU, exportación `+Z` (`bindHeadYawCorrection = 0`), regeneración completa del Avatar Humanoid (`Chest -> Chest`, `maxPosDiff ≈ 0`) y reconstrucción desempaquetada en `Player.prefab` con sockets calibrados en espacio de palma.

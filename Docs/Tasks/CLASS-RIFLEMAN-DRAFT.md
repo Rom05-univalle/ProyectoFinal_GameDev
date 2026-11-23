@@ -1,6 +1,6 @@
 # CLASS-RIFLEMAN-DRAFT · Borrador de clase Fusilero (habilidades y arte)
 
-Actualizado el 2026-11-22. Plaza (`Technician = 2`) y arte final (`ART-RF-02`) ya integrados en `main`; queda abierta únicamente la sección 2 (borrador de 4 niveles de habilidades de Fusilero) antes de programar mejoras. Relacionado con `CLASS-01A` y [CLASS-PROGRESSION-01](CLASS-PROGRESSION-01.md).
+Actualizado el 2026-11-23. Plaza (`Technician = 2`) y arte final (`ART-RF-02`) ya integrados en `main`; queda abierta únicamente la sección 2 (borrador de 4 niveles de habilidades de Fusilero) antes de programar mejoras dentro del árbol completo de las cuatro clases. Relacionado con `CLASS-01A` y [CLASS-PROGRESSION-01](CLASS-PROGRESSION-01.md).
 
 ## 1. Plaza en el elenco (confirmada e integrada)
 
@@ -8,8 +8,8 @@ El elenco conserva los cuatro índices persistidos de `OperatorClass` (`0..3`) p
 
 | Índice | Estado actual en `main` | Referencia |
 | --- | --- | --- |
-| `0` (`Combatant`) | **Granadero** (jugable, granada 4 niveles) | [ART-GR-01](../Tests/ART-GR-01.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md) |
-| `1` (`Medic`) | **Médico / Ugeer** (jugable, renovado PBR +Z) | [ART-UG-04](../Tests/ART-UG-04.md) · [ART-UG-05](../Tests/ART-UG-05.md) |
+| `0` (`Combatant`) | **Granadero** (jugable, renovado PBR `+Z`, granada 4 niveles) | [ART-GR-03](../Tests/ART-GR-03.md) · [GR-ABILITY-01](../Tests/GR-ABILITY-01.md) |
+| `1` (`Medic`) | **Médico / Ugeer** (jugable, remodelado integral PBR `+Z`) | [ART-UG-06](../Tests/ART-UG-06.md) · [ART-UG-05](../Tests/ART-UG-05.md) |
 | `2` (`Technician`) | **Fusilero** (confirmado y jugable, renovado PBR +Z) | [ART-RF-02](../Tests/ART-RF-02.md) |
 | `3` (`Scout`) | **Bombero** (confirmado y jugable, renovado PBR +Z) | [ART-FF-03](../Tests/ART-FF-03.md) |
 
