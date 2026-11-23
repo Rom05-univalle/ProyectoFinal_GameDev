@@ -1,0 +1,41 @@
+PISTOL_OTS_REFRESH wf=True headFwd=(0.168, -0.005, 0.986) dot=0.985
+RIFLE_OTS_REFRESH wf=True headFwd=(0.240, -0.011, 0.971) dot=0.970
+MACHETE_IDLE tipDeg=36.9 headFwd=(0.059, -0.130, 0.990)
+MACHETE_RUN spd=5.40 tipDeg=31.1 headFwd=(0.016, -0.268, 0.963)
+MACHETE_CROUCH crouch=true tipDeg=36.9
+MACHETE_CROUCHWALK crouch=true spd=1.60 tipDeg=36.9
+MACHETE_ATTACK meleeRec=True serialDelta=1
+BAT_IDLE tipDeg=59.3 headFwd=(0.059, -0.145, 0.988)
+BAT_RUN spd=5.40 tipDeg=42.8 headFwd=(0.016, -0.267, 0.964)
+BAT_CROUCH crouch=true tipDeg=59.3
+BAT_CROUCHWALK crouch=true spd=1.60 tipDeg=59.3
+BAT_ATTACK meleeRec=True serialDelta=1
+DODGE_PISTOL t=0.12s norm=0.23 dodging=True handWpnDist=0.076
+DODGE_PISTOL t=0.26s norm=0.48 dodging=True handWpnDist=0.076
+DODGE_PISTOL t=0.34s norm=0.62 dodging=True handWpnDist=0.076
+DODGE_PISTOL t=0.40s norm=0.74 dodging=True handWpnDist=0.076
+DODGE_PISTOL t=0.48s norm=0.88 dodging=True handWpnDist=0.076
+DODGE_PISTOL t=0.59s norm=1.06 dodging=False handWpnDist=0.076
+DODGE_RIFLE t=0.12s norm=0.22 dodging=True handWpnDist=0.129
+DODGE_RIFLE t=0.26s norm=0.48 dodging=True handWpnDist=0.129
+DODGE_RIFLE t=0.35s norm=0.63 dodging=True handWpnDist=0.129
+DODGE_RIFLE t=0.40s norm=0.73 dodging=True handWpnDist=0.129
+DODGE_RIFLE t=0.48s norm=0.87 dodging=True handWpnDist=0.129
+DODGE_RIFLE t=0.59s norm=1.06 dodging=False handWpnDist=0.129
+DODGE_BAT t=0.12s norm=0.22 dodging=True handWpnDist=0.052
+DODGE_BAT t=0.26s norm=0.48 dodging=True handWpnDist=0.052
+DODGE_BAT t=0.34s norm=0.62 dodging=True handWpnDist=0.052
+DODGE_BAT t=0.40s norm=0.73 dodging=True handWpnDist=0.052
+DODGE_BAT t=0.49s norm=0.88 dodging=True handWpnDist=0.052
+DODGE_BAT t=0.58s norm=1.06 dodging=False handWpnDist=0.052
+DODGE_MACHETE t=0.12s norm=0.23 dodging=True handWpnDist=0.040
+DODGE_MACHETE t=0.27s norm=0.48 dodging=True handWpnDist=0.040
+DODGE_MACHETE t=0.34s norm=0.62 dodging=True handWpnDist=0.040
+DODGE_MACHETE t=0.40s norm=0.73 dodging=True handWpnDist=0.040
+DODGE_MACHETE t=0.49s norm=0.88 dodging=True handWpnDist=0.040
+DODGE_MACHETE t=0.58s norm=1.06 dodging=False handWpnDist=0.040
+REGRESSION Combatant activeVis=Visual Grenadier totalActive=1 wf=True headFwd=(0.168, -0.017, 0.986) dot=0.986
+REGRESSION Medic activeVis=Visual Ugeer totalActive=1 wf=True headFwd=(0.168, -0.009, 0.986) dot=0.985
+REGRESSION Technician activeVis=Visual Rifleman totalActive=1 wf=True headFwd=(0.168, -0.019, 0.986) dot=0.986
+REGRESSION Scout activeVis=Visual Firefighter totalActive=1 wf=True headFwd=(0.168, -0.017, 0.986) dot=0.986
+BATCH_B_DONE

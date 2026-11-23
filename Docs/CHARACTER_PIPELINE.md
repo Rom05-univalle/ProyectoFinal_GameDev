@@ -1,6 +1,6 @@
 # Guía y proceso estándar de creación e integración de personajes
 
-Documento operativo permanente para crear, mejorar, riggear, hornear, integrar y validar personajes jugables en **Línea de Ruptura** (`ProyectoFinal_GameDev`, Blender `5.2.3 LTS` + Unity `6000.5.6f1`, URP `17.5.0`, Photon Fusion `2.1.3`). Reúne todas las lecciones aprendidas de `ART-UG-01..05`, `ART-GR-01..03`, `ART-RF-01..02` y `ART-FF-01..03` para impedir que se repitan defectos ya resueltos.
+Documento operativo permanente para crear, mejorar, riggear, hornear, integrar y validar personajes jugables en **Línea de Ruptura** (`ProyectoFinal_GameDev`, Blender `5.2.3 LTS` + Unity `6000.5.6f1`, URP `17.5.0`, Photon Fusion `2.1.3`). Reúne todas las lecciones aprendidas de `ART-UG-01..06`, `ART-GR-01..03`, `ART-RF-01..02` y `ART-FF-01..03` para impedir que se repitan defectos ya resueltos.
 
 ---
 

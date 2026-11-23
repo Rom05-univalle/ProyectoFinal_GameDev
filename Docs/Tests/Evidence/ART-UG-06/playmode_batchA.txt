@@ -1,0 +1,15 @@
+BEFORE prevClass=Combatant
+SPAWN operator=Medic visual=Visual Ugeer active=True totalActive=1
+OPEN_CENTER pos=(0.500, 0.025, -1.500) found=True
+SILHOUETTE minY=0.0243 maxY=1.7354 playerY=0.0250
+PISTOL_AIM wf=True headFwd=(0.166, 0.009, 0.986) dot=0.985
+PISTOL_SHOT delta=2 mag=10
+PISTOL_RUN spd=5.40 headFwd=(0.000, -0.293, 0.956) wf=False
+PISTOL_RELOAD reloading=True mag=10
+RIFLE_AIM wf=True headFwd=(0.240, -0.011, 0.971) dot=0.970
+RIFLE_RUN spd=5.40 headFwd=(0.936, 0.142, 0.322) wf=False
+RIFLE_RELOAD reloading=True mag=29
+CROUCH_IDLE crouch=true wf=True headFwd=(0.034, 0.050, 0.998) isCrouchState=True
+CROUCH_WALK crouch=true spd=1.60 headFwd=(0.037, 0.055, 0.998)
+HEAL healing=True medActive=True handDist=0.036
+BATCH_A_DONE

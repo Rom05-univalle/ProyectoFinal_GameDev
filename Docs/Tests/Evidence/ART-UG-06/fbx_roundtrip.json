@@ -1,0 +1,43 @@
+{
+  "file_kb": 5789.7,
+  "armature": "Ugeer_Rig.001",
+  "armature_scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "bone_count": 52,
+  "has_chest_bone": true,
+  "meshes": {
+    "Ugeer_Body.001": {
+      "dims": [
+        1.1008,
+        0.3767,
+        1.76
+      ],
+      "tris": 68592,
+      "uv_maps": 1,
+      "materials": [
+        "M_Ugeer_Body.001"
+      ]
+    },
+    "Ugeer_Visor.001": {
+      "dims": [
+        0.16,
+        0.069,
+        0.0507
+      ],
+      "tris": 1040,
+      "uv_maps": 1,
+      "materials": [
+        "M_Ugeer_Visor.001"
+      ]
+    }
+  },
+  "body_dims": [
+    1.1008,
+    0.3767,
+    1.76
+  ],
+  "has_visor": true
+}
