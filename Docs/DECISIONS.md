@@ -1,5 +1,9 @@
 # Decisiones aceptadas
 
+## 2026-11-24 — Dirección gráfica de Clases y Opciones
+
+El autor eligió el rojo como acento de interfaz y pidió sustituir los recortes de referencia por retratos posados. Las letras, insignias y controles de estas pantallas usan grafito, blanco y carmesí.
+
 ## 2026-11-24 — Progresión de las cuatro especialidades
 
 Precios comunes de 150, 250, 350 y 450. Victoria de 200 en ambas dificultades. La derrota reconoce el avance y abandonar antes de resultados paga cero. El Médico acelera la reanimación de compañeros caídos. El detalle y los valores están en las secciones 6.2, 7.3 y 8 del GDD.

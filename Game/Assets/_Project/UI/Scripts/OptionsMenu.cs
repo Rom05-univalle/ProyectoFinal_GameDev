@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace LineaDeRuptura.UI
@@ -54,7 +56,8 @@ namespace LineaDeRuptura.UI
 
         public void Open()
         {
-            previousFocus = EventSystem.current.currentSelectedGameObject;
+            bool pointerOpened = Mouse.current?.leftButton.wasReleasedThisFrame == true;
+            previousFocus = pointerOpened ? null : EventSystem.current.currentSelectedGameObject;
             gameObject.SetActive(true);
             Category(true);
             for (int i = 0; i < volumes.Length; i++)
@@ -67,7 +70,16 @@ namespace LineaDeRuptura.UI
             sensitivity.SetValueWithoutNotify(LookScale);
             values[4].text = LookScale.ToString("0.0") + "×";
             invert.SetIsOnWithoutNotify(InvertY);
-            EventSystem.current.SetSelectedGameObject(audioTab.gameObject);
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+
+        private void Update()
+        {
+            var events = EventSystem.current;
+            if (events == null || events.currentSelectedGameObject != null ||
+                !(events.currentInputModule is InputSystemUIInputModule module)) return;
+            if (module.move?.action?.WasPerformedThisFrame() == true)
+                events.SetSelectedGameObject((audioPage.activeSelf ? audioTab : cameraTab).gameObject);
         }
 
         public void Close()
@@ -81,6 +93,33 @@ namespace LineaDeRuptura.UI
         {
             audioPage.SetActive(audio);
             cameraPage.SetActive(!audio);
+            Selectable first = audio ? volumes[0] : sensitivity;
+            Selectable tab = audio ? audioTab : cameraTab;
+            SetNavigation(back, tab, tab);
+            SetNavigation(audioTab, back, first, null, cameraTab);
+            SetNavigation(cameraTab, back, first, audioTab, null);
+            if (audio)
+            {
+                for (int i = 0; i < volumes.Length; i++)
+                    SetNavigation(volumes[i], i == 0 ? tab : volumes[i - 1],
+                        i + 1 == volumes.Length ? back : volumes[i + 1]);
+            }
+            else
+            {
+                SetNavigation(sensitivity, tab, invert);
+                SetNavigation(invert, sensitivity, back);
+            }
+        }
+
+        // Keep controller focus inside the overlay while the menu behind it is still visible.
+        private static void SetNavigation(Selectable control, Selectable up, Selectable down,
+            Selectable left = null, Selectable right = null)
+        {
+            control.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down,
+                selectOnLeft = left, selectOnRight = right
+            };
         }
 
         private void SetVolume(int index, float value)

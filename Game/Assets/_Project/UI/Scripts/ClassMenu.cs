@@ -119,8 +119,8 @@ namespace LineaDeRuptura.UI
                     level == owned + 1 ? GrenadierLevels.Price(level) + " PTS" : "BLOQUEADO";
                 captions[i].text = $"N{level}   /   {state}";
                 symbols[i].color = level > owned + 1 ? new Color32(151,159,161,255) : Color.white;
-                captions[i].color = level == selected ? new Color32(255,195,112,255) : Color.white;
-                Paint(nodes[i], level == selected ? new Color32(255,176,117,255) : Color.white);
+                captions[i].color = level == selected ? new Color32(255,210,218,255) : Color.white;
+                Paint(nodes[i], level == selected ? new Color32(255,91,112,255) : Color.white);
             }
             perkTitle.text = Names[group+selected-1];
             perkDetail.text = Effects[group+selected-1];

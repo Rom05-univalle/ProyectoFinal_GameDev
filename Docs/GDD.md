@@ -394,6 +394,8 @@ El compañero muestra identificación, estado y distancia cuando ayuda a decidir
 
 ### 11.3 Sistema visual [UI-03]
 
+Clases y Opciones usan fondos grafito, texto claro y acentos carmesí. Los pictogramas de especialidad combinan siluetas claras con detalles rojos. Cada ficha lleva un retrato del operador en pose de servicio. Al abrir Opciones, los botones comparten el mismo estado de reposo. El foco visible aparece al navegar.
+
 Antes de implementar todas las pantallas, aprobar una pantalla de preparación y una muestra de HUD. Definir tipografía, escala, espaciado, botones, iconos y estados normal, hover, foco, deshabilitado y error. Evitar paneles genéricos sin jerarquía y controles que solo difieren por color.
 
 Base propuesta: uGUI y TextMeshPro para el primer prototipo, por su aplicación a HUD y elementos de mundo. Evaluar UI Toolkit si existe una ventaja concreta; no mantener dos sistemas para resolver la misma pantalla sin motivo.
