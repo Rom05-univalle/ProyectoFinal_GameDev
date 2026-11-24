@@ -1,5 +1,10 @@
 # Decisiones aceptadas
 
+## 2026-11-24 — Prioridad de pulido de personajes (CHAR-POLISH-01) y dirección de campaña/entornos (CAMPAIGN-ENV-01)
+
+- **Bloqueo obligatorio previo a escenarios ([CHAR-POLISH-01](Tasks/CHAR-POLISH-01.md)):** antes de continuar con la integración o creación de escenarios, se deben resolver tres correcciones solicitadas por el autor: (1) eliminar el rebote/giro lateral de la cabeza al correr con arma en `WeaponGrip.cs` (revisando los 4 operadores), (2) aproximar el modelo 3D de Médico/Ugeer a su retrato actual en juego (`operador-1.jpg`, no a la referencia externa anterior) y (3) mejorar la cabeza y rostro de Granadero alineados a `operador-0.jpg`.
+- **Campaña, narrativa y clima ([CAMPAIGN-ENV-01](Tasks/CAMPAIGN-ENV-01.md)):** el objetivo global de la campaña es llegar a pie a un **Laboratorio lejano** a lo largo de **5 a 6 capítulos** (hasta 7 si alcanza el calendario) construidos uno por vez con identidad visual propia (evitando escenarios repetidos). Nivel 1 («Abrir paso») abre con inserción en helicóptero abortada por **tormenta activa controlada** (cielo oscuro, lluvia ligera, charcos reflectantes vía `EnvironmentWearLit.shader`, `VP_Industrial.asset` ACES y relámpagos sutiles respetando `ACC-01`). Nivel 2 avanza a pie por la ciudad sin convoy hasta la boca del metro; Nivel 3 cruza el metro hacia un nuevo escenario para Nivel 4. Cinemáticas breves (`8–10 s` intro, `4–5 s` outro) con subtítulos y audio (sin doblaje), saltables por el jugador en individual y por el anfitrión en cooperativo. Todos los capítulos construidos quedan desbloqueados en Operaciones desde el inicio; el anfitrión elige misión antes de abrir sala. En los nuevos niveles se incorporará fase breve de preparación táctica y defensa de objetivo/zona protegible además del aguante temporizado.
+
 ## 2026-11-24 — Dirección gráfica de Clases y Opciones
 
 El autor eligió el rojo como acento de interfaz y pidió sustituir los recortes de referencia por retratos posados. Las letras, insignias y controles de estas pantallas usan grafito, blanco y carmesí.
