@@ -22,6 +22,7 @@ namespace LineaDeRuptura.UI
         private bool outroSeen;
         private PlayableDirector active;
         public bool Playing => active != null;
+        public bool SuccessPresented => outroSeen && !Playing;
 
         private void Awake()
         {

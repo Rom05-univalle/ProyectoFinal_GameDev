@@ -57,6 +57,14 @@ namespace LineaDeRuptura.Missions
         private NavMeshPath spawnPath;
         private int spawnIndex;
         private bool reachedAccess;
+        [Networked] public int FailurePoints { get; private set; }
+        public int StagePoints => Stage switch
+        {
+            MissionStage.Advance => 10, MissionStage.Hold => 25, MissionStage.Exit => 45,
+            MissionStage.PowerA => 60, MissionStage.PowerB => 75, MissionStage.PumpHold => 90,
+            MissionStage.Yard => 110, MissionStage.ExtractionHold => 130,
+            MissionStage.Evacuate or MissionStage.SealExit => 150, _ => FailurePoints
+        };
         public bool Finished => Stage == MissionStage.Success || Stage == MissionStage.Failure;
         public float Remaining => HoldTimer.RemainingTime(Runner) ?? 0;
         public Vector3 ObjectivePosition => Stage switch
@@ -156,7 +164,7 @@ namespace LineaDeRuptura.Missions
                     atEvacuationPoint |= (obj.transform.position - evacuationPoint.position).sqrMagnitude < 6.25f;
                 }
             }
-            if (present > 0 && alive == 0) { Stage = MissionStage.Failure; StopEnemies(); return; }
+            if (present > 0 && alive == 0) { FailurePoints = StagePoints; Stage = MissionStage.Failure; StopEnemies(); return; }
             if (Stage == MissionStage.SealExit)
             {
                 if (acrossExit < alive) BeginStage(MissionStage.Evacuate);
@@ -454,7 +462,6 @@ namespace LineaDeRuptura.Missions
             // The host owns the shared retry; clients keep a working return-to-menu action.
             if (info.Source != PlayerRef.None && info.Source != Runner.LocalPlayer) return;
             bool useCheckpoint = Stage == MissionStage.Failure && CheckpointActive && !HardDifficulty;
-            var solo = Runner.GameMode == GameMode.Single ? FindAnyObjectByType<Networking.GameSession>() : null;
             RewardReceipt = System.Guid.NewGuid().ToString("N");
             foreach (var grenade in FindObjectsByType<GrenadeProjectile>())
                 if (grenade.Object != null && grenade.Object.IsValid) Runner.Despawn(grenade.Object);
@@ -465,10 +472,13 @@ namespace LineaDeRuptura.Missions
             foreach (var player in Runner.ActivePlayers)
             {
                 if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
+                var vitals = obj.GetComponent<PlayerVitals>();
+                vitals.PreviousCheckpointAward = useCheckpoint ? Mathf.Max(vitals.PreviousCheckpointAward,
+                    vitals.Alive ? FailurePoints : vitals.DownPoints) : 0;
                 bool resume = useCheckpoint && snapshots.ContainsKey(player);
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
-                    { Loadout = obj.GetComponent<PlayerCombat>().CreateInitialLoadout(), Health = 100, Stamina = 100, FieldCrates = 1,
-                      Medkits = solo?.StartingMedkits ?? 0 };
+                    { Loadout = obj.GetComponent<PlayerCombat>().CreateInitialLoadout(), Health = 100, Stamina = 100, FieldCrates = obj.GetComponent<PlayerCombat>().InitialCrates,
+                      Medkits = obj.GetComponent<Player.PlayerMotor>().HasLevel(Networking.OperatorClass.Medic, 1) ? 1 : 0 };
                 obj.GetComponent<Fusion.NetworkCharacterController>().Teleport(
                     resume ? state.Position + Vector3.up * 0.05f : new Vector3(0, 0.1f, -4),
                     resume ? state.Rotation : Quaternion.identity);
@@ -481,6 +491,7 @@ namespace LineaDeRuptura.Missions
                     resume ? state.GrenadeReplenish : Progression.GrenadierLevels.ReplenishSeconds);
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
+            FailurePoints = 0;
             Stage = useCheckpoint ? checkpointStage : MissionStage.Advance;
             HoldTimer = default; WaveTimer = default; SealSettledTimer = default; spawnIndex = 0;
             reachedAccess = false;

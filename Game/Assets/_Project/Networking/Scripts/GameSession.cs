@@ -22,7 +22,7 @@ namespace LineaDeRuptura.Networking
         private OperatorClass soloClass;
         private string observedReceipt;
         public int MissionReward { get; private set; }
-        public int StartingMedkits { get; private set; }
+        public int ResultBalance { get; private set; }
         public bool Busy { get; private set; }
         public string Status { get; private set; } = "Elige una partida";
         public NetworkRunner Runner => runner;
@@ -52,8 +52,6 @@ namespace LineaDeRuptura.Networking
                 HardDifficulty = request.Hard;
                 InitialSlot = request.InitialSlot;
                 soloClass = request.Operator;
-                StartingMedkits = request.Mode == GameMode.Single && soloClass == OperatorClass.Medic &&
-                    ClassProfile.HasMedicalKit ? 1 : 0;
                 await StartSession(request.Mode, request.Room);
                 if (runner == null)
                 {
@@ -65,11 +63,12 @@ namespace LineaDeRuptura.Networking
             SceneManager.LoadScene("MainMenu");
         }
 
-        public void RecordSuccess(OperatorClass selection, bool hard, string receipt)
+        public void RecordResult(OperatorClass selection, int points, string receipt)
         {
             if (string.IsNullOrEmpty(receipt) || observedReceipt == receipt) return;
             observedReceipt = receipt;
-            MissionReward = ClassProfile.AwardSuccess(selection, hard, receipt);
+            MissionReward = ClassProfile.AwardResult(selection, points, receipt);
+            ResultBalance = ClassProfile.Credits(selection);
         }
 
         public async Task StartSession(GameMode mode, string room)
@@ -157,14 +156,14 @@ namespace LineaDeRuptura.Networking
             int offset = hasClass ? (int)selection : player.RawEncoded % LobbyRoom.Capacity;
             if (offset >= 2) offset = 1 - offset;
             var position = spawnPoint.position + Vector3.right * (offset * 1.2f);
+            int level = hasClass ? member.ClassLevel : player == source.LocalPlayer ? ClassProfile.Level(selection) : 0;
             var obj = source.Spawn(playerPrefab, position, Quaternion.identity, player, (_, spawned) =>
             {
                 spawned.GetComponent<PlayerMotor>().Operator = selection;
-                if (StartingMedkits > 0) spawned.GetComponent<Combat.PlayerVitals>().Medkits = StartingMedkits;
+                spawned.GetComponent<PlayerMotor>().ClassLevel = level;
+                spawned.GetComponent<Combat.PlayerVitals>().Medkits = selection == OperatorClass.Medic && level > 0 ? 1 : 0;
             });
-            int grenadierLevel = hasClass ? member.GrenadierLevel :
-                player == source.LocalPlayer ? ClassProfile.GrenadierLevel : 0;
-            obj.GetComponent<Combat.GrenadeAbility>().Initialize(grenadierLevel);
+            obj.GetComponent<Combat.GrenadeAbility>().Initialize(level);
             source.SetPlayerObject(player, obj);
             if (player == source.LocalPlayer && selection != OperatorClass.Scout)
                 obj.GetComponent<Combat.PlayerCombat>().EquippedSlot = InitialSlot;

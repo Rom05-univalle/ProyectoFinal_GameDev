@@ -9,100 +9,134 @@ namespace LineaDeRuptura.UI
     public sealed class ClassMenu : MonoBehaviour
     {
         [SerializeField] private Button[] tabs;
-        [SerializeField] private Text designation;
-        [SerializeField] private Text title;
-        [SerializeField] private Text role;
-        [SerializeField] private Text credits;
-        [SerializeField] private Text perkTitle;
-        [SerializeField] private Text perkDetail;
-        [SerializeField] private Button equip;
-        [SerializeField] private Button buy;
-        [SerializeField] private Button back;
+        [SerializeField] private Text designation, title, role, credits, perkTitle, perkDetail;
+        [SerializeField] private Button equip, buy, back;
+        [SerializeField] private Button[] nodes;
+        [SerializeField] private Image[] symbols;
+        [SerializeField] private Text[] captions;
+        [SerializeField] private Sprite[] insignias, portraits;
+        [SerializeField] private Image portrait;
         private OperatorClass viewed;
-        private Text equipLabel;
-        private Text buyLabel;
+        private int selected;
+        private bool confirming;
         public Button FirstAction => tabs[(int)viewed];
         public event Action Back;
 
+        private static readonly string[] Roles = { "Control de grupos", "Medicina de campo", "Fuego sostenido", "Rescate y combate cercano" };
+        private static readonly string[] Names = {
+            "Lanzamiento", "Carga doble", "Reposición", "Onda de choque",
+            "Reserva de emergencia", "Vendaje rápido", "Cura reforzada", "Triaje de campo",
+            "Recarga rápida", "Mira cerrada", "Suministro móvil", "Fusil de dotación",
+            "Golpe medido", "Paso de rescate", "Segundo aire", "Corte de rescate"
+        };
+        private static readonly string[] Effects = {
+            "Empieza con una granada. Mantén Q para ver el arco y suelta para lanzarla.",
+            "Lleva dos granadas al iniciar cada misión.",
+            "Empieza con dos granadas. Recupera una cada 120 s hasta llevar tres.",
+            "La explosión interrumpe durante 1,15 s a los infectados expuestos que sobreviven.",
+            "Empieza con un botiquín. Pulsa H para curarte en individual o cooperativo.",
+            "Usar un botiquín tarda 1,5 s en lugar de 2 s.",
+            "Cada botiquín restaura hasta 60 de salud propia.",
+            "Mantén E junto a un compañero caído para reanimarlo en 2,5 s en vez de 5 s. Tus botiquines curan hasta 70.",
+            "Recarga pistola y fusil un 25 % más rápido.",
+            "Al apuntar con un arma de fuego, el campo de visión se cierra de 48° a 43°.",
+            "Empieza con dos cajas de munición. Pulsa G para desplegarlas. Cada caja tiene dos usos compartidos.",
+            "Empieza con un fusil Tier 2, cargador de 30 y reserva de 90. El machete ocupa la segunda ranura.",
+            "Cada ataque cuerpo a cuerpo con estamina consume 14 puntos en lugar de 18.",
+            "La voltereta consume 22 puntos de estamina en lugar de 28.",
+            "Recupera 27,5 puntos de estamina por segundo durante el descanso.",
+            "El hacha inflige 64 de daño con estamina y 21 con fatiga."
+        };
+
         private void Awake()
         {
-            for (int index = 0; index < tabs.Length; index++)
+            for (int i = 0; i < tabs.Length; i++)
             {
-                var selection = (OperatorClass)index;
-                tabs[index].onClick.AddListener(() => Show(selection));
+                var op = (OperatorClass)i;
+                tabs[i].onClick.AddListener(() => Show(op));
             }
-            equipLabel = equip.GetComponentInChildren<Text>();
-            buyLabel = buy.GetComponentInChildren<Text>();
-            equip.onClick.AddListener(Equip);
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                int level = i + 1;
+                nodes[i].onClick.AddListener(() => Select(level));
+            }
+            equip.onClick.AddListener(() => { ClassProfile.Selected = viewed; Refresh(); });
             buy.onClick.AddListener(Buy);
-            back.onClick.AddListener(() => Back?.Invoke());
+            back.onClick.AddListener(GoBack);
+        }
+
+        public void GoBack()
+        {
+            if (confirming) { confirming = false; Refresh(); }
+            else Back?.Invoke();
         }
 
         private void OnEnable() => Show(ClassProfile.Selected);
 
-        private void Show(OperatorClass selection)
+        private void Show(OperatorClass op)
         {
-            viewed = selection;
-            bool equipped = ClassProfile.Selected == selection;
-            bool medical = selection == OperatorClass.Medic;
-            bool grenadier = selection == OperatorClass.Combatant;
-            int available = ClassProfile.Credits(selection);
-            bool owned = medical && ClassProfile.HasMedicalKit;
-            title.text = ClassProfile.Label(selection);
-            designation.text = equipped ? "EQUIPADA PARA CAMPAÑA INDIVIDUAL" : "DISPONIBLE PARA CAMPAÑA INDIVIDUAL";
-            role.text = selection switch
-            {
-                OperatorClass.Medic => "Perfil de apoyo médico.",
-                OperatorClass.Technician => "Perfil de fuego sostenido.",
-                OperatorClass.Scout => "Especialista cuerpo a cuerpo. Empieza con pistola y hacha.",
-                _ => "Perfil de primera línea."
-            };
-            credits.text = $"{available:N0} monedas";
-            perkTitle.text = medical ? "Reserva de emergencia" : "Mejoras de clase";
-            perkDetail.text = medical
-                ? "Empieza las operaciones individuales con un botiquín. Se equipa al comprar."
-                : "El catálogo de esta clase está en preparación.";
-            buy.gameObject.SetActive(medical);
-            buy.interactable = medical && !owned && available >= ClassProfile.MedicalKitPrice;
-            buyLabel.text = owned ? "ADQUIRIDA" : $"COMPRAR  /  {ClassProfile.MedicalKitPrice}";
-            if (grenadier) ShowGrenadier(available);
-            equip.interactable = !equipped;
-            equipLabel.text = equipped ? "CLASE EQUIPADA" : "EQUIPAR CLASE";
-            for (int index = 0; index < tabs.Length; index++)
-            {
-                var tab = tabs[index];
-                tab.GetComponentInChildren<Text>().text = ClassProfile.Label((OperatorClass)index) +
-                    ((OperatorClass)index == ClassProfile.Selected ? "  ·  EQUIPADA" : "");
-                var colors = tab.colors;
-                colors.normalColor = index == (int)viewed ? new Color32(103, 34, 44, 255) : new Color32(37, 43, 47, 255);
-                colors.selectedColor = new Color32(122, 46, 57, 255);
-                tab.colors = colors;
-            }
+            viewed = op;
+            Select(Math.Min(4, ClassProfile.Level(op) + 1));
         }
 
-        private void ShowGrenadier(int available)
+        private void Select(int level)
         {
-            int level = ClassProfile.GrenadierLevel;
-            int next = level + 1;
-            int price = GrenadierLevels.Price(next);
-            perkTitle.text = $"Granadas · Nivel {level}/{GrenadierLevels.Maximum}";
-            perkDetail.text = price > 0 ? $"Nivel {next} · {GrenadierLevels.Effect(next)}" : GrenadierLevels.Effect(level);
-            buy.gameObject.SetActive(true);
-            buy.interactable = price > 0 && available >= price;
-            buyLabel.text = price > 0 ? $"COMPRAR NIVEL {next}  /  {price}" : "NIVEL MÁXIMO";
-        }
-
-        private void Equip()
-        {
-            ClassProfile.Selected = viewed;
-            Show(viewed);
+            selected = level;
+            confirming = false;
+            Refresh();
         }
 
         private void Buy()
         {
-            bool bought = viewed == OperatorClass.Combatant
-                ? ClassProfile.TryBuyGrenadierLevel() : ClassProfile.TryBuyMedicalKit(viewed);
-            if (bought) Show(viewed);
+            if (confirming) ClassProfile.TryBuy(viewed, selected);
+            confirming = !confirming && ClassProfile.Level(viewed) < selected;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            int owned = ClassProfile.Level(viewed);
+            int balance = ClassProfile.Credits(viewed);
+            int group = (int)viewed * 4;
+            bool equipped = ClassProfile.Selected == viewed;
+            title.text = ClassProfile.Label(viewed);
+            role.text = Roles[(int)viewed];
+            portrait.sprite = portraits[(int)viewed];
+            designation.text = equipped ? "EQUIPADA  /  INDIVIDUAL" : "OPERADOR DISPONIBLE";
+            credits.text = balance.ToString("N0") + "  PUNTOS";
+            equip.interactable = !equipped;
+            equip.GetComponentInChildren<Text>().text = equipped ? "CLASE EQUIPADA" : "EQUIPAR CLASE";
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                tabs[i].GetComponentInChildren<Text>().text = ClassProfile.Label((OperatorClass)i);
+                Paint(tabs[i], i == (int)viewed ? new Color32(126,43,55,255) : new Color32(44,52,57,255));
+            }
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                int level = i + 1;
+                symbols[i].sprite = insignias[group+i];
+                var state = level <= owned ? (equipped ? "ACTIVO" : "ADQUIRIDO") :
+                    level == owned + 1 ? GrenadierLevels.Price(level) + " PTS" : "BLOQUEADO";
+                captions[i].text = $"N{level}   /   {state}";
+                symbols[i].color = level > owned + 1 ? new Color32(151,159,161,255) : Color.white;
+                captions[i].color = level == selected ? new Color32(255,195,112,255) : Color.white;
+                Paint(nodes[i], level == selected ? new Color32(255,176,117,255) : Color.white);
+            }
+            perkTitle.text = Names[group+selected-1];
+            perkDetail.text = Effects[group+selected-1];
+            int price = GrenadierLevels.Price(selected);
+            buy.interactable = selected == owned + 1 && balance >= price;
+            buy.GetComponentInChildren<Text>().text = selected <= owned ? "ADQUIRIDO" :
+                selected > owned + 1 ? $"REQUIERE NIVEL {selected-1}" :
+                balance < price ? $"FALTAN {price-balance} PTS" :
+                confirming ? $"CONFIRMAR  /  {price} PTS" : $"COMPRAR  /  {price} PTS";
+        }
+
+        private static void Paint(Button button, Color normal)
+        {
+            var colors = button.colors;
+            colors.normalColor = normal;
+            button.colors = colors;
         }
     }
 }

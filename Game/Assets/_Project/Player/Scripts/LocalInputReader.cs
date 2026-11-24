@@ -31,9 +31,9 @@ namespace LineaDeRuptura.Player
             if (keyboard == null || mouse == null) return;
             if (keyboard.escapeKey.wasPressedThisFrame && Captured) Capture(false);
             if (!Captured) return;
-            var delta = mouse.delta.ReadValue() * sensitivity;
+            var delta = mouse.delta.ReadValue() * (sensitivity * UI.OptionsMenu.LookScale);
             command.Yaw = Mathf.Repeat(command.Yaw + delta.x, 360f);
-            command.Pitch = Mathf.Clamp(command.Pitch - delta.y, -65f, 70f);
+            command.Pitch = Mathf.Clamp(command.Pitch + (UI.OptionsMenu.InvertY ? delta.y : -delta.y), -65f, 70f);
             command.Move = Vector2.ClampMagnitude(new Vector2(
                 (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0),
                 (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0)), 1f);
@@ -47,6 +47,7 @@ namespace LineaDeRuptura.Player
             Latch(PlayerButton.Jump, keyboard.spaceKey.wasPressedThisFrame);
             Latch(PlayerButton.Dodge, keyboard.leftAltKey.wasPressedThisFrame);
             Latch(PlayerButton.Reload, keyboard.rKey.wasPressedThisFrame);
+            command.Buttons.Set(PlayerButton.Assist, keyboard.eKey.isPressed);
             Latch(PlayerButton.Interact, keyboard.eKey.wasPressedThisFrame);
             Latch(PlayerButton.Heal, keyboard.hKey.wasPressedThisFrame);
             Latch(PlayerButton.Slot0, keyboard.digit1Key.wasPressedThisFrame);

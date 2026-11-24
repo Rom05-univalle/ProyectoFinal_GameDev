@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 22 de noviembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 24 de noviembre de 2026.
 
 Documento de diseño vigente para revisión del autor y del docente. El título es provisional. Las secciones distinguen requisitos, propuestas y valores por probar. El estado de implementación y de pruebas se mantiene en Docs/STATE.md.
 
@@ -241,25 +241,20 @@ El juego sigue a un elenco de personajes humanos. Durante el prototipo se usó u
 
 ### 6.2 Especialidades [CLASS-01]
 
-Ideas iniciales de la entrevista de clases (referencia histórica); las habilidades y mejoras finales de Médico, Fusilero y Bombero se acuerdan con el autor.
+Los cuatro operadores tienen apariencia fija y clase exclusiva por sala. Cada árbol tiene cuatro niveles acumulativos. Los cuatro pueden activar los objetivos y evacuar en individual desde nivel cero.
 
-| Especialidad | Función | Ventaja inicial propuesta | Restricción de diseño |
-| --- | --- | --- | --- |
-| Técnica | Resolver sistemas | Reparación más rápida y herramienta de estabilización | Todos pueden hacer la misión sin ella |
-| Exploración | Leer entorno | Escáner con marcas temporales de recursos o amenazas | No revelar automáticamente todo el mapa |
-| Apoyo | Mantener al equipo activo | Mejor eficiencia de ayuda y carga médica | No volver obligatoria su presencia |
+| Clase | N1 | N2 | N3 | N4 |
+| --- | --- | --- | --- | --- |
+| Granadero | Una granada inicial | Dos iniciales | Repone una cada 120 s hasta tres | Interrumpe 1,15 s a los infectados alcanzados |
+| Médico | Un botiquín inicial | Cura en 1,5 s | Restaura 60 de salud | Restaura 70 y reanima en 2,5 s |
+| Fusilero | Recarga un 25 % más rápida | FOV de 43° al apuntar | Dos cajas iniciales de dos usos | Fusil inicial con 30/90 y machete |
+| Bombero | Coste cuerpo a cuerpo de 14 de estamina | Voltereta por 22 | Regenera 27,5 por segundo en reposo | Hachazo con estamina de 64 de daño |
 
-El elenco inicial tendrá cuatro personajes, cada uno con una clase y una apariencia fija. Dos participantes de la misma sala no pueden llevar la misma clase. Los cuatro personajes son ya jugables con apariencia propia en `main`: Granadero (`Combatant = 0`), Ugeer / Médico de campo (`Medic = 1`), Fusilero (`Technician = 2`, con pistola y machete iniciales mientras sus habilidades siguen en borrador) y Bombero (`Scout = 3`, especialista cuerpo a cuerpo con pistola y hacha de rescate). Quedan por acordar sus mejoras y los efectos pendientes del elenco. La misión debe funcionar con una persona sin bots y sin depender de una clase concreta. La presión y las interacciones se validan con distintos tamaños de equipo.
-
-Granadero desbloquea su granada con el nivel 1 y empieza cada misión con una. En nivel 2 empieza con dos. En nivel 3 sigue saliendo con dos y recupera una cada dos minutos de misión hasta acumular tres. En nivel 4, la explosión interrumpe brevemente a los infectados que sobreviven. El temporizador se detiene al alcanzar el tope y vuelve a arrancar al gastar una carga.
-
-Mantener Q muestra el arco hasta el primer contacto con el escenario. Soltar Q lanza la granada tras una breve anticipación. Rebota y daña a infectados expuestos según la distancia. La cobertura protege y los aliados conservan su salud. El HUD muestra cargas y reposición. Normal restaura ambas del checkpoint. Difícil reinicia con las cargas de inicio. Cifras y efectos quedan por validar en partida.
-
-Bombero es especialista cuerpo a cuerpo. Su equipo inicial de prueba es pistola y hacha de rescate, con el hacha equipada. El hacha tiene el mayor daño cuerpo a cuerpo. El bate conserva la mayor capacidad de empuje y aturdimiento. El gasto de estamina sigue la regla común hasta acordar las mejoras de clase.
+Granadero mantiene Q para ver el arco y suelta para lanzar. La cobertura protege a los infectados y la explosión respeta a los aliados. En N3 y N4 empieza con dos cargas y la reposición se detiene al llegar a tres. En Normal recupera las cargas y el tiempo guardados. Difícil reinicia con la dotación de su nivel.
 
 ### 6.3 Equipamiento [GEAR-01]
 
-El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. Granadero, Médico y Fusilero empiezan con pistola y machete. Bombero empieza con pistola y hacha de rescate equipada. Un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
+El autor eligió equipo inicial elegible y armas adicionales en el mapa. El progreso permite abrir opciones iniciales mejores con moneda del juego, sin microtransacciones. Las armas exclusivas por clase siguen abiertas; no se confirma que encontrar un arma implique desbloqueo permanente. Se confirman dos espacios compartidos entre armas de fuego y cuerpo a cuerpo. Granadero, Médico y Fusilero empiezan con pistola y machete. En N4, Fusilero sustituye la pistola por el fusil. Bombero empieza con pistola y hacha de rescate equipada. Un fusil se encuentra cerca del inicio para sustituir una de las dos armas. No existe un tercer espacio exclusivo para cuerpo a cuerpo. Recoger un arma reemplaza la equipada; la sustituida queda en el suelo y puede recuperarse. La selección de equipo permanece en el alcance. Reparación, escaneo y ayuda médica siguen como herramientas candidatas, sin aprobar implementación.
 
 Decisión del autor del 2026-11-10. El bate es otra arma recogible desde el banco inicial. Pistola, machete, bate y hacha son Tier 1 en la primera prueba del Bombero. El fusil y las armas superiores que se incorporen son Tier 2. Tier 3 queda por confirmar. El HUD identifica arma equipada, tier, cargador, reserva y los dos espacios. La munición se repone mediante estaciones fijas y cajas que despliega el jugador. Las granadas usan cargas de la habilidad del Granadero, independientes de las ranuras y de las cajas de munición.
 
@@ -295,11 +290,9 @@ Estados mínimos: patrullar, investigar, perseguir, atacar, reaccionar y morir. 
 
 ### 7.3 Salud e incapacitación [COOP-01]
 
-Se confirma curación mediante botiquines recogibles de uso manual. Cantidad transportable, salud restaurada, duración y cancelación del uso siguen por definir; no se añade regeneración automática de salud ni reanimación mediante botiquín por suposición. La ubicación de estos objetos se diseña en la misión persistente.
+Cada operador puede llevar dos botiquines. H consume uno al completar la cura. La cura base tarda 2 s y restaura hasta 45 de salud, con tope de 100. Recibir daño, disparar o esquivar cancela el uso.
 
-Al llegar a cero de salud el jugador queda incapacitado y puede ser reanimado. Ventana inicial propuesta: 45 segundos; interacción de ayuda: 5 segundos. Ambos valores son por validar. Quien ayuda se expone y debe mantener la interacción. La interfaz muestra tiempo y distancia al compañero.
-
-Si vence la ventana, la propuesta deja al jugador fuera de la etapa, observando a un compañero. En recorridos normales, si todo el equipo cae, se vuelve al último checkpoint; en difícil se reinicia la misión completa. Decisión posterior del autor: en normal se recupera la instantánea del estado al llegar al checkpoint, incluyendo equipo y recursos tal como estaban; esto sustituye la restauración genérica inicial propuesta antes. Enemigos y objetivos de la etapa se reinician. En difícil se conserva reinicio completo. Intentos, recursos restaurados en cooperativo y pago al abandonar siguen abiertos. No se presupone bot ni reanimación gratuita. La derrota de recuperación requiere su regla específica; no aplicar checkpoints a todos los contratos por suposición. El observador puede abrir opciones y salir.
+Un operador con salud cero queda caído. Un aliado vivo a 2,5 m o menos, con línea de visión, puede mantener E durante 5 s para devolverle 35 de salud. Médico N4 tarda 2,5 s. Soltar E, separarse o recibir daño interrumpe la ayuda. La caída de todo el equipo termina el intento. En Normal se recupera la instantánea personal del checkpoint con su equipo y recursos. Difícil devuelve al equipo al inicio.
 
 ### 7.4 Comunicación [COOP-02]
 
@@ -309,23 +302,19 @@ Marcadores contextuales de objetivo, peligro, ayuda y extracción. Los estados e
 
 ### 8.1 Progresión [PROG-01]
 
-Las mejoras dependen de cada personaje. Las habilidades y el árbol de perks se aplazaron durante el primer incremento para validar el combate base. La progresión por clase se retomó con «Reserva de emergencia» en Médico y los cuatro niveles de granada de Granadero. Quedan por acordar las mejoras definitivas de Médico, Fusilero y Bombero.
-
-El autor quiere progreso persistente de personaje y perks que se lleva a cualquier partida. La moneda ganada al jugar una clase se acumula en el saldo de esa clase y se gasta solo en sus mejoras. Decisión del 2026-11-17: se usan únicamente monedas del personaje. Los niveles se compran de forma secuencial, primero el nivel 1, después el 2 y así sucesivamente. Se proponen costes crecientes de 300, 400, 600 y 1000 monedas como ejemplo inicial. Las misiones normales conceden monedas y las difíciles conceden más. Los importes definitivos, el pago por fracaso y los efectos de cada nivel quedan abiertos. Los desbloqueos muestran su efecto antes de gastar.
-
-El primer ciclo de Granadero usa los cuatro costes provisionales en orden. «Abrir paso» paga 150 monedas en normal y 225 en difícil, una vez por resultado al personaje jugado de cada participante presente. Fracasar paga cero en este ciclo. El perfil local guarda saldo, nivel y el último recibo del personaje. La compra previa de «Reserva de emergencia» conserva el botiquín inicial en individual.
-
-Los perks apoyan la preparación y rejugabilidad. El jugador debe entender su efecto antes de comprar. Los cuatro niveles de Granadero sirven como punto de partida. Las demás clases se definen con el autor. La progresión de armas independiente queda como ampliación inspirada en World War Z.
+El saldo y las mejoras pertenecen al personaje jugado. Las cuatro clases pagan 150, 250, 350 y 450 puntos en orden. El total por árbol es 1.200. Con victorias de 200 puntos y saldo inicial cero se alcanzan los niveles tras 1, 2, 4 y 6 misiones. El menú permite inspeccionar cualquier nodo y confirmar la compra del siguiente nivel.
 
 ### 8.2 Economía [ECON-01]
 
-Propuesta de ganancia: recompensa de misión completada + objetivos opcionales cobrables según tipo de misión + bonificaciones explícitas. Las recompensas compartidas se conceden una vez a cada participante elegible. La progresión permanente, perks, personajes y equipo ya desbloqueado no se destruyen al perder una misión.
+Una victoria paga 200 puntos en ambas dificultades a cada participante vivo al presentarse el resultado. Si el operador sigue caído, cobra según la etapa de su caída. La derrota usa el mismo baremo personal. Abandonar, desconectarse o cerrar el juego antes del resultado paga cero. El recibo del intento evita repetir el pago al volver a mostrar el resultado.
 
-Pendiente de entrevista: pagar cero al fracasar o reconocer parte del avance. Las armas encontradas durante una misión podrían ser temporales; perder la misión podría impedir conservar esa adquisición. Esto no equivale a quitar equipo que el jugador ya tenía. No se ha decidido si completar una misión convierte armas encontradas en desbloqueos permanentes. Mantener separados equipamiento permanente, recogidas temporales y recompensa de resultado.
+| Etapa alcanzada | Puntos |
+| --- | --- |
+| Acceso, defensa de compuerta, cruce | 10, 25, 45 |
+| Bomba A, bomba B, defensa de bombas | 60, 75, 90 |
+| Patio, defensa de salida, evacuación o sellado | 110, 130, 150 |
 
-En una misión exitosa, un miembro caído que permanezca conectado recibe la recompensa base de equipo para no penalizar el rol de apoyo. Solo en variantes con extracción, los bonos personales de ese cierre requieren salir. Abandonar voluntariamente o desconectarse antes de resultados no paga automáticamente ni guarda una recompensa parcial oculta.
-
-Los pagos de 150 en normal y 225 en difícil se probarán junto con los costes de la sección 8.1. La primera compra de Granadero requiere dos éxitos completos en normal o en difícil al partir de saldo cero.
+Al reintentar desde un checkpoint, las derrotas sucesivas pagan el avance adicional por encima del máximo personal ya reconocido. Una victoria posterior concede sus 200 puntos. Un reinicio completo abre un intento desde cero.
 
 ### 8.3 Guardado [SAVE-01]
 
@@ -394,6 +383,8 @@ VFX limitados y coherentes: impacto, daño, reparación, escaneo y extracción. 
 Menú principal; crear/unirse a sala; preparación y selección de equipo; selección de contrato; HUD; pausa/opciones; resultados; mejoras. Cada pantalla necesita estados de carga, vacío, error y navegación atrás cuando corresponda.
 
 Flujo de navegación: menú -> sala -> preparación -> misión -> resultados -> mejoras/preparación. Las opciones pueden abrirse desde menú y misión. En multiplayer, abrir el menú no pausa a los demás.
+
+Clases y mejoras presenta cuatro pestañas, retrato, saldo propio y cuatro insignias circulares por clase. Cada nodo indica estado y el panel de detalle muestra su efecto. Opciones reúne controles locales de audio y cámara desde portada y pausa.
 
 ### 11.2 HUD [UI-02]
 
@@ -572,7 +563,7 @@ La prueba técnica precede al commit de implementación; después el autor eval�
 - ¿Se acepta el alcance de la campaña por etapas y el máximo propuesto de cuatro jugadores?
 - ¿Qué costes/regeneración de stamina, porcentaje de protección e interrupciones restantes tendrá la esquiva corta? ¿Cómo se equilibrará el machete equipable?
 - ¿Cuántos intentos permiten los checkpoints y qué recursos se restauran en cooperativo? En normal ya se confirmó instantánea de equipo/recursos al llegar y reinicio de enemigos/objetivos de etapa.
-- ¿Qué se cobra al fracasar/abandonar y qué ocurre con hallazgos temporales?
+- ¿Qué hallazgos temporales podrán conservarse en futuras misiones?
 - ¿Cómo se obtienen armas y qué permanece al completar o perder una misión?
 - ¿Cómo se define la ambientación global más allá del complejo industrial de «Abrir paso»?
 - ¿Qué assets y presupuesto están disponibles?

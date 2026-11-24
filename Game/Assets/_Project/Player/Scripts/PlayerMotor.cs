@@ -16,6 +16,8 @@ namespace LineaDeRuptura.Player
         [SerializeField] private float recoveryDelay = 0.8f;
         [SerializeField] private LayerMask environmentMask = 1;
         [Networked] public LineaDeRuptura.Networking.OperatorClass Operator { get; set; }
+        [Networked] public int ClassLevel { get; set; }
+        public bool HasLevel(Networking.OperatorClass role, int level) => Operator == role && ClassLevel >= level;
         [Networked] public float Stamina { get; set; }
         [Networked] public NetworkBool Crouching { get; set; }
         [Networked] public NetworkBool Aiming { get; set; }
@@ -72,10 +74,11 @@ namespace LineaDeRuptura.Player
             ApplyCapsule();
 
             var direction = Quaternion.Euler(0, input.Yaw, 0) * new Vector3(input.Move.x, 0, input.Move.y);
-            if (PressedButtons.IsSet(PlayerButton.Dodge) && Stamina >= dodgeCost &&
+            float rollCost = HasLevel(Networking.OperatorClass.Scout, 2) ? 22f : dodgeCost;
+            if (PressedButtons.IsSet(PlayerButton.Dodge) && Stamina >= rollCost &&
                 DodgeCooldown.ExpiredOrNotRunning(Runner) && motor.Grounded)
             {
-                SpendStamina(dodgeCost);
+                SpendStamina(rollCost);
                 DodgeTimer = TickTimer.CreateFromSeconds(Runner, 0.55f);
                 DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.8f);
                 DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
@@ -98,7 +101,7 @@ namespace LineaDeRuptura.Player
             if (combat != null && combat.MeleeRecovering)
                 RecoveryTimer = TickTimer.CreateFromSeconds(Runner, recoveryDelay);
             if (RecoveryTimer.ExpiredOrNotRunning(Runner) && !running && !Dodging)
-                Stamina = Mathf.Min(100f, Stamina + regeneration * Runner.DeltaTime);
+                Stamina = Mathf.Min(100f, Stamina + regeneration * (HasLevel(Networking.OperatorClass.Scout, 3) ? 1.25f : 1f) * Runner.DeltaTime);
             motor.maxSpeed = Dodging ? dodgeSpeed : Crouching ? crouchSpeed : running ? runSpeed : walkSpeed;
             motor.acceleration = Dodging ? 150f : 45f;
             motor.braking = 25f;

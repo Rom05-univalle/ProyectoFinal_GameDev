@@ -13,7 +13,7 @@ namespace LineaDeRuptura.Networking
     {
         public OperatorClass Class;
         public NetworkBool Ready;
-        public int GrenadierLevel;
+        public int ClassLevel;
     }
 
     public sealed class LobbyRoom : NetworkBehaviour
@@ -63,17 +63,17 @@ namespace LineaDeRuptura.Networking
                 member.Class == selection || !Available(selection, info.Source)) return;
             member.Class = selection;
             member.Ready = false;
-            member.GrenadierLevel = 0;
+            member.ClassLevel = 0;
             Members.Set(info.Source, member);
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-        public void RPC_SetReady(bool ready, int grenadierLevel, RpcInfo info = default)
+        public void RPC_SetReady(bool ready, int classLevel, RpcInfo info = default)
         {
             if (Launching || !Members.TryGet(info.Source, out var member)) return;
             member.Ready = ready;
-            member.GrenadierLevel = ready && member.Class == OperatorClass.Combatant
-                ? Progression.GrenadierLevels.Clamp(grenadierLevel) : 0;
+            member.ClassLevel = ready
+                ? Progression.GrenadierLevels.Clamp(classLevel) : 0;
             Members.Set(info.Source, member);
         }
 

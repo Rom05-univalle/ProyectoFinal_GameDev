@@ -71,7 +71,7 @@ namespace LineaDeRuptura.Combat
             if (HasStateAuthority)
             {
                 RestoreLoadout(CreateInitialLoadout());
-                FieldCrates = 1;
+                FieldCrates = InitialCrates;
             }
         }
 
@@ -116,8 +116,8 @@ namespace LineaDeRuptura.Combat
             }
             if (pressed.IsSet(PlayerButton.Reload) && !Reloading && loadout.Equipped.Reserve > 0 &&
                 loadout.Equipped.Magazine < Capacity(loadout.Equipped.Id))
-                ReloadTimer = TickTimer.CreateFromSeconds(Runner, ReloadDuration(loadout.Equipped.Id));
-            if (pressed.IsSet(PlayerButton.Interact) && mission != null)
+                ReloadTimer = TickTimer.CreateFromSeconds(Runner, ReloadDuration(loadout.Equipped.Id) * ReloadMultiplier);
+            if (pressed.IsSet(PlayerButton.Interact) && mission != null && vitals.NearbyCasualty() == null)
             {
                 var result = mission.TryInteract(this);
                 if (result != InteractionResult.None)
@@ -141,7 +141,7 @@ namespace LineaDeRuptura.Combat
                 !AttackTimer.ExpiredOrNotRunning(Runner)) return;
             if (LoadoutRules.IsMelee(loadout.Equipped.Id))
             {
-                bool rested = motor.SpendStamina(18);
+                bool rested = motor.SpendStamina(motor.HasLevel(Networking.OperatorClass.Scout, 1) ? 14 : 18);
                 var melee = loadout.Equipped.Id;
                 MeleeExhausted = !rested;
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, MeleeRecovery(loadout.Equipped.Id, !rested));
@@ -149,7 +149,7 @@ namespace LineaDeRuptura.Combat
                     LoadoutRules.UsesHeavySwing(melee) ? (rested ? 0.34f : 0.49f) : (rested ? 0.27f : 0.4f));
                 MeleeDamage = melee switch
                 {
-                    WeaponId.Axe => rested ? 46 : 21,
+                    WeaponId.Axe => rested ? (motor.HasLevel(Networking.OperatorClass.Scout, 4) ? 64 : 46) : 21,
                     WeaponId.Bat => rested ? 30 : 15,
                     _ => rested ? 34 : 16
                 };
@@ -241,8 +241,16 @@ namespace LineaDeRuptura.Combat
             if (MeleeImpact != CombatImpact.None) MeleeContactSerial++;
         }
 
-        internal LoadoutState CreateInitialLoadout() =>
-            LoadoutRules.CreateInitial(startWithAxe: motor.Operator == Networking.OperatorClass.Scout);
+        internal int InitialCrates => motor.HasLevel(Networking.OperatorClass.Technician, 3) ? 2 : 1;
+        public float ReloadMultiplier => motor.HasLevel(Networking.OperatorClass.Technician, 1) ? 0.75f : 1f;
+
+        internal LoadoutState CreateInitialLoadout()
+        {
+            var state = LoadoutRules.CreateInitial(startWithAxe: motor.Operator == Networking.OperatorClass.Scout);
+            if (motor.HasLevel(Networking.OperatorClass.Technician, 4))
+                state.Slot0 = new WeaponState(WeaponId.Rifle, 30, 90);
+            return state;
+        }
 
         public void RestoreLoadout(LoadoutState state)
         {

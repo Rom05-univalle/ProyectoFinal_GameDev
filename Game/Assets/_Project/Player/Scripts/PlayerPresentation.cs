@@ -219,7 +219,7 @@ namespace LineaDeRuptura.Player
                 next == "CrouchWalk" ? Mathf.Clamp(motor.Velocity.magnitude / 1.6f, 0.6f, 1.4f) :
                 Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
-            animator.SetFloat("ReloadRate", weapon == WeaponId.Rifle ? 0.79f : 1.19f);
+            animator.SetFloat("ReloadRate", (weapon == WeaponId.Rifle ? 0.79f : 1.19f) / combat.ReloadMultiplier);
             bool fullBody = next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
                 (LoadoutRules.IsMelee(weapon) && !meleeActive) ||
                 (next == "Run" && weapon != WeaponId.Rifle && !meleeActive);

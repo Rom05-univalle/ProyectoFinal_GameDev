@@ -1,5 +1,9 @@
 # Decisiones aceptadas
 
+## 2026-11-24 — Progresión de las cuatro especialidades
+
+Precios comunes de 150, 250, 350 y 450. Victoria de 200 en ambas dificultades. La derrota reconoce el avance y abandonar antes de resultados paga cero. El Médico acelera la reanimación de compañeros caídos. El detalle y los valores están en las secciones 6.2, 7.3 y 8 del GDD.
+
 ## 2026-11-23 — Elenco unificado en +Z (ART-GR-03, ART-UG-06) y dirección hacia árboles de habilidades y rediseño UI
 
 - `ART-GR-03` (Granadero) y `ART-UG-06` (remodelado integral desde cero de Médico/Ugeer en `8316549`, con melena larga en capas, polera táctica ajustada de cuello redondo y mangas cortas, cuello estilizado y rostro femenino refinado) cierran la paridad de los cuatro operadores bajo [CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md): botas esculpidas, pesos 360° en cintura, PBR `2048 × 2048`, rig `+Z` (`bindHeadYawCorrection = 0`) y `macheteGuardLift = 45`. El autor dio una primera valoración positiva al acabado de `ART-UG-06`; queda la prueba jugable completa del elenco en misión. [ART-GR-03](Tests/ART-GR-03.md) · [ART-UG-06](Tests/ART-UG-06.md).

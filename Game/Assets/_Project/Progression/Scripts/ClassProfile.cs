@@ -6,9 +6,9 @@ namespace LineaDeRuptura.Progression
 {
     public static class ClassProfile
     {
-        public const int NormalSuccessCoins = 150;
-        public const int HardSuccessCoins = 225;
-        public const int MedicalKitPrice = 100;
+        public const int NormalSuccessCoins = 200;
+        public const int HardSuccessCoins = 200;
+        public const int MedicalKitPrice = 150;
         private const string SelectedKey = "campaign.operator";
         private const string ProgressKey = "campaign.operator-progress.v1.";
 
@@ -16,6 +16,8 @@ namespace LineaDeRuptura.Progression
         private struct Progress
         {
             public int credits;
+            public int version;
+            public int level;
             public bool medicalKit;
             public int grenadierLevel;
             public string lastReward;
@@ -42,28 +44,33 @@ namespace LineaDeRuptura.Progression
 
         public static int Credits(OperatorClass selection) => Read(selection).credits;
 
-        public static bool HasMedicalKit => Read(OperatorClass.Medic).medicalKit;
+        public static bool HasMedicalKit => Level(OperatorClass.Medic) > 0;
 
-        public static int GrenadierLevel => GrenadierLevels.Clamp(Read(OperatorClass.Combatant).grenadierLevel);
+        public static int Level(OperatorClass selection) => Read(selection).level;
 
-        internal static int AwardSuccess(OperatorClass selection, bool hard, string receipt)
+        public static int GrenadierLevel => Level(OperatorClass.Combatant);
+
+        internal static int AwardResult(OperatorClass selection, int points, string receipt)
         {
             var progress = Read(selection);
             if (string.IsNullOrEmpty(receipt) || progress.lastReward == receipt) return 0;
-            int reward = Math.Min(int.MaxValue - progress.credits, hard ? HardSuccessCoins : NormalSuccessCoins);
+            int reward = Math.Min(int.MaxValue - progress.credits, Math.Clamp(points, 0, NormalSuccessCoins));
             progress.credits += reward;
             progress.lastReward = receipt;
             Write(selection, progress);
             return reward;
         }
 
-        public static bool TryBuyGrenadierLevel()
+        public static bool TryBuyGrenadierLevel() => TryBuy(OperatorClass.Combatant, GrenadierLevel + 1);
+
+        public static bool TryBuy(OperatorClass selection, int requestedLevel)
         {
-            const OperatorClass selection = OperatorClass.Combatant;
             var progress = Read(selection);
-            if (!GrenadierLevels.TryPurchase(progress.grenadierLevel, progress.credits,
+            if (requestedLevel != progress.level + 1 || !GrenadierLevels.TryPurchase(progress.level, progress.credits,
                     out var level, out var credits)) return false;
-            progress.grenadierLevel = level;
+            progress.level = level;
+            if (selection == OperatorClass.Combatant) progress.grenadierLevel = level;
+            if (selection == OperatorClass.Medic) progress.medicalKit = true;
             progress.credits = credits;
             Write(selection, progress);
             return true;
@@ -71,13 +78,7 @@ namespace LineaDeRuptura.Progression
 
         public static bool TryBuyMedicalKit(OperatorClass selection)
         {
-            if (selection != OperatorClass.Medic) return false;
-            var progress = Read(selection);
-            if (progress.medicalKit || progress.credits < MedicalKitPrice) return false;
-            progress.credits -= MedicalKitPrice;
-            progress.medicalKit = true;
-            Write(selection, progress);
-            return true;
+            return selection == OperatorClass.Medic && TryBuy(selection, 1);
         }
 
         private static string Key(OperatorClass selection) => ProgressKey + (int)selection;
@@ -86,13 +87,29 @@ namespace LineaDeRuptura.Progression
         {
             string json = PlayerPrefs.GetString(Key(selection));
             if (string.IsNullOrEmpty(json)) return default;
-            var progress = JsonUtility.FromJson<Progress>(json);
+            Progress progress;
+            try { progress = JsonUtility.FromJson<Progress>(json); }
+            catch (ArgumentException)
+            {
+                string backup = PlayerPrefs.GetString(Key(selection) + ".backup");
+                try { progress = string.IsNullOrEmpty(backup) ? default : JsonUtility.FromJson<Progress>(backup); }
+                catch (ArgumentException) { progress = default; }
+                Debug.LogWarning("Perfil de clase ilegible. Se recuperó el último saldo disponible.");
+                PlayerPrefs.SetString(Key(selection) + ".invalid", json);
+                Write(selection, progress, false);
+            }
+            if (progress.version < 2)
+                progress.level = selection == OperatorClass.Combatant ? progress.grenadierLevel :
+                    selection == OperatorClass.Medic && progress.medicalKit ? 1 : 0;
+            progress.level = GrenadierLevels.Clamp(progress.level);
             progress.credits = Math.Max(0, progress.credits);
             return progress;
         }
 
-        private static void Write(OperatorClass selection, Progress progress)
+        private static void Write(OperatorClass selection, Progress progress, bool backup = true)
         {
+            if (backup && PlayerPrefs.HasKey(Key(selection))) PlayerPrefs.SetString(Key(selection) + ".backup", PlayerPrefs.GetString(Key(selection)));
+            if (backup) progress.version = 2;
             PlayerPrefs.SetString(Key(selection), JsonUtility.ToJson(progress));
             PlayerPrefs.Save();
         }

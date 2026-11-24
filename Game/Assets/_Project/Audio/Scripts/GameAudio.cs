@@ -40,6 +40,12 @@ namespace LineaDeRuptura.Audio
             OnSceneChanged(default, SceneManager.GetActiveScene());
         }
 
+        private void Start()
+        {
+            if (instance == this && menuBed.outputAudioMixerGroup != null)
+                UI.OptionsMenu.ApplySavedAudio(menuBed.outputAudioMixerGroup.audioMixer);
+        }
+
         private void OnDisable()
         {
             SceneManager.activeSceneChanged -= OnSceneChanged;

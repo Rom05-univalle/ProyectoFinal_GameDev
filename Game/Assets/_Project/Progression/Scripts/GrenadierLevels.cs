@@ -13,7 +13,7 @@ namespace LineaDeRuptura.Progression
 
         public static int Price(int level) => level switch
         {
-            1 => 300, 2 => 400, 3 => 600, 4 => 1000, _ => 0
+            1 => 150, 2 => 250, 3 => 350, 4 => 450, _ => 0
         };
 
         public static string Effect(int level) => level switch

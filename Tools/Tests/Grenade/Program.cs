@@ -12,18 +12,18 @@ for (int level = 0; level <= GrenadierLevels.Maximum; level++)
     Equal(new[] { 0, 1, 2, 3, 3 }[level], GrenadierLevels.Capacity(level));
     Equal(level >= 3, GrenadierLevels.Replenishes(level));
     Equal(level == 4, GrenadierLevels.Interrupts(level));
-    Equal(new[] { 0, 300, 400, 600, 1000 }[level], GrenadierLevels.Price(level));
+    Equal(new[] { 0, 150, 250, 350, 450 }[level], GrenadierLevels.Price(level));
 }
 
 Equal(0, GrenadierLevels.Clamp(-1));
 Equal(4, GrenadierLevels.Clamp(int.MaxValue));
 Equal(120f, GrenadierLevels.ReplenishSeconds);
-Equal(true, GrenadierLevels.TryPurchase(1, 400, out var upgraded, out var remaining));
+Equal(true, GrenadierLevels.TryPurchase(1, 250, out var upgraded, out var remaining));
 Equal(2, upgraded);
 Equal(0, remaining);
-Equal(false, GrenadierLevels.TryPurchase(2, 599, out upgraded, out remaining));
+Equal(false, GrenadierLevels.TryPurchase(2, 349, out upgraded, out remaining));
 Equal(2, upgraded);
-Equal(599, remaining);
+Equal(349, remaining);
 Equal(false, GrenadierLevels.TryPurchase(4, 2000, out upgraded, out remaining));
 Equal(4, upgraded);
 Equal(2000, remaining);

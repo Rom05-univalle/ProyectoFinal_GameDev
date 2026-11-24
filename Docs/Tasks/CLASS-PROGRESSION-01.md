@@ -1,12 +1,16 @@
 # CLASS-PROGRESSION-01 · Elenco, monedas y habilidades
 
+## Incremento del 24 de noviembre
+
+La implementación sustituye los valores del prototipo descrito más abajo. Precios comunes de 150/250/350/450, victoria de 200, pago parcial por etapa y cuatro nodos por operador. Véanse [el diseño vigente](../GDD.md) y [las verificaciones y pendientes](../Tests/CLASS-PROGRESSION-02.md).
+
 Actualizado el 2026-11-23. Relacionado con CLASS-01A, PROG-01A, ECON-01A, UI-01A y SAVE-01A. El diseño vigente está en las secciones 6.2, 8 y 11 del [GDD](../GDD.md).
 
-## Próximo encargo
+## Encargo previo del 23 de noviembre
 
 Completar los árboles de habilidades definitivos de las cuatro clases (`Granadero`, `Médico`, `Fusilero` y `Bombero`), fijar precios finales y monedas por clase, y realizar una remodelación considerable de la interfaz de Clases/Mejoras, menú y opciones inspirada en los nodos circulares con icono de World War Z ([REF-09](../References/Visual/REF-09-wwz-clases.png), [REF-11](../References/Visual/REF-11-wwz-compra-perks.png), [REF-08](../References/Visual/REF-08-wwz-opciones.png); iconos y assets propios según [README visual](../References/Visual/README.md)). Antes de modificar Unity o el GDD, acordar con el autor el árbol completo de nodos, efectos solo/cooperativo, costes e ingresos por dificultad.
 
-## Elenco en la revisión actual
+## Elenco antes del incremento
 
 | Clase visible | Identificador persistido | Estado |
 | --- | --- | --- |

@@ -139,8 +139,7 @@ namespace LineaDeRuptura.UI
         private void ToggleReady()
         {
             if (RoomReady && room.Members.TryGet(runner.LocalPlayer, out var local))
-                room.RPC_SetReady(!local.Ready, local.Class == OperatorClass.Combatant
-                    ? Progression.ClassProfile.GrenadierLevel : 0);
+                room.RPC_SetReady(!local.Ready, Progression.ClassProfile.Level(local.Class));
         }
 
         private void CheckJoin(NetworkRunner source, NetworkRunnerCallbackArgs.ConnectRequest join, byte[] token)

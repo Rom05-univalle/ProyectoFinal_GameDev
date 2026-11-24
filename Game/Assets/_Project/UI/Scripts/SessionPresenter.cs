@@ -50,6 +50,8 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button retry;
         [SerializeField] private Button resultLeave;
         [SerializeField] private CinematicPresenter cinematics;
+        [SerializeField] private OptionsMenu options;
+        [SerializeField] private Button openOptions;
         private Text retryLabel;
         private bool wasFinished;
         private Vector3 markerPosition;
@@ -57,6 +59,7 @@ namespace LineaDeRuptura.UI
 
         private void Awake()
         {
+            openOptions.onClick.AddListener(options.Open);
             resume.onClick.AddListener(Resume);
             leave.onClick.AddListener(Leave);
             controls.onClick.AddListener(ToggleControls);
@@ -92,8 +95,15 @@ namespace LineaDeRuptura.UI
             bool active = player != null;
             var mission = FindAnyObjectByType<MissionDirector>();
             bool finished = active && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished;
-            if (finished && mission.Stage == MissionStage.Success)
-                session.RecordSuccess(player.Operator, mission.HardDifficulty, mission.RewardReceipt.ToString());
+            bool showResult = finished && (cinematics == null || (mission.Stage == MissionStage.Success
+                ? cinematics.SuccessPresented : !cinematics.Playing));
+            if (showResult)
+            {
+                var condition = player.GetComponent<PlayerVitals>();
+                int points = mission.Stage == MissionStage.Success && condition.Alive ? Progression.ClassProfile.NormalSuccessCoins :
+                    Mathf.Max(0, (condition.Alive ? mission.FailurePoints : condition.DownPoints) - condition.PreviousCheckpointAward);
+                session.RecordResult(player.Operator, points, mission.RewardReceipt.ToString());
+            }
             if (finished && !wasFinished) input.Capture(false);
             if (!finished && wasFinished && active) input.Capture(true);
             wasFinished = finished;
@@ -103,12 +113,16 @@ namespace LineaDeRuptura.UI
             menu.SetActive(showMenu);
             connecting.SetActive(!active && session.Busy);
             hud.SetActive(active && !cinematic && !finished && !showMenu);
-            bool showResult = finished && !cinematic;
             bool openingResult = showResult && !resultPanel.activeSelf;
             resultPanel.SetActive(showResult);
             status.text = session.Status;
             resume.interactable = leave.interactable = resultLeave.interactable = !session.Busy;
             retry.interactable = showResult && !session.Busy && session.Runner != null && session.Runner.IsServer;
+            if (options.gameObject.activeSelf)
+            {
+                if (!showMenu || Keyboard.current?.escapeKey.wasPressedThisFrame == true) options.Close();
+                if (showMenu) return;
+            }
             if (openingMenu)
             {
                 if (pauseControls.activeSelf) ToggleControls();
@@ -130,8 +144,7 @@ namespace LineaDeRuptura.UI
                 string detail = success ? "Has alcanzado el punto seguro." : "Repite la etapa o vuelve al inicio.";
                 if (session.Runner != null && !session.Runner.IsServer)
                     detail += "\nEl anfitrión puede reiniciar la misión.";
-                if (success && session.MissionReward > 0)
-                    detail += $"\n+{session.MissionReward} monedas · {Progression.ClassProfile.Label(player.Operator)}";
+                detail += $"\n+{session.MissionReward} puntos · {Progression.ClassProfile.Label(player.Operator)} · Saldo {session.ResultBalance}";
                 result.text = title + "\n" + detail;
                 retryLabel.text = success ? "Jugar de nuevo" : "Reintentar";
                 UpdateResultSelection(openingResult);
@@ -186,6 +199,12 @@ namespace LineaDeRuptura.UI
                 if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
             }
             interaction.text = "1 / 2 cambiar arma · R recargar · Esc menú";
+            if (vitals.Alive && vitals.NearbyCasualty() != null)
+            {
+                interaction.text = vitals.Assisting ? $"Reanimando · {vitals.AssistRemaining:F1} s" :
+                    $"Mantén E · Reanimar compañero ({vitals.AssistDuration:0.#} s)";
+                return;
+            }
             if (mission != null && mission.Object != null && mission.Object.IsValid &&
                 mission.InteractionLabel != null && Vector3.Distance(player.transform.position, mission.ObjectivePosition) < 2.5f)
             {

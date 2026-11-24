@@ -37,6 +37,8 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button preparationClasses;
         [SerializeField] private Text activeClass;
         [SerializeField] private Text operationMode;
+        [SerializeField] private OptionsMenu options;
+        [SerializeField] private Button openOptions;
         private bool online;
         private bool launching;
         private Button homeSelection;
@@ -51,11 +53,13 @@ namespace LineaDeRuptura.UI
             back.onClick.AddListener(ShowLevels);
             launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
             join.onClick.AddListener(() => Launch(GameMode.Client));
+            openOptions.onClick.AddListener(options.Open);
             quit.onClick.AddListener(Quit);
             homeClasses.onClick.AddListener(() => OpenClasses(home));
             operationClasses.onClick.AddListener(() => OpenClasses(levelSelection));
             preparationClasses.onClick.AddListener(() => OpenClasses(preparation));
             classes.Back += CloseClasses;
+            hard.onValueChanged.AddListener(_ => UpdateDifficulty());
             room.onValueChanged.AddListener(UpdateJoin);
             status.text = MissionLaunch.Notice;
             if (!string.IsNullOrWhiteSpace(MissionLaunch.Notice)) GameAudio.PlayUi(AudioCue.Error);
@@ -118,11 +122,18 @@ namespace LineaDeRuptura.UI
             levelSelection.SetActive(false);
             preparation.SetActive(true);
             roomFields.SetActive(online);
+            UpdateDifficulty();
             launch.GetComponentInChildren<Text>().text = online ? "CREAR SALA" : "INICIAR MISIÓN";
             mode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
             activeClass.text = online ? "La clase se elige en la sala." : "Clase equipada  /  " + ClassProfile.Label(ClassProfile.Selected);
             UpdateJoin(room.text);
             EventSystem.current?.SetSelectedGameObject(null);
+        }
+
+        private void UpdateDifficulty()
+        {
+            var label = hard.GetComponentInChildren<Text>();
+            if (label != null) label.text = hard.isOn ? "Difícil · Reinicio completo" : "Normal · Con checkpoint";
         }
 
         private void UpdateJoin(string code)
@@ -134,9 +145,14 @@ namespace LineaDeRuptura.UI
 
         private void Update()
         {
+            if (options.gameObject.activeSelf)
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) options.Close();
+                return;
+            }
             if (classes.gameObject.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
-                CloseClasses();
+                classes.GoBack();
                 return;
             }
             if (lobby.gameObject.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
