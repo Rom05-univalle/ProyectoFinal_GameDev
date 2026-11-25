@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_CityArchitecture_Atlas
+  m_Shader: {fileID: 4800000, guid: a6cc4e27a73e22b4db3b639e7cce8aac, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _EMISSION
+  - _METALLICSPECGLOSSMAP
+  - _NORMALMAP
+  - _OCCLUSIONMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 1
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: c4f23fad9751f3c4b8392197b3732f2c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 03cd775e2bd5bab4393464a32815cb20, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 2800000, guid: 80000f00778549f4698627533135b06d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 2800000, guid: 3b43656da8bd167408fb02daebe6aa16, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 2800000, guid: 4baddc3f1f8f3704bac02e5c5a679b41, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _GrimeHeight: 1.35
+    - _GrimeStrength: 0.34
+    - _GrimeWetness: 0.35
+    - _GroundY: 0.12
+    - _MacroContrast: 0.18
+    - _MacroRoughnessVar: 0.14
+    - _MacroScale: 0.06
+    - _Metallic: 1
+    - _OcclusionStrength: 0.85
+    - _PuddleDarken: 0.72
+    - _PuddleScale: 0.065
+    - _PuddleSmoothness: 0.9
+    - _PuddleSoftness: 0.14
+    - _PuddleStrength: 0.74
+    - _PuddleThreshold: 0.56
+    - _RainWetness: 0.5
+    - _Smoothness: 1
+    - _Surface: 0
+    - _VertexColorStrength: 0.55
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _EmissionColor: {r: 2.2, g: 1.6, b: 0.95, a: 1}
+    - _GrimeColor: {r: 0.13999996, g: 0.14999998, b: 0.12999997, a: 1}
+    - _MossColor: {r: 0.13999996, g: 0.19999996, b: 0.10999996, a: 1}
+    - _SporeColor: {r: 0.23999995, g: 0.14999998, b: 0.10999996, a: 1}
+    - _WearColor: {r: 0.33999997, g: 0.20999995, b: 0.13999996, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
