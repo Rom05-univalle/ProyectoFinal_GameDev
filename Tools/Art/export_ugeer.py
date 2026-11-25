@@ -9,6 +9,7 @@ Consumes ArtSource/Characters/Ugeer/Ugeer_Sculpt.blend and outputs:
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -151,9 +152,9 @@ def _boost_hero_uv_priority(body: bpy.types.Object):
         dom_mat = max(m_counts.items(), key=lambda kv: kv[1])[0]
 
         if "Rostro" in dom_mat:
-            scale_fac = 2.85  # Highest hero priority for face, eyes, lips, hairline & anatomical neck
-        elif any(k in dom_mat for k in ("Cruz", "Casco", "Piel", "Polera", "Cabello", "Venda", "Guante", "MultiCam", "Cordura", "Bota ante", "Bota cordura", "Reloj")):
-            scale_fac = 1.60  # High priority for MultiCam, bandages, gloves, red crosses, helmet, boots & coyote Cordura
+            scale_fac = 3.00  # Highest hero priority for face, eyes, lips, hairline & anatomical neck
+        elif any(k in dom_mat for k in ("Cruz", "Casco", "Piel", "Polera", "Camiseta", "Cabello", "Venda", "Guante", "MultiCam", "Cordura", "Bota ante", "Bota cordura", "Reloj")):
+            scale_fac = 1.60  # High priority for MultiCam, bandages, gloves, red crosses, helmet, boots & olive Cordura
         elif any(k in dom_mat for k in ("Bota ojales", "Bota cordones", "Bota suela", "Polímero", "Acero", "Velcro")):
             scale_fac = 0.42  # Compact uniform solid micro-hardware
         else:
@@ -339,7 +340,9 @@ def bake_pbr_maps(body: bpy.types.Object, visor: bpy.types.Object, unity_dir: Pa
         for key, out_filename in rename_map.items():
             src_path = Path(bpy.path.abspath(result["maps"][key]))
             dst_path = unity_dir / out_filename
-            shutil.copy2(src_path, dst_path)
+            tmp_dst = dst_path.with_suffix(dst_path.suffix + ".tmp")
+            shutil.copyfile(src_path, tmp_dst)
+            os.replace(tmp_dst, dst_path)
             img = bpy.data.images.load(str(dst_path), check_existing=False)
             img.name = dst_path.stem
             img.colorspace_settings.name = "sRGB" if key == "basecolor" else "Non-Color"
@@ -481,8 +484,8 @@ def verify_fbx_roundtrip(fbx_path: Path) -> dict:
     return info
 
 
-def main(samples: int = 16, render_samples: int = 24):
-    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+def main(samples: int = 16, render_samples: int = 24, evidence_dir: Path = EVIDENCE_DIR):
+    evidence_dir.mkdir(parents=True, exist_ok=True)
     EXPORT_FBX.parent.mkdir(parents=True, exist_ok=True)
     UNITY_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -498,13 +501,13 @@ def main(samples: int = 16, render_samples: int = 24):
 
     # 2. Pre-bake geometry QA
     geom_qa = qa_check.run(objects=[body.name], profile="game", uv=False)
-    (EVIDENCE_DIR / "geometria.json").write_text(json.dumps(geom_qa, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "geometria.json").write_text(json.dumps(geom_qa, indent=2) + "\n", encoding="utf-8")
     if not geom_qa["pass"]:
         raise RuntimeError(f"Pre-bake geometry QA failed: {geom_qa['errors']}")
 
     # 3. Audit waist 360-degree & visor weights
     waist_audit = audit_waist_weights(body, visor)
-    (EVIDENCE_DIR / "weights_waist.json").write_text(json.dumps(waist_audit, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "weights_waist.json").write_text(json.dumps(waist_audit, indent=2) + "\n", encoding="utf-8")
     if (
         waist_audit["unweighted_verts"] > 0
         or waist_audit["verts_over_4_influences"] > 0
@@ -521,7 +524,7 @@ def main(samples: int = 16, render_samples: int = 24):
     if final_qa["objects"][body.name]["materials"] != 1:
         final_qa["errors"].append(f"Expected 1 material on Ugeer_Body, got {final_qa['objects'][body.name]['materials']}")
         final_qa["pass"] = False
-    (EVIDENCE_DIR / "qa.json").write_text(json.dumps(final_qa, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "qa.json").write_text(json.dumps(final_qa, indent=2) + "\n", encoding="utf-8")
     if not final_qa["pass"]:
         raise RuntimeError(f"Final Body game QA failed: {final_qa['errors']}")
 
@@ -529,38 +532,44 @@ def main(samples: int = 16, render_samples: int = 24):
     if visor_qa["objects"][visor.name]["materials"] != 1:
         visor_qa["errors"].append(f"Expected 1 material on Ugeer_Visor, got {visor_qa['objects'][visor.name]['materials']}")
         visor_qa["pass"] = False
-    (EVIDENCE_DIR / "qa-visor.json").write_text(json.dumps(visor_qa, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "qa-visor.json").write_text(json.dumps(visor_qa, indent=2) + "\n", encoding="utf-8")
     if not visor_qa["pass"]:
         raise RuntimeError(f"Final Visor game QA failed: {visor_qa['errors']}")
 
-    # 6. Export +Z FBX via unity_skeletal preset to ArtSource/Exports and Game/Assets (preserving .meta)
+    # 6. Export +Z FBX via unity_skeletal preset using atomic temp file (avoids Windows Defender/indexer Errno 22 lock!)
+    tmp_fbx = EXPORT_FBX.with_suffix(".tmp.fbx")
+    if tmp_fbx.exists():
+        tmp_fbx.unlink()
     exp = export_asset.run(
         preset="unity_skeletal",
         objects=[rig.name, body.name, visor.name],
         no_anim=True,
-        out=str(EXPORT_FBX),
+        out=str(tmp_fbx),
         set=["path_mode=STRIP"],
     )
     if not exp["ok"]:
         raise RuntimeError(f"FBX export failed: {exp}")
-    shutil.copy2(EXPORT_FBX, UNITY_DIR / "Ugeer_Medic.fbx")
+    os.replace(str(tmp_fbx), str(EXPORT_FBX))
+    tmp_u_fbx = (UNITY_DIR / "Ugeer_Medic.fbx").with_suffix(".fbx.tmp")
+    shutil.copyfile(EXPORT_FBX, tmp_u_fbx)
+    os.replace(tmp_u_fbx, UNITY_DIR / "Ugeer_Medic.fbx")
 
     # 7. Re-import FBX roundtrip verification
     rt_info = verify_fbx_roundtrip(EXPORT_FBX)
-    (EVIDENCE_DIR / "fbx_roundtrip.json").write_text(json.dumps(rt_info, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "fbx_roundtrip.json").write_text(json.dumps(rt_info, indent=2) + "\n", encoding="utf-8")
 
-    # 8. Save final baked Ugeer_Medic.blend safely (atomic swap avoids Windows lock on .blend@)
+    # 8. Save final baked Ugeer_Medic.blend safely (os.replace avoids WinError 1224 user-mapped section lock)
     rig.data.pose_position = "POSE"
     bpy.context.scene.name = "Médico | Ugeer"
     bpy.data.orphans_purge(do_recursive=True)
     bpy.context.preferences.filepaths.save_version = 0
     tmp_blend = FINAL_BLEND.with_suffix(".tmp.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(tmp_blend), compress=True, relative_remap=False)
-    shutil.move(str(tmp_blend), str(FINAL_BLEND))
+    os.replace(str(tmp_blend), str(FINAL_BLEND))
 
     # 9. Render final baked visual review suite + clean wireframe sheet
-    render_review_suite(body, visor, rig, EVIDENCE_DIR, samples=render_samples)
-    render_clean_wireframe([body, visor], EVIDENCE_DIR / "wireframe.png", res=560)
+    render_review_suite(body, visor, rig, evidence_dir, samples=render_samples)
+    render_clean_wireframe([body, visor], evidence_dir / "wireframe.png", res=560)
 
     print(
         "@@JSON@@"
@@ -679,15 +688,15 @@ def render_clean_wireframe(obs: list, out_path: Path, res: int = 560):
         bpy.data.materials.remove(wf_mat)
 
 
-def render_from_saved(render_samples: int = 24):
+def render_from_saved(render_samples: int = 24, evidence_dir: Path = EVIDENCE_DIR):
     """Render final review sheets and wireframe from the already-baked Ugeer_Medic.blend."""
-    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(FINAL_BLEND))
     body = bpy.data.objects["Ugeer_Body"]
     visor = bpy.data.objects["Ugeer_Visor"]
     rig = body.parent
-    render_review_suite(body, visor, rig, EVIDENCE_DIR, samples=render_samples)
-    render_clean_wireframe([body, visor], EVIDENCE_DIR / "wireframe.png", res=560)
+    render_review_suite(body, visor, rig, evidence_dir, samples=render_samples)
+    render_clean_wireframe([body, visor], evidence_dir / "wireframe.png", res=560)
 
 
 if __name__ == "__main__":
@@ -695,9 +704,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--render-samples", type=int, default=24)
+    parser.add_argument("--evidence-dir", type=Path, default=EVIDENCE_DIR)
     parser.add_argument("--render-only", action="store_true")
     opts = parser.parse_args(argv)
+    ev = opts.evidence_dir.resolve()
     if opts.render_only:
-        render_from_saved(render_samples=opts.render_samples)
+        render_from_saved(render_samples=opts.render_samples, evidence_dir=ev)
     else:
-        main(samples=opts.samples, render_samples=opts.render_samples)
+        main(samples=opts.samples, render_samples=opts.render_samples, evidence_dir=ev)

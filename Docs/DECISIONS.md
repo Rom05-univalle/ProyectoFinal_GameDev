@@ -1,5 +1,14 @@
 # Decisiones aceptadas
 
+## 2026-11-25 — Cierre de CHAR-POLISH-01 y directrices de escenarios para Nivel 1 y Nivel 2
+
+- **Cierre de personajes para esta etapa ([CHAR-POLISH-01](Tests/CHAR-POLISH-01.md)):** el autor da por cerrados los cuatro operadores jugables (`Granadero`, `Médico/Ugeer`, `Fusilero`, `Bombero`) con la estabilización de cuello/cabeza al correr en `WeaponGrip.cs` (`0.95°–1.44°` yaw en sprint) y los refinamientos de Médico (`v4`: rostro/gafas claras mejorados + polera gris pizarra de manga corta, chaleco coyote con cruz roja, cuello femenino delgado, figura femenina, piernas más llenas y melena corta en capas) y Granadero (`v3`: cráneo/rostro $C^1$, cabello integrado, barba curva y orejas 3D). Posibles pulidos estéticos adicionales quedan diferidos a futuro para no frenar la producción de niveles.
+- **Directrices de escenarios para Nivel 1 y Nivel 2 ([CAMPAIGN-ENV-01](Tasks/CAMPAIGN-ENV-01.md)):**
+  - Incorporar **lluvia** y mejora visual/atmosférica (shaders `EnvironmentWearLit.shader`, `VP_Industrial`/`VP_City`, charcos, iluminación y detalle ambiental vívido) tanto en **Nivel 1 («Abrir paso»)** como en **Nivel 2 (Ciudad)**.
+  - **Sentido diegético obligatorio:** ningún elemento puede existir sin función clara en el entorno. Retirar específicamente el **arco con luz verde del final de `Mission01`** por carecer de sentido arquitectónico/narrativo.
+  - **Biblioteca reutilizable de assets propios en Blender:** priorizar modelos FBX y texturas PBR propias creadas en Blender (vehículos/autos abandonados, fachadas y edificios bien construidos, calzadas/aceras/cemento con variación, mobiliario urbano e industrial) guardados de forma modular para reutilizar entre capítulos en lugar de bloques genéricos, cuidando mantener FPS estables con horda activa.
+  - **Objetivo inmediato:** completar el upgrade de `Mission01` + base multimisión (`Hito C`) + construir y dejar **jugable el Nivel 2 (`Mission02`)** por la ciudad.
+
 ## 2026-11-24 — Prioridad de pulido de personajes (CHAR-POLISH-01) y dirección de campaña/entornos (CAMPAIGN-ENV-01)
 
 - **Bloqueo obligatorio previo a escenarios ([CHAR-POLISH-01](Tasks/CHAR-POLISH-01.md)):** antes de continuar con la integración o creación de escenarios, se deben resolver tres correcciones solicitadas por el autor: (1) eliminar el rebote/giro lateral de la cabeza al correr con arma en `WeaponGrip.cs` (revisando los 4 operadores), (2) aproximar el modelo 3D de Médico/Ugeer a su retrato actual en juego (`operador-1.jpg`, no a la referencia externa anterior) y (3) mejorar la cabeza y rostro de Granadero alineados a `operador-0.jpg`.

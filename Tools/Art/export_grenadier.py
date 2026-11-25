@@ -9,6 +9,7 @@ Consumes ArtSource/Characters/Grenadier/Grenadier_Sculpt.blend and outputs:
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -121,9 +122,9 @@ def _boost_hero_uv_priority(body: bpy.types.Object):
         dom_mat = max(m_counts.items(), key=lambda kv: kv[1])[0]
 
         if "Rostro" in dom_mat:
-            scale_fac = 2.80  # Highest hero priority for face, eyes, military fade hair & beard
-        elif any(k in dom_mat for k in ("Guante", "Piel", "Casquillo", "Granada acero", "Arnés", "Funda cuchillo", "Mango táctico", "Bota cuero", "Bota cordura")):
-            scale_fac = 1.55  # High priority for hands/gloves, 40mm bandolier, grenades, chest rig & combat boots
+            scale_fac = 3.00  # Highest hero priority for face, eyes, military fade hair & beard
+        elif any(k in dom_mat for k in ("Cabello", "Guante", "Piel", "Casquillo", "Granada acero", "Arnés", "Funda cuchillo", "Mango táctico", "Bota cuero", "Bota cordura")):
+            scale_fac = 1.60  # High priority for sculpted hair, hands/gloves, 40mm bandolier, grenades, chest rig & combat boots
         elif any(k in dom_mat for k in ("Bota ojales", "Bota cordones", "Bota suela", "Polímero", "Acero", "Velcro")):
             scale_fac = 0.42  # Compact solid uniform micro-hardware
         else:
@@ -294,7 +295,9 @@ def bake_pbr_maps(body: bpy.types.Object, unity_dir: Path, res: int = 2048, samp
         for key, out_filename in rename_map.items():
             src_path = Path(bpy.path.abspath(result["maps"][key]))
             dst_path = unity_dir / out_filename
-            shutil.copy2(src_path, dst_path)
+            tmp_dst = dst_path.with_suffix(dst_path.suffix + ".tmp")
+            shutil.copyfile(src_path, tmp_dst)
+            os.replace(tmp_dst, dst_path)
             img = bpy.data.images.load(str(dst_path), check_existing=False)
             img.name = dst_path.stem
             img.colorspace_settings.name = "sRGB" if key == "basecolor" else "Non-Color"
@@ -419,8 +422,8 @@ def verify_fbx_roundtrip(fbx_path: Path) -> dict:
     return info
 
 
-def main(samples: int = 16, render_samples: int = 24):
-    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+def main(samples: int = 16, render_samples: int = 24, evidence_dir: Path = EVIDENCE_DIR):
+    evidence_dir.mkdir(parents=True, exist_ok=True)
     EXPORT_FBX.parent.mkdir(parents=True, exist_ok=True)
     UNITY_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -435,13 +438,13 @@ def main(samples: int = 16, render_samples: int = 24):
 
     # 2. Pre-bake geometry QA
     geom_qa = qa_check.run(objects=[body.name], profile="game", uv=False)
-    (EVIDENCE_DIR / "geometria.json").write_text(json.dumps(geom_qa, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "geometria.json").write_text(json.dumps(geom_qa, indent=2) + "\n", encoding="utf-8")
     if not geom_qa["pass"]:
         raise RuntimeError(f"Pre-bake geometry QA failed: {geom_qa['errors']}")
 
     # 3. Audit waist 360-degree weights
     waist_audit = audit_waist_weights(body)
-    (EVIDENCE_DIR / "weights_waist.json").write_text(json.dumps(waist_audit, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "weights_waist.json").write_text(json.dumps(waist_audit, indent=2) + "\n", encoding="utf-8")
     if waist_audit["unweighted_verts"] > 0 or waist_audit["verts_over_4_influences"] > 0:
         raise RuntimeError(f"Skinning audit failed: {waist_audit}")
 
@@ -450,46 +453,52 @@ def main(samples: int = 16, render_samples: int = 24):
 
     # 5. Mandatory post-bake QA gate (exact qa_check.py --profile game)
     final_qa = qa_check.run(objects=[body.name], profile="game")
-    (EVIDENCE_DIR / "qa.json").write_text(json.dumps(final_qa, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "qa.json").write_text(json.dumps(final_qa, indent=2) + "\n", encoding="utf-8")
     if not final_qa["pass"]:
         raise RuntimeError(f"Final game QA failed: {final_qa['errors']}")
 
-    # 6. Export +Z FBX via unity_skeletal preset to ArtSource/Exports and Game/Assets (preserving .meta)
+    # 6. Export +Z FBX via unity_skeletal preset using atomic temp file (avoids Windows Errno 22 lock!)
+    tmp_fbx = EXPORT_FBX.with_suffix(".tmp.fbx")
+    if tmp_fbx.exists():
+        tmp_fbx.unlink()
     exp = export_asset.run(
         preset="unity_skeletal",
         objects=[rig.name, body.name],
         no_anim=True,
-        out=str(EXPORT_FBX),
+        out=str(tmp_fbx),
         set=["path_mode=STRIP"],
     )
     if not exp["ok"]:
         raise RuntimeError(f"FBX export failed: {exp}")
-    shutil.copy2(EXPORT_FBX, UNITY_DIR / "Grenadier.fbx")
+    os.replace(str(tmp_fbx), str(EXPORT_FBX))
+    tmp_u_fbx = (UNITY_DIR / "Grenadier.fbx").with_suffix(".fbx.tmp")
+    shutil.copyfile(EXPORT_FBX, tmp_u_fbx)
+    os.replace(tmp_u_fbx, UNITY_DIR / "Grenadier.fbx")
 
     # 7. Re-import FBX roundtrip verification
     rt_info = verify_fbx_roundtrip(EXPORT_FBX)
-    (EVIDENCE_DIR / "fbx_roundtrip.json").write_text(json.dumps(rt_info, indent=2) + "\n", encoding="utf-8")
+    (evidence_dir / "fbx_roundtrip.json").write_text(json.dumps(rt_info, indent=2) + "\n", encoding="utf-8")
 
-    # 8. Save final baked Grenadier.blend safely (atomic swap avoids Windows lock on .blend@)
+    # 8. Save final baked Grenadier.blend safely (os.replace avoids WinError 1224 user-mapped section lock)
     rig.data.pose_position = "POSE"
     bpy.context.scene.name = "Granadero"
     bpy.data.orphans_purge(do_recursive=True)
     bpy.context.preferences.filepaths.save_version = 0
     tmp_blend = FINAL_BLEND.with_suffix(".tmp.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(tmp_blend), compress=True, relative_remap=False)
-    shutil.move(str(tmp_blend), str(FINAL_BLEND))
+    os.replace(str(tmp_blend), str(FINAL_BLEND))
 
     # 9. Render final baked visual review suite + wireframe sheet
-    render_review_suite(body, rig, EVIDENCE_DIR, samples=render_samples)
+    render_review_suite(body, rig, evidence_dir, samples=render_samples)
     review_shots.run(
         objects=[body.name],
-        out=str(EVIDENCE_DIR / "wireframe.png"),
+        out=str(evidence_dir / "wireframe.png"),
         views=["front", "right", "back", "three_quarter"],
         mode="wire",
         res=560,
     )
     for extra in ("wireframe_front.png", "wireframe_right.png", "wireframe_back.png", "wireframe_three_quarter.png"):
-        ep = EVIDENCE_DIR / extra
+        ep = evidence_dir / extra
         if ep.exists():
             ep.unlink()
 
@@ -510,22 +519,22 @@ def main(samples: int = 16, render_samples: int = 24):
     )
 
 
-def render_from_saved(render_samples: int = 24):
+def render_from_saved(render_samples: int = 24, evidence_dir: Path = EVIDENCE_DIR):
     """Render final review sheets and wireframe from the already-baked Grenadier.blend."""
-    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(FINAL_BLEND))
     body = bpy.data.objects["Grenadier_Body"]
     rig = body.parent
-    render_review_suite(body, rig, EVIDENCE_DIR, samples=render_samples)
+    render_review_suite(body, rig, evidence_dir, samples=render_samples)
     review_shots.run(
         objects=[body.name],
-        out=str(EVIDENCE_DIR / "wireframe.png"),
+        out=str(evidence_dir / "wireframe.png"),
         views=["front", "right", "back", "three_quarter"],
         mode="wire",
         res=560,
     )
     for extra in ("wireframe_front.png", "wireframe_right.png", "wireframe_back.png", "wireframe_three_quarter.png"):
-        ep = EVIDENCE_DIR / extra
+        ep = evidence_dir / extra
         if ep.exists():
             ep.unlink()
 
@@ -535,9 +544,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--render-samples", type=int, default=24)
+    parser.add_argument("--evidence-dir", type=Path, default=EVIDENCE_DIR)
     parser.add_argument("--render-only", action="store_true")
     opts = parser.parse_args(argv)
+    ev = opts.evidence_dir.resolve()
     if opts.render_only:
-        render_from_saved(render_samples=opts.render_samples)
+        render_from_saved(render_samples=opts.render_samples, evidence_dir=ev)
     else:
-        main(samples=opts.samples, render_samples=opts.render_samples)
+        main(samples=opts.samples, render_samples=opts.render_samples, evidence_dir=ev)

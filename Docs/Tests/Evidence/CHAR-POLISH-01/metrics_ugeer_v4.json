@@ -1,0 +1,9 @@
+[
+  {"test":"ugeer_v4","yaw":-0.15,"roll":0.01,"activeVisuals":1},
+  {"test":"ugeer_v4_sprint_rifle","n":127,"yawSwing":1.43,"rollSwing":0.44,"activeVisuals":1},
+  {"test":"ugeer_v4_sprint_machete","n":142,"yawSwing":0.95,"rollSwing":0.24,"activeVisuals":1},
+  {"test":"ugeer_v4_crouch_pistol","yaw":-0.09,"roll":-0.25,"activeVisuals":1},
+  {"test":"ugeer_v4_aim_rifle","weaponFacing":true,"yawMax":-0.14,"activeVisuals":1},
+  {"test":"ugeer_v4_heal_medkit","healing":true,"activeVisuals":1},
+  {"test":"ugeer_v4_dodge_bat","dodgingAt042":true,"activeVisuals":1}
+]

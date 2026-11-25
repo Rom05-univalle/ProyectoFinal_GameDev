@@ -24,6 +24,7 @@ namespace LineaDeRuptura.Player
         private Animator animator;
         private Fusion.NetworkCharacterController controller;
         private Transform head;
+        private Transform neck;
         private Transform hips;
         private Transform spine;
         private Transform chest;
@@ -32,6 +33,7 @@ namespace LineaDeRuptura.Player
         private Transform batProp;
         private Transform macheteProp;
         private Quaternion neutralHead;
+        private Quaternion neutralNeck;
         private Quaternion leftPalmBasis;
         private Vector3 leftPalmContact;
         private Quaternion rightPalmBasis;
@@ -54,6 +56,7 @@ namespace LineaDeRuptura.Player
             right = new Arm(animator, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
             left = new Arm(animator, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
             head = animator.GetBoneTransform(HumanBodyBones.Head);
+            neck = animator.GetBoneTransform(HumanBodyBones.Neck);
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             spine = animator.GetBoneTransform(HumanBodyBones.Spine);
             chest = animator.GetBoneTransform(HumanBodyBones.Chest);
@@ -65,8 +68,12 @@ namespace LineaDeRuptura.Player
                 batProp = socket.Find("Bat");
                 macheteProp = socket.Find("Machete");
             }
-            neutralHead = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
-                Quaternion.Inverse(motor.transform.rotation) * head.rotation;
+            var headCorrection = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
+                Quaternion.Inverse(motor.transform.rotation);
+            if (head != null)
+                neutralHead = headCorrection * head.rotation;
+            if (neck != null)
+                neutralNeck = headCorrection * neck.rotation;
             var rightIndex = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
             var rightMiddle = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
             var rightLittle = animator.GetBoneTransform(HumanBodyBones.RightLittleProximal);
@@ -143,6 +150,7 @@ namespace LineaDeRuptura.Player
                 body.right - body.up * 0.4f, Quaternion.Slerp(right.Hand.rotation, wrist, weight));
             var palmCenter = right.Hand.TransformPoint(rightPalmContact) - body.right * 0.032f;
             prop.SetPositionAndRotation(palmCenter - body.up * 0.061f, body.rotation);
+            StabilizeHead(body, false);
         }
 
         private bool IsRolling()
@@ -354,8 +362,7 @@ namespace LineaDeRuptura.Player
                         Quaternion.AngleAxis(torsoRoll, body.forward) * spine.rotation;
                 }
             }
-            if (motor.Crouching || swingPhase >= 0f)
-                FaceView(body, false);
+            StabilizeHead(body, false);
 
             var shoulders = (right.Shoulder + left.Shoulder) * 0.5f;
             var shaft = body.TransformDirection(localShaft).normalized;
@@ -485,8 +492,13 @@ namespace LineaDeRuptura.Player
             }
             if (balanceUpperBody)
                 BalanceTorso(body);
-            if (vitals.Healing || combat.MeleeRecovering)
+            if (vitals.Healing)
                 return;
+            if (combat.MeleeRecovering)
+            {
+                StabilizeHead(body, false);
+                return;
+            }
 
             bool aim = combat.HasGun && motor.WeaponFacing;
             bool fittedRifle = fitRifleToBothHands && rifleStock != null;
@@ -496,8 +508,7 @@ namespace LineaDeRuptura.Player
             {
                 if (weapon == WeaponId.Pistol && pistolMuzzle != null)
                     FitPistolReload(body);
-                if (motor.Crouching)
-                    FaceView(body, false);
+                StabilizeHead(body, false);
                 return;
             }
             else if (aim)
@@ -539,8 +550,7 @@ namespace LineaDeRuptura.Player
             if (weapon == WeaponId.Rifle && !fittedRifle)
                 left.Reach(rifleForegrip.position, -body.right * 0.65f - Vector3.up, left.Hand.rotation);
 
-            if (motor.Crouching || aim)
-                FaceView(body, aim);
+            StabilizeHead(body, aim);
         }
 
         private void FitOneHandMelee(Transform body, WeaponId weapon, float weight = 1f)
@@ -582,11 +592,31 @@ namespace LineaDeRuptura.Player
             right.Reach(goalPos, body.right * 0.85f - body.up * 0.7f, goalRot);
         }
 
-        private void FaceView(Transform body, bool aim)
+        private static float NormalizeAngle(float deg)
         {
-            float pitch = aim ? Mathf.Clamp(motor.ViewPitch, -25, 25) * 0.45f : 0;
-            var look = body.rotation * Quaternion.Euler(pitch, 0, 0) * neutralHead;
-            head.rotation = Quaternion.Slerp(head.rotation, look, motor.Crouching ? 0.9f : 0.65f);
+            deg %= 360f;
+            if (deg > 180f) deg -= 360f;
+            else if (deg < -180f) deg += 360f;
+            return deg;
+        }
+
+        private void StabilizeHead(Transform body, bool aim)
+        {
+            if (head == null) return;
+            if (neck != null)
+            {
+                // Preserve locomotion's natural forward lean pitch while damping side-to-side yaw/roll sway.
+                var neckDelta = (Quaternion.Inverse(body.rotation) * neck.rotation * Quaternion.Inverse(neutralNeck)).eulerAngles;
+                float neckPitch = Mathf.Clamp(NormalizeAngle(neckDelta.x), -10f, 22f);
+                float neckYaw = NormalizeAngle(neckDelta.y) * 0.10f;
+                float neckRoll = NormalizeAngle(neckDelta.z) * 0.08f;
+                var steadyNeck = body.rotation * Quaternion.Euler(neckPitch, neckYaw, neckRoll) * neutralNeck;
+                neck.rotation = Quaternion.Slerp(neck.rotation, steadyNeck, motor.Crouching ? 0.90f : 0.90f);
+            }
+            float pitch = aim ? Mathf.Clamp(motor.ViewPitch, -25f, 25f) * 0.45f : 0f;
+            var look = body.rotation * Quaternion.Euler(pitch, 0f, 0f) * neutralHead;
+            float weight = motor.Crouching ? 0.94f : aim ? 0.90f : 0.96f;
+            head.rotation = Quaternion.Slerp(head.rotation, look, weight);
         }
 
         private void BalanceTorso(Transform body)

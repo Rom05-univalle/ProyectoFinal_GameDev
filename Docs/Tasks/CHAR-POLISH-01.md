@@ -1,14 +1,15 @@
 # CHAR-POLISH-01 · Estabilización de cabeza al correr y refinamiento facial/visual de Médico y Granadero
 
-Registrado el 2026-11-24 por indicación del autor. **Bloqueo previo obligatorio:** completar y validar estas tres correcciones antes de continuar con la creación/integración de nuevos escenarios (`CAMPAIGN-ENV-01`).
+**Estado: COMPLETADO Y CERRADO PARA ESTA ETAPA (2026-11-25).**  
+El autor aprobó congelar los cuatro operadores en su estado actual (con posibles pulidos menores a futuro) para desbloquear de inmediato [CAMPAIGN-ENV-01](CAMPAIGN-ENV-01.md) (mejora de Nivel 1 + creación jugable de Nivel 2). Evidencia completa y métricas de Play Mode en [Docs/Tests/CHAR-POLISH-01.md](../Tests/CHAR-POLISH-01.md).
 
-Cumple obligatoriamente [CHARACTER_PIPELINE.md](../CHARACTER_PIPELINE.md), [PRODUCTION_REVIEW.md](../PRODUCTION_REVIEW.md) y `AGENTS.md` Regla 17 (rig `+Z`, `bindHeadYawCorrection = 0`, pesos 360° continuos en cintura, `Chest -> Chest` en Avatar Humanoid, reconstrucción desempaquetada en `Player.prefab`, `qa_check.py --profile game` con `0` errores y capturas reales en Play Mode).
+Cumple [CHARACTER_PIPELINE.md](../CHARACTER_PIPELINE.md), [PRODUCTION_REVIEW.md](../PRODUCTION_REVIEW.md) y `AGENTS.md` Regla 17 (rig `+Z`, `bindHeadYawCorrection = 0`, pesos 360° continuos en cintura, `Chest -> Chest` en Avatar Humanoid, `qa_check.py --profile game` con `0` errores y capturas reales en Play Mode).
 
-## Avance observado el 24 de noviembre
+## Resultado cerrado el 25 de noviembre
 
-- **Movimiento.** El cambio local de `WeaponGrip.cs` amortigua el giro lateral y la inclinación del cuello y estabiliza la orientación de la cabeza al portar armas. Afecta a la presentación compartida de los cuatro operadores. Queda comprobar el resultado al correr y apuntar con cada uno.
-- **Modelos.** Hay cambios locales en las esculturas, los modelos de exportación, los scripts de arte y seis mapas de textura por personaje. Ugeer incorpora trabajo en el pelo recogido y el material del visor. Granadero incorpora trabajo en el rostro, el cabello y la barba. Para ambos, el SHA-256 del FBX en `ArtSource/Exports` coincide con el del FBX entregado en `Game/Assets`.
-- **Integración.** En la revisión contra `a7a7982` estos cambios seguían sin commit. El diff local no incluía `Player.prefab`. Quedan por acreditar la reconstrucción de ambas variantes, la comprobación de avatares y sockets y la regresión visual en Play Mode. Las capturas de ART-UG-06 y ART-GR-03 corresponden a las versiones anteriores.
+- **Estabilización de cabeza (`WeaponGrip.cs`):** `StabilizeHead(body, aim)` amortigua yaw/roll en `Neck` y estabiliza `Head` en `ApplyPose`, `ApplyAxePose` y `ApplyGrenadePose` sin pelear contra la inclinación natural de `Sprint_Loop`. Medido en Play Mode en las 17 combinaciones de sprint (`5.40 m/s`) de los 4 operadores: `yawSwing` `0.95°–1.44°`, `rollSwing` `0.23°–0.45°`, `Aim` sostenido `-0.14°..-0.37°` (`0` giros invertidos).
+- **Médico / Ugeer (`v4`):** conserva rostro y gafas balísticas claras mejorados (`M_Ugeer_Visor`), casco FAST con NVG negro, melena corta en capas bajo el casco hasta la nuca baja, cuello fino femenino, polera táctica gris pizarra de manga corta restaurada, chaleco portaplacas coyote con cruz roja médica, silueta femenina entallada y piernas ligeramente más llenas (`71.352` tris cuerpo + `1.040` visor, `0` errores QA, `51` huesos + `Chest`, `0` huesos nulos en `Player.prefab`).
+- **Granadero (`v3`):** cráneo, pómulos y cuello con interpolación cúbica $C^1$ y anillos uniformes (sin escalón horizontal de luz en URP), cabello corto integrado sin artefactos en la frente, barba corta con línea curva natural sobre mejillas y orejas 3D anatómicas visibles en todos los ángulos (`69.932` tris, `0` errores QA, `51` huesos + `Chest`, `0` huesos nulos en `Player.prefab`).
 
 ---
 

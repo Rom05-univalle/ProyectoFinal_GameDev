@@ -1,13 +1,13 @@
 # Continuación en chats nuevos y reparto de agentes
 
-Actualizado el 2026-11-24. Abrir la raíz `ProyectoFinal_GameDev` en el agente y `Game/` en Unity 6000.5.6f1. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
+Actualizado el 2026-11-25. Abrir la raíz `ProyectoFinal_GameDev` en el agente y `Game/` en Unity 6000.5.6f1. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
 
 ## Punto de partida
 
-El estado más reciente se registra en [STATE](STATE.md). Los cuatro personajes (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) ya están integrados y jugables en `main` bajo el mismo estándar visual y técnico.
+El estado más reciente se registra en [STATE](STATE.md). Los cuatro personajes (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) y su estabilización de cabeza en carrera (`CHAR-POLISH-01`) están cerrados y subidos a `main` para esta etapa.
 
-- **Elenco y arte actual en `main`:** `Granadero` (`ART-GR-03`), `Médico/Ugeer` (`ART-UG-06`, remodelado integral desde cero en `8316549` con primera valoración visual positiva del autor), `Fusilero` (`ART-RF-02`) y `Bombero` (`ART-FF-03`) están todos unificados con escultura anatómica, botas con tacos/cordones, pesos 360° en cintura, seis mapas PBR `2048 × 2048` y rig `+Z` (`bindHeadYawCorrection = 0`) desempaquetado en `Player.prefab`. `Granadero` cuenta además con 4 niveles de granada lanzable (`GR-ABILITY-01`). Para crear o actualizar cualquier personaje, seguir [CHARACTER_PIPELINE](CHARACTER_PIPELINE.md).
-- **Trabajo en curso.** Revisar la integración de la estabilización de cabeza y de los modelos actualizados de Médico y Granadero antes de continuar con los escenarios. [CHAR-POLISH-01](Tasks/CHAR-POLISH-01.md).
+- **Elenco cerrado (`CHAR-POLISH-01`, 2026-11-25):** `WeaponGrip.StabilizeHead` validado en los 4 operadores y todas las armas (`yawSwing 0.95°–1.44°` a `5.40 m/s`); Médico (`v4`) y Granadero (`v3`) horneados a 2048 px (`0` errores QA, `51` huesos + `Chest`, `0` huesos nulos en `Player.prefab`) y aprobados para congelar en esta etapa. No reabrir modelos de personajes salvo bugs críticos; para cualquier cambio futuro seguir [CHARACTER_PIPELINE](CHARACTER_PIPELINE.md). [Evidencia](Tests/CHAR-POLISH-01.md).
+- **Siguiente prioridad activa (`CAMPAIGN-ENV-01`):** integrar la mejora visual/atmosférica en `Mission01` (aplicar `EnvironmentWearLit.shader`, `VP_Industrial.asset`, lluvia ligera, `Hero_InsertionHeli` + `IndustrialProps_Kit`, nueva intro y **retirar el arco con luz verde sin sentido del final de Nivel 1**), implementar la base multimisión (`MissionCatalog`, `MissionLaunch`, `FrontEnd`, `LobbyRoom`, director y `CinematicPresenter` reutilizables) y construir **Nivel 2 (`Mission02` · «Avenida cortada»)** jugable con lluvia, shaders y una biblioteca reutilizable de assets FBX/texturas propios creados en Blender (autos, edificios, calzada/aceras/cemento, mobiliario urbano y boca de metro) cuidando FPS estables con 10 infectados. [Plan maestro](Tasks/CAMPAIGN-ENV-01.md).
 - Las cuatro clases tienen cuatro niveles y los mismos precios. Una victoria otorga 200 puntos en ambas dificultades. La interfaz incluye retratos e insignias propios y opciones de audio y cámara. [Progresión](Tests/CLASS-PROGRESSION-02.md) · [Revisión gráfica](Tests/UI-CLASES-03.md).
 - «Abrir paso» sigue jugable y conserva su aceptación propia en H1. Faltan la partida jugada completa, duración de 10–15 minutos, rendimiento con horda y recorrido cooperativo desde ambas perspectivas. [MVP_RESUME](MVP_RESUME.md) · [MIS-AV-01-QA](Tests/MIS-AV-01-QA.md) · [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 - Para nuevas escenas, secuencias y regresiones de producción, consultar [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md).
@@ -31,9 +31,9 @@ Para trabajo paralelo usar ramas/checkouts separados, archivos sin solapamiento,
 
 ## Mensaje para un chat nuevo
 
-> Retoma el proyecto desde la raíz. Lee AGENTS.md, Docs/STATE.md y Docs/Tasks/CHAR-POLISH-01.md. Comprueba git status y los commits recientes antes de tocar archivos compartidos. H1 sigue activo para la aceptación jugada.
+> Retoma ProyectoFinal_GameDev en Unity 6000.5.6f1 (URP 17.5.0, Photon Fusion 2.1.3) y Blender 5.2.3 LTS desde la raíz del repositorio. Lee AGENTS.md, Docs/STATE.md, Docs/DECISIONS.md, Docs/Tasks/CAMPAIGN-ENV-01.md y Docs/PRODUCTION_REVIEW.md. Comprueba git status y git log -n 5 --oneline antes de editar. CHAR-POLISH-01 ya está cerrado; no reabras modelos de personajes.
 >
-> Continúa según el estado de los cambios locales de WeaponGrip, Médico y Granadero. Comprueba qué se integró en Player.prefab y qué pruebas corresponden a esas versiones. La progresión y el rediseño de Clases y Opciones ya están integrados.
+> Ejecuta CAMPAIGN-ENV-01 por incrementos comprobables hasta dejar Nivel 1 mejorado y Nivel 2 («Avenida cortada», ciudad) completamente jugable: (1) integra EnvironmentWearLit.shader, VP_Industrial, lluvia ligera, Hero_InsertionHeli + IndustrialProps_Kit, nueva intro y retira el arco con luz verde sin sentido del final de Mission01; (2) implementa base multimisión limpia (MissionCatalog, MissionLaunch, FrontEnd, LobbyRoom, director y CinematicPresenter parametrizados); (3) construye en Blender una biblioteca modular reutilizable de FBX y texturas PBR propias (autos/vehículos, edificios/fachadas, calles/cemento, mobiliario urbano y boca del metro) con QA 0 errores y monta Mission02.unity jugable con lluvia, cierres físicos + colliders >= 4.5 m, NavMesh y FPS estables con 10 infectados. Valida cada hito en Play Mode y haz commit limpio con documentación actualizada.
 
 La referencia NET-01A.md debe leerse por su estado final real, incluido cualquier bloqueo de acceso o prueba de red. No repetir instalación si el SDK ya está importado y comprobado.
 

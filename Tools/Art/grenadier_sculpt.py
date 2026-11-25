@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from grenadier_boot import build_grenadier_boot
 
 REF_DIR = ROOT / "ArtSource/Characters/Grenadier/References"
+REF_PORTRAIT = ROOT / "Game/Assets/_Project/UI/Art/Especialidades/operador-0.jpg"
 REF_ORTHO = REF_DIR / "Grenadier_Turnaround_Ortho.jpg"
 REF_FRONT3Q = REF_DIR / "Grenadier_Front3Q_Detail.jpg"
 REF_BACK3Q = REF_DIR / "Grenadier_Back3Q_Gear.jpg"
@@ -61,6 +62,49 @@ def interpolate(rows: tuple, key: float) -> tuple:
             t = clamp((key - lo[0]) / max(hi[0] - lo[0], 1e-9))
             return tuple(a + t * (b - a) for a, b in zip(lo[1:], hi[1:]))
     return rows[-1][1:]
+
+
+def interpolate_smooth(rows: tuple, key: float) -> tuple:
+    """C1-continuous monotone cubic Hermite (PCHIP) interpolation: zero slope kinks, zero overshoot."""
+    if rows[0][0] > rows[-1][0]:
+        rows = tuple(reversed(rows))
+    n = len(rows)
+    if key <= rows[0][0]:
+        return rows[0][1:]
+    if key >= rows[-1][0]:
+        return rows[-1][1:]
+    idx = 0
+    for i in range(n - 1):
+        if key <= rows[i + 1][0]:
+            idx = i
+            break
+    x0, x1 = rows[idx][0], rows[idx + 1][0]
+    h = max(x1 - x0, 1e-9)
+    t = clamp((key - x0) / h)
+    t2 = t * t
+    t3 = t2 * t
+    h00 = 2.0 * t3 - 3.0 * t2 + 1.0
+    h10 = t3 - 2.0 * t2 + t
+    h01 = -2.0 * t3 + 3.0 * t2
+    h11 = t3 - t2
+    ncols = len(rows[0]) - 1
+    out = []
+    for c in range(1, ncols + 1):
+        y0 = rows[idx][c]
+        y1 = rows[idx + 1][c]
+        d_cur = (y1 - y0) / h
+        if idx > 0:
+            d_prev = (y0 - rows[idx - 1][c]) / max(x0 - rows[idx - 1][0], 1e-9)
+            m0 = 0.0 if d_prev * d_cur <= 0.0 else (2.0 * d_prev * d_cur) / (d_prev + d_cur)
+        else:
+            m0 = d_cur
+        if idx + 2 < n:
+            d_next = (rows[idx + 2][c] - y1) / max(rows[idx + 2][0] - x1, 1e-9)
+            m1 = 0.0 if d_cur * d_next <= 0.0 else (2.0 * d_cur * d_next) / (d_cur + d_next)
+        else:
+            m1 = d_cur
+        out.append(h00 * y0 + h10 * h * m0 + h01 * y1 + h11 * h * m1)
+    return tuple(out)
 
 
 # ---------------------------------------------------------------------------
@@ -431,55 +475,261 @@ def _srgb_to_linear(c: float) -> float:
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
-def build_head_portrait_material() -> tuple:
-    """Create a seamless head/face/hair/beard shader projecting Grenadier_Front3Q_Detail + Turnaround_Ortho.
+def generate_grenadier_head_atlas(skin_srgb: tuple, w_res: int = 2048, h_res: int = 1024) -> bpy.types.Image:
+    """Synthesize a seamless 360-degree 2048x1024 masculine face, groomed short beard, and military
+    skin-fade atlas (sRGB) calibrated directly to Game/Assets/_Project/UI/Art/Especialidades/operador-0.jpg.
 
-    Handles:
-    - Exact cheek/neck skin color calibration across all 3 views.
-    - Clean anatomical neck blend below jawline/nape fade (zero throat-mic or collar pixel bleed).
-    - Rich dark-brown textured hair cap blend at crown apex (zero dark-grey background bleed).
-    - Luminance-driven roughness/bump split (matte hair & beard vs natural skin sheen & pores).
-    Returns (head_material, skin_srgb, skin_linear, hair_linear).
+    UV mapping matches head_surface_sample 1:1:
+      u in [0..1] -> azimuth angle a in [-pi .. +pi] (u=0.5 is dead-center front a=0, u=0/1 is rear nape)
+      v in [0..1] -> rest Z in [1.484 .. 1.836] m
     """
-    f3q = _load_rgba_topdown(REF_FRONT3Q)
-    ortho = _load_rgba_topdown(REF_ORTHO)
+    yy, xx = np.mgrid[0:h_res, 0:w_res].astype(np.float32)
+    u_grid = xx / (w_res - 1)
+    v_grid = 1.0 - yy / (h_res - 1)
 
-    # Sample reference cheek & forehead skin from Front3Q closeup (cx=1014.5)
-    cheek_l = f3q[155:176, 962:990, :3].reshape(-1, 3)
-    cheek_r = f3q[155:176, 1038:1066, :3].reshape(-1, 3)
-    f3q_cheek = np.median(np.vstack([cheek_l, cheek_r]), axis=0)
-    f3q_hair = np.median(f3q[34:56, 985:1045, :3].reshape(-1, 3), axis=0)
+    ang = (u_grid - 0.5) * (2.0 * pi)  # -pi .. +pi (0 = front face)
+    fz = 1.484 + v_grid * (1.856 - 1.484)
+    sin_a = np.sin(ang)
+    cos_a = np.cos(ang)  # +1 front, 0 sides, -1 back
 
-    # Gently even studio lighting so face/beard/hair respond neutrally to Unity directional/sky lights
-    f3q_clean = _flatten_broad_lighting(f3q, target_lum=float(np.median(f3q_cheek)), radius=28, strength=0.22)
-    ortho_clean = _flatten_broad_lighting(ortho, target_lum=float(np.median(f3q_cheek)), radius=18, strength=0.25)
+    fx = 0.082 * sin_a
+    front_m = np.clip((cos_a - 0.05) / 0.35, 0.0, 1.0)
 
-    # Color-match ortho profile/back skin brightness to Front3Q cheek skin
-    cheek_l2 = f3q_clean[155:176, 962:990, :3].reshape(-1, 3)
-    cheek_r2 = f3q_clean[155:176, 1038:1066, :3].reshape(-1, 3)
-    f3q_cheek_c = np.median(np.vstack([cheek_l2, cheek_r2]), axis=0)
-    ortho_cheek_c = np.median(ortho_clean[54:68, 666:690, :3].reshape(-1, 3), axis=0)
-    color_ratio = np.clip(f3q_cheek_c / np.maximum(ortho_cheek_c, 0.03), 0.78, 1.32)
-    ortho_clean[:, :, :3] = np.clip(ortho_clean[:, :, :3] * color_ratio[None, None, :], 0.0, 1.0)
+    base = np.array(skin_srgb, dtype=np.float32)
+    img = np.empty((h_res, w_res, 3), dtype=np.float32)
+    img[:, :] = base[None, None, :]
 
-    matched_skin_srgb = tuple(float(clamp(v, 0.05, 0.85)) for v in f3q_cheek_c)
+    rng = np.random.default_rng(4026)
+
+    def periodic_noise(gy: int, gx: int, amp: float, seed_off: int) -> np.ndarray:
+        r_loc = np.random.default_rng(4026 + seed_off)
+        grid = r_loc.normal(0.0, amp, (gy, gx)).astype(np.float32)
+        yi = np.linspace(0, gy - 1, h_res)
+        xi = np.linspace(0, gx, w_res, endpoint=False)
+        y0 = np.floor(yi).astype(np.int32)
+        x0 = np.floor(xi).astype(np.int32) % gx
+        y1 = np.minimum(y0 + 1, gy - 1)
+        x1 = (x0 + 1) % gx
+        wy = (yi - y0)[:, None]
+        wx = (xi - np.floor(xi))[None, :]
+        return (
+            grid[y0[:, None], x0[None, :]] * (1.0 - wy) * (1.0 - wx)
+            + grid[y0[:, None], x1[None, :]] * (1.0 - wy) * wx
+            + grid[y1[:, None], x0[None, :]] * wy * (1.0 - wx)
+            + grid[y1[:, None], x1[None, :]] * wy * wx
+        )
+
+    img += periodic_noise(28, 56, 0.012, 1)[:, :, None]
+    img += periodic_noise(72, 144, 0.007, 2)[:, :, None]
+    img += rng.normal(0.0, 0.0040, (h_res, w_res, 1)).astype(np.float32)
+
+    # Masculine weathered complexion zones (warm forehead/nose/cheekbones, subtle submental shadow ONLY under chin!)
+    forehead_hi = np.exp(-(fx / 0.048) ** 2 - ((fz - 1.762) / 0.018) ** 2) * front_m
+    cheek_warm = np.exp(-((np.abs(fx) - 0.040) / 0.025) ** 2 - ((fz - 1.712) / 0.018) ** 2) * front_m
+    nose_warm = np.exp(-(fx / 0.011) ** 2 - ((fz - 1.710) / 0.020) ** 2) * front_m
+    nose_hi = np.exp(-(fx / 0.0055) ** 2 - ((fz - 1.720) / 0.018) ** 2) * front_m
+    submental_sh = np.exp(-((fz - 1.608) / 0.013) ** 2) * np.clip((cos_a - 0.35) / 0.55, 0.0, 1.0)
+    img[:, :, 0] += 0.032 * cheek_warm + 0.030 * nose_warm + 0.020 * nose_hi + 0.016 * forehead_hi
+    img[:, :, 1] += 0.006 * cheek_warm + 0.007 * nose_warm + 0.015 * nose_hi + 0.013 * forehead_hi
+    img[:, :, 2] -= 0.009 * cheek_warm + 0.009 * nose_warm - 0.010 * nose_hi - 0.008 * forehead_hi
+    img *= (1.0 - 0.10 * submental_sh)[:, :, None]
+
+    # Subtle masculine expression creases (forehead lines, furrowed glabella, nasolabial folds — operador-0.jpg!)
+    fh_line1 = np.exp(-(fx / 0.038) ** 2 - ((fz - 1.766) / 0.0014) ** 2) * front_m
+    fh_line2 = np.exp(-(fx / 0.032) ** 2 - ((fz - 1.756) / 0.0014) ** 2) * front_m
+    glab_v = np.exp(-((np.abs(fx) - 0.0045) / 0.0022) ** 2 - ((fz - 1.741) / 0.0080) ** 2) * front_m
+    nasolab = np.exp(-((np.abs(fx) - (0.017 + 0.016 * np.clip((1.702 - fz) / 0.032, 0.0, 1.0))) / 0.0044) ** 2)
+    nasolab *= np.clip((1.704 - fz) / 0.008, 0.0, 1.0) * np.clip((fz - 1.672) / 0.008, 0.0, 1.0) * front_m
+    img *= (1.0 - 0.065 * fh_line1 - 0.055 * fh_line2 - 0.14 * glab_v - 0.08 * nasolab)[:, :, None]
+
+    # Masculine nose shading & realistic dark recessed nostrils
+    nose_side = np.exp(-((np.abs(fx) - 0.0132) / 0.0055) ** 2 - ((fz - 1.716) / 0.017) ** 2) * front_m
+    nostril = np.exp(-((np.abs(fx) - 0.0082) / 0.0030) ** 2 - ((fz - 1.694) / 0.0020) ** 2) * front_m
+    under_nose = np.exp(-(fx / 0.0135) ** 2 - ((fz - 1.692) / 0.0030) ** 2) * front_m
+    img *= (1.0 - 0.08 * nose_side - 0.28 * nostril - 0.11 * under_nose)[:, :, None]
+
+    # Focused Deep-Set Masculine Eyes matching operador-0.jpg (|x| = 0.0305 m, z = 1.7295 m)
+    ex = np.abs(fx) - 0.0305
+    ez = fz - 1.7295
+    upper_arc = 0.0049 * np.cos(np.clip(ex / 0.0162, -1.0, 1.0) * (pi * 0.5)) - 0.0004 * (ex / 0.0155)
+    lower_arc = -0.0039 * np.cos(np.clip(ex / 0.0162, -1.0, 1.0) * (pi * 0.5))
+    eye_soft = np.clip((upper_arc - ez) / 0.0012, 0.0, 1.0) * np.clip((ez - lower_arc) / 0.0012, 0.0, 1.0)
+    eye_soft *= np.clip((0.0162 - np.abs(ex)) / 0.0028, 0.0, 1.0) * front_m
+
+    # Deep masculine orbital shadow under prominent brow ridge + realistic lower-eye contour
+    orbit_sh = np.exp(-(ex / 0.022) ** 2 - ((ez - 0.0062) / 0.0105) ** 2) * front_m
+    lower_bag = np.exp(-((ex + 0.002) / 0.019) ** 2 - ((ez + 0.0076) / 0.0048) ** 2) * front_m
+    img *= (1.0 - 0.28 * orbit_sh - 0.11 * lower_bag)[:, :, None]
+
+    sclera = np.array([0.72, 0.69, 0.67], dtype=np.float32)[None, None, :] * (
+        1.0 - 0.34 * np.clip((ez - 0.0004) / 0.0044, 0.0, 1.0)
+    )[:, :, None]
+    caruncle = np.exp(-((ex + 0.0132) / 0.0028) ** 2 - (ez / 0.0022) ** 2)
+    sclera = sclera * (1.0 - 0.50 * caruncle[:, :, None]) + np.array([0.52, 0.32, 0.29], dtype=np.float32) * (0.50 * caruncle[:, :, None])
+    r_iris = np.sqrt(ex * ex + (ez - 0.0002) ** 2)
+    ang_iris = np.arctan2(ez - 0.0002, ex)
+    iris_fib = 0.84 + 0.16 * np.sin(ang_iris * 24.0 + r_iris * 450.0)
+    iris_mask = np.clip((0.0056 - r_iris) / 0.0006, 0.0, 1.0)
+    pupil_mask = np.clip((0.0024 - r_iris) / 0.00045, 0.0, 1.0)
+    limbal = np.exp(-((r_iris - 0.0050) / 0.0006) ** 2)
+    iris_col = np.array([0.20, 0.155, 0.095], dtype=np.float32)[None, None, :] * iris_fib[:, :, None] * (1.0 - 0.60 * limbal)[:, :, None]
+    pupil_col = np.array([0.015, 0.012, 0.011], dtype=np.float32)[None, None, :]
+    spec_d = np.sqrt((ex - 0.0017) ** 2 + (ez - 0.0016) ** 2)
+    spec_mask = np.clip((0.0012 - spec_d) / 0.0005, 0.0, 1.0) * 0.62
+
+    eyeball = sclera * (1.0 - iris_mask[:, :, None]) + iris_col * iris_mask[:, :, None]
+    eyeball = eyeball * (1.0 - pupil_mask[:, :, None]) + pupil_col * pupil_mask[:, :, None]
+    eyeball = np.clip(eyeball + spec_mask[:, :, None], 0.0, 0.94)
+    img = img * (1.0 - eye_soft[:, :, None]) + eyeball * eye_soft[:, :, None]
+
+    lash_line = np.exp(-(np.abs(ez - (upper_arc + 0.0005)) / 0.0012) ** 2) * np.clip((0.0168 - np.abs(ex)) / 0.0026, 0.0, 1.0) * front_m
+    lower_rim = np.exp(-(np.abs(ez - (lower_arc - 0.0006)) / 0.0011) ** 2) * np.clip((0.0152 - np.abs(ex)) / 0.0026, 0.0, 1.0) * front_m
+    img *= (1.0 - 0.68 * lash_line - 0.25 * lower_rim)[:, :, None]
+
+    # Thick natural dark-brown masculine eyebrows (organic fine noise grain — ZERO periodic comb stripes!)
+    brow_noise = np.clip(0.55 + 0.45 * periodic_noise(220, 440, 0.55, 33), 0.35, 1.0)
+    bx = np.abs(fx) - 0.0305
+    brow_z = 1.7435 + 0.0020 * np.clip((bx + 0.016) / 0.024, 0.0, 1.0) - 0.0026 * np.clip((bx - 0.012) / 0.015, 0.0, 1.0)
+    inner_b = np.clip((np.abs(fx) - 0.0080) / 0.0065, 0.0, 1.0)
+    outer_b = np.clip((0.0550 - np.abs(fx)) / 0.012, 0.0, 1.0)
+    brow_taper = inner_b * (outer_b ** 0.80)
+    brow_h = 0.0044 * (0.48 + 0.52 * brow_taper)
+    brow_m = np.exp(-((fz - brow_z) / np.maximum(brow_h, 0.0010)) ** 2) * brow_taper * front_m
+    brow_m = np.clip(brow_m * 0.88 * brow_noise, 0.0, 0.86)
+    hair_dark = np.array([0.082, 0.064, 0.052], dtype=np.float32)
+    hair_mid = np.array([0.138, 0.106, 0.082], dtype=np.float32)
+    img = img * (1.0 - brow_m[:, :, None]) + hair_dark[None, None, :] * brow_m[:, :, None]
+
+    # Grounded masculine lips framed naturally by groomed mustache & beard
+    lip_x = fx / 0.0235
+    lip_cz = 1.6625 - 0.0008 * (lip_x ** 2)
+    dz_l = fz - lip_cz
+    up_h = 0.0040 * np.clip(1.0 - lip_x ** 2, 0.0, 1.0) ** 0.65
+    lo_h = 0.0054 * np.clip(1.0 - lip_x ** 2, 0.0, 1.0) ** 0.58
+    up_m = np.where((dz_l >= 0.0) & (np.abs(lip_x) < 1.0), np.exp(-((np.abs(dz_l) / np.maximum(up_h, 1e-4)) ** 2.2)), 0.0) * front_m
+    lo_m = np.where((dz_l < 0.0) & (np.abs(lip_x) < 1.0), np.exp(-((np.abs(dz_l) / np.maximum(lo_h, 1e-4)) ** 2.2)), 0.0) * front_m
+    up_col = np.array([0.39, 0.24, 0.21], dtype=np.float32)
+    lo_col = np.array([0.48, 0.30, 0.26], dtype=np.float32)
+    seam_m = np.exp(-(dz_l / 0.0011) ** 2) * np.clip(1.0 - lip_x ** 2, 0.0, 1.0) * front_m
+    img = img * (1.0 - 0.82 * up_m[:, :, None]) + up_col[None, None, :] * (0.82 * up_m[:, :, None])
+    img = img * (1.0 - 0.82 * lo_m[:, :, None]) + lo_col[None, None, :] * (0.82 * lo_m[:, :, None])
+    img *= (1.0 - 0.36 * seam_m)[:, :, None]
+
+    # ------------------------------------------------------------------
+    # Seamless Groomed Short Full Beard, Connected Mustache & Organic Cheek/Jaw Stubble Fade (operador-0.jpg!)
+    # ------------------------------------------------------------------
+    bristle_fine = periodic_noise(280, 560, 0.58, 11)
+    bristle_med = periodic_noise(130, 260, 0.36, 12)
+    bristle_tex = np.clip(0.50 + 0.40 * bristle_fine + 0.26 * bristle_med, 0.0, 1.0)
+    # Rich textured dark-brown masculine beard (not flat crushed black so URP reveals sculpted jawline!)
+    beard_base = np.array([0.118, 0.092, 0.074], dtype=np.float32)
+    beard_hi = np.array([0.195, 0.152, 0.118], dtype=np.float32)
+    beard_col = (
+        beard_base[None, None, :] * (0.68 + 0.32 * bristle_tex[:, :, None])
+        + beard_hi[None, None, :] * (0.34 * np.clip(bristle_tex - 0.38, 0.0, 1.0)[:, :, None])
+    )
+
+    abs_a = np.abs(ang)
+    # Authentic dipped masculine cheek line (sits LOW across mid-cheeks ~1.662 exposing warm cheekbones,
+    # curves smoothly up along outer jaw/sideburn toward front of ear at ~1.714 — zero horizontal cheek mask!)
+    cheek_top_z = 1.662 + 0.052 * (np.clip((abs_a - 0.42) / 0.94, 0.0, 1.0) ** 1.85)
+    # Natural curved submental jawline fade (wraps under chin at 1.608, rises smoothly toward ear lobe at 1.648)
+    neck_bot_z = 1.608 + 0.038 * (np.clip((abs_a - 0.48) / 0.95, 0.0, 1.0) ** 1.4)
+
+    # Organic feathered stubble transition on cheeks (2.6 cm) & under jaw (2.2 cm) -> zero sharp mask edge!
+    beard_top_w = np.clip((cheek_top_z - fz) / 0.026, 0.0, 1.0)
+    beard_bot_w = np.clip((fz - neck_bot_z) / 0.022, 0.0, 1.0)
+    # Taper smoothly right up to the front of the ear (|a| ~ 1.46)
+    beard_side_w = np.clip((1.48 - abs_a) / 0.22, 0.0, 1.0)
+
+    mouth_hole = np.exp(-(fx / 0.0245) ** 2 - ((fz - 1.6615) / 0.0110) ** 2) * front_m
+    soul_patch = np.exp(-(fx / 0.0088) ** 2 - ((fz - 1.6505) / 0.0056) ** 2) * front_m
+    must_arch_z = 1.6755 - 0.0095 * (np.clip((np.abs(fx) - 0.012) / 0.018, 0.0, 1.0) ** 1.35)
+    mustache = np.exp(-((fz - must_arch_z) / 0.0062) ** 2) * np.clip((0.034 - np.abs(fx)) / 0.006, 0.0, 1.0) * front_m
+    phil_clear = np.exp(-(fx / 0.008) ** 2 - ((fz - 1.686) / 0.0045) ** 2) * front_m
+    mustache = np.clip(mustache * (1.0 - 0.72 * phil_clear), 0.0, 1.0)
+
+    beard_env = beard_top_w * beard_bot_w * beard_side_w
+    beard_env = np.clip(beard_env * (1.0 - 0.94 * mouth_hole) + 0.85 * mustache + 0.72 * soul_patch, 0.0, 1.0)
+    stubble_glow = (
+        np.clip((cheek_top_z + 0.010 - fz) / 0.022, 0.0, 1.0)
+        * np.clip((fz - (neck_bot_z - 0.012)) / 0.022, 0.0, 1.0)
+        * beard_side_w
+        * (1.0 - 0.90 * mouth_hole)
+    )
+    beard_density = np.clip((beard_env ** 1.15) * (0.68 + 0.30 * bristle_tex), 0.0, 0.84)
+    img *= (1.0 - 0.13 * stubble_glow * (0.65 + 0.35 * bristle_tex))[:, :, None]
+    img = img * (1.0 - beard_density[:, :, None]) + beard_col * beard_density[:, :, None]
+
+    # ------------------------------------------------------------------
+    # Seamless 360-Degree Military Skin-Fade (Forehead Hairline, Blended Temples & Nape)
+    # Zero disconnected vertical sideburn stripes; blends seamlessly into beard & 3D swept top hair!
+    # ------------------------------------------------------------------
+    # Natural masculine hairline with subtle organic micro-variation (zero comb/sawtooth scallops!)
+    hairline_jitter = 0.0018 * periodic_noise(40, 160, 1.0, 44)
+    front_hair_z = 1.778 + 0.007 * np.exp(-((abs_a - 0.56) / 0.24) ** 2) - 0.044 * np.clip((abs_a - 0.78) / 0.52, 0.0, 1.0) + hairline_jitter
+    nape_curve_z = 1.734 - 0.088 * np.clip((abs_a - 1.50) / 0.65, 0.0, 1.0)
+    base_hair_z = np.where(abs_a < 1.42, front_hair_z, nape_curve_z)
+    fade_band = np.where(abs_a < 0.85, 0.012, 0.052)
+    hair_w = np.clip((fz - base_hair_z) / fade_band, 0.0, 1.0)
+
+    # Smooth natural temple sideburn taper bridging temple fade down into cheek beard in front of ear!
+    sideburn_bridge = (
+        np.clip((1.42 - abs_a) / 0.16, 0.0, 1.0)
+        * np.clip((abs_a - 1.06) / 0.22, 0.0, 1.0)
+        * np.clip((fz - 1.695) / 0.025, 0.0, 1.0)
+        * np.clip((1.775 - fz) / 0.022, 0.0, 1.0)
+    )
+    hair_w = np.clip(hair_w + 0.45 * sideburn_bridge, 0.0, 1.0)
+
+    # Clear around ear base (|a| ~ 1.46..1.86, z < 1.748) so skin around separate 3D ear stays clean warm skin
+    ear_clear = np.exp(-((abs_a - 1.64) / 0.18) ** 2) * np.clip((1.748 - fz) / 0.016, 0.0, 1.0)
+    hair_w = np.clip(hair_w * (1.0 - 0.90 * ear_clear), 0.0, 1.0)
+
+    hair_grain = periodic_noise(180, 420, 0.40, 21)
+    # Fine anisotropic combed hair strand noise (NO zebra sine bands!) matching operador-0.jpg
+    top_crown_m = np.clip((fz - 1.784) / 0.022, 0.0, 1.0)
+    strand_noise = np.clip(0.50 + 0.34 * periodic_noise(56, 360, 1.0, 22) + 0.22 * periodic_noise(110, 520, 1.0, 23), 0.0, 1.0)
+    fade_col = beard_base[None, None, :] * (0.72 + 0.34 * np.clip(0.5 + hair_grain, 0.0, 1.0)[:, :, None])
+    top_col = (
+        hair_dark[None, None, :] * (0.68 + 0.30 * strand_noise[:, :, None])
+        + beard_hi[None, None, :] * (0.32 * np.clip(strand_noise - 0.35, 0.0, 1.0)[:, :, None])
+    )
+    hair_col_mix = fade_col * (1.0 - top_crown_m[:, :, None]) + top_col * top_crown_m[:, :, None]
+    hair_alpha = np.clip((hair_w ** 1.15) * (0.85 + 0.15 * np.clip(0.5 + hair_grain, 0.0, 1.0)), 0.0, 0.98)
+    hair_alpha = np.maximum(hair_alpha, top_crown_m * 0.98)
+    img = img * (1.0 - hair_alpha[:, :, None]) + hair_col_mix * hair_alpha[:, :, None]
+
+    # Subtle small mole on outer left cheekbone matching operador-0.jpg
+    mole = np.exp(-((fx - 0.042) / 0.0018) ** 2 - ((fz - 1.714) / 0.0018) ** 2) * front_m
+    img *= (1.0 - 0.40 * mole)[:, :, None]
+
+    img = np.clip(img, 0.0, 1.0)
+    rgba = np.ones((h_res, w_res, 4), dtype=np.float32)
+    rgba[:, :, :3] = img
+
+    name = "T_GR_HeadFull_Atlas"
+    old = bpy.data.images.get(name)
+    if old:
+        bpy.data.images.remove(old)
+    im = bpy.data.images.new(name, width=w_res, height=h_res, alpha=True)
+    im.colorspace_settings.name = "sRGB"
+    im.pixels.foreach_set(rgba[::-1].ravel())
+    im.pack()
+    return im
+
+
+def build_head_portrait_material() -> tuple:
+    """Create seamless 360-degree masculine face, trimmed beard, and military fade shader
+    calibrated directly to Game/Assets/_Project/UI/Art/Especialidades/operador-0.jpg.
+    """
+    # Calibrated warm weathered tanned skin tone matching operador-0.jpg (rich natural tone, zero neon peach!)
+    matched_skin_srgb = (0.565, 0.422, 0.348)
     matched_skin_lin = tuple(_srgb_to_linear(v) for v in matched_skin_srgb)
-    matched_hair_srgb = tuple(float(clamp(v, 0.04, 0.35)) for v in f3q_hair)
+    matched_hair_srgb = (0.095, 0.074, 0.060)
     matched_hair_lin = tuple(_srgb_to_linear(v) for v in matched_hair_srgb)
 
-    def pack_np_image(name: str, arr_topdown: np.ndarray) -> bpy.types.Image:
-        h, w, _ = arr_topdown.shape
-        old = bpy.data.images.get(name)
-        if old:
-            bpy.data.images.remove(old)
-        im = bpy.data.images.new(name, width=w, height=h, alpha=True)
-        im.colorspace_settings.name = "sRGB"
-        im.pixels.foreach_set(arr_topdown[::-1].ravel())
-        im.pack()
-        return im
-
-    img_front = pack_np_image("T_GR_FaceFront_Ref", f3q_clean)
-    img_ortho = pack_np_image("T_GR_HeadOrtho_Ref", ortho_clean)
+    img_full = generate_grenadier_head_atlas(matched_skin_srgb, w_res=2048, h_res=1024)
 
     mat = bpy.data.materials.new("Granadero | Rostro, pelo y barba")
     nt = mat.node_tree
@@ -489,107 +739,22 @@ def build_head_portrait_material() -> tuple:
     bsdf.inputs["Metallic"].default_value = 0.0
     mat.diffuse_color = (*matched_skin_lin, 1.0)
 
-    tex_nodes = []
-    for uv_name, img in (("GR_Frente", img_front), ("GR_Espalda", img_ortho), ("GR_Perfil", img_ortho)):
-        uv = nt.nodes.new("ShaderNodeUVMap")
-        uv.uv_map = uv_name
-        tex = nt.nodes.new("ShaderNodeTexImage")
-        tex.image = img
-        tex.extension = "EXTEND"
-        nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
-        tex_nodes.append(tex)
+    uv_f = nt.nodes.new("ShaderNodeUVMap")
+    uv_f.uv_map = "GR_Frente"
+    tex_f = nt.nodes.new("ShaderNodeTexImage")
+    tex_f.image = img_full
+    tex_f.extension = "REPEAT"
+    nt.links.new(uv_f.outputs["UV"], tex_f.inputs["Vector"])
+    nt.links.new(tex_f.outputs["Color"], bsdf.inputs["Base Color"])
 
-    uv_mix = nt.nodes.new("ShaderNodeUVMap")
-    uv_mix.uv_map = "GR_Mezcla"
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(uv_mix.outputs["UV"], sep.inputs["Vector"])
-
-    # Mix front -> back using X, then blend profile using Y
-    mix_fb = nt.nodes.new("ShaderNodeMix")
-    mix_fb.data_type = "RGBA"
-    nt.links.new(sep.outputs["X"], mix_fb.inputs["Factor"])
-    nt.links.new(tex_nodes[0].outputs["Color"], mix_fb.inputs["A"])
-    nt.links.new(tex_nodes[1].outputs["Color"], mix_fb.inputs["B"])
-
-    mix_side = nt.nodes.new("ShaderNodeMix")
-    mix_side.data_type = "RGBA"
-    nt.links.new(sep.outputs["Y"], mix_side.inputs["Factor"])
-    nt.links.new(mix_fb.outputs["Result"], mix_side.inputs["A"])
-    nt.links.new(tex_nodes[2].outputs["Color"], mix_side.inputs["B"])
-
-    # 1 & 2. Rest-pose UV-driven crown & jaw/neck masks (immune to bone pose / crouch world-Z shift!)
-    # GR_RestMask stores: U = rest_z (0..1 mapped from 1.48..1.86 m), V = jaw_skin_mask (0=clean neck skin, 1=face/beard/hair)
-    uv_rm = nt.nodes.new("ShaderNodeUVMap")
-    uv_rm.uv_map = "GR_RestMask"
-    sep_rm = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(uv_rm.outputs["UV"], sep_rm.inputs["Vector"])
-
-    # Crown apex blend (rest_z > 1.832 -> U > (1.832-1.48)/0.38 = 0.926) into textured dark-brown hair
-    crown_z = nt.nodes.new("ShaderNodeMapRange")
-    crown_z.inputs["From Min"].default_value = 0.920
-    crown_z.inputs["From Max"].default_value = 0.960
-    crown_z.inputs["To Min"].default_value = 0.0
-    crown_z.inputs["To Max"].default_value = 1.0
-    nt.links.new(sep_rm.outputs["X"], crown_z.inputs["Value"])
-
-    # Use Generated/Object coords for hair & skin procedural micro-grain (pose-stable!)
+    # Smart roughness & micro-normal split: dark beard/fade is matte & fibrous; skin has subtle pores
     tcoord = nt.nodes.new("ShaderNodeTexCoord")
-    hair_map = nt.nodes.new("ShaderNodeMapping")
-    hair_map.inputs["Scale"].default_value = (140.0, 28.0, 90.0)
-    nt.links.new(tcoord.outputs["Object"], hair_map.inputs["Vector"])
-    hair_noise = nt.nodes.new("ShaderNodeTexNoise")
-    hair_noise.inputs["Scale"].default_value = 1.8
-    hair_noise.inputs["Detail"].default_value = 6.0
-    hair_noise.inputs["Roughness"].default_value = 0.7
-    nt.links.new(hair_map.outputs["Vector"], hair_noise.inputs["Vector"])
-
-    hair_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    hair_ramp.color_ramp.elements[0].position = 0.25
-    hair_ramp.color_ramp.elements[0].color = (
-        matched_hair_lin[0] * 0.72, matched_hair_lin[1] * 0.68, matched_hair_lin[2] * 0.62, 1.0
-    )
-    hair_ramp.color_ramp.elements[1].position = 0.78
-    hair_ramp.color_ramp.elements[1].color = (
-        matched_hair_lin[0] * 1.45, matched_hair_lin[1] * 1.38, matched_hair_lin[2] * 1.28, 1.0
-    )
-    nt.links.new(hair_noise.outputs["Fac"], hair_ramp.inputs["Fac"])
-
-    mix_crown = nt.nodes.new("ShaderNodeMix")
-    mix_crown.data_type = "RGBA"
-    nt.links.new(crown_z.outputs["Result"], mix_crown.inputs["Factor"])
-    nt.links.new(mix_side.outputs["Result"], mix_crown.inputs["A"])
-    nt.links.new(hair_ramp.outputs["Color"], mix_crown.inputs["B"])
-
-    # Clean anatomical neck skin below curved jawline & nape fade (V channel of GR_RestMask!)
-    neck_noise = nt.nodes.new("ShaderNodeTexNoise")
-    neck_noise.inputs["Scale"].default_value = 46.0
-    neck_noise.inputs["Detail"].default_value = 4.0
-    nt.links.new(tcoord.outputs["Object"], neck_noise.inputs["Vector"])
-    neck_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    neck_ramp.color_ramp.elements[0].position = 0.24
-    neck_ramp.color_ramp.elements[0].color = (
-        matched_skin_lin[0] * 0.78, matched_skin_lin[1] * 0.76, matched_skin_lin[2] * 0.74, 1.0
-    )
-    neck_ramp.color_ramp.elements[1].position = 0.76
-    neck_ramp.color_ramp.elements[1].color = (
-        matched_skin_lin[0] * 0.95, matched_skin_lin[1] * 0.93, matched_skin_lin[2] * 0.91, 1.0
-    )
-    nt.links.new(neck_noise.outputs["Fac"], neck_ramp.inputs["Fac"])
-
-    mix_neck = nt.nodes.new("ShaderNodeMix")
-    mix_neck.data_type = "RGBA"
-    nt.links.new(sep_rm.outputs["Y"], mix_neck.inputs["Factor"])
-    nt.links.new(neck_ramp.outputs["Color"], mix_neck.inputs["A"])
-    nt.links.new(mix_crown.outputs["Result"], mix_neck.inputs["B"])
-    nt.links.new(mix_neck.outputs["Result"], bsdf.inputs["Base Color"])
-
-    # 3. Smart roughness & micro-normal split: dark hair/beard pixels are matte & fibrous; skin has subtle pores
     rgb2bw = nt.nodes.new("ShaderNodeRGBToBW")
-    nt.links.new(mix_neck.outputs["Result"], rgb2bw.inputs["Color"])
+    nt.links.new(tex_f.outputs["Color"], rgb2bw.inputs["Color"])
     hair_mask = nt.nodes.new("ShaderNodeMapRange")
-    hair_mask.inputs["From Min"].default_value = 0.035
-    hair_mask.inputs["From Max"].default_value = 0.14
-    hair_mask.inputs["To Min"].default_value = 1.0  # dark -> hair/beard
+    hair_mask.inputs["From Min"].default_value = 0.032
+    hair_mask.inputs["From Max"].default_value = 0.145
+    hair_mask.inputs["To Min"].default_value = 1.0  # dark -> beard/fade hair
     hair_mask.inputs["To Max"].default_value = 0.0  # bright -> skin
     nt.links.new(rgb2bw.outputs["Val"], hair_mask.inputs["Value"])
 
@@ -598,14 +763,21 @@ def build_head_portrait_material() -> tuple:
     pores.inputs["Detail"].default_value = 4.0
     nt.links.new(tcoord.outputs["Object"], pores.inputs["Vector"])
 
-    # Roughness: ~0.50 skin, ~0.82 hair/beard
+    hair_map = nt.nodes.new("ShaderNodeMapping")
+    hair_map.inputs["Scale"].default_value = (140.0, 48.0, 110.0)
+    nt.links.new(tcoord.outputs["Object"], hair_map.inputs["Vector"])
+    hair_noise = nt.nodes.new("ShaderNodeTexNoise")
+    hair_noise.inputs["Scale"].default_value = 2.2
+    hair_noise.inputs["Detail"].default_value = 6.0
+    hair_noise.inputs["Roughness"].default_value = 0.72
+    nt.links.new(hair_map.outputs["Vector"], hair_noise.inputs["Vector"])
+
     r_mix = nt.nodes.new("ShaderNodeMapRange")
-    r_mix.inputs["To Min"].default_value = 0.48
-    r_mix.inputs["To Max"].default_value = 0.84
+    r_mix.inputs["To Min"].default_value = 0.49
+    r_mix.inputs["To Max"].default_value = 0.85
     nt.links.new(hair_mask.outputs["Result"], r_mix.inputs["Value"])
     nt.links.new(r_mix.outputs["Result"], bsdf.inputs["Roughness"])
 
-    # Micro height blending skin pores with hair/beard fiber texture
     h_mix = nt.nodes.new("ShaderNodeMix")
     h_mix.data_type = "FLOAT"
     nt.links.new(hair_mask.outputs["Result"], h_mix.inputs["Factor"])
@@ -613,8 +785,8 @@ def build_head_portrait_material() -> tuple:
     nt.links.new(hair_noise.outputs["Fac"], h_mix.inputs["B"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.13
-    bump.inputs["Distance"].default_value = 0.0010
+    bump.inputs["Strength"].default_value = 0.14
+    bump.inputs["Distance"].default_value = 0.0011
     nt.links.new(h_mix.outputs["Result"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
@@ -623,14 +795,23 @@ def build_head_portrait_material() -> tuple:
 
 
 def build_materials() -> dict:
-    """Create physically calibrated PBR materials matching all 3 Grenadier reference sheets."""
-    head_mat, skin_srgb, skin_lin, _ = build_head_portrait_material()
+    """Create physically calibrated PBR materials matching operador-0.jpg and Grenadier gear sheets."""
+    head_mat, skin_srgb, skin_lin, hair_lin = build_head_portrait_material()
 
     # Exact linear skin match for bare forearms, ears and fingerless-glove fingers
     arm_skin_lin = tuple(_srgb_to_linear(clamp(v * 0.96, 0.05, 0.85)) for v in skin_srgb)
 
     return {
         "rostro": head_mat,
+        "cabello": make_procedural_material(
+            "Granadero | Cabello castaño oscuro",
+            (hair_lin[0] * 0.78, hair_lin[1] * 0.74, hair_lin[2] * 0.70),
+            roughness=0.80,
+            noise_scale=135.0,
+            bump_strength=0.22,
+            color_var=0.16,
+            ribbed_scale=360.0,
+        ),
         "piel": make_procedural_material(
             "Granadero | Piel brazos y dedos", arm_skin_lin, roughness=0.52,
             noise_scale=38.0, bump_strength=0.10, color_var=0.07,
@@ -783,144 +964,170 @@ def refit_hand_bones(rig: bpy.types.Object):
 # 1. Head, Military Fade Hair, Integrated Beard, Ears, Neck & Throat Mic
 # ---------------------------------------------------------------------------
 
-# (z_m, half_width_m, front_y_neg_m, back_y_pos_m) traced from Grenadier_Turnaround_Ortho & Front3Q
-# Smooth organic masculine dome cranium (no flat-top cylinder!) with integrated military fade & beard
+# (z_m, half_width_m, front_y_neg_m, back_y_pos_m) calibrated to operador-0.jpg
+# Authentic realistic athletic masculine proportions (smooth rounded parietal dome, zero blocky top bevel!)
 HEAD_PROFILE = (
-    (1.862, 0.006, 0.008, 0.014),  # hair crown apex
-    (1.856, 0.032, 0.042, 0.052),  # smooth rounded top hair dome
-    (1.846, 0.052, 0.068, 0.082),  # upper parietal crown curve
-    (1.832, 0.066, 0.086, 0.100),  # styled top hair curve
-    (1.814, 0.074, 0.096, 0.109),  # hairline / upper temples
-    (1.790, 0.076, 0.100, 0.113),  # mid forehead
-    (1.762, 0.078, 0.101, 0.113),  # strong brow ridge
-    (1.738, 0.078, 0.099, 0.110),  # eyes / fade temples
-    (1.714, 0.079, 0.101, 0.104),  # cheekbones / mid-nose
-    (1.692, 0.076, 0.102, 0.096),  # philtrum / mustache top
-    (1.668, 0.073, 0.101, 0.088),  # mouth / thick cropped beard jaw
-    (1.648, 0.068, 0.098, 0.084),  # strong square bearded jaw
-    (1.630, 0.059, 0.093, 0.082),  # bearded chin fullness
-    (1.620, 0.054, 0.076, 0.082),  # submental chin curve
-    (1.610, 0.059, 0.060, 0.082),  # clean jaw-to-throat transition
-    (1.594, 0.063, 0.058, 0.082),  # upper athletic neck / nape
-    (1.572, 0.065, 0.058, 0.083),  # mid throat (throat mic sits here!)
-    (1.546, 0.074, 0.062, 0.088),  # lower neck / traps flare
+    (1.856, 0.006, 0.008, 0.012),  # smooth rounded hair crown apex
+    (1.849, 0.042, 0.052, 0.062),  # fuller natural rounded crown dome
+    (1.836, 0.064, 0.080, 0.094),  # full tactical swept top hair
+    (1.816, 0.077, 0.095, 0.108),  # upper swept quiff / parietal volume
+    (1.795, 0.080, 0.100, 0.112),  # hairline / upper temples
+    (1.774, 0.080, 0.098, 0.111),  # forehead / faded temples
+    (1.750, 0.082, 0.100, 0.112),  # strong supraorbital brow ridge
+    (1.729, 0.083, 0.098, 0.109),  # deep-set masculine eyes / temples
+    (1.708, 0.083, 0.100, 0.102),  # prominent masculine cheekbones
+    (1.686, 0.078, 0.100, 0.094),  # sculpted mid-cheek taper
+    (1.662, 0.072, 0.098, 0.087),  # mouth / angled mandible
+    (1.644, 0.066, 0.094, 0.084),  # strong smooth masculine jaw
+    (1.628, 0.061, 0.086, 0.082),  # sculpted chin smoothly transitioning into lateral neck
+    (1.615, 0.060, 0.072, 0.082),  # smooth submental curve
+    (1.602, 0.061, 0.061, 0.082),  # clean continuous jaw-to-throat curve
+    (1.588, 0.063, 0.059, 0.082),  # muscular upper neck / smooth nape
+    (1.572, 0.066, 0.058, 0.083),  # mid throat (throat mic sits here!)
+    (1.546, 0.075, 0.062, 0.088),  # lower neck / traps flare
     (1.516, 0.098, 0.070, 0.095),  # trapezius slope into open shirt collar
     (1.484, 0.118, 0.078, 0.100),  # tucked cleanly inside ribbed undershirt
 )
 
 
 def head_surface_sample(z: float, a: float) -> tuple:
-    """Evaluate 3D sculpted masculine head + continuous hair/beard volume + neck and 3-view UVs."""
-    w, front, back = interpolate(HEAD_PROFILE, z)
+    """Evaluate 3D sculpted masculine head + seamless integrated swept-back hair volume + beard + neck."""
+    w, front, back = interpolate_smooth(HEAD_PROFILE, z)
     u, v = sin(a), cos(a)  # u = +X (left), v = +1 at front (-Y)
+    a_wrap = ((a + pi) % (2.0 * pi)) - pi
+    abs_a = abs(a_wrap)
 
-    # Smooth circular rounding near top crown (power 0.90 at jaw -> 1.00 on dome crown so zero boxy corners!)
-    crown_round = smoothstep(1.795, 1.845, z)
-    sq_pow = 0.90 + 0.10 * crown_round
+    crown_round = smoothstep(1.775, 1.842, z)
+    jaw_taper = smoothstep(1.685, 1.622, z) * smoothstep(1.595, 1.622, z)
+    sq_pow = 0.92 + 0.08 * crown_round + 0.08 * jaw_taper
     x = w * (abs(u) ** sq_pow) * (1.0 if u >= 0.0 else -1.0)
-    if 1.622 < z < 1.688 and v > 0.0:
-        jaw_sq = exp(-((z - 1.652) / 0.025) ** 2)
-        x *= 1.0 + 0.070 * jaw_sq * (1.0 - abs(u) ** 2) * v
 
-    # Subtle natural brushed-up military hair texture on dome crown (continuous with fade, zero flat box!)
-    hair_top = smoothstep(1.805, 1.830, z) * (1.0 - smoothstep(1.852, 1.862, z))
-    hair_quiff = 0.0038 * exp(-((z - 1.834) / 0.018) ** 2) * max(0.0, v) ** 1.6 * (1.0 - abs(u) ** 2)
-    hair_wave = 0.0014 * hair_top * (0.5 + 0.5 * sin(a * 11.0 + 45.0 * z + 1.2 * u))
-    fade_taper = -0.0024 * exp(-((z - 1.775) / 0.028) ** 2) * (abs(u) ** 2)
-    x += (1.0 if u >= 0.0 else -1.0) * (fade_taper + hair_wave * abs(u))
+    # Subtle temple hollowing (enhances cheekbone & brow ridge silhouette per operador-0.jpg!)
+    temple_in = -0.0028 * exp(-((z - 1.756) / 0.024) ** 2) * exp(-((abs(u) - 0.82) / 0.22) ** 2) * smoothstep(-0.1, 0.5, v)
+    x += (1.0 if u >= 0.0 else -1.0) * temple_in
 
-    # Integrated short thick beard volume around cheeks, jaw, chin and mustache
-    beard_band = exp(-((z - 1.652) / 0.028) ** 2) * smoothstep(-0.12, 0.38, v)
-    beard_full = 0.0030 * beard_band * (0.65 + 0.35 * sin(a * 16.0 + 90.0 * z) * 0.25)
+    # Integrated 3D swept-back tactical hair volume directly on the single continuous skull mesh!
+    # Zero separate hair shell => zero separate_surface_contacts forehead artifacts, 100% seamless into skin fade!
+    z_hairline = 1.778 + 0.007 * exp(-((abs_a - 0.56) / 0.24) ** 2) - 0.044 * ((abs_a / pi) ** 1.35)
+    hair_env = smoothstep(z_hairline, z_hairline + 0.028, z) * (1.0 - smoothstep(1.845, 1.856, z))
+    quiff_front = 0.0085 * exp(-((z - 1.816) / 0.024) ** 2) * (max(0.0, v) ** 1.4) * (0.72 + 0.28 * smoothstep(-0.6, 0.5, u)) * hair_env
+    sweep_ph = 9.0 * (u * 0.85 + v * 0.35) + 52.0 * (z - 1.78)
+    hair_wave = (0.0018 * sin(sweep_ph) + 0.0009 * cos(sweep_ph * 2.0 - 2.5 * u)) * hair_env
+    x += (1.0 if u >= 0.0 else -1.0) * (hair_wave * 0.65 * abs(u))
 
-    p_f = 0.80 + 0.18 * crown_round
-    p_b = 0.84 + 0.14 * crown_round
-    depth_f = (front + hair_quiff + hair_wave + beard_full) * (abs(v) ** p_f) if v >= 0.0 else 0.0
-    depth_b = (back + hair_wave * 0.7) * (abs(v) ** p_b) if v < 0.0 else 0.0
+    beard_band = exp(-((z - 1.644) / 0.026) ** 2) * smoothstep(-0.12, 0.35, v)
+    beard_full = 0.0024 * beard_band
+
+    p_f = 0.84 + 0.14 * crown_round + 0.14 * jaw_taper
+    p_b = 0.86 + 0.12 * crown_round
+    depth_f = (front + quiff_front + hair_wave + beard_full) * (abs(v) ** p_f) if v >= 0.0 else 0.0
+    depth_b = (back + hair_wave * 0.6) * (abs(v) ** p_b) if v < 0.0 else 0.0
     y = -depth_f if v >= 0.0 else depth_b
 
     def bump(cx: float, cz: float, sx: float, sz: float) -> float:
         return exp(-((abs(x) - cx) / sx) ** 2 - ((z - cz) / sz) ** 2)
 
     if v > 0.0:
-        nose_bridge = 0.0155 * bump(0.0, 1.732, 0.010, 0.024)
-        nose_tip = 0.0235 * bump(0.0, 1.706, 0.013, 0.012)
-        nostrils = 0.0080 * bump(0.014, 1.701, 0.008, 0.0065)
-        brow_ridge = 0.0095 * bump(0.024, 1.756, 0.021, 0.0075)
-        glabella = -0.0035 * bump(0.0, 1.751, 0.007, 0.0065)
-        eye_socket = -0.0115 * bump(0.030, 1.737, 0.017, 0.0105)
-        cheekbone = 0.0060 * bump(0.048, 1.712, 0.021, 0.015)
-        mustache_ridge = 0.0055 * bump(0.012, 1.682, 0.024, 0.0065)
-        upper_lip = 0.0065 * bump(0.008, 1.671, 0.018, 0.0050)
-        lip_part = -0.0040 * bump(0.007, 1.665, 0.018, 0.0026)
-        lower_lip = 0.0072 * bump(0.007, 1.659, 0.017, 0.0055)
-        chin_beard = 0.0090 * bump(0.0, 1.635, 0.024, 0.015)
+        nose_bridge = 0.0155 * bump(0.0, 1.722, 0.0092, 0.023)
+        nose_tip = 0.0215 * bump(0.0, 1.699, 0.0118, 0.0110)
+        nostrils = 0.0074 * bump(0.0130, 1.695, 0.0072, 0.0058)
+        brow_ridge = 0.0122 * bump(0.026, 1.745, 0.023, 0.0080)
+        glabella = -0.0046 * bump(0.0, 1.741, 0.0075, 0.0068)
+        eye_socket = -0.0135 * bump(0.0305, 1.7295, 0.0175, 0.0108)
+        eyeball_globe = 0.0054 * bump(0.0305, 1.7295, 0.0112, 0.0058)
+        upper_lid = 0.0024 * bump(0.0305, 1.7335, 0.0135, 0.0026)
+        cheekbone = 0.0088 * bump(0.047, 1.709, 0.021, 0.015)
+        cheek_hollow = -0.0042 * bump(0.050, 1.674, 0.018, 0.018)
+        mustache_ridge = 0.0054 * bump(0.012, 1.676, 0.024, 0.0062)
+        upper_lip = 0.0066 * bump(0.008, 1.6660, 0.018, 0.0045)
+        lip_part = -0.0042 * bump(0.007, 1.6620, 0.019, 0.0022)
+        lower_lip = 0.0074 * bump(0.007, 1.6565, 0.017, 0.0052)
+        sublabial = -0.0038 * bump(0.0, 1.646, 0.015, 0.0065)
+        chin_pad = 0.0098 * bump(0.0, 1.630, 0.021, 0.013)
         y -= v * (
             nose_bridge + nose_tip + nostrils + brow_ridge + glabella
-            + eye_socket + cheekbone + mustache_ridge + upper_lip
-            + lip_part + lower_lip + chin_beard
+            + eye_socket + eyeball_globe + upper_lid + cheekbone + cheek_hollow
+            + mustache_ridge + upper_lip + lip_part + lower_lip + sublabial + chin_pad
         )
     else:
-        occiput = 0.0060 * bump(0.0, 1.720, 0.044, 0.032)
-        nape_col = 0.0045 * bump(0.024, 1.595, 0.020, 0.042)
+        occiput = 0.0065 * bump(0.0, 1.716, 0.046, 0.034)
+        nape_col = 0.0042 * bump(0.024, 1.595, 0.020, 0.042)
         y += (-v) * (occiput + nape_col)
 
     if 1.525 < z < 1.608:
-        scm = 0.0038 * exp(-((abs(a) - 1.12) / 0.35) ** 2) * exp(-((z - 1.572) / 0.030) ** 2)
+        scm = 0.0042 * exp(-((abs(a) - 1.08) / 0.34) ** 2) * exp(-((z - 1.572) / 0.030) ** 2)
         x += (1.0 if u >= 0.0 else -1.0) * scm
 
-    # Sculpted anatomical 3D external ears (helix rim, recessed concha, lobe) integrated directly into lateral skull
-    # Positioned at exact profile ear coordinates (y=+0.036, z=1.716) so 3D silhouette & portrait ear align 1:1!
-    ear_outer = exp(-((y - 0.038) / 0.017) ** 2 - ((z - 1.715) / 0.028) ** 2)
-    ear_concha = exp(-((y - 0.034) / 0.009) ** 2 - ((z - 1.713) / 0.014) ** 2)
-    x += (1.0 if u >= 0.0 else -1.0) * (abs(u) ** 5) * (0.0145 * ear_outer - 0.0060 * ear_concha)
+    # Subtle crown vertical sweep lift on top quiff
+    z_out = z + 0.0055 * exp(-((z - 1.834) / 0.022) ** 2) * (max(0.0, v) ** 1.3) * (0.72 + 0.28 * smoothstep(-0.6, 0.5, u))
 
-    # Exact pixel-calibrated 3-view UVs (1376x768)
-    # 1. Front3Q closeup: cx = 1014.5, keep strictly inside interior face/hair [-58..+58 px] (zero silhouette rim/bg bleed!)
-    f_row = clamp(16.0 + (1.862 - z) / 0.00101, 26.0, 246.0)
-    f_x = 1014.5 + clamp(x / 0.00112, -58.0, 58.0)
-    uv_front = (f_x / 1376.0, 1.0 - f_row / 768.0)
+    # Seamless 360-degree cylindrical UV matching generate_grenadier_head_atlas 1:1
+    u_tex = a_wrap / (2.0 * pi) + 0.5
+    v_tex = clamp((z - 1.484) / (1.856 - 1.484))
+    return (x, y, z_out), (u_tex, v_tex)
 
-    # 2. Ortho back: cx = 1144.0, crown y=20, hair fade ends y=94, pure nape skin ends y=104
-    o_row = clamp(20.0 + (1.862 - z) / 0.00254, 26.0, 104.0)
-    b_x = 1144.0 - clamp(x / 0.00248, -28.0, 28.0)
-    uv_back = (b_x / 1376.0, 1.0 - o_row / 768.0)
 
-    # 3. Ortho profile (faces LEFT = -X -> Blender -Y): clamp p_x strictly inside interior cheek/fade [658..728]
-    p_row = clamp(20.0 + (1.862 - z) / 0.00254, 26.0, 102.0)
-    p_x = clamp(692.0 + (y + 0.006) / 0.00270, 658.0, 728.0)
-    uv_side = (p_x / 1376.0, 1.0 - p_row / 768.0)
+def build_sculpted_ear(collection: bpy.types.Collection, side: str, sgn: float, mat: bpy.types.Material) -> list:
+    """Build crisp anatomical watertight 3D ear sitting proudly outside skull side (C-shaped helix rim,
+    antihelix contour, recessed concha shell & smooth rounded earlobe matching operador-0.jpg)."""
+    parts = []
+    bm = bmesh.new()
+    n_u, n_v = 14, 14
+    outer_g, inner_g = [], []
+    # Anchored cleanly at the outer skull wall (|x|=0.0815 m) so the entire sculpted ear projects naturally (~1.4 cm)!
+    base = Vector((sgn * 0.0805, 0.008, 1.718))
+    for j in range(n_v):
+        tv = j / (n_v - 1)  # 0 bottom lobe -> 1 upper helix
+        round_v = math.sqrt(max(0.06, sin(tv * pi)))
+        orow, irow = [], []
+        for i in range(n_u):
+            tu = i / (n_u - 1)  # 0 front attachment -> 1 rear helix rim
+            h_span = 0.030 * (2.0 * tv - 1.0)
+            w_ear = (0.016 + 0.011 * round_v + 0.004 * smoothstep(0.45, 0.88, tv)) * sin(tu * pi * 0.52 + 0.18)
+            helix = 0.0048 * smoothstep(0.52, 0.94, tu) * round_v
+            antihelix = 0.0024 * exp(-((tu - 0.62) / 0.14) ** 2 - ((tv - 0.56) / 0.28) ** 2)
+            concha = -0.0046 * exp(-((tu - 0.36) / 0.22) ** 2 - ((tv - 0.44) / 0.22) ** 2)
+            out_flare = (-0.003 + 0.0155 * (tu ** 0.92)) * (0.52 + 0.48 * round_v)
+            thick = 0.0052 * (0.55 + 0.45 * sin(tu * pi)) * (0.48 + 0.52 * round_v)
+            ly = w_ear * (0.88 + 0.12 * round_v)
+            lz = h_span + 0.0030 * tu * (2.0 * tv - 1.0)
+            lx_out = out_flare + helix + antihelix + concha
+            lx_in = lx_out - thick
+            orow.append(bm.verts.new(base + Vector((sgn * lx_out, ly, lz))))
+            irow.append(bm.verts.new(base + Vector((sgn * lx_in, ly * 0.94, lz * 0.96))))
+        outer_g.append(orow)
+        inner_g.append(irow)
 
-    # Smooth wide angular blend: Front3Q on front face, profile fade/ear/jaw-beard on sides, back fade/nape on rear
-    w_back = smoothstep(0.10, -0.28, v)
-    w_side = (1.0 - smoothstep(0.28, 0.72, abs(v))) * smoothstep(1.608, 1.638, z)
-
-    # Pose-immune rest-space mask (U = normalized rest Z, V = 0 clean neck skin .. 1 head/beard/hair)
-    # Preserves full continuous beard along entire jawline (chin -> lateral jaw -> sideburn) and clean skin below!
-    jaw_z_lo = 1.612 + 0.012 * (1.0 - max(0.0, v))
-    jaw_z_hi = jaw_z_lo + 0.018
-    rest_u = clamp((z - 1.48) / 0.38)
-    rest_v = smoothstep(jaw_z_lo, jaw_z_hi, z)
-    return (x, y, z), uv_front, uv_back, uv_side, (w_back, w_side), (rest_u, rest_v)
+    for j in range(n_v - 1):
+        for i in range(n_u - 1):
+            bm.faces.new((outer_g[j][i], outer_g[j][i + 1], outer_g[j + 1][i + 1], outer_g[j + 1][i]))
+            bm.faces.new((inner_g[j][i], inner_g[j + 1][i], inner_g[j + 1][i + 1], inner_g[j][i + 1]))
+    for i in range(n_u - 1):
+        bm.faces.new((outer_g[0][i], inner_g[0][i], inner_g[0][i + 1], outer_g[0][i + 1]))
+        bm.faces.new((outer_g[-1][i], outer_g[-1][i + 1], inner_g[-1][i + 1], inner_g[-1][i]))
+    for j in range(n_v - 1):
+        bm.faces.new((outer_g[j][0], outer_g[j + 1][0], inner_g[j + 1][0], inner_g[j][0]))
+        bm.faces.new((outer_g[j][-1], inner_g[j][-1], inner_g[j + 1][-1], outer_g[j + 1][-1]))
+    parts.append(create_closed_mesh(f"Oreja | pabellón.{side}", bm, mat, collection, smooth=True))
+    return parts
 
 
 def build_head_ears_throatmic(collection: bpy.types.Collection, mats: dict) -> list:
-    """Build sculpted head with integrated military fade hair, beard, 3D sculpted ears, and throat mic."""
-    zs = sorted(set([r[0] for r in HEAD_PROFILE] + [1.484 + i * (1.862 - 1.484) / 48.0 for i in range(49)]))
-    segs = 60
+    """Build sculpted masculine head with seamless integrated swept-back 3D hair, 360-deg face/beard/fade UV,
+    crisp 3D sculpted ears, and throat mic (zero separate hair-shell z-fight or forehead artifacts!).
+    """
+    # Strictly uniform Z rings (84 rings, zero hair-thin sliver rings!) evaluated via C1 smooth cubic spline!
+    zs = [1.484 + i * (1.856 - 1.484) / 84.0 for i in range(85)]
+    segs = 72
     rings = []
-    uv_f, uv_b, uv_s, uv_m, uv_r = [], [], [], [], []
+    uv_f = []
     for z in zs:
         ring = []
         for i in range(segs):
             a = 2.0 * pi * i / segs
-            pos, f, b, s, m, rm = head_surface_sample(z, a)
+            pos, uf = head_surface_sample(z, a)
             ring.append(pos)
-            uv_f.append(f)
-            uv_b.append(b)
-            uv_s.append(s)
-            uv_m.append(m)
-            uv_r.append(rm)
+            uv_f.append(uf)
         rings.append(ring)
 
     head_ob = make_ring_shell(
@@ -929,11 +1136,23 @@ def build_head_ears_throatmic(collection: bpy.types.Collection, mats: dict) -> l
         mats["rostro"],
         collection,
         smooth=True,
-        uv_layers={"GR_Frente": uv_f, "GR_Espalda": uv_b, "GR_Perfil": uv_s, "GR_Mezcla": uv_m, "GR_RestMask": uv_r},
+        uv_layers={"GR_Frente": uv_f},
     )
+    uv_lay = head_ob.data.uv_layers["GR_Frente"]
+    for poly in head_ob.data.polygons:
+        us = [uv_lay.data[li].uv[0] for li in poly.loop_indices]
+        if max(us) - min(us) > 0.5:
+            for li in poly.loop_indices:
+                if uv_lay.data[li].uv[0] < 0.5:
+                    uv_lay.data[li].uv[0] += 1.0
+    head_ob.data.update()
     created = [head_ob]
 
-    # Tactical Throat Mic / Laryngophone hugging mid-throat snugly (z = 1.572 m, matches Front3Q_Detail!)
+    # Crisp separate anatomical 3D sculpted ears!
+    for side, sgn in (("L", 1.0), ("R", -1.0)):
+        created.extend(build_sculpted_ear(collection, side, sgn, mats["piel"]))
+
+    # Tactical Throat Mic / Laryngophone hugging mid-throat snugly (z = 1.572 m, matches operador-0.jpg!)
     bpy.context.view_layer.update()
     inv_h = head_ob.matrix_world.inverted()
 
@@ -943,7 +1162,7 @@ def build_head_ears_throatmic(collection: bpy.types.Collection, mats: dict) -> l
         hit, loc, _, _ = head_ob.ray_cast(inv_h @ origin, inv_h.to_3x3() @ (-d))
         if hit:
             return head_ob.matrix_world @ loc
-        pos, *_ = head_surface_sample(z, ang)
+        pos, _ = head_surface_sample(z, ang)
         return Vector(pos)
 
     bm_tm = bmesh.new()
@@ -1294,12 +1513,12 @@ def build_arms_sleeves_gloves(
                     p.x -= sgn * 0.020 * (1.0 - smoothstep(-0.22, 0.05, t))
                 return p
             elif mode == "cuff":
-                # Thick 3D folded rolled-up sleeve cuff (t in [1.13 .. 1.30])
+                # Thick 3D folded rolled-up sleeve cuff (t in [1.13 .. 1.30]) with clean bake clearance over sleeve & forearm
                 tc = clamp((t - 1.13) / (1.30 - 1.13))
                 bulge = sin(pi * tc) ** 0.58
-                pleat = 0.0024 * sin(6.0 * a + 18.0 * tc) * bulge
-                rw = w + 0.013 + 0.0105 * bulge + pleat
-                rd = d + 0.013 + 0.0105 * bulge + pleat
+                pleat = 0.0022 * sin(6.0 * a + 18.0 * tc) * bulge
+                rw = w + 0.0165 + 0.0110 * bulge + pleat
+                rd = d + 0.0165 + 0.0110 * bulge + pleat
                 return center + outside * (rw * u) + Vector((0.0, -rd * v, 0.0))
             else:
                 # Bare muscular forearm with brachioradialis & flexor definition
@@ -2663,7 +2882,7 @@ def skin_grenadier(body: bpy.types.Object, rig: bpy.types.Object, categories: li
         side = "Left" if part.endswith(".L") else "Right" if part.endswith(".R") else ("Left" if co.x >= 0.0 else "Right")
         weights = {}
 
-        if part.startswith("Oreja"):
+        if part.startswith(("Oreja", "Cabello")):
             weights = {"Head": 1.0}
         elif part.startswith("Rostro"):
             w_h = smoothstep(1.572, 1.635, co.z)
@@ -2996,6 +3215,7 @@ def main(out_blend: Path, review_dir: Path, skip_renders: bool = False):
 
     # Link reference sheets as packed empties in 01 Referencias (hidden in render)
     for label, path, loc in (
+        ("Ref | Retrato InGame", REF_PORTRAIT, (2.2, -0.6, 0.94)),
         ("Ref | Turnaround Ortho", REF_ORTHO, (2.2, 0.8, 0.94)),
         ("Ref | Front3Q Detail", REF_FRONT3Q, (2.2, 2.2, 0.94)),
         ("Ref | Back3Q Gear", REF_BACK3Q, (2.2, 3.6, 0.94)),
