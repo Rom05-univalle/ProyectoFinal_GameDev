@@ -151,7 +151,9 @@ Antes de construir `Mission02` y `Mission03`, preparar una base limpia y reutili
 
 ---
 
-## 8. Entregables producidos en Fase 2A (aislados, sin tocar archivos de Codex)
+## 8. Entregables producidos en Fase 2A y Hito B
+
+- **Hito B cerrado en Unity (2026-11-25, [CAMPAIGN-ENV-01-B](../Tests/CAMPAIGN-ENV-01-B.md)):** `Mission01.unity` actualizado con retiro del arco verde de `04_Evacuation`, salida diegética iluminada en ámbar sobre la persiana real, `EnvironmentWearLit.shader` en `24` materiales + `M_IndustrialProps_Atlas.mat`, `Global Volume -> VP_Industrial.asset` con `renderPostProcessing = true`, `PF_StormRain.prefab` (`StormRainRig.cs`, oclusión bajo techo), los `9` props héroe (`4` contenedores focales sustituidos en patio), `NavMesh` reconstruido (`29/29` spawns válidos) e `Intro.playable` de `8.6 s` en 2 planos con `Hero_InsertionHeli` y `CinematicPresenter` saltable. Play Mode real validado (`166–167 FPS`, `0` errores propios).
 
 - **Shader URP 17.5.0:** `Game/Assets/_Project/Art/Materials/EnvironmentWearLit.shader` (`LineaDeRuptura/EnvironmentWearLit`, ruptura macro triplanar en world-space, suciedad/humedad en zócalo, lluvia/charcos reflectantes y mezcla de Vertex Color `R=desgaste, G=musgo, B=esporas` ignorando vértices blancos sin pintar). Pendiente de importación y compilación al abrir Unity.
 - **Perfil URP Volume:** `Game/Assets/Settings/VP_Industrial.asset` (Tonemapping ACES, Bloom contenido `threshold=1.0 intensity=0.3`, ColorAdjustments `contrast=14 saturation=-8`, SplitToning sombras azul-acero / luces ámbar y Vignette `0.24`). Pendiente de enlazar al `Volume` global de `Mission01.unity`.

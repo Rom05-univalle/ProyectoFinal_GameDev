@@ -3,6 +3,7 @@ using LineaDeRuptura.Networking;
 using LineaDeRuptura.Player;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 using UnityEngine.UI;
 
@@ -17,18 +18,43 @@ namespace LineaDeRuptura.UI
         [SerializeField] private PlayableDirector outro;
         [SerializeField] private GameObject captions;
         [SerializeField] private Text caption;
+        [SerializeField] private string introTitle = "ABRIR PASO";
+        [SerializeField, TextArea] private string introLine1 = "Inserción abortada por tormenta. El helicóptero no puede sostener posición sobre el distrito.";
+        [SerializeField, TextArea] private string introLine2 = "Crucen el complejo industrial hacia la avenida y bajen al metro.\nBusca el panel para abrir la compuerta de acceso.";
+        [SerializeField] private double introCue2Time = 4.6;
+        [SerializeField] private string outroTitle = "MISIÓN COMPLETADA";
+        [SerializeField, TextArea] private string outroLine = "La persiana selló el corredor. Adelante se abre la avenida hacia el metro.";
+        [SerializeField] private float skipHoldDuration = 0.5f;
+
         private Fusion.NetworkRunner previousRunner;
         private bool introSeen;
         private bool outroSeen;
         private PlayableDirector active;
+        private float skipHold;
         public bool Playing => active != null;
         public bool SuccessPresented => outroSeen && !Playing;
 
         private void Awake()
         {
-            intro.stopped += Finish;
-            outro.stopped += Finish;
-            captions.SetActive(false);
+            if (intro != null) intro.stopped += Finish;
+            if (outro != null) outro.stopped += Finish;
+            if (captions != null) captions.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (intro != null) intro.stopped -= Finish;
+            if (outro != null) outro.stopped -= Finish;
+        }
+
+        public void ConfigureSubtitles(string title, string firstLine, string secondLine, double cue2Time, string endTitle, string endLine)
+        {
+            introTitle = title;
+            introLine1 = firstLine;
+            introLine2 = secondLine;
+            introCue2Time = cue2Time;
+            outroTitle = endTitle;
+            outroLine = endLine;
         }
 
         private void Update()
@@ -37,30 +63,75 @@ namespace LineaDeRuptura.UI
             {
                 previousRunner = session.Runner;
                 introSeen = outroSeen = false;
+                skipHold = 0f;
                 if (active != null) active.Stop();
             }
             if (session.LocalPlayer == null) return;
             if (!introSeen)
             {
                 introSeen = true;
-                Play(intro, "ABRIR PASO\nDespiertas en un acceso industrial.");
-                return;
+                if (intro != null)
+                {
+                    Play(intro, FormatCaption(introTitle, introLine1));
+                    return;
+                }
             }
-            if (active == intro && intro.time >= 2.1)
-                caption.text = "La compuerta está cerrada.\nBusca el panel al otro lado del pasillo.";
-            var mission = FindFirstObjectByType<MissionDirector>();
+            if (active != null)
+            {
+                if (active == intro && intro.time >= introCue2Time)
+                    caption.text = FormatCaption(null, introLine2);
+                UpdateSkip();
+            }
+            var mission = FindAnyObjectByType<MissionDirector>();
             if (mission == null || mission.Object == null || !mission.Object.IsValid) return;
             if (mission.Stage != MissionStage.Success) outroSeen = false;
             if (mission.Stage == MissionStage.Success && !outroSeen && !Playing)
             {
                 outroSeen = true;
-                Play(outro, "MISIÓN COMPLETADA\nLa persiana cerró. El corredor está despejado.");
+                if (outro != null)
+                    Play(outro, FormatCaption(outroTitle, outroLine));
+            }
+        }
+
+        private string FormatCaption(string heading, string body)
+        {
+            string main = string.IsNullOrEmpty(heading) ? body : heading + "\n" + body;
+            return CanSkip() ? main + "\n<size=14>Mantén Espacio o Enter para saltar</size>" : main;
+        }
+
+        private bool CanSkip()
+        {
+            return session.Runner == null || session.Runner.GameMode == Fusion.GameMode.Single || session.Runner.IsServer;
+        }
+
+        private void UpdateSkip()
+        {
+            if (!CanSkip() || Keyboard.current == null)
+            {
+                skipHold = 0f;
+                return;
+            }
+            bool held = Keyboard.current.spaceKey.isPressed || Keyboard.current.enterKey.isPressed;
+            if (!held)
+            {
+                skipHold = 0f;
+                return;
+            }
+            skipHold += Time.unscaledDeltaTime;
+            if (skipHold >= skipHoldDuration)
+            {
+                skipHold = 0f;
+                var director = active;
+                director.time = director.duration;
+                director.Evaluate();
+                director.Stop();
             }
         }
 
         private void Play(PlayableDirector director, string text)
         {
             active = director;
+            skipHold = 0f;
             input.Capture(false);
             brain.enabled = false;
             caption.text = text;
@@ -73,9 +144,10 @@ namespace LineaDeRuptura.UI
         {
             if (active != director) return;
             active = null;
+            skipHold = 0f;
             captions.SetActive(false);
             brain.enabled = true;
-            var mission = FindFirstObjectByType<MissionDirector>();
+            var mission = FindAnyObjectByType<MissionDirector>();
             input.Capture(session.LocalPlayer != null && mission != null && mission.Object != null &&
                 mission.Object.IsValid && !mission.Finished);
         }

@@ -3,7 +3,17 @@ guid: 28d56dba6a3732848af60fd756667821
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HeroHeli_Body
+    second: {fileID: 2100000, guid: efae507e7f3afaa43aa3bea5e4044924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HeroHeli_Glass
+    second: {fileID: 2100000, guid: 705a5886230e7b14aa1f03c9bcaec073, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

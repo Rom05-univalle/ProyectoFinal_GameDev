@@ -3,7 +3,12 @@ guid: ad80985fd62faf84baa679e54d3e0fde
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_IndustrialProps_Atlas
+    second: {fileID: 2100000, guid: 0623de3a0d702364fa08f698b103f811, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
