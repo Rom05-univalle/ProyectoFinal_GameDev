@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Fusion;
+using LineaDeRuptura.Missions;
 using UnityEngine.SceneManagement;
 
 namespace LineaDeRuptura.Networking
@@ -19,10 +20,16 @@ namespace LineaDeRuptura.Networking
     public sealed class LobbyRoom : NetworkBehaviour
     {
         public const int Capacity = 4;
-        public const string MissionPath = "Assets/_Project/Scenes/Mission01.unity";
 
         [Networked, Capacity(Capacity)] public NetworkDictionary<PlayerRef, LobbyMember> Members => default;
         [Networked] public NetworkBool Launching { get; private set; }
+        [Networked] public MissionId SelectedMission { get; private set; }
+
+        public void SetMission(MissionId mission)
+        {
+            if (!HasStateAuthority || Launching) return;
+            SelectedMission = mission;
+        }
 
         public bool Available(OperatorClass selection, PlayerRef player)
         {
@@ -95,12 +102,14 @@ namespace LineaDeRuptura.Networking
         public void Launch(bool hard, int initialSlot)
         {
             if (!CanLaunch) return;
+            var definition = MissionCatalog.Get(SelectedMission);
             Launching = true;
             Runner.SessionInfo.IsOpen = false;
             LobbyTravel.Hard = hard;
             LobbyTravel.InitialSlot = initialSlot;
+            LobbyTravel.Mission = SelectedMission;
             foreach (var member in Members) LobbyTravel.Members[member.Key] = member.Value;
-            Runner.LoadScene(MissionPath, LoadSceneMode.Single);
+            Runner.LoadScene(definition.ScenePath, LoadSceneMode.Single);
         }
     }
 
@@ -109,6 +118,7 @@ namespace LineaDeRuptura.Networking
         internal static NetworkRunner Runner;
         internal static bool Hard;
         internal static int InitialSlot;
+        internal static MissionId Mission;
         internal static readonly Dictionary<PlayerRef, LobbyMember> Members = new();
 
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -117,6 +127,7 @@ namespace LineaDeRuptura.Networking
             Runner = null;
             Hard = false;
             InitialSlot = 0;
+            Mission = MissionId.Mission01_AbrirPaso;
             Members.Clear();
         }
     }

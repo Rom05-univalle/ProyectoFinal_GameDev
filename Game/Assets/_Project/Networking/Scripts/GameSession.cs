@@ -155,9 +155,9 @@ namespace LineaDeRuptura.Networking
             var selection = source.GameMode == GameMode.Single ? soloClass : member.Class;
             int offset = hasClass ? (int)selection : player.RawEncoded % LobbyRoom.Capacity;
             if (offset >= 2) offset = 1 - offset;
-            var position = spawnPoint.position + Vector3.right * (offset * 1.2f);
+            var position = spawnPoint.position + spawnPoint.right * (offset * 1.2f);
             int level = hasClass ? member.ClassLevel : player == source.LocalPlayer ? ClassProfile.Level(selection) : 0;
-            var obj = source.Spawn(playerPrefab, position, Quaternion.identity, player, (_, spawned) =>
+            var obj = source.Spawn(playerPrefab, position, spawnPoint.rotation, player, (_, spawned) =>
             {
                 spawned.GetComponent<PlayerMotor>().Operator = selection;
                 spawned.GetComponent<PlayerMotor>().ClassLevel = level;

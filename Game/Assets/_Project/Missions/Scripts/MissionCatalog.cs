@@ -1,0 +1,222 @@
+using UnityEngine;
+
+namespace LineaDeRuptura.Missions
+{
+    public enum MissionId : byte
+    {
+        Mission01_AbrirPaso = 0,
+        Mission02_AvenidaCortada = 1,
+        Mission03_LineaSubterranea = 2
+    }
+
+    public sealed class MissionDefinition
+    {
+        public readonly MissionId Id;
+        public readonly int Order;
+        public readonly string Code;
+        public readonly string Title;
+        public readonly string SectorHeader;
+        public readonly string LobbyHeader;
+        public readonly string RouteDescription;
+        public readonly string ShortSummary;
+        public readonly string DefaultRoomCode;
+        public readonly string SceneName;
+        public readonly string ScenePath;
+        public readonly bool Playable;
+        public readonly string IntroTitle;
+        public readonly string IntroLine1;
+        public readonly string IntroLine2;
+        public readonly double IntroCue2Time;
+        public readonly string OutroTitle;
+        public readonly string OutroLine;
+        public readonly string SuccessDetail;
+
+        public MissionDefinition(
+            MissionId id, int order, string code, string title, string sectorHeader, string lobbyHeader,
+            string routeDescription, string shortSummary, string defaultRoomCode, string sceneName,
+            bool playable, string introTitle, string introLine1, string introLine2, double introCue2Time,
+            string outroTitle, string outroLine, string successDetail)
+        {
+            Id = id;
+            Order = order;
+            Code = code;
+            Title = title;
+            SectorHeader = sectorHeader;
+            LobbyHeader = lobbyHeader;
+            RouteDescription = routeDescription;
+            ShortSummary = shortSummary;
+            DefaultRoomCode = defaultRoomCode;
+            SceneName = sceneName;
+            ScenePath = "Assets/_Project/Scenes/" + sceneName + ".unity";
+            Playable = playable;
+            IntroTitle = introTitle;
+            IntroLine1 = introLine1;
+            IntroLine2 = introLine2;
+            IntroCue2Time = introCue2Time;
+            OutroTitle = outroTitle;
+            OutroLine = outroLine;
+            SuccessDetail = successDetail;
+        }
+    }
+
+    public static class MissionCatalog
+    {
+        private static readonly MissionDefinition[] Entries =
+        {
+            new MissionDefinition(
+                MissionId.Mission01_AbrirPaso,
+                1,
+                "01",
+                "Abrir paso",
+                "NIVEL 01  /  SECTOR INDUSTRIAL",
+                "NIVEL 1  /  ABRIR PASO",
+                "Cruza el acceso industrial, restablece las bombas de la galería y alcanza la evacuación por el patio de carga.",
+                "Avanza hasta la galería, arranca las bombas y sella la salida de despacho.",
+                "AbrirPaso",
+                "Mission01",
+                true,
+                "ABRIR PASO",
+                "Inserción abortada por tormenta. El helicóptero no puede sostener posición sobre el distrito.",
+                "Crucen el complejo industrial hacia la avenida y bajen al metro.\nBusca el panel para abrir la compuerta de acceso.",
+                4.6,
+                "MISIÓN COMPLETADA",
+                "La persiana selló el corredor. Adelante se abre la avenida hacia el metro.",
+                "Has sellado la salida industrial hacia la avenida."
+            ),
+            new MissionDefinition(
+                MissionId.Mission02_AvenidaCortada,
+                2,
+                "02",
+                "Avenida cortada",
+                "NIVEL 02  /  DISTRITO URBANO",
+                "NIVEL 2  /  AVENIDA CORTADA",
+                "Avanza a pie por la avenida bloqueada bajo la tormenta, rodea el corte por el pasaje comercial y abre la verja de la boca del metro.",
+                "Supera el bloqueo vehicular, cruza el pasaje lateral y defiende la plaza del metro.",
+                "AvenidaCortada",
+                "Mission02",
+                true,
+                "AVENIDA CORTADA",
+                "Sin apoyo aéreo ni transporte. La ruta al laboratorio sigue a pie por el distrito en cuarentena.",
+                "Atraviesen la avenida bloqueada y desvíense por el pasaje lateral hacia la boca del metro.",
+                4.5,
+                "ACCESO AL METRO ASEGURADO",
+                "La verja subterránea selló la entrada. El descenso hacia la línea norte está despejado.",
+                "Has asegurado la boca del metro rumbo al siguiente sector."
+            ),
+            new MissionDefinition(
+                MissionId.Mission03_LineaSubterranea,
+                3,
+                "03",
+                "Línea subterránea",
+                "NIVEL 03  /  RED DE METRO",
+                "NIVEL 3  /  LÍNEA SUBTERRÁNEA",
+                "Recorre andenes inundados y túneles con vagones descarrilados rumbo al sector norte.",
+                "En desarrollo · Próximo capítulo de campaña.",
+                "LineaSubterranea",
+                "Mission03",
+                false,
+                "LÍNEA SUBTERRÁNEA",
+                "El escuadrón desciende a los túneles del metro buscando paso hacia el laboratorio.",
+                "Avanza por los andenes y despeja el acceso técnico.",
+                4.0,
+                "MISIÓN COMPLETADA",
+                "Salida subterránea asegurada.",
+                "Has superado los túneles del metro."
+            )
+        };
+
+        public static int Count => Entries.Length;
+
+        public static MissionDefinition Get(MissionId id)
+        {
+            int index = (int)id;
+            if (index >= 0 && index < Entries.Length) return Entries[index];
+            return Entries[0];
+        }
+
+        public static MissionDefinition GetAt(int index)
+        {
+            if (index >= 0 && index < Entries.Length) return Entries[index];
+            return Entries[0];
+        }
+
+        public static MissionId ParseOrDefault(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return MissionId.Mission01_AbrirPaso;
+            string cleaned = raw.Trim().ToLowerInvariant();
+            if (cleaned == "1" || cleaned == "mission02" || cleaned == "avenida" || cleaned == "avenidacortada")
+                return MissionId.Mission02_AvenidaCortada;
+            if (cleaned == "2" || cleaned == "mission03" || cleaned == "metro")
+                return MissionId.Mission03_LineaSubterranea;
+            return MissionId.Mission01_AbrirPaso;
+        }
+
+        public static string InteractionLabel(MissionId id, MissionStage stage)
+        {
+            if (id == MissionId.Mission02_AvenidaCortada)
+            {
+                return stage switch
+                {
+                    MissionStage.Advance => "Abrir el paso al pasaje comercial",
+                    MissionStage.PowerA => "Cortar la alarma de la subestación",
+                    MissionStage.PowerB => "Restablecer energía de la salida",
+                    MissionStage.Yard => "Accionar la verja de la boca del metro",
+                    _ => null
+                };
+            }
+
+            return stage switch
+            {
+                MissionStage.Advance => "Activar la compuerta",
+                MissionStage.PowerA => "Restablecer la bomba A",
+                MissionStage.PowerB => "Arrancar la bomba B",
+                MissionStage.Yard => "Abrir la salida de carga",
+                _ => null
+            };
+        }
+
+        public static string ObjectiveText(MissionId id, MissionStage stage, string countdown)
+        {
+            if (id == MissionId.Mission02_AvenidaCortada)
+            {
+                return stage switch
+                {
+                    MissionStage.Hold => "01 / AVENIDA · Resiste mientras despeja el paso al pasaje" + countdown,
+                    MissionStage.Exit => "01 / AVENIDA · Entra al pasaje comercial",
+                    MissionStage.PowerA => "02 / PASAJE · Corta la alarma en la subestación",
+                    MissionStage.PowerB => "02 / PASAJE · Restablece energía hacia la plaza del metro",
+                    MissionStage.PumpHold => "02 / PASAJE · Defiende el pasaje mientras abre la persiana" + countdown,
+                    MissionStage.Yard => "03 / PLAZA METRO · Llega al control de la boca del metro",
+                    MissionStage.ExtractionHold => "03 / PLAZA METRO · Defiende la entrada del metro" + countdown,
+                    MissionStage.Evacuate => "03 / PLAZA METRO · Desciende a la estación del metro",
+                    MissionStage.SealExit => "03 / PLAZA METRO · Asegura la verja y despeja el acceso",
+                    MissionStage.Success => "Acceso al metro asegurado",
+                    MissionStage.Failure => "Misión fallida",
+                    _ => "01 / AVENIDA · Avanza por el bloqueo y activa el desvío"
+                };
+            }
+
+            return stage switch
+            {
+                MissionStage.Hold => "01 / ACCESO · Resiste mientras abre la compuerta" + countdown,
+                MissionStage.Exit => "01 / ACCESO · Cruza al corredor de servicio",
+                MissionStage.PowerA => "02 / GALERÍA · Restablece la bomba A",
+                MissionStage.PowerB => "02 / GALERÍA · Arranca la bomba B",
+                MissionStage.PumpHold => "02 / GALERÍA · Defiende la sala de bombas" + countdown,
+                MissionStage.Yard => "03 / PATIO · Llega al control de salida",
+                MissionStage.ExtractionHold => "03 / PATIO · Resiste hasta abrir la salida" + countdown,
+                MissionStage.Evacuate => "03 / PATIO · Cruza al punto de evacuación",
+                MissionStage.SealExit => "03 / PATIO · Asegura la salida y despeja el corredor",
+                MissionStage.Success => "Evacuación completada",
+                MissionStage.Failure => "Misión fallida",
+                _ => "01 / ACCESO · Avanza y activa el mecanismo"
+            };
+        }
+
+        public static bool IsSceneAvailable(MissionId id)
+        {
+            var def = Get(id);
+            return def.Playable && Application.CanStreamedLevelBeLoaded(def.SceneName);
+        }
+    }
+}

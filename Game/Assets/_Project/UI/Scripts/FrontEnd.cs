@@ -1,5 +1,6 @@
 using Fusion;
 using LineaDeRuptura.Audio;
+using LineaDeRuptura.Missions;
 using LineaDeRuptura.Progression;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,6 +17,8 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject preparation;
         [SerializeField] private GameObject levelSelection;
         [SerializeField] private Button availableLevel;
+        [SerializeField] private Button secondLevel;
+        [SerializeField] private Button thirdLevel;
         [SerializeField] private Button levelBack;
         [SerializeField] private GameObject roomFields;
         [SerializeField] private Text mode;
@@ -39,16 +42,36 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Text operationMode;
         [SerializeField] private OptionsMenu options;
         [SerializeField] private Button openOptions;
+        [Header("Multimission Presentation")]
+        [SerializeField] private Texture[] missionCovers;
+        [SerializeField] private RawImage levelPreviewArt;
+        [SerializeField] private Text levelPreviewSector;
+        [SerializeField] private Text levelPreviewTitle;
+        [SerializeField] private Text levelPreviewRoute;
+        [SerializeField] private RawImage[] preparationArts;
+        [SerializeField] private Text[] preparationSectors;
+        [SerializeField] private Text[] preparationTitles;
+        [SerializeField] private Text[] preparationSummaries;
         private bool online;
         private bool launching;
         private Button homeSelection;
         private GameObject classReturn;
+        private MissionId selectedMission = MissionId.Mission01_AbrirPaso;
+        private MissionId previewedMission = MissionId.Mission01_AbrirPaso;
 
         private void Awake()
         {
             solo.onClick.AddListener(() => SelectCampaign(false));
             cooperative.onClick.AddListener(() => SelectCampaign(true));
-            availableLevel.onClick.AddListener(Prepare);
+            availableLevel.onClick.AddListener(() => SelectMission(MissionId.Mission01_AbrirPaso));
+            BindLevelPreview(availableLevel, MissionId.Mission01_AbrirPaso);
+            if (secondLevel != null)
+            {
+                secondLevel.onClick.AddListener(() => SelectMission(MissionId.Mission02_AvenidaCortada));
+                BindLevelPreview(secondLevel, MissionId.Mission02_AvenidaCortada);
+            }
+            if (thirdLevel != null)
+                BindLevelPreview(thirdLevel, MissionId.Mission03_LineaSubterranea);
             levelBack.onClick.AddListener(ShowHome);
             back.onClick.AddListener(ShowLevels);
             launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
@@ -65,6 +88,43 @@ namespace LineaDeRuptura.UI
             if (!string.IsNullOrWhiteSpace(MissionLaunch.Notice)) GameAudio.PlayUi(AudioCue.Error);
             MissionLaunch.Notice = null;
             homeSelection = solo;
+            RefreshLevelButtons();
+        }
+
+        private void BindLevelPreview(Button button, MissionId id)
+        {
+            if (button == null) return;
+            var trigger = button.GetComponent<EventTrigger>();
+            if (trigger == null) trigger = button.gameObject.AddComponent<EventTrigger>();
+            AddTriggerEntry(trigger, EventTriggerType.PointerEnter, () => UpdateLevelPreview(id));
+            AddTriggerEntry(trigger, EventTriggerType.Select, () => UpdateLevelPreview(id));
+        }
+
+        private static void AddTriggerEntry(EventTrigger trigger, EventTriggerType type, UnityEngine.Events.UnityAction action)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener(_ => action());
+            trigger.triggers.Add(entry);
+        }
+
+        private void RefreshLevelButtons()
+        {
+            ConfigureLevelButton(availableLevel, MissionId.Mission01_AbrirPaso);
+            ConfigureLevelButton(secondLevel, MissionId.Mission02_AvenidaCortada);
+            ConfigureLevelButton(thirdLevel, MissionId.Mission03_LineaSubterranea);
+        }
+
+        private static void ConfigureLevelButton(Button button, MissionId id)
+        {
+            if (button == null) return;
+            var def = MissionCatalog.Get(id);
+            bool available = MissionCatalog.IsSceneAvailable(id);
+            button.interactable = available;
+            var label = button.GetComponentInChildren<Text>();
+            if (label != null)
+                label.text = available
+                    ? def.Code + "   " + def.Title.ToUpperInvariant()
+                    : def.Code + "   EN DESARROLLO";
         }
 
         private void Start()
@@ -73,6 +133,7 @@ namespace LineaDeRuptura.UI
             {
                 MissionLaunch.ReturningToPreparation = null;
                 online = true;
+                selectedMission = previous.Mission;
                 room.text = previous.Room;
                 hard.isOn = previous.Hard;
                 startMachete.isOn = previous.InitialSlot == 1;
@@ -112,7 +173,36 @@ namespace LineaDeRuptura.UI
             preparation.SetActive(false);
             levelSelection.SetActive(true);
             operationMode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
+            RefreshLevelButtons();
+            UpdateLevelPreview(selectedMission);
             EventSystem.current?.SetSelectedGameObject(null);
+        }
+
+        private void SelectMission(MissionId id)
+        {
+            if (!MissionCatalog.IsSceneAvailable(id)) return;
+            selectedMission = id;
+            UpdateLevelPreview(id);
+            Prepare();
+        }
+
+        private void UpdateLevelPreview(MissionId id)
+        {
+            previewedMission = id;
+            var def = MissionCatalog.Get(id);
+            if (levelPreviewSector != null) levelPreviewSector.text = def.SectorHeader;
+            if (levelPreviewTitle != null) levelPreviewTitle.text = def.Title;
+            if (levelPreviewRoute != null) levelPreviewRoute.text = def.RouteDescription;
+            var tex = CoverFor(id);
+            if (levelPreviewArt != null && tex != null) levelPreviewArt.texture = tex;
+        }
+
+        private Texture CoverFor(MissionId id)
+        {
+            if (missionCovers == null || missionCovers.Length == 0) return null;
+            int idx = (int)id;
+            if (idx >= 0 && idx < missionCovers.Length && missionCovers[idx] != null) return missionCovers[idx];
+            return missionCovers[0];
         }
 
         private void Prepare()
@@ -122,12 +212,34 @@ namespace LineaDeRuptura.UI
             levelSelection.SetActive(false);
             preparation.SetActive(true);
             roomFields.SetActive(online);
+            ApplyPreparationMission(MissionCatalog.Get(selectedMission));
             UpdateDifficulty();
             launch.GetComponentInChildren<Text>().text = online ? "CREAR SALA" : "INICIAR MISIÓN";
             mode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
             activeClass.text = online ? "La clase se elige en la sala." : "Clase equipada  /  " + ClassProfile.Label(ClassProfile.Selected);
             UpdateJoin(room.text);
             EventSystem.current?.SetSelectedGameObject(null);
+        }
+
+        private void ApplyPreparationMission(MissionDefinition def)
+        {
+            if (preparationSectors != null)
+                foreach (var label in preparationSectors)
+                    if (label != null) label.text = def.SectorHeader;
+            if (preparationTitles != null)
+                for (int i = 0; i < preparationTitles.Length; i++)
+                    if (preparationTitles[i] != null)
+                        preparationTitles[i].text = i == 0 ? def.Title.ToUpperInvariant() : def.Title;
+            if (preparationSummaries != null)
+                for (int i = 0; i < preparationSummaries.Length; i++)
+                    if (preparationSummaries[i] != null)
+                        preparationSummaries[i].text = i == 0 ? def.RouteDescription : def.ShortSummary;
+            var tex = CoverFor(def.Id);
+            if (preparationArts != null && tex != null)
+                foreach (var art in preparationArts)
+                    if (art != null) art.texture = tex;
+            if (room != null && room.placeholder is Text placeholder)
+                placeholder.text = "Ej. " + def.DefaultRoomCode;
         }
 
         private void UpdateDifficulty()
@@ -203,7 +315,7 @@ namespace LineaDeRuptura.UI
         {
             if (gameMode != GameMode.Single && string.IsNullOrWhiteSpace(room.text)) return;
             var request = new MissionLaunch.Request(gameMode, room.text.Trim(), hard.isOn,
-                startMachete.isOn ? 1 : 0, ClassProfile.Selected);
+                startMachete.isOn ? 1 : 0, ClassProfile.Selected, selectedMission);
             if (gameMode == GameMode.Single) BeginLoading(request);
             else OpenLobby(request);
         }

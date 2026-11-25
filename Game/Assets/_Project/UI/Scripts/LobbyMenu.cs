@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Fusion;
+using LineaDeRuptura.Missions;
 using LineaDeRuptura.Networking;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,9 @@ namespace LineaDeRuptura.UI
         [SerializeField] private NetworkRunner runnerPrefab;
         [SerializeField] private LobbyRoom room;
         [SerializeField] private Text heading;
+        [SerializeField] private Text missionLabel;
+        [SerializeField] private RawImage missionArt;
+        [SerializeField] private Texture[] missionCovers;
         [SerializeField] private Text status;
         [SerializeField] private Text[] seats;
         [SerializeField] private Button[] classes;
@@ -25,6 +29,7 @@ namespace LineaDeRuptura.UI
         private NetworkEvents events;
         private MissionLaunch.Request request;
         private bool busy;
+        private bool missionSynced;
         private string notice;
         public Button FirstAction => ready.interactable ? ready : leave;
 
@@ -44,9 +49,12 @@ namespace LineaDeRuptura.UI
         {
             if (busy || runner != null) return;
             request = launchRequest;
+            missionSynced = false;
             busy = true;
             notice = "Conectando…";
             heading.text = "Sala  /  " + request.Room;
+            if (missionLabel != null)
+                missionLabel.text = MissionCatalog.Get(request.Mission).LobbyHeader;
             gameObject.SetActive(true);
             try
             {
@@ -104,6 +112,19 @@ namespace LineaDeRuptura.UI
             LobbyMember local = default;
             bool listed = connected && room.Members.TryGet(runner.LocalPlayer, out local);
             bool host = connected && runner.IsServer;
+            if (host && !missionSynced && !starting)
+            {
+                room.SetMission(request.Mission);
+                missionSynced = true;
+            }
+            if (missionLabel != null)
+            {
+                var displayMission = connected ? room.SelectedMission : request.Mission;
+                missionLabel.text = MissionCatalog.Get(displayMission).LobbyHeader;
+                int idx = (int)displayMission;
+                if (missionArt != null && missionCovers != null && idx >= 0 && idx < missionCovers.Length && missionCovers[idx] != null)
+                    missionArt.texture = missionCovers[idx];
+            }
             leave.interactable = !busy && !starting;
             ready.interactable = listed && !starting;
             launch.gameObject.SetActive(request.Mode == GameMode.Host);

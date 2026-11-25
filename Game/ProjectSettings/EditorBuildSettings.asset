@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Mission01.unity
     guid: daa6bb44d0bdd14469a817a217ce9e73
+  - enabled: 1
+    path: Assets/_Project/Scenes/Mission02.unity
+    guid: fe52a146a0c8c7647b0065edcd3b31e4
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

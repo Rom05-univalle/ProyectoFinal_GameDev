@@ -151,8 +151,9 @@ Antes de construir `Mission02` y `Mission03`, preparar una base limpia y reutili
 
 ---
 
-## 8. Entregables producidos en Fase 2A y Hito B
+## 8. Entregables producidos en Fase 2A, Hito B y Hito C
 
+- **Hito C cerrado en Unity (2026-11-25, [CAMPAIGN-ENV-01-C](../Tests/CAMPAIGN-ENV-01-C.md)):** `MissionCatalog.cs`, `MissionDirector.cs` reutilizable con planos orientables para mapas L/S, `MissionLaunch.cs`, `LobbyRoom.cs` (`[Networked] SelectedMission`), `LobbyMenu.cs`, `FrontEnd.cs`, `CinematicPresenter.cs`, `SessionPresenter.cs`, `MissionAudio.cs`, `MainMenu.unity`, `MissionLoading.unity` y `Mission02.unity` en Build Settings. Validado en Play Mode (`Mission02` individual + Host cooperativo `HITOCM02` + regresión `Mission01`, `0` errores propios).
 - **Hito B cerrado en Unity (2026-11-25, [CAMPAIGN-ENV-01-B](../Tests/CAMPAIGN-ENV-01-B.md)):** `Mission01.unity` actualizado con retiro del arco verde de `04_Evacuation`, salida diegética iluminada en ámbar sobre la persiana real, `EnvironmentWearLit.shader` en `24` materiales + `M_IndustrialProps_Atlas.mat`, `Global Volume -> VP_Industrial.asset` con `renderPostProcessing = true`, `PF_StormRain.prefab` (`StormRainRig.cs`, oclusión bajo techo), los `9` props héroe (`4` contenedores focales sustituidos en patio), `NavMesh` reconstruido (`29/29` spawns válidos) e `Intro.playable` de `8.6 s` en 2 planos con `Hero_InsertionHeli` y `CinematicPresenter` saltable. Play Mode real validado (`166–167 FPS`, `0` errores propios).
 
 - **Shader URP 17.5.0:** `Game/Assets/_Project/Art/Materials/EnvironmentWearLit.shader` (`LineaDeRuptura/EnvironmentWearLit`, ruptura macro triplanar en world-space, suciedad/humedad en zócalo, lluvia/charcos reflectantes y mezcla de Vertex Color `R=desgaste, G=musgo, B=esporas` ignorando vértices blancos sin pintar). Pendiente de importación y compilación al abrir Unity.

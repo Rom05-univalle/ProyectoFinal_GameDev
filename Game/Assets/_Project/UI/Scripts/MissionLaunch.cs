@@ -1,5 +1,6 @@
 using System.Collections;
 using Fusion;
+using LineaDeRuptura.Missions;
 using LineaDeRuptura.Networking;
 using LineaDeRuptura.Progression;
 using UnityEngine;
@@ -17,14 +18,17 @@ namespace LineaDeRuptura.UI
             public readonly bool Hard;
             public readonly int InitialSlot;
             public readonly OperatorClass Operator;
+            public readonly MissionId Mission;
 
-            public Request(GameMode mode, string room, bool hard, int initialSlot = 0, OperatorClass selection = default)
+            public Request(GameMode mode, string room, bool hard, int initialSlot = 0,
+                OperatorClass selection = default, MissionId mission = MissionId.Mission01_AbrirPaso)
             {
                 Mode = mode;
                 Room = room;
                 Hard = hard;
                 InitialSlot = initialSlot;
                 Operator = selection;
+                Mission = mission;
             }
         }
 
@@ -33,6 +37,11 @@ namespace LineaDeRuptura.UI
         public static string Notice { get; set; }
         private static bool commandLineRead;
         [SerializeField] private Slider progress;
+        [SerializeField] private Text missionSector;
+        [SerializeField] private Text missionTitle;
+        [SerializeField] private Text missionSummary;
+        [SerializeField] private RawImage missionArt;
+        [SerializeField] private Texture[] missionCovers;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetLaunchState()
@@ -48,17 +57,20 @@ namespace LineaDeRuptura.UI
             if (commandLineRead) return null;
             commandLineRead = true;
             string mode = null;
-            string room = "AbrirPaso";
+            string room = null;
+            MissionId mission = MissionId.Mission01_AbrirPaso;
             foreach (var argument in System.Environment.GetCommandLineArgs())
             {
                 if (argument.StartsWith("--mvp-mode=")) mode = argument.Substring(11);
                 if (argument.StartsWith("--mvp-room=")) room = argument.Substring(11);
+                if (argument.StartsWith("--mvp-mission=")) mission = MissionCatalog.ParseOrDefault(argument.Substring(14));
             }
+            if (string.IsNullOrWhiteSpace(room)) room = MissionCatalog.Get(mission).DefaultRoomCode;
             return mode switch
             {
-                "solo" => new Request(GameMode.Single, room, false, selection: ClassProfile.Selected),
-                "host" => new Request(GameMode.Host, room, false),
-                "client" => new Request(GameMode.Client, room, false),
+                "solo" => new Request(GameMode.Single, room, false, selection: ClassProfile.Selected, mission: mission),
+                "host" => new Request(GameMode.Host, room, false, mission: mission),
+                "client" => new Request(GameMode.Client, room, false, mission: mission),
                 _ => null
             };
         }
@@ -70,13 +82,32 @@ namespace LineaDeRuptura.UI
                 SceneManager.LoadScene("MainMenu");
                 yield break;
             }
+            var definition = MissionCatalog.Get(Pending.Value.Mission);
+            ApplyLoadingPresentation(definition);
+            if (!Application.CanStreamedLevelBeLoaded(definition.SceneName))
+            {
+                Notice = "La misión «" + definition.Title + "» aún no está incluida en Build Settings.";
+                Pending = null;
+                SceneManager.LoadScene("MainMenu");
+                yield break;
+            }
             yield return null;
-            var operation = SceneManager.LoadSceneAsync("Mission01");
+            var operation = SceneManager.LoadSceneAsync(definition.SceneName);
             while (!operation.isDone)
             {
-                progress.value = Mathf.Clamp01(operation.progress / 0.9f);
+                if (progress != null) progress.value = Mathf.Clamp01(operation.progress / 0.9f);
                 yield return null;
             }
+        }
+
+        private void ApplyLoadingPresentation(MissionDefinition definition)
+        {
+            if (missionSector != null) missionSector.text = definition.SectorHeader;
+            if (missionTitle != null) missionTitle.text = definition.Title.ToUpperInvariant();
+            if (missionSummary != null) missionSummary.text = definition.ShortSummary;
+            int idx = (int)definition.Id;
+            if (missionArt != null && missionCovers != null && idx >= 0 && idx < missionCovers.Length && missionCovers[idx] != null)
+                missionArt.texture = missionCovers[idx];
         }
     }
 }

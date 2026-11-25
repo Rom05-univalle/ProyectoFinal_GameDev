@@ -14,6 +14,7 @@ namespace LineaDeRuptura.Missions
 
     public sealed class MissionDirector : NetworkBehaviour
     {
+        [SerializeField] private MissionId missionId = MissionId.Mission01_AbrirPaso;
         [SerializeField] private NetworkObject enemyPrefab;
         [SerializeField] private NetworkObject pickupPrefab;
         [SerializeField] private Transform[] enemySpawns;
@@ -32,6 +33,9 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private Transform extractionPanel;
         [SerializeField] private Transform extractionGate;
         [SerializeField] private Transform evacuationPoint;
+        [SerializeField] private Transform accessTrigger;
+        [SerializeField] private Transform yardCheckpoint;
+        [SerializeField] private Transform retrySpawnPoint;
         [SerializeField] private GateHardware accessHardware;
         [SerializeField] private GateHardware yardHardware;
         [SerializeField] private GateHardware extractionHardware;
@@ -39,6 +43,9 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private Transform[] yardSpawns;
         [SerializeField] private Transform[] evacuationSpawns;
         [SerializeField] private float holdDuration = 45;
+        [SerializeField] private float pumpHoldDuration = 105;
+        [SerializeField] private float extractionHoldDuration = 85;
+        [SerializeField] private float defensePrepSeconds = 2;
         [Networked] public MissionStage Stage { get; set; }
         [Networked] public TickTimer HoldTimer { get; set; }
         [Networked] private TickTimer WaveTimer { get; set; }
@@ -50,6 +57,7 @@ namespace LineaDeRuptura.Missions
         private Vector3 closedGatePosition;
         private Vector3 closedYardGatePosition;
         private Vector3 closedExtractionGatePosition;
+        private Vector3 extractionForward = Vector3.forward;
         private MissionStage checkpointStage;
         private readonly List<NetworkObject> enemies = new List<NetworkObject>();
         private readonly Dictionary<PlayerRef, CheckpointSnapshot> snapshots = new Dictionary<PlayerRef, CheckpointSnapshot>();
@@ -57,6 +65,7 @@ namespace LineaDeRuptura.Missions
         private NavMeshPath spawnPath;
         private int spawnIndex;
         private bool reachedAccess;
+        public MissionId MissionId => missionId;
         [Networked] public int FailurePoints { get; private set; }
         public int StagePoints => Stage switch
         {
@@ -76,14 +85,7 @@ namespace LineaDeRuptura.Missions
             MissionStage.Evacuate or MissionStage.SealExit => evacuationPoint.position,
             _ => mechanism.position
         };
-        public string InteractionLabel => Stage switch
-        {
-            MissionStage.Advance => "Activar la compuerta",
-            MissionStage.PowerA => "Restablecer la bomba A",
-            MissionStage.PowerB => "Arrancar la bomba B",
-            MissionStage.Yard => "Abrir la salida de carga",
-            _ => null
-        };
+        public string InteractionLabel => MissionCatalog.InteractionLabel(missionId, Stage);
 
         public Vector3 WaypointPosition => Stage switch
         {
@@ -120,6 +122,9 @@ namespace LineaDeRuptura.Missions
             closedGatePosition = gate.position;
             closedYardGatePosition = yardGate.position;
             closedExtractionGatePosition = extractionGate.position;
+            var exitDir = evacuationPoint.position - closedExtractionGatePosition;
+            exitDir.y = 0f;
+            extractionForward = exitDir.sqrMagnitude > 0.01f ? exitDir.normalized : Vector3.forward;
             if (!HasStateAuthority) return;
             spawnPath = new NavMeshPath();
             var session = FindAnyObjectByType<Networking.GameSession>();
@@ -127,6 +132,15 @@ namespace LineaDeRuptura.Missions
             Stage = MissionStage.Advance;
             RewardReceipt = System.Guid.NewGuid().ToString("N");
             SpawnSupplies();
+        }
+
+        private static bool CrossedPlane(Vector3 position, Transform plane)
+        {
+            var forward = plane.forward;
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
+            else forward.Normalize();
+            return Vector3.Dot(position - plane.position, forward) >= 0f;
         }
 
         public override void FixedUpdateNetwork()
@@ -145,8 +159,11 @@ namespace LineaDeRuptura.Missions
                 if (!vitals.Alive) continue;
                 alive++;
                 lowestHealth = Mathf.Min(lowestHealth, vitals.Health);
-                if (Stage == MissionStage.Advance && obj.transform.position.z >= 2.3f) reachedAccess = true;
-                if (!snapshots.ContainsKey(player) && obj.transform.position.z >= checkpoint.position.z)
+                if (Stage == MissionStage.Advance && (accessTrigger != null
+                        ? CrossedPlane(obj.transform.position, accessTrigger)
+                        : obj.transform.position.z >= 2.3f))
+                    reachedAccess = true;
+                if (!snapshots.ContainsKey(player) && checkpoint != null && CrossedPlane(obj.transform.position, checkpoint))
                 {
                     if (!CheckpointActive) SaveWorldCheckpoint(MissionStage.Advance);
                     SavePlayerCheckpoint(player, obj);
@@ -156,11 +173,12 @@ namespace LineaDeRuptura.Missions
                     BeginStage(MissionStage.PowerA);
                     SaveTeamCheckpoint(MissionStage.PowerA);
                 }
-                if (Stage == MissionStage.Yard && checkpointStage != MissionStage.Yard && obj.transform.position.z >= 89)
+                if (Stage == MissionStage.Yard && checkpointStage != MissionStage.Yard &&
+                    (yardCheckpoint != null ? CrossedPlane(obj.transform.position, yardCheckpoint) : obj.transform.position.z >= 89))
                     SaveTeamCheckpoint(MissionStage.Yard);
                 if (Stage is MissionStage.Evacuate or MissionStage.SealExit)
                 {
-                    if (obj.transform.position.z > closedExtractionGatePosition.z + 2.5f) acrossExit++;
+                    if (Vector3.Dot(obj.transform.position - closedExtractionGatePosition, extractionForward) > 2.5f) acrossExit++;
                     atEvacuationPoint |= (obj.transform.position - evacuationPoint.position).sqrMagnitude < 6.25f;
                 }
             }
@@ -195,7 +213,8 @@ namespace LineaDeRuptura.Missions
         {
             foreach (var enemy in enemies)
             {
-                if (enemy == null || !enemy.IsValid || enemy.transform.position.z < closedExtractionGatePosition.z)
+                if (enemy == null || !enemy.IsValid ||
+                    Vector3.Dot(enemy.transform.position - closedExtractionGatePosition, extractionForward) < 0f)
                     continue;
                 if (enemy.GetComponent<EnemyAgent>().Alive) return true;
             }
@@ -236,7 +255,7 @@ namespace LineaDeRuptura.Missions
             Stage = stage;
             SealSettledTimer = default;
             HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
-            WaveTimer = TickTimer.CreateFromSeconds(Runner, 2);
+            WaveTimer = TickTimer.CreateFromSeconds(Runner, defenseSeconds > 0 ? Mathf.Max(0.5f, defensePrepSeconds) : 2f);
         }
 
         internal void ApplyGrenadeBlast(Vector3 position, float radius, bool interrupts)
@@ -304,8 +323,8 @@ namespace LineaDeRuptura.Missions
                 {
                     case MissionStage.Advance: BeginStage(MissionStage.Hold, holdDuration); break;
                     case MissionStage.PowerA: BeginStage(MissionStage.PowerB); break;
-                    case MissionStage.PowerB: BeginStage(MissionStage.PumpHold, 105); break;
-                    case MissionStage.Yard: BeginStage(MissionStage.ExtractionHold, 85); break;
+                    case MissionStage.PowerB: BeginStage(MissionStage.PumpHold, pumpHoldDuration); break;
+                    case MissionStage.Yard: BeginStage(MissionStage.ExtractionHold, extractionHoldDuration); break;
                 }
                 return InteractionResult.Panel;
             }
@@ -377,14 +396,19 @@ namespace LineaDeRuptura.Missions
 
         private void SpawnSupplies()
         {
-            SpawnWeapon(weaponPoint.position, new WeaponState(WeaponId.Rifle, 30, 90));
-            SpawnWeapon(batPoint.position, new WeaponState(WeaponId.Bat, 0, 0));
-            foreach (var point in ammoStations) SpawnAmmo(point.position, AmmoSupply.Station, 4);
-            foreach (var point in reserveWeaponPoints)
-                SpawnWeapon(point.position, new WeaponState(WeaponId.Rifle, 30, 120));
-            foreach (var point in medkitPoints)
-                Runner.Spawn(pickupPrefab, point.position, Quaternion.identity, null,
-                    (r, obj) => obj.GetComponent<WorldPickup>().IsMedkit = true);
+            if (weaponPoint != null) SpawnWeapon(weaponPoint.position, new WeaponState(WeaponId.Rifle, 30, 90));
+            if (batPoint != null) SpawnWeapon(batPoint.position, new WeaponState(WeaponId.Bat, 0, 0));
+            if (ammoStations != null)
+                foreach (var point in ammoStations)
+                    if (point != null) SpawnAmmo(point.position, AmmoSupply.Station, 4);
+            if (reserveWeaponPoints != null)
+                foreach (var point in reserveWeaponPoints)
+                    if (point != null) SpawnWeapon(point.position, new WeaponState(WeaponId.Rifle, 30, 120));
+            if (medkitPoints != null)
+                foreach (var point in medkitPoints)
+                    if (point != null)
+                        Runner.Spawn(pickupPrefab, point.position, Quaternion.identity, null,
+                            (r, obj) => obj.GetComponent<WorldPickup>().IsMedkit = true);
         }
 
         private void SpawnWeapon(Vector3 position, WeaponState weapon)
@@ -479,9 +503,11 @@ namespace LineaDeRuptura.Missions
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
                     { Loadout = obj.GetComponent<PlayerCombat>().CreateInitialLoadout(), Health = 100, Stamina = 100, FieldCrates = obj.GetComponent<PlayerCombat>().InitialCrates,
                       Medkits = obj.GetComponent<Player.PlayerMotor>().HasLevel(Networking.OperatorClass.Medic, 1) ? 1 : 0 };
+                var defaultPos = retrySpawnPoint != null ? retrySpawnPoint.position + Vector3.up * 0.1f : new Vector3(0, 0.1f, -4);
+                var defaultRot = retrySpawnPoint != null ? retrySpawnPoint.rotation : Quaternion.identity;
                 obj.GetComponent<Fusion.NetworkCharacterController>().Teleport(
-                    resume ? state.Position + Vector3.up * 0.05f : new Vector3(0, 0.1f, -4),
-                    resume ? state.Rotation : Quaternion.identity);
+                    resume ? state.Position + Vector3.up * 0.05f : defaultPos,
+                    resume ? state.Rotation : defaultRot);
                 obj.GetComponent<PlayerVitals>().Restore(state.Health, state.Medkits);
                 obj.GetComponent<PlayerCombat>().RestoreLoadout(state.Loadout);
                 obj.GetComponent<PlayerCombat>().FieldCrates = state.FieldCrates;

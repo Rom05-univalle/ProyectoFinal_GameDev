@@ -141,7 +141,7 @@ namespace LineaDeRuptura.UI
             {
                 bool success = mission.Stage == MissionStage.Success;
                 string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
-                string detail = success ? "Has alcanzado el punto seguro." : "Repite la etapa o vuelve al inicio.";
+                string detail = success ? MissionCatalog.Get(mission.MissionId).SuccessDetail : "Repite la etapa o vuelve al inicio.";
                 if (session.Runner != null && !session.Runner.IsServer)
                     detail += "\nEl anfitrión puede reiniciar la misión.";
                 detail += $"\n+{session.MissionReward} puntos · {Progression.ClassProfile.Label(player.Operator)} · Saldo {session.ResultBalance}";
@@ -179,21 +179,7 @@ namespace LineaDeRuptura.UI
                 markerPosition = mission.WaypointPosition + Vector3.up * 0.65f;
                 hasMarkerTarget = true;
                 string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
-                objective.text = mission.Stage switch
-                {
-                    MissionStage.Hold => "01 / ACCESO · Resiste mientras abre la compuerta" + countdown,
-                    MissionStage.Exit => "01 / ACCESO · Cruza al corredor de servicio",
-                    MissionStage.PowerA => "02 / GALERÍA · Restablece la bomba A",
-                    MissionStage.PowerB => "02 / GALERÍA · Arranca la bomba B",
-                    MissionStage.PumpHold => "02 / GALERÍA · Defiende la sala de bombas" + countdown,
-                    MissionStage.Yard => "03 / PATIO · Llega al control de salida",
-                    MissionStage.ExtractionHold => "03 / PATIO · Resiste hasta abrir la salida" + countdown,
-                    MissionStage.Evacuate => "03 / PATIO · Cruza al punto de evacuación",
-                    MissionStage.SealExit => "03 / PATIO · Asegura la salida y despeja el corredor",
-                    MissionStage.Success => "Evacuación completada",
-                    MissionStage.Failure => "Misión fallida",
-                    _ => "01 / ACCESO · Avanza y activa el mecanismo"
-                };
+                objective.text = MissionCatalog.ObjectiveText(mission.MissionId, mission.Stage, countdown);
                 if (!mission.Finished && mission.Remaining <= 0)
                     objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.WaypointPosition)) + " m";
                 if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";

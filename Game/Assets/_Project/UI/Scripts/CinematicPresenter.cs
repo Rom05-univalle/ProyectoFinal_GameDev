@@ -24,11 +24,13 @@ namespace LineaDeRuptura.UI
         [SerializeField] private double introCue2Time = 4.6;
         [SerializeField] private string outroTitle = "MISIÓN COMPLETADA";
         [SerializeField, TextArea] private string outroLine = "La persiana selló el corredor. Adelante se abre la avenida hacia el metro.";
+        [SerializeField] private bool useMissionCatalog = true;
         [SerializeField] private float skipHoldDuration = 0.5f;
 
         private Fusion.NetworkRunner previousRunner;
         private bool introSeen;
         private bool outroSeen;
+        private bool catalogApplied;
         private PlayableDirector active;
         private float skipHold;
         public bool Playing => active != null;
@@ -39,6 +41,17 @@ namespace LineaDeRuptura.UI
             if (intro != null) intro.stopped += Finish;
             if (outro != null) outro.stopped += Finish;
             if (captions != null) captions.SetActive(false);
+            SyncFromMissionCatalog();
+        }
+
+        private void SyncFromMissionCatalog()
+        {
+            if (!useMissionCatalog || catalogApplied) return;
+            var mission = FindAnyObjectByType<MissionDirector>();
+            if (mission == null) return;
+            var def = MissionCatalog.Get(mission.MissionId);
+            ConfigureSubtitles(def.IntroTitle, def.IntroLine1, def.IntroLine2, def.IntroCue2Time, def.OutroTitle, def.OutroLine);
+            catalogApplied = true;
         }
 
         private void OnDestroy()
@@ -69,6 +82,7 @@ namespace LineaDeRuptura.UI
             if (session.LocalPlayer == null) return;
             if (!introSeen)
             {
+                SyncFromMissionCatalog();
                 introSeen = true;
                 if (intro != null)
                 {
