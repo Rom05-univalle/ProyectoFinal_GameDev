@@ -1,6 +1,8 @@
 # Cambios recientes y criterios para agentes
 
-Actualizado el 2026-11-23. El [estado](STATE.md) resume el avance, el [GDD](GDD.md) reúne las decisiones y [POLISH-NEXT](Tasks/POLISH-NEXT.md) recoge el orden propuesto.
+Actualizado el 2026-11-24. El [estado](STATE.md) resume el avance, el [GDD](GDD.md) reúne las decisiones y [POLISH-NEXT](Tasks/POLISH-NEXT.md) recoge el orden propuesto.
+
+La progresión y la interfaz de clases están integradas en `13cad27` y `40f4929`. La entrega de entorno aislada está en `a7a7982`. El [registro de personajes en curso](Tasks/CHAR-POLISH-01.md) distingue los nuevos cambios locales de las comprobaciones históricas de la tabla.
 
 | Cambio | Implementación y comprobación | Criterio para continuar |
 | --- | --- | --- |

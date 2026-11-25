@@ -1,14 +1,14 @@
 # Continuación en chats nuevos y reparto de agentes
 
-Actualizado el 2026-11-23. Abrir la raíz `ProyectoFinal_GameDev` en el agente y `Game/` en Unity 6000.5.6f1. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
+Actualizado el 2026-11-24. Abrir la raíz `ProyectoFinal_GameDev` en el agente y `Game/` en Unity 6000.5.6f1. Git y estos documentos permiten retomar el trabajo sin copiar el chat anterior.
 
 ## Punto de partida
 
 El estado más reciente se registra en [STATE](STATE.md). Los cuatro personajes (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) ya están integrados y jugables en `main` bajo el mismo estándar visual y técnico.
 
 - **Elenco y arte actual en `main`:** `Granadero` (`ART-GR-03`), `Médico/Ugeer` (`ART-UG-06`, remodelado integral desde cero en `8316549` con primera valoración visual positiva del autor), `Fusilero` (`ART-RF-02`) y `Bombero` (`ART-FF-03`) están todos unificados con escultura anatómica, botas con tacos/cordones, pesos 360° en cintura, seis mapas PBR `2048 × 2048` y rig `+Z` (`bindHeadYawCorrection = 0`) desempaquetado en `Player.prefab`. `Granadero` cuenta además con 4 niveles de granada lanzable (`GR-ABILITY-01`). Para crear o actualizar cualquier personaje, seguir [CHARACTER_PIPELINE](CHARACTER_PIPELINE.md).
-- **Siguiente encargo prioritario (árboles de habilidades y rediseño UI WWZ):** completar los árboles de habilidades de las cuatro clases (`Granadero`, `Médico`, `Fusilero`, `Bombero`), fijar precios definitivos y economía de monedas por clase, y hacer una remodelación visual/funcional de Clases y mejoras, menú y opciones tomando como referencia los nodos circulares con icono de World War Z ([REF-09](References/Visual/REF-09-wwz-clases.png), [REF-11](References/Visual/REF-11-wwz-compra-perks.png), [REF-08](References/Visual/REF-08-wwz-opciones.png), [REF-06..REF-13](References/Visual/README.md)), creando iconos propios coherentes con la paleta del proyecto. [CLASS-PROGRESSION-01](Tasks/CLASS-PROGRESSION-01.md) · [GR-ABILITY-01](Tests/GR-ABILITY-01.md).
-- La portada abre Clases y mejoras, campaña individual o cooperativa. La elección individual se guarda. La sala admite de uno a cuatro jugadores, clase exclusiva y estado listo. Médico conserva «Reserva de emergencia» y Granadero ofrece cuatro niveles comprables de granada (`Q`). [UI-CLASS-01](Tests/UI-CLASS-01.md) · [NET-02A](Tests/NET-02A.md).
+- **Trabajo en curso.** Revisar la integración de la estabilización de cabeza y de los modelos actualizados de Médico y Granadero antes de continuar con los escenarios. [CHAR-POLISH-01](Tasks/CHAR-POLISH-01.md).
+- Las cuatro clases tienen cuatro niveles y los mismos precios. Una victoria otorga 200 puntos en ambas dificultades. La interfaz incluye retratos e insignias propios y opciones de audio y cámara. [Progresión](Tests/CLASS-PROGRESSION-02.md) · [Revisión gráfica](Tests/UI-CLASES-03.md).
 - «Abrir paso» sigue jugable y conserva su aceptación propia en H1. Faltan la partida jugada completa, duración de 10–15 minutos, rendimiento con horda y recorrido cooperativo desde ambas perspectivas. [MVP_RESUME](MVP_RESUME.md) · [MIS-AV-01-QA](Tests/MIS-AV-01-QA.md) · [POLISH-NEXT](Tasks/POLISH-NEXT.md).
 - Para nuevas escenas, secuencias y regresiones de producción, consultar [Revisión de producción](PRODUCTION_REVIEW.md) y [Cinemáticas](CINEMATICS.md).
 
@@ -31,9 +31,9 @@ Para trabajo paralelo usar ramas/checkouts separados, archivos sin solapamiento,
 
 ## Mensaje para un chat nuevo
 
-> Retoma ProyectoFinal_GameDev desde la raíz del repositorio. Antes de editar, ejecuta `git status` y revisa los commits recientes (`git pull --ff-only`). Lee `AGENTS.md` y aplica Caveman. Ponte al día con `Docs/STATE.md`, `Docs/CHAT_HANDOFF.md`, `Docs/RECENT_WORK.md`, el hito activo (`H3`/`CLASS-01A`/`UI-01A`) en `Docs/CHECKLISTS.md`, las secciones 6.2, 8 y 11 de `Docs/GDD.md`, `Docs/Tasks/CLASS-PROGRESSION-01.md`, `Docs/Tasks/CLASS-RIFLEMAN-DRAFT.md`, `Docs/Tasks/CLASS-FIREFIGHTER-01.md` y las capturas de referencia en `Docs/References/Visual/` (`REF-09-wwz-clases.png`, `REF-11-wwz-compra-perks.png`, `REF-08-wwz-opciones.png`, `REF-06..REF-13`).
+> Retoma el proyecto desde la raíz. Lee AGENTS.md, Docs/STATE.md y Docs/Tasks/CHAR-POLISH-01.md. Comprueba git status y los commits recientes antes de tocar archivos compartidos. H1 sigue activo para la aceptación jugada.
 >
-> Los cuatro personajes (`Granadero` `ART-GR-03`, `Médico/Ugeer` `ART-UG-06`, `Fusilero` `ART-RF-02`, `Bombero` `ART-FF-03`) ya son jugables en `main` bajo el estándar PBR 2048 px + botas esculpidas + rig `+Z`, con `Granadero` en 4 niveles de granada (`GR-ABILITY-01`, pagos provisionales 150 normal / 225 difícil) y Médico con «Reserva de emergencia». Mi próximo objetivo es completar los árboles de habilidades de las cuatro clases, fijar precios definitivos y monedas por clase, y hacer una remodelación importante de la UI de Clases/Mejoras, menú y opciones inspirada en los nodos circulares con icono de World War Z (usando iconos propios). Sigue `Docs/WORKFLOW.md`, acuerda diseño/precios antes de tocar escenas y deja constancia de lo probado y lo pendiente.
+> Continúa según el estado de los cambios locales de WeaponGrip, Médico y Granadero. Comprueba qué se integró en Player.prefab y qué pruebas corresponden a esas versiones. La progresión y el rediseño de Clases y Opciones ya están integrados.
 
 La referencia NET-01A.md debe leerse por su estado final real, incluido cualquier bloqueo de acceso o prueba de red. No repetir instalación si el SDK ya está importado y comprobado.
 

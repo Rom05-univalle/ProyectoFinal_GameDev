@@ -4,6 +4,12 @@ Registrado el 2026-11-24 por indicación del autor. **Bloqueo previo obligatorio
 
 Cumple obligatoriamente [CHARACTER_PIPELINE.md](../CHARACTER_PIPELINE.md), [PRODUCTION_REVIEW.md](../PRODUCTION_REVIEW.md) y `AGENTS.md` Regla 17 (rig `+Z`, `bindHeadYawCorrection = 0`, pesos 360° continuos en cintura, `Chest -> Chest` en Avatar Humanoid, reconstrucción desempaquetada en `Player.prefab`, `qa_check.py --profile game` con `0` errores y capturas reales en Play Mode).
 
+## Avance observado el 24 de noviembre
+
+- **Movimiento.** El cambio local de `WeaponGrip.cs` amortigua el giro lateral y la inclinación del cuello y estabiliza la orientación de la cabeza al portar armas. Afecta a la presentación compartida de los cuatro operadores. Queda comprobar el resultado al correr y apuntar con cada uno.
+- **Modelos.** Hay cambios locales en las esculturas, los modelos de exportación, los scripts de arte y seis mapas de textura por personaje. Ugeer incorpora trabajo en el pelo recogido y el material del visor. Granadero incorpora trabajo en el rostro, el cabello y la barba. Para ambos, el SHA-256 del FBX en `ArtSource/Exports` coincide con el del FBX entregado en `Game/Assets`.
+- **Integración.** En la revisión contra `a7a7982` estos cambios seguían sin commit. El diff local no incluía `Player.prefab`. Quedan por acreditar la reconstrucción de ambas variantes, la comprobación de avatares y sockets y la regresión visual en Play Mode. Las capturas de ART-UG-06 y ART-GR-03 corresponden a las versiones anteriores.
+
 ---
 
 ## 1. Estabilizar cabeza al correr con arma (los 4 operadores)
