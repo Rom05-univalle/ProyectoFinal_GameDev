@@ -48,12 +48,14 @@ namespace LineaDeRuptura.UI
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private Text result;
         [SerializeField] private Button retry;
+        [SerializeField] private Button nextMission;
         [SerializeField] private Button resultLeave;
         [SerializeField] private CinematicPresenter cinematics;
         [SerializeField] private OptionsMenu options;
         [SerializeField] private Button openOptions;
         [SerializeField] private Text pauseMissionContext;
         private Text retryLabel;
+        private Text nextMissionLabel;
         private bool wasFinished;
         private Vector3 markerPosition;
         private bool hasMarkerTarget;
@@ -66,6 +68,11 @@ namespace LineaDeRuptura.UI
             controls.onClick.AddListener(ToggleControls);
             retry.onClick.AddListener(Retry);
             retryLabel = retry.GetComponentInChildren<Text>();
+            if (nextMission != null)
+            {
+                nextMission.onClick.AddListener(ContinueNextMission);
+                nextMissionLabel = nextMission.GetComponentInChildren<Text>();
+            }
             resultLeave.onClick.AddListener(Leave);
             if (pauseMissionContext == null && menu != null)
             {
@@ -92,6 +99,14 @@ namespace LineaDeRuptura.UI
             var mission = FindAnyObjectByType<MissionDirector>();
             if (retry.interactable && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished)
                 mission.RPC_Retry();
+        }
+
+        private void ContinueNextMission()
+        {
+            var mission = FindAnyObjectByType<MissionDirector>();
+            if (nextMission != null && nextMission.interactable && mission != null && mission.Object != null &&
+                mission.Object.IsValid && mission.Stage == MissionStage.Success)
+                mission.RPC_NextMission();
         }
 
         private void Update()
@@ -152,10 +167,22 @@ namespace LineaDeRuptura.UI
             if (showResult)
             {
                 bool success = mission.Stage == MissionStage.Success;
+                MissionId nextId = default;
+                bool hasNext = success && MissionCatalog.TryGetNextPlayable(mission.MissionId, out nextId);
+                bool canCommand = !session.Busy && session.Runner != null && session.Runner.IsServer;
+                if (nextMission != null)
+                {
+                    nextMission.gameObject.SetActive(hasNext);
+                    nextMission.interactable = hasNext && canCommand;
+                    if (hasNext && nextMissionLabel != null)
+                        nextMissionLabel.text = "Siguiente misión · " + MissionCatalog.Get(nextId).Title;
+                }
                 string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
                 string detail = success ? MissionCatalog.Get(mission.MissionId).SuccessDetail : "Repite la etapa o vuelve al inicio.";
                 if (session.Runner != null && !session.Runner.IsServer)
-                    detail += "\nEl anfitrión puede reiniciar la misión.";
+                    detail += hasNext
+                        ? "\nEl anfitrión puede continuar a la siguiente misión o repetir esta."
+                        : "\nEl anfitrión puede reiniciar la misión.";
                 detail += $"\n+{session.MissionReward} puntos · {Progression.ClassProfile.Label(player.Operator)} · Saldo {session.ResultBalance}";
                 result.text = title + "\n" + detail;
                 retryLabel.text = success ? "Jugar de nuevo" : "Reintentar";
@@ -188,7 +215,7 @@ namespace LineaDeRuptura.UI
                     : $"Q  GRANADAS {grenade.Charges}";
             }
             if (combat.Reloading) ammoCount.text = "RECARGANDO";
-            if (vitals.Healing) resources.text += "    ·    CURANDO";
+            if (vitals.Healing) resources.text += "  ·  CURANDO";
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
                 markerPosition = mission.WaypointPosition + Vector3.up * 0.65f;
@@ -204,7 +231,17 @@ namespace LineaDeRuptura.UI
             {
                 interaction.text = vitals.BeingAssisted(out float assistRem)
                     ? $"Te están reanimando · {assistRem:F1} s"
-                    : "CAÍDO  ·  Espera a que un compañero te reanime";
+                    : "CAÍDO · WASD arrastrarte · Espera ayuda";
+                return;
+            }
+            if (vitals.BeingHealedByAlly(out var healerName, out float healRem))
+            {
+                interaction.text = $"{healerName} te está curando · {healRem:F1} s";
+                return;
+            }
+            if (vitals.HealingAlly)
+            {
+                interaction.text = $"Curando compañero · {vitals.HealRemaining:F1} s";
                 return;
             }
             if (vitals.Alive && vitals.NearbyCasualty() != null)
@@ -217,6 +254,14 @@ namespace LineaDeRuptura.UI
                 mission.InteractionLabel != null && Vector3.Distance(player.transform.position, mission.ObjectivePosition) < 2.5f)
             {
                 interaction.text = "E · " + mission.InteractionLabel;
+                return;
+            }
+            if (vitals.Medkits > 0 && vitals.NearbyInjuredAlly() is var injuredAlly && injuredAlly != null)
+            {
+                var allyMotor = injuredAlly.GetComponent<PlayerMotor>();
+                string allyName = allyMotor != null && !string.IsNullOrWhiteSpace(allyMotor.DisplayName.ToString())
+                    ? allyMotor.DisplayName.ToString() : "compañero";
+                interaction.text = $"F · Curar a {allyName} (botiquín)";
                 return;
             }
             var pickup = MissionDirector.FindNearbyPickup(player.transform.position);

@@ -50,6 +50,7 @@ namespace LineaDeRuptura.Player
             command.Buttons.Set(PlayerButton.Assist, keyboard.eKey.isPressed);
             Latch(PlayerButton.Interact, keyboard.eKey.wasPressedThisFrame);
             Latch(PlayerButton.Heal, keyboard.hKey.wasPressedThisFrame);
+            Latch(PlayerButton.HealAlly, keyboard.fKey.wasPressedThisFrame);
             Latch(PlayerButton.Slot0, keyboard.digit1Key.wasPressedThisFrame);
             Latch(PlayerButton.Slot1, keyboard.digit2Key.wasPressedThisFrame);
             Latch(PlayerButton.DeployAmmo, keyboard.gKey.wasPressedThisFrame);

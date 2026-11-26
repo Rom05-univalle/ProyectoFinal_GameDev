@@ -10,7 +10,25 @@ namespace LineaDeRuptura.Progression
         public const int HardSuccessCoins = 200;
         public const int MedicalKitPrice = 150;
         private const string SelectedKey = "campaign.operator";
+        private const string NameKey = "campaign.player-name";
         private const string ProgressKey = "campaign.operator-progress.v1.";
+
+        public static string PlayerName
+        {
+            get => SanitizeName(PlayerPrefs.GetString(NameKey, ""));
+            set
+            {
+                PlayerPrefs.SetString(NameKey, SanitizeName(value));
+                PlayerPrefs.Save();
+            }
+        }
+
+        public static string SanitizeName(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "Operador";
+            string trimmed = raw.Trim();
+            return trimmed.Length > 14 ? trimmed.Substring(0, 14) : trimmed;
+        }
 
         [Serializable]
         private struct Progress

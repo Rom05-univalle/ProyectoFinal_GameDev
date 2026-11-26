@@ -140,6 +140,20 @@ namespace LineaDeRuptura.Missions
             return Entries[0];
         }
 
+        public static bool TryGetNextPlayable(MissionId current, out MissionId next)
+        {
+            for (int i = (int)current + 1; i < Entries.Length; i++)
+            {
+                if (Entries[i].Playable && IsSceneAvailable(Entries[i].Id))
+                {
+                    next = Entries[i].Id;
+                    return true;
+                }
+            }
+            next = current;
+            return false;
+        }
+
         public static MissionId ParseOrDefault(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return MissionId.Mission01_AbrirPaso;

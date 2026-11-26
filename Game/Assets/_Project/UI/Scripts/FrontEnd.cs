@@ -42,6 +42,12 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Text operationMode;
         [SerializeField] private OptionsMenu options;
         [SerializeField] private Button openOptions;
+        [Header("Player Profile & Difficulty Selector")]
+        [SerializeField] private InputField playerNameInput;
+        [SerializeField] private GameObject difficultySelectorGroup;
+        [SerializeField] private Button normalDifficultyButton;
+        [SerializeField] private Button hardDifficultyButton;
+        [SerializeField] private Text difficultyExplanation;
         [Header("Multimission Presentation")]
         [SerializeField] private Texture[] missionCovers;
         [SerializeField] private RawImage levelPreviewArt;
@@ -52,7 +58,11 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Text[] preparationSectors;
         [SerializeField] private Text[] preparationTitles;
         [SerializeField] private Text[] preparationSummaries;
+
+        private static readonly Color ActiveChoiceBg = new Color(0.62f, 0.16f, 0.22f, 0.96f);
+        private static readonly Color InactiveChoiceBg = new Color(0.14f, 0.16f, 0.19f, 0.92f);
         private bool online;
+        private bool hardSelected;
         private bool launching;
         private Button homeSelection;
         private GameObject classReturn;
@@ -73,7 +83,7 @@ namespace LineaDeRuptura.UI
             if (thirdLevel != null)
                 BindLevelPreview(thirdLevel, MissionId.Mission03_LineaSubterranea);
             levelBack.onClick.AddListener(ShowHome);
-            back.onClick.AddListener(ShowLevels);
+            back.onClick.AddListener(() => { if (online) ShowHome(); else ShowLevels(); });
             launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
             join.onClick.AddListener(() => Launch(GameMode.Client));
             openOptions.onClick.AddListener(options.Open);
@@ -82,13 +92,31 @@ namespace LineaDeRuptura.UI
             operationClasses.onClick.AddListener(() => OpenClasses(levelSelection));
             preparationClasses.onClick.AddListener(() => OpenClasses(preparation));
             classes.Back += CloseClasses;
-            hard.onValueChanged.AddListener(_ => UpdateDifficulty());
+            if (normalDifficultyButton != null)
+                normalDifficultyButton.onClick.AddListener(() => SetDifficulty(false));
+            if (hardDifficultyButton != null)
+                hardDifficultyButton.onClick.AddListener(() => SetDifficulty(true));
+            if (hard != null) hard.gameObject.SetActive(false);
+            if (startMachete != null) startMachete.gameObject.SetActive(false);
+            if (playerNameInput != null)
+            {
+                playerNameInput.characterLimit = 14;
+                playerNameInput.SetTextWithoutNotify(ClassProfile.PlayerName);
+                playerNameInput.onEndEdit.AddListener(SavePlayerName);
+            }
             room.onValueChanged.AddListener(UpdateJoin);
             status.text = MissionLaunch.Notice;
             if (!string.IsNullOrWhiteSpace(MissionLaunch.Notice)) GameAudio.PlayUi(AudioCue.Error);
             MissionLaunch.Notice = null;
             homeSelection = solo;
             RefreshLevelButtons();
+        }
+
+        private void SavePlayerName(string raw)
+        {
+            ClassProfile.PlayerName = raw;
+            if (playerNameInput != null)
+                playerNameInput.SetTextWithoutNotify(ClassProfile.PlayerName);
         }
 
         private void BindLevelPreview(Button button, MissionId id)
@@ -135,8 +163,7 @@ namespace LineaDeRuptura.UI
                 online = true;
                 selectedMission = previous.Mission;
                 room.text = previous.Room;
-                hard.isOn = previous.Hard;
-                startMachete.isOn = previous.InitialSlot == 1;
+                hardSelected = previous.Hard;
                 Prepare();
                 return;
             }
@@ -155,6 +182,8 @@ namespace LineaDeRuptura.UI
             home.SetActive(true);
             preparation.SetActive(false);
             levelSelection.SetActive(false);
+            if (playerNameInput != null)
+                playerNameInput.SetTextWithoutNotify(ClassProfile.PlayerName);
             EventSystem.current?.SetSelectedGameObject(null);
         }
 
@@ -163,7 +192,9 @@ namespace LineaDeRuptura.UI
             online = network;
             homeSelection = network ? cooperative : solo;
             status.text = "";
-            ShowLevels();
+            // Cooperative goes directly to room creation / join; only the host chooses the mission inside the lobby.
+            if (online) Prepare();
+            else ShowLevels();
         }
 
         private void ShowLevels()
@@ -172,7 +203,7 @@ namespace LineaDeRuptura.UI
             home.SetActive(false);
             preparation.SetActive(false);
             levelSelection.SetActive(true);
-            operationMode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
+            operationMode.text = "INDIVIDUAL";
             RefreshLevelButtons();
             UpdateLevelPreview(selectedMission);
             EventSystem.current?.SetSelectedGameObject(null);
@@ -212,13 +243,36 @@ namespace LineaDeRuptura.UI
             levelSelection.SetActive(false);
             preparation.SetActive(true);
             roomFields.SetActive(online);
-            ApplyPreparationMission(MissionCatalog.Get(selectedMission));
+            if (difficultySelectorGroup != null) difficultySelectorGroup.SetActive(!online);
+            if (online) ApplyCoopPreparationCard();
+            else ApplyPreparationMission(MissionCatalog.Get(selectedMission));
             UpdateDifficulty();
             launch.GetComponentInChildren<Text>().text = online ? "CREAR SALA" : "INICIAR MISIÓN";
-            mode.text = online ? "COOPERATIVO" : "INDIVIDUAL";
-            activeClass.text = online ? "La clase se elige en la sala." : "Clase equipada  /  " + ClassProfile.Label(ClassProfile.Selected);
+            mode.text = online ? "COOPERATIVO  ·  SALA EN LÍNEA" : "INDIVIDUAL";
+            activeClass.text = online
+                ? "Operador: " + ClassProfile.PlayerName + "  ·  Clase y misión en sala"
+                : "Operador: " + ClassProfile.PlayerName + "  ·  " + ClassProfile.Label(ClassProfile.Selected);
             UpdateJoin(room.text);
             EventSystem.current?.SetSelectedGameObject(null);
+        }
+
+        private void ApplyCoopPreparationCard()
+        {
+            if (preparationSectors != null)
+                foreach (var label in preparationSectors)
+                    if (label != null) label.text = "COOPERATIVO  /  HASTA 4 JUGADORES";
+            if (preparationTitles != null)
+                foreach (var label in preparationTitles)
+                    if (label != null) label.text = "Sala de escuadrón";
+            if (preparationSummaries != null)
+                foreach (var label in preparationSummaries)
+                    if (label != null) label.text = "Crea una sala con código o únete a un amigo. El anfitrión elige misión y dificultad en sala.";
+            var tex = CoverFor(selectedMission);
+            if (preparationArts != null && tex != null)
+                foreach (var art in preparationArts)
+                    if (art != null) art.texture = tex;
+            if (room != null && room.placeholder is Text placeholder)
+                placeholder.text = "Ej. ESCUADRON01";
         }
 
         private void ApplyPreparationMission(MissionDefinition def)
@@ -242,10 +296,33 @@ namespace LineaDeRuptura.UI
                 placeholder.text = "Ej. " + def.DefaultRoomCode;
         }
 
+        private void SetDifficulty(bool isHard)
+        {
+            hardSelected = isHard;
+            if (hard != null) hard.SetIsOnWithoutNotify(isHard);
+            UpdateDifficulty();
+        }
+
         private void UpdateDifficulty()
         {
-            var label = hard.GetComponentInChildren<Text>();
-            if (label != null) label.text = hard.isOn ? "Difícil · Reinicio completo" : "Normal · Con checkpoint";
+            StyleDiffButton(normalDifficultyButton, !hardSelected);
+            StyleDiffButton(hardDifficultyButton, hardSelected);
+            if (difficultyExplanation != null)
+            {
+                difficultyExplanation.text = hardSelected
+                    ? "DIFÍCIL: Sin checkpoints. Si todo el equipo cae, la misión se reinicia desde el comienzo."
+                    : "NORMAL: Checkpoints activos por sector. Si el equipo cae, reaparecen en el último punto guardado conservando su equipo.";
+            }
+        }
+
+        private static void StyleDiffButton(Button button, bool active)
+        {
+            if (button == null) return;
+            var img = button.GetComponent<Image>();
+            if (img != null) img.color = active ? ActiveChoiceBg : InactiveChoiceBg;
+            var txt = button.GetComponentInChildren<Text>(true);
+            if (txt != null)
+                txt.color = active ? new Color(0.98f, 0.98f, 0.98f, 1f) : new Color(0.75f, 0.77f, 0.80f, 0.88f);
         }
 
         private void UpdateJoin(string code)
@@ -276,7 +353,7 @@ namespace LineaDeRuptura.UI
                 Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 GameAudio.PlayUi(AudioCue.Back);
-                if (preparation.activeSelf) ShowLevels();
+                if (preparation.activeSelf && !online) ShowLevels();
                 else ShowHome();
                 return;
             }
@@ -314,8 +391,9 @@ namespace LineaDeRuptura.UI
         private void Launch(GameMode gameMode)
         {
             if (gameMode != GameMode.Single && string.IsNullOrWhiteSpace(room.text)) return;
-            var request = new MissionLaunch.Request(gameMode, room.text.Trim(), hard.isOn,
-                startMachete.isOn ? 1 : 0, ClassProfile.Selected, selectedMission);
+            if (playerNameInput != null) SavePlayerName(playerNameInput.text);
+            var request = new MissionLaunch.Request(gameMode, room.text.Trim(), hardSelected,
+                0, ClassProfile.Selected, selectedMission);
             if (gameMode == GameMode.Single) BeginLoading(request);
             else OpenLobby(request);
         }

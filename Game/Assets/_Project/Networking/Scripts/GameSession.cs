@@ -35,12 +35,16 @@ namespace LineaDeRuptura.Networking
 
         private async void Start()
         {
-            if (LobbyTravel.Runner != null && LobbyTravel.Runner.IsRunning)
+            var carryRunner = LobbyTravel.Runner != null && LobbyTravel.Runner.IsRunning
+                ? LobbyTravel.Runner
+                : FindAnyObjectByType<NetworkRunner>();
+            if (carryRunner != null && carryRunner.IsRunning)
             {
-                runner = LobbyTravel.Runner;
+                runner = carryRunner;
                 HardDifficulty = LobbyTravel.Hard;
                 InitialSlot = LobbyTravel.InitialSlot;
-                foreach (var member in LobbyTravel.Members) members.Add(member.Key, member.Value);
+                soloClass = ClassProfile.Selected;
+                foreach (var member in LobbyTravel.Members) members[member.Key] = member.Value;
                 LobbyTravel.Clear();
                 BindRunner();
                 StartCoroutine(EnterFromLobby());
@@ -79,6 +83,7 @@ namespace LineaDeRuptura.Networking
             try
             {
                 runner = Instantiate(runnerPrefab);
+                DontDestroyOnLoad(runner.gameObject);
                 BindRunner();
                 var scenes = new NetworkSceneInfo();
                 scenes.AddSceneRef(SceneRef.FromIndex(SceneManager.GetActiveScene().buildIndex));
@@ -139,8 +144,14 @@ namespace LineaDeRuptura.Networking
             Busy = true;
             leaving = true;
             input.Capture(false);
-            if (runner != null) await runner.Shutdown();
+            if (runner != null)
+            {
+                var oldObj = runner.gameObject;
+                await runner.Shutdown();
+                if (oldObj != null) Destroy(oldObj);
+            }
             runner = null;
+            LobbyTravel.Clear();
             Busy = false;
             Status = "Sesión cerrada";
             SceneManager.LoadScene("MainMenu");
@@ -152,15 +163,20 @@ namespace LineaDeRuptura.Networking
         {
             if (!source.IsServer || source.TryGetPlayerObject(player, out _)) return;
             bool hasClass = members.TryGetValue(player, out var member);
-            var selection = source.GameMode == GameMode.Single ? soloClass : member.Class;
+            var selection = source.GameMode == GameMode.Single ? (hasClass ? member.Class : soloClass) : member.Class;
             int offset = hasClass ? (int)selection : player.RawEncoded % LobbyRoom.Capacity;
             if (offset >= 2) offset = 1 - offset;
             var position = spawnPoint.position + spawnPoint.right * (offset * 1.2f);
             int level = hasClass ? member.ClassLevel : player == source.LocalPlayer ? ClassProfile.Level(selection) : 0;
+            string displayName = hasClass && !string.IsNullOrWhiteSpace(member.Name.ToString())
+                ? member.Name.ToString()
+                : player == source.LocalPlayer ? ClassProfile.PlayerName : $"Jugador {player.PlayerId}";
             var obj = source.Spawn(playerPrefab, position, spawnPoint.rotation, player, (_, spawned) =>
             {
-                spawned.GetComponent<PlayerMotor>().Operator = selection;
-                spawned.GetComponent<PlayerMotor>().ClassLevel = level;
+                var pm = spawned.GetComponent<PlayerMotor>();
+                pm.Operator = selection;
+                pm.ClassLevel = level;
+                pm.DisplayName = ClassProfile.SanitizeName(displayName);
                 spawned.GetComponent<Combat.PlayerVitals>().Medkits = selection == OperatorClass.Medic && level > 0 ? 1 : 0;
             });
             obj.GetComponent<Combat.GrenadeAbility>().Initialize(level);

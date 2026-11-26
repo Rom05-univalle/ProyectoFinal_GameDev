@@ -15,6 +15,7 @@ namespace LineaDeRuptura.Networking
         public OperatorClass Class;
         public NetworkBool Ready;
         public int ClassLevel;
+        public NetworkString<_16> Name;
     }
 
     public sealed class LobbyRoom : NetworkBehaviour
@@ -24,11 +25,18 @@ namespace LineaDeRuptura.Networking
         [Networked, Capacity(Capacity)] public NetworkDictionary<PlayerRef, LobbyMember> Members => default;
         [Networked] public NetworkBool Launching { get; private set; }
         [Networked] public MissionId SelectedMission { get; private set; }
+        [Networked] public NetworkBool HardDifficulty { get; private set; }
 
         public void SetMission(MissionId mission)
         {
-            if (!HasStateAuthority || Launching) return;
+            if (!HasStateAuthority || Launching || !MissionCatalog.IsSceneAvailable(mission)) return;
             SelectedMission = mission;
+        }
+
+        public void SetDifficulty(bool hard)
+        {
+            if (!HasStateAuthority || Launching) return;
+            HardDifficulty = hard;
         }
 
         public bool Available(OperatorClass selection, PlayerRef player)
@@ -57,7 +65,7 @@ namespace LineaDeRuptura.Networking
                 {
                     var selection = (OperatorClass)index;
                     if (!Available(selection, player)) continue;
-                    Members.Add(player, new LobbyMember { Class = selection });
+                    Members.Add(player, new LobbyMember { Class = selection, Name = $"Jugador {player.PlayerId}" });
                     break;
                 }
             }
@@ -75,10 +83,21 @@ namespace LineaDeRuptura.Networking
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-        public void RPC_SetReady(bool ready, int classLevel, RpcInfo info = default)
+        public void RPC_SetProfile(NetworkString<_16> playerName, int classLevel, RpcInfo info = default)
+        {
+            if (Launching || !Members.TryGet(info.Source, out var member)) return;
+            string clean = Progression.ClassProfile.SanitizeName(playerName.ToString());
+            member.Name = clean;
+            member.ClassLevel = Progression.GrenadierLevels.Clamp(classLevel);
+            Members.Set(info.Source, member);
+        }
+
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+        public void RPC_SetReady(bool ready, int classLevel, NetworkString<_16> playerName, RpcInfo info = default)
         {
             if (Launching || !Members.TryGet(info.Source, out var member)) return;
             member.Ready = ready;
+            member.Name = Progression.ClassProfile.SanitizeName(playerName.ToString());
             member.ClassLevel = ready
                 ? Progression.GrenadierLevels.Clamp(classLevel) : 0;
             Members.Set(info.Source, member);
@@ -99,15 +118,16 @@ namespace LineaDeRuptura.Networking
             }
         }
 
-        public void Launch(bool hard, int initialSlot)
+        public void Launch(int initialSlot = 0)
         {
             if (!CanLaunch) return;
             var definition = MissionCatalog.Get(SelectedMission);
             Launching = true;
             Runner.SessionInfo.IsOpen = false;
-            LobbyTravel.Hard = hard;
+            LobbyTravel.Hard = HardDifficulty;
             LobbyTravel.InitialSlot = initialSlot;
             LobbyTravel.Mission = SelectedMission;
+            LobbyTravel.Members.Clear();
             foreach (var member in Members) LobbyTravel.Members[member.Key] = member.Value;
             Runner.LoadScene(definition.ScenePath, LoadSceneMode.Single);
         }

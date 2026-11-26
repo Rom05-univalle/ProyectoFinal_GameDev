@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Fusion;
 using LineaDeRuptura.Missions;
 using LineaDeRuptura.Networking;
+using LineaDeRuptura.Progression;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -23,13 +24,22 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button ready;
         [SerializeField] private Button launch;
         [SerializeField] private Button leave;
+        [Header("Host Mission & Difficulty Controls")]
+        [SerializeField] private Button missionOneButton;
+        [SerializeField] private Button missionTwoButton;
+        [SerializeField] private Button normalDifficultyButton;
+        [SerializeField] private Button hardDifficultyButton;
+        [SerializeField] private Text difficultyInfo;
 
         private static readonly string[] ClassNames = { "Granadero", "Médico", "Fusilero", "Bombero" };
+        private static readonly Color ActiveChoiceBg = new Color(0.62f, 0.16f, 0.22f, 0.96f);
+        private static readonly Color InactiveChoiceBg = new Color(0.14f, 0.16f, 0.19f, 0.92f);
         private NetworkRunner runner;
         private NetworkEvents events;
         private MissionLaunch.Request request;
         private bool busy;
         private bool missionSynced;
+        private bool profileSynced;
         private string notice;
         public Button FirstAction => ready.interactable ? ready : leave;
 
@@ -38,11 +48,36 @@ namespace LineaDeRuptura.UI
             for (int index = 0; index < classes.Length; index++)
             {
                 var selection = (OperatorClass)index;
-                classes[index].onClick.AddListener(() => room.RPC_Select(selection));
+                classes[index].onClick.AddListener(() => SelectClass(selection));
             }
             ready.onClick.AddListener(ToggleReady);
-            launch.onClick.AddListener(() => room.Launch(request.Hard, request.InitialSlot));
+            launch.onClick.AddListener(() => room.Launch(0));
             leave.onClick.AddListener(Leave);
+            if (missionOneButton != null)
+                missionOneButton.onClick.AddListener(() => SetHostMission(MissionId.Mission01_AbrirPaso));
+            if (missionTwoButton != null)
+                missionTwoButton.onClick.AddListener(() => SetHostMission(MissionId.Mission02_AvenidaCortada));
+            if (normalDifficultyButton != null)
+                normalDifficultyButton.onClick.AddListener(() => SetHostDifficulty(false));
+            if (hardDifficultyButton != null)
+                hardDifficultyButton.onClick.AddListener(() => SetHostDifficulty(true));
+        }
+
+        private void SelectClass(OperatorClass selection)
+        {
+            if (!RoomReady) return;
+            room.RPC_Select(selection);
+            room.RPC_SetProfile(ClassProfile.PlayerName, ClassProfile.Level(selection));
+        }
+
+        private void SetHostMission(MissionId mission)
+        {
+            if (RoomReady && runner.IsServer) room.SetMission(mission);
+        }
+
+        private void SetHostDifficulty(bool hard)
+        {
+            if (RoomReady && runner.IsServer) room.SetDifficulty(hard);
         }
 
         public async Task Open(MissionLaunch.Request launchRequest)
@@ -50,9 +85,10 @@ namespace LineaDeRuptura.UI
             if (busy || runner != null) return;
             request = launchRequest;
             missionSynced = false;
+            profileSynced = false;
             busy = true;
             notice = "Conectando…";
-            heading.text = "Sala  /  " + request.Room;
+            heading.text = "SALA  /  " + request.Room;
             if (missionLabel != null)
                 missionLabel.text = MissionCatalog.Get(request.Mission).LobbyHeader;
             gameObject.SetActive(true);
@@ -115,16 +151,25 @@ namespace LineaDeRuptura.UI
             if (host && !missionSynced && !starting)
             {
                 room.SetMission(request.Mission);
+                room.SetDifficulty(request.Hard);
                 missionSynced = true;
             }
+            if (listed && !profileSynced && !starting)
+            {
+                room.RPC_SetProfile(ClassProfile.PlayerName, ClassProfile.Level(local.Class));
+                profileSynced = true;
+            }
+            var displayMission = connected ? room.SelectedMission : request.Mission;
+            bool displayHard = connected ? (bool)room.HardDifficulty : request.Hard;
             if (missionLabel != null)
             {
-                var displayMission = connected ? room.SelectedMission : request.Mission;
                 missionLabel.text = MissionCatalog.Get(displayMission).LobbyHeader;
                 int idx = (int)displayMission;
                 if (missionArt != null && missionCovers != null && idx >= 0 && idx < missionCovers.Length && missionCovers[idx] != null)
                     missionArt.texture = missionCovers[idx];
             }
+            UpdateHostControls(host && !starting, displayMission, displayHard);
+
             leave.interactable = !busy && !starting;
             ready.interactable = listed && !starting;
             launch.gameObject.SetActive(request.Mode == GameMode.Host);
@@ -133,14 +178,17 @@ namespace LineaDeRuptura.UI
             status.text = starting ? "Iniciando misión…" : !listed ? notice :
                 host && room.CanLaunch ? "El equipo está listo." :
                 listed && local.Ready ? "Esperando al equipo y al anfitrión." :
-                "Selecciona tu clase y marca listo.";
+                host ? "Elige misión, dificultad, tu clase y marca listo." :
+                "Selecciona tu clase y marca listo (el anfitrión elige misión y dificultad).";
 
             int seat = 0;
             if (connected)
                 foreach (var member in room.Members)
                 {
                     bool you = member.Key == runner.LocalPlayer;
-                    var label = you ? "Tú" : $"Jugador {member.Key.PlayerId}";
+                    string rawName = member.Value.Name.ToString();
+                    string baseName = string.IsNullOrWhiteSpace(rawName) ? $"Jugador {member.Key.PlayerId}" : rawName;
+                    var label = you ? baseName + " (Tú)" : baseName;
                     seats[seat++].text = $"{label}   ·   {ClassNames[(int)member.Value.Class]}   ·   " +
                         (member.Value.Ready ? "Listo" : "Preparando");
                 }
@@ -157,10 +205,36 @@ namespace LineaDeRuptura.UI
             }
         }
 
+        private void UpdateHostControls(bool canEdit, MissionId currentMission, bool hard)
+        {
+            StyleSelector(missionOneButton, currentMission == MissionId.Mission01_AbrirPaso, canEdit);
+            StyleSelector(missionTwoButton, currentMission == MissionId.Mission02_AvenidaCortada, canEdit);
+            StyleSelector(normalDifficultyButton, !hard, canEdit);
+            StyleSelector(hardDifficultyButton, hard, canEdit);
+            if (difficultyInfo != null)
+            {
+                string detail = hard
+                    ? "DIFÍCIL: sin checkpoints; si todo el equipo cae, se reinicia desde el principio."
+                    : "NORMAL: checkpoints por sector; si el equipo cae, reaparece en el último punto.";
+                difficultyInfo.text = canEdit ? detail : detail + " (Elegido por el anfitrión)";
+            }
+        }
+
+        private static void StyleSelector(Button button, bool selected, bool canEdit)
+        {
+            if (button == null) return;
+            button.interactable = canEdit && !selected;
+            var img = button.GetComponent<Image>();
+            if (img != null) img.color = selected ? ActiveChoiceBg : InactiveChoiceBg;
+            var txt = button.GetComponentInChildren<Text>(true);
+            if (txt != null)
+                txt.color = selected ? new Color(0.98f, 0.98f, 0.98f, 1f) : new Color(0.76f, 0.78f, 0.82f, 0.9f);
+        }
+
         private void ToggleReady()
         {
             if (RoomReady && room.Members.TryGet(runner.LocalPlayer, out var local))
-                room.RPC_SetReady(!local.Ready, Progression.ClassProfile.Level(local.Class));
+                room.RPC_SetReady(!local.Ready, ClassProfile.Level(local.Class), ClassProfile.PlayerName);
         }
 
         private void CheckJoin(NetworkRunner source, NetworkRunnerCallbackArgs.ConnectRequest join, byte[] token)
@@ -181,7 +255,6 @@ namespace LineaDeRuptura.UI
             {
                 ReleaseRunner();
                 busy = false;
-                // A new session needs the scene's original Fusion object after shutdown.
                 MissionLaunch.ReturningToPreparation = request;
                 SceneManager.LoadScene("MainMenu");
             }

@@ -205,8 +205,10 @@ namespace LineaDeRuptura.Missions
             }
             if (HoldTimer.IsRunning && HoldTimer.Expired(Runner))
             {
+                // Post-defense recovery breather: ease enemy spawning so the squad can heal, reload, and revive.
+                CheckpointBreatherTimer = TickTimer.CreateFromSeconds(Runner, 14f);
                 BeginStage(Stage == MissionStage.Hold ? MissionStage.Exit :
-                    Stage == MissionStage.PumpHold ? MissionStage.Yard : MissionStage.Evacuate);
+                    Stage == MissionStage.PumpHold ? MissionStage.Yard : MissionStage.Evacuate, 0f, true);
             }
             if (alive > 0 && (Stage != MissionStage.Advance || reachedAccess) &&
                 WaveTimer.ExpiredOrNotRunning(Runner))
@@ -249,9 +251,9 @@ namespace LineaDeRuptura.Missions
             }
             else if (breather)
             {
-                capacity = 2 + players;
-                groupSize = players >= 3 ? 2 : 1;
-                interval = 7.0f;
+                capacity = 2 + extraPlayers;
+                groupSize = 1;
+                interval = 9.5f;
             }
             else
             {
@@ -281,12 +283,14 @@ namespace LineaDeRuptura.Missions
             };
         }
 
-        private void BeginStage(MissionStage stage, float defenseSeconds = 0)
+        private void BeginStage(MissionStage stage, float defenseSeconds = 0, bool postHoldBreather = false)
         {
             Stage = stage;
             SealSettledTimer = default;
             HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
-            WaveTimer = TickTimer.CreateFromSeconds(Runner, defenseSeconds > 0 ? Mathf.Max(0.5f, defensePrepSeconds) : 2f);
+            float nextWaveDelay = defenseSeconds > 0 ? Mathf.Max(0.5f, defensePrepSeconds)
+                : postHoldBreather ? 7.5f : 2f;
+            WaveTimer = TickTimer.CreateFromSeconds(Runner, nextWaveDelay);
         }
 
         internal void ApplyGrenadeBlast(Vector3 position, float radius, bool interrupts)
@@ -621,6 +625,38 @@ namespace LineaDeRuptura.Missions
                 if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
                 agent.enabled = false;
             }
+        }
+
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+        public void RPC_NextMission(RpcInfo info = default)
+        {
+            if (Stage != MissionStage.Success) return;
+            if (info.Source != PlayerRef.None && info.Source != Runner.LocalPlayer) return;
+            if (!MissionCatalog.TryGetNextPlayable(missionId, out var nextId)) return;
+            var nextDef = MissionCatalog.Get(nextId);
+            Networking.LobbyTravel.Clear();
+            Networking.LobbyTravel.Runner = Runner;
+            Networking.LobbyTravel.Hard = HardDifficulty;
+            Networking.LobbyTravel.InitialSlot = 0;
+            Networking.LobbyTravel.Mission = nextId;
+            foreach (var player in Runner.ActivePlayers)
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
+                var motor = obj.GetComponent<Player.PlayerMotor>();
+                if (motor != null)
+                {
+                    Networking.LobbyTravel.Members[player] = new Networking.LobbyMember
+                    {
+                        Class = motor.Operator,
+                        ClassLevel = motor.ClassLevel,
+                        Ready = true,
+                        Name = motor.DisplayName
+                    };
+                }
+                Runner.SetPlayerObject(player, null);
+                Runner.Despawn(obj);
+            }
+            Runner.LoadScene(nextDef.ScenePath, UnityEngine.SceneManagement.LoadSceneMode.Single);
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority)]

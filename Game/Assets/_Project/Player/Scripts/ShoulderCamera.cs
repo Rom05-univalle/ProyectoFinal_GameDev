@@ -17,11 +17,15 @@ namespace LineaDeRuptura.Player
             var player = session.LocalPlayer;
             virtualCamera.enabled = player != null;
             if (player == null) return;
-            trackingTarget.position = player.transform.position + Vector3.up * (player.Crouching ? 0.85f : 1.55f);
+            var vitals = player.GetComponent<Combat.PlayerVitals>();
+            bool downed = vitals != null && !vitals.Alive;
+            float height = downed ? 0.68f : player.Crouching ? 0.85f : 1.55f;
+            trackingTarget.position = player.transform.position + Vector3.up * height;
             trackingTarget.rotation = Quaternion.Euler(input.Pitch, input.Yaw, 0);
             float blend = 1f - Mathf.Exp(-12f * Time.deltaTime);
-            follow.CameraDistance = Mathf.Lerp(follow.CameraDistance, input.Aiming ? 1.5f : 3.2f, blend);
-            virtualCamera.Lens.FieldOfView = Mathf.Lerp(virtualCamera.Lens.FieldOfView, input.Aiming ? (player.HasLevel(OperatorClass.Technician, 2) && player.GetComponent<Combat.PlayerCombat>().HasGun ? 43f : 48f) : 65f, blend);
+            bool aiming = !downed && input.Aiming;
+            follow.CameraDistance = Mathf.Lerp(follow.CameraDistance, aiming ? 1.5f : 3.2f, blend);
+            virtualCamera.Lens.FieldOfView = Mathf.Lerp(virtualCamera.Lens.FieldOfView, aiming ? (player.HasLevel(OperatorClass.Technician, 2) && player.GetComponent<Combat.PlayerCombat>().HasGun ? 43f : 48f) : 65f, blend);
         }
     }
 }
