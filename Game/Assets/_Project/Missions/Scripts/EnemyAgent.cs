@@ -90,15 +90,20 @@ namespace LineaDeRuptura.Missions
                 if (candidate.Alive && distance < closest) { target = candidate; targetRef = player; closest = distance; }
             }
             if (target == null) { agent.isStopped = true; return; }
-            agent.isStopped = closest < 1.35f * 1.35f || WindupTimer.IsRunning;
-            var heading = agent.isStopped ? target.transform.position - transform.position : agent.desiredVelocity;
+            var deltaToTarget = target.transform.position - transform.position;
+            float horizDistSq = deltaToTarget.x * deltaToTarget.x + deltaToTarget.z * deltaToTarget.z;
+            float vertOffset = Mathf.Abs(deltaToTarget.y);
+            agent.isStopped = (horizDistSq < 1.35f * 1.35f && vertOffset <= 1.55f) || WindupTimer.IsRunning;
+            var heading = agent.isStopped ? deltaToTarget : agent.desiredVelocity;
             heading.y = 0;
             if (heading.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(heading),
                     agent.angularSpeed * Runner.DeltaTime);
             if (!agent.isStopped && PathTimer.ExpiredOrNotRunning(Runner))
             {
-                var destination = target.transform.position;
+                // Project slightly elevated targets (low crates/barriers) onto nearby NavMesh so infected never stall.
+                var destination = NavMesh.SamplePosition(target.transform.position, out var navTarget, 2.6f, NavMesh.AllAreas)
+                    ? navTarget.position : target.transform.position;
                 if (!agent.pathPending && (!agent.hasPath || (destination - pathTarget).sqrMagnitude >= 0.36f) &&
                     agent.SetDestination(destination))
                     pathTarget = destination;
@@ -107,13 +112,17 @@ namespace LineaDeRuptura.Missions
             if (WindupTimer.IsRunning && WindupTimer.Expired(Runner))
             {
                 WindupTimer = default;
-                if (Runner.TryGetPlayerObject(AttackTarget, out var victim) &&
-                    Vector3.Distance(transform.position, victim.transform.position) < 1.65f &&
-                    !Physics.Linecast(transform.position + Vector3.up, victim.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore))
-                    victim.GetComponent<PlayerVitals>().TakeDamage(12);
+                if (Runner.TryGetPlayerObject(AttackTarget, out var victim))
+                {
+                    var vd = victim.transform.position - transform.position;
+                    float vh = vd.x * vd.x + vd.z * vd.z;
+                    if (vh < 1.70f * 1.70f && Mathf.Abs(vd.y) <= 1.55f &&
+                        !Physics.Linecast(transform.position + Vector3.up * 1.15f, victim.transform.position + Vector3.up * 0.85f, 1, QueryTriggerInteraction.Ignore))
+                        victim.GetComponent<PlayerVitals>().TakeDamage(12);
+                }
             }
-            if (closest < 1.65f * 1.65f && AttackTimer.ExpiredOrNotRunning(Runner) &&
-                !Physics.Linecast(transform.position + Vector3.up, target.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore))
+            if (horizDistSq < 1.70f * 1.70f && vertOffset <= 1.55f && AttackTimer.ExpiredOrNotRunning(Runner) &&
+                !Physics.Linecast(transform.position + Vector3.up * 1.15f, target.transform.position + Vector3.up * 0.85f, 1, QueryTriggerInteraction.Ignore))
             {
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, 1.5f);
                 WindupTimer = TickTimer.CreateFromSeconds(Runner, 0.55f);

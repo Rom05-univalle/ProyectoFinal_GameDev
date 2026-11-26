@@ -28,11 +28,13 @@ namespace LineaDeRuptura.Equipment
                 Vector3.Distance(transform.position, player.transform.position) > 2.3f) return false;
             if (Ammo != AmmoSupply.None)
             {
+                bool unlimitedStation = Ammo == AmmoSupply.Station;
                 var state = player.Loadout;
-                if (Uses <= 0 || !LoadoutRules.TryRefillReserves(ref state, Ammo == AmmoSupply.Field)) return false;
+                if ((!unlimitedStation && Uses <= 0) || !LoadoutRules.TryRefillReserves(ref state, Ammo == AmmoSupply.Field)) return false;
                 player.RestoreLoadout(state);
+                if (unlimitedStation) return true;
                 Uses--;
-                if (Uses > 0 || Ammo == AmmoSupply.Station) return true;
+                if (Uses > 0) return true;
             }
             else if (IsMedkit)
             {

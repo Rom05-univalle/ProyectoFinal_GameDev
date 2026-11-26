@@ -162,7 +162,10 @@ namespace LineaDeRuptura.UI
             stamina.text = "RESISTENCIA  " + Mathf.CeilToInt(player.Stamina);
             healthFill.localScale = new Vector3(Mathf.Clamp01(vitals.Health / 100f), 1, 1);
             staminaFill.localScale = new Vector3(Mathf.Clamp01(player.Stamina / 100f), 1, 1);
-            resources.text = "H  BOTIQUINES " + vitals.Medkits + "    ·    G  CAJAS " + combat.FieldCrates;
+            bool showCrates = player.Operator == OperatorClass.Technician || combat.FieldCrates > 0;
+            resources.text = showCrates
+                ? "H  BOTIQUINES " + vitals.Medkits + "    ·    G  CAJAS " + combat.FieldCrates
+                : "H  BOTIQUINES " + vitals.Medkits;
             var grenade = player.GetComponent<GrenadeAbility>();
             grenadeResources.transform.parent.gameObject.SetActive(grenade.Level > 0);
             if (grenade.Level > 0)
@@ -199,7 +202,9 @@ namespace LineaDeRuptura.UI
             }
             var pickup = MissionDirector.FindNearbyPickup(player.transform.position);
             if (pickup == null) return;
-            if (pickup.Ammo != AmmoSupply.None)
+            if (pickup.Ammo == AmmoSupply.Station)
+                interaction.text = "E · Reponer reserva  /  " + pickup.Label + "\nMunición ilimitada";
+            else if (pickup.Ammo == AmmoSupply.Field)
                 interaction.text = pickup.Uses > 0 ? "E · Reponer reserva  /  " + pickup.Label + "\nCargas: " + pickup.Uses :
                     pickup.Label + " · Agotada";
             else if (pickup.IsMedkit)

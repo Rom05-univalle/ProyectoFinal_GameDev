@@ -40,7 +40,7 @@ namespace LineaDeRuptura.UI
             "Mantén E junto a un compañero caído para reanimarlo en 2,5 s en vez de 5 s. Tus botiquines curan hasta 70.",
             "Recarga pistola y fusil un 25 % más rápido.",
             "Al apuntar con un arma de fuego, el campo de visión se cierra de 48° a 43°.",
-            "Empieza con dos cajas de munición. Pulsa G para desplegarlas. Cada caja tiene dos usos compartidos.",
+            "Exclusivo de Fusilero: empieza con dos cajas portátiles de munición (en vez de una). Pulsa G para desplegarlas para el equipo.",
             "Empieza con un fusil Tier 2, cargador de 30 y reserva de 90. El machete ocupa la segunda ranura.",
             "Cada ataque cuerpo a cuerpo con estamina consume 14 puntos en lugar de 18.",
             "La voltereta consume 22 puntos de estamina en lugar de 28.",

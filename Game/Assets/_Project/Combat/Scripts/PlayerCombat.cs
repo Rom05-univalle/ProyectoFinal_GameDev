@@ -241,7 +241,9 @@ namespace LineaDeRuptura.Combat
             if (MeleeImpact != CombatImpact.None) MeleeContactSerial++;
         }
 
-        internal int InitialCrates => motor.HasLevel(Networking.OperatorClass.Technician, 3) ? 2 : 1;
+        // Only Fusilero (Technician) carries portable deployable ammo crates; all classes use fixed map stations.
+        internal int InitialCrates => motor.Operator != Networking.OperatorClass.Technician ? 0 :
+            motor.HasLevel(Networking.OperatorClass.Technician, 3) ? 2 : 1;
         public float ReloadMultiplier => motor.HasLevel(Networking.OperatorClass.Technician, 1) ? 0.75f : 1f;
 
         internal LoadoutState CreateInitialLoadout()

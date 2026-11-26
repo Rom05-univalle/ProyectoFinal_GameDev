@@ -42,13 +42,15 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private Transform[] gallerySpawns;
         [SerializeField] private Transform[] yardSpawns;
         [SerializeField] private Transform[] evacuationSpawns;
-        [SerializeField] private float holdDuration = 45;
-        [SerializeField] private float pumpHoldDuration = 105;
-        [SerializeField] private float extractionHoldDuration = 85;
+        [SerializeField] private float holdDuration = 60;
+        [SerializeField] private float pumpHoldDuration = 90;
+        [SerializeField] private float extractionHoldDuration = 95;
         [SerializeField] private float defensePrepSeconds = 2;
+        [SerializeField] private bool useEarlyCheckpoint;
         [Networked] public MissionStage Stage { get; set; }
         [Networked] public TickTimer HoldTimer { get; set; }
         [Networked] private TickTimer WaveTimer { get; set; }
+        [Networked] private TickTimer CheckpointBreatherTimer { get; set; }
         [Networked] private TickTimer SealSettledTimer { get; set; }
         [Networked] public NetworkBool CheckpointActive { get; set; }
         [Networked] public int CheckpointSerial { get; private set; }
@@ -150,7 +152,8 @@ namespace LineaDeRuptura.Missions
             int present = 0;
             int acrossExit = 0;
             bool atEvacuationPoint = false;
-            float lowestHealth = 100;
+            float lowestHealth = 100f;
+            float totalHealth = 0f;
             foreach (var player in Runner.ActivePlayers)
             {
                 if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
@@ -159,23 +162,24 @@ namespace LineaDeRuptura.Missions
                 if (!vitals.Alive) continue;
                 alive++;
                 lowestHealth = Mathf.Min(lowestHealth, vitals.Health);
+                totalHealth += vitals.Health;
                 if (Stage == MissionStage.Advance && (accessTrigger != null
                         ? CrossedPlane(obj.transform.position, accessTrigger)
                         : obj.transform.position.z >= 2.3f))
                     reachedAccess = true;
-                if (!snapshots.ContainsKey(player) && checkpoint != null && CrossedPlane(obj.transform.position, checkpoint))
+                if (useEarlyCheckpoint && !snapshots.ContainsKey(player) && checkpoint != null && CrossedPlane(obj.transform.position, checkpoint))
                 {
                     if (!CheckpointActive) SaveWorldCheckpoint(MissionStage.Advance);
-                    SavePlayerCheckpoint(player, obj);
+                    SavePlayerCheckpoint(player, obj, checkpoint, 0);
                 }
                 if (Stage == MissionStage.Exit && Vector3.Distance(obj.transform.position, destination.position) < 2.5f)
                 {
                     BeginStage(MissionStage.PowerA);
-                    SaveTeamCheckpoint(MissionStage.PowerA);
+                    SaveTeamCheckpoint(MissionStage.PowerA, destination);
                 }
                 if (Stage == MissionStage.Yard && checkpointStage != MissionStage.Yard &&
                     (yardCheckpoint != null ? CrossedPlane(obj.transform.position, yardCheckpoint) : obj.transform.position.z >= 89))
-                    SaveTeamCheckpoint(MissionStage.Yard);
+                    SaveTeamCheckpoint(MissionStage.Yard, yardCheckpoint != null ? yardCheckpoint : obj.transform);
                 if (Stage is MissionStage.Evacuate or MissionStage.SealExit)
                 {
                     if (Vector3.Dot(obj.transform.position - closedExtractionGatePosition, extractionForward) > 2.5f) acrossExit++;
@@ -206,7 +210,7 @@ namespace LineaDeRuptura.Missions
             }
             if (alive > 0 && (Stage != MissionStage.Advance || reachedAccess) &&
                 WaveTimer.ExpiredOrNotRunning(Runner))
-                SpawnWave(lowestHealth, alive < present);
+                SpawnWave(present, lowestHealth, totalHealth / alive, alive < present);
         }
 
         private bool HostileInsideExit()
@@ -221,15 +225,42 @@ namespace LineaDeRuptura.Missions
             return false;
         }
 
-        private void SpawnWave(float lowestHealth, bool teammateDown)
+        private void SpawnWave(int totalPlayers, float lowestHealth, float averageHealth, bool teammateDown)
         {
             enemies.RemoveAll(e => e == null || !e.IsValid);
+            int players = Mathf.Clamp(totalPlayers, 1, 4);
+            int extraPlayers = players - 1;
             bool defending = HoldTimer.IsRunning;
-            bool struggling = teammateDown || lowestHealth <= 35;
-            bool comfortable = !struggling && lowestHealth >= 75;
-            int capacity = defending ? (struggling ? 5 : comfortable ? 10 : 8) : (struggling ? 2 : comfortable ? 4 : 3);
-            int groupSize = defending ? (struggling ? 2 : 3) : (comfortable ? 2 : 1);
-            float interval = defending ? (struggling ? 7 : comfortable ? 4 : 5) : (struggling ? 12 : comfortable ? 7 : 9);
+            bool breather = !defending && !CheckpointBreatherTimer.ExpiredOrNotRunning(Runner);
+            bool struggling = teammateDown || lowestHealth <= 35f || averageHealth <= 48f;
+            bool comfortable = !struggling && lowestHealth >= 72f && averageHealth >= 78f;
+
+            // Continuous adaptive director: eases briefly after a checkpoint or when the squad is hurt,
+            // and scales intensity cleanly from 1 to 4 players without stalling when the field is visible.
+            int capacity;
+            int groupSize;
+            float interval;
+            if (defending)
+            {
+                int baseCap = struggling ? 8 : comfortable ? 12 : 10;
+                capacity = baseCap + extraPlayers * 2;
+                groupSize = Mathf.Clamp((struggling ? 2 : 3) + extraPlayers, 2, 6);
+                interval = Mathf.Max(2.2f, (struggling ? 4.8f : comfortable ? 3.0f : 3.8f) - extraPlayers * 0.25f);
+            }
+            else if (breather)
+            {
+                capacity = 2 + players;
+                groupSize = players >= 3 ? 2 : 1;
+                interval = 7.0f;
+            }
+            else
+            {
+                int baseCap = struggling ? 4 : comfortable ? 7 : 5;
+                capacity = baseCap + extraPlayers * 2;
+                groupSize = Mathf.Clamp((struggling ? 1 : 2) + (players >= 3 ? 1 : 0), 1, 4);
+                interval = Mathf.Max(3.6f, (struggling ? 7.6f : comfortable ? 4.8f : 6.0f) - extraPlayers * 0.35f);
+            }
+
             int spawned = 0;
             while (spawned < groupSize && enemies.Count < capacity && TrySpawnForStage()) spawned++;
             WaveTimer = TickTimer.CreateFromSeconds(Runner,
@@ -240,11 +271,11 @@ namespace LineaDeRuptura.Missions
         {
             return Stage switch
             {
-                MissionStage.Advance or MissionStage.Hold => TrySpawnEnemy(enemySpawns),
+                MissionStage.Advance or MissionStage.Hold => TrySpawnEnemy(enemySpawns) || TrySpawnEnemy(gallerySpawns),
                 MissionStage.Exit or MissionStage.PowerA => TrySpawnEnemy(gallerySpawns) || TrySpawnEnemy(enemySpawns),
-                MissionStage.PowerB or MissionStage.PumpHold => TrySpawnEnemy(gallerySpawns),
+                MissionStage.PowerB or MissionStage.PumpHold => TrySpawnEnemy(gallerySpawns) || TrySpawnEnemy(yardSpawns),
                 MissionStage.Yard => TrySpawnEnemy(yardSpawns) || TrySpawnEnemy(gallerySpawns),
-                MissionStage.ExtractionHold => TrySpawnEnemy(yardSpawns),
+                MissionStage.ExtractionHold => TrySpawnEnemy(yardSpawns) || TrySpawnEnemy(evacuationSpawns),
                 MissionStage.Evacuate => TrySpawnEnemy(evacuationSpawns) || TrySpawnEnemy(yardSpawns),
                 _ => false
             };
@@ -289,28 +320,46 @@ namespace LineaDeRuptura.Missions
                         Medkit = pickup.IsMedkit, Ammo = pickup.Ammo, Uses = pickup.Uses });
         }
 
-        private void SaveTeamCheckpoint(MissionStage stage)
+        private void SaveTeamCheckpoint(MissionStage stage, Transform anchor)
         {
             snapshots.Clear();
             SaveWorldCheckpoint(stage);
+            CheckpointBreatherTimer = TickTimer.CreateFromSeconds(Runner, 6.5f);
+            int slot = 0;
             foreach (var player in Runner.ActivePlayers)
-                if (Runner.TryGetPlayerObject(player, out var obj) && obj.GetComponent<PlayerVitals>().Alive)
-                    SavePlayerCheckpoint(player, obj);
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
+                SavePlayerCheckpoint(player, obj, anchor, slot++);
+            }
         }
 
-        private void SavePlayerCheckpoint(PlayerRef player, NetworkObject obj)
+        private void SavePlayerCheckpoint(PlayerRef player, NetworkObject obj, Transform anchor, int slot)
         {
             var vitals = obj.GetComponent<PlayerVitals>();
             var grenade = obj.GetComponent<GrenadeAbility>();
+            var safePos = ResolveCheckpointSpawn(anchor, slot, obj.transform.position);
+            var safeRot = anchor != null ? anchor.rotation : obj.transform.rotation;
             snapshots[player] = new CheckpointSnapshot
             {
                 Loadout = obj.GetComponent<PlayerCombat>().Loadout,
-                Health = vitals.Health, Medkits = vitals.Medkits,
+                Health = Mathf.Max(65f, vitals.Health), Medkits = vitals.Medkits,
                 FieldCrates = obj.GetComponent<PlayerCombat>().FieldCrates,
                 Grenades = grenade.Charges, GrenadeReplenish = grenade.ReplenishRemaining,
-                Stamina = obj.GetComponent<Player.PlayerMotor>().Stamina,
-                Position = obj.transform.position, Rotation = obj.transform.rotation
+                Stamina = 100f,
+                Position = safePos, Rotation = safeRot
             };
+        }
+
+        private static Vector3 ResolveCheckpointSpawn(Transform anchor, int slot, Vector3 fallback)
+        {
+            if (anchor == null) return fallback;
+            int lateral = slot == 0 ? 0 : (slot % 2 == 1 ? 1 : -1) * ((slot + 1) / 2);
+            var candidate = anchor.position + anchor.right * (lateral * 1.15f);
+            if (NavMesh.SamplePosition(candidate, out var hit, 2.0f, NavMesh.AllAreas))
+                return hit.position;
+            if (NavMesh.SamplePosition(anchor.position, out hit, 2.0f, NavMesh.AllAreas))
+                return hit.position;
+            return anchor.position;
         }
 
         public InteractionResult TryInteract(PlayerCombat player)
@@ -371,7 +420,9 @@ namespace LineaDeRuptura.Missions
                     Quaternion.identity, 1, QueryTriggerInteraction.Ignore) ||
                 Physics.Linecast(origin + Vector3.up * 0.65f, ground + Vector3.up * 0.3f, 1, QueryTriggerInteraction.Ignore))
                 return false;
-            SpawnAmmo(ground + Vector3.up * 0.015f, AmmoSupply.Field, 2);
+            int squadCount = 0;
+            foreach (var _ in Runner.ActivePlayers) squadCount++;
+            SpawnAmmo(ground + Vector3.up * 0.015f, AmmoSupply.Field, Mathf.Max(2, squadCount));
             return true;
         }
 
@@ -423,11 +474,13 @@ namespace LineaDeRuptura.Missions
         private bool TrySpawnEnemy(Transform[] points)
         {
             int count = points?.Length ?? 0;
+            if (count == 0) return false;
+            // Pass 1: strictly prefer out-of-sight ingresses.
             for (int offset = 0; offset < count; offset++)
             {
                 int index = (spawnIndex + offset) % count;
                 var point = points[index];
-                if (!NavMesh.SamplePosition(point.position, out var hit, 1.1f, NavMesh.AllAreas) ||
+                if (point == null || !NavMesh.SamplePosition(point.position, out var hit, 1.1f, NavMesh.AllAreas) ||
                     !HiddenFromPlayers(hit.position)) continue;
                 if (enemies.Exists(e => e != null && e.IsValid && (e.transform.position - hit.position).sqrMagnitude < 4)) continue;
                 if (!CanReachTeam(hit.position)) continue;
@@ -435,7 +488,44 @@ namespace LineaDeRuptura.Missions
                 spawnIndex = index + 1;
                 return true;
             }
+            // Pass 2: if players scan the whole open lane, fall back to the farthest valid ingress so waves never stall.
+            int bestIndex = -1;
+            Vector3 bestPos = default;
+            Quaternion bestRot = Quaternion.identity;
+            float bestMinDistSq = 0f;
+            for (int offset = 0; offset < count; offset++)
+            {
+                int index = (spawnIndex + offset) % count;
+                var point = points[index];
+                if (point == null || !NavMesh.SamplePosition(point.position, out var hit, 1.1f, NavMesh.AllAreas)) continue;
+                if (enemies.Exists(e => e != null && e.IsValid && (e.transform.position - hit.position).sqrMagnitude < 4)) continue;
+                float minDistSq = NearestPlayerDistanceSq(hit.position);
+                if (minDistSq < 12f * 12f || minDistSq > 44f * 44f || minDistSq <= bestMinDistSq) continue;
+                if (!CanReachTeam(hit.position)) continue;
+                bestMinDistSq = minDistSq;
+                bestIndex = index;
+                bestPos = hit.position;
+                bestRot = point.rotation;
+            }
+            if (bestIndex >= 0)
+            {
+                enemies.Add(Runner.Spawn(enemyPrefab, bestPos, bestRot));
+                spawnIndex = bestIndex + 1;
+                return true;
+            }
             return false;
+        }
+
+        private float NearestPlayerDistanceSq(Vector3 position)
+        {
+            float best = float.MaxValue;
+            foreach (var player in Runner.ActivePlayers)
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj) || !obj.GetComponent<PlayerVitals>().Alive) continue;
+                float d = (obj.transform.position - position).sqrMagnitude;
+                if (d < best) best = d;
+            }
+            return best;
         }
 
         private bool CanReachTeam(Vector3 position)
@@ -443,8 +533,8 @@ namespace LineaDeRuptura.Missions
             foreach (var player in Runner.ActivePlayers)
             {
                 if (!Runner.TryGetPlayerObject(player, out var obj) || !obj.GetComponent<PlayerVitals>().Alive) continue;
-                if ((obj.transform.position - position).sqrMagnitude > 36 * 36 ||
-                    !NavMesh.SamplePosition(obj.transform.position, out var target, 2, NavMesh.AllAreas)) continue;
+                if ((obj.transform.position - position).sqrMagnitude > 44f * 44f ||
+                    !NavMesh.SamplePosition(obj.transform.position, out var target, 2.5f, NavMesh.AllAreas)) continue;
                 if (NavMesh.CalculatePath(position, target.position, NavMesh.AllAreas, spawnPath) &&
                     spawnPath.status == NavMeshPathStatus.PathComplete) return true;
             }
@@ -493,6 +583,7 @@ namespace LineaDeRuptura.Missions
             enemies.Clear();
             foreach (var pickup in FindObjectsByType<WorldPickup>())
                 if (pickup.Object != null && pickup.Object.IsValid) Runner.Despawn(pickup.Object);
+            int retrySlot = 0;
             foreach (var player in Runner.ActivePlayers)
             {
                 if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
@@ -503,7 +594,7 @@ namespace LineaDeRuptura.Missions
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
                     { Loadout = obj.GetComponent<PlayerCombat>().CreateInitialLoadout(), Health = 100, Stamina = 100, FieldCrates = obj.GetComponent<PlayerCombat>().InitialCrates,
                       Medkits = obj.GetComponent<Player.PlayerMotor>().HasLevel(Networking.OperatorClass.Medic, 1) ? 1 : 0 };
-                var defaultPos = retrySpawnPoint != null ? retrySpawnPoint.position + Vector3.up * 0.1f : new Vector3(0, 0.1f, -4);
+                var defaultPos = ResolveCheckpointSpawn(retrySpawnPoint, retrySlot++, new Vector3(0, 0.1f, -4)) + Vector3.up * 0.05f;
                 var defaultRot = retrySpawnPoint != null ? retrySpawnPoint.rotation : Quaternion.identity;
                 obj.GetComponent<Fusion.NetworkCharacterController>().Teleport(
                     resume ? state.Position + Vector3.up * 0.05f : defaultPos,
@@ -519,7 +610,7 @@ namespace LineaDeRuptura.Missions
             }
             FailurePoints = 0;
             Stage = useCheckpoint ? checkpointStage : MissionStage.Advance;
-            HoldTimer = default; WaveTimer = default; SealSettledTimer = default; spawnIndex = 0;
+            HoldTimer = default; WaveTimer = default; CheckpointBreatherTimer = default; SealSettledTimer = default; spawnIndex = 0;
             reachedAccess = false;
             if (useCheckpoint)
             {
