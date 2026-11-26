@@ -57,7 +57,7 @@ namespace LineaDeRuptura.UI
         public void Open()
         {
             bool pointerOpened = Mouse.current?.leftButton.wasReleasedThisFrame == true;
-            previousFocus = pointerOpened ? null : EventSystem.current.currentSelectedGameObject;
+            previousFocus = pointerOpened ? null : EventSystem.current?.currentSelectedGameObject;
             gameObject.SetActive(true);
             Category(true);
             for (int i = 0; i < volumes.Length; i++)
@@ -70,7 +70,7 @@ namespace LineaDeRuptura.UI
             sensitivity.SetValueWithoutNotify(LookScale);
             values[4].text = LookScale.ToString("0.0") + "×";
             invert.SetIsOnWithoutNotify(InvertY);
-            EventSystem.current.SetSelectedGameObject(null);
+            EventSystem.current?.SetSelectedGameObject(null);
         }
 
         private void Update()
@@ -86,7 +86,7 @@ namespace LineaDeRuptura.UI
         {
             PlayerPrefs.Save();
             gameObject.SetActive(false);
-            EventSystem.current.SetSelectedGameObject(previousFocus);
+            EventSystem.current?.SetSelectedGameObject(previousFocus);
         }
 
         private void Category(bool audio)

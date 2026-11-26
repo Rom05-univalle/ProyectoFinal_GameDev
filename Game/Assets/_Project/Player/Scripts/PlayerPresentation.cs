@@ -116,7 +116,7 @@ namespace LineaDeRuptura.Player
                 actionUntil = fireUntil = 0;
                 ClearFlash();
             }
-            bool holdingMedkit = activeAppearance.medkit != null && vitals.Healing;
+            bool holdingMedkit = activeAppearance.medkit != null && (vitals.Healing || vitals.Assisting);
             bool handlingGrenade = activeAppearance.grenade != null && vitals.Alive && !motor.Dodging &&
                 (grenade.Holding || grenade.Recovering);
             if (activeAppearance.grenade != null)
@@ -203,6 +203,7 @@ namespace LineaDeRuptura.Player
             wasGrounded = grounded;
             bool meleeActive = Time.time < actionUntil && LoadoutRules.IsMelee(weapon) && vitals.Alive && !motor.Dodging;
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
+                vitals.Assisting ? "Crouch" :
                 !customPose && meleeActive ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
                 motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
@@ -220,10 +221,10 @@ namespace LineaDeRuptura.Player
                 Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", (weapon == WeaponId.Rifle ? 0.79f : 1.19f) / combat.ReloadMultiplier);
-            bool fullBody = next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
+            bool fullBody = !vitals.Assisting && (next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
                 (LoadoutRules.IsMelee(weapon) && !meleeActive) ||
-                (next == "Run" && weapon != WeaponId.Rifle && !meleeActive);
-            bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !combat.Reloading &&
+                (next == "Run" && weapon != WeaponId.Rifle && !meleeActive));
+            bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !vitals.Assisting && !combat.Reloading &&
                 !meleeActive && !handlingGrenade;
             if (hurt && canReact && Time.time >= hitUntil)
             {
@@ -234,7 +235,7 @@ namespace LineaDeRuptura.Player
             bool reacting = canReact && Time.time < hitUntil;
             animator.SetLayerWeight(1, fullBody && !reacting ? 0 : 1);
             if (reacting) return;
-            string upper = handlingGrenade ? "PistolHold" : vitals.Healing ? "Heal" : combat.Reloading ? "Reload" :
+            string upper = handlingGrenade ? "PistolHold" : (vitals.Healing || vitals.Assisting) ? "Heal" : combat.Reloading ? "Reload" :
                 customPose && meleeActive ? upperMelee : LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :
                 motor.WeaponFacing || weapon == WeaponId.Rifle ? "Aim" : "PistolHold";
             int upperHash = Animator.StringToHash(upper);

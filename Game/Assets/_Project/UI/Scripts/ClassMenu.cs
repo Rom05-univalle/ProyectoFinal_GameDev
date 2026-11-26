@@ -30,22 +30,22 @@ namespace LineaDeRuptura.UI
             "Golpe medido", "Paso de rescate", "Segundo aire", "Corte de rescate"
         };
         private static readonly string[] Effects = {
-            "Empieza con una granada. Mantén Q para ver el arco y suelta para lanzarla.",
-            "Lleva dos granadas al iniciar cada misión.",
-            "Empieza con dos granadas. Recupera una cada 120 s hasta llevar tres.",
-            "La explosión interrumpe durante 1,15 s a los infectados expuestos que sobreviven.",
-            "Empieza con un botiquín. Pulsa H para curarte en individual o cooperativo.",
-            "Usar un botiquín tarda 1,5 s en lugar de 2 s.",
-            "Cada botiquín restaura hasta 60 de salud propia.",
-            "Mantén E junto a un compañero caído para reanimarlo en 2,5 s en vez de 5 s. Tus botiquines curan hasta 70.",
-            "Recarga pistola y fusil un 25 % más rápido.",
-            "Al apuntar con un arma de fuego, el campo de visión se cierra de 48° a 43°.",
-            "Exclusivo de Fusilero: empieza con dos cajas portátiles de munición (en vez de una). Pulsa G para desplegarlas para el equipo.",
-            "Empieza con un fusil Tier 2, cargador de 30 y reserva de 90. El machete ocupa la segunda ranura.",
-            "Cada ataque cuerpo a cuerpo con estamina consume 14 puntos en lugar de 18.",
-            "La voltereta consume 22 puntos de estamina en lugar de 28.",
-            "Recupera 27,5 puntos de estamina por segundo durante el descanso.",
-            "El hacha inflige 64 de daño con estamina y 21 con fatiga."
+            "Empiezas con 1 granada fragmentaria. Mantén Q para apuntar el arco y suelta para lanzar.",
+            "Aumenta tu carga inicial a 2 granadas al comenzar cada misión.",
+            "Regenera 1 granada automáticamente cada 2 minutos, hasta acumular un máximo de 3.",
+            "La explosión aturde e interrumpe brevemente a los infectados que sobreviven al impacto.",
+            "Empiezas cada misión con 1 botiquín adicional. Pulsa H para curarte.",
+            "Aplicas los botiquines un 25 % más rápido.",
+            "Tus botiquines restauran un 33 % más de salud.",
+            "Reanimas a compañeros caídos el doble de rápido (50 % menos tiempo) y tus botiquines curan un 55 % más.",
+            "Recargas pistola y fusil un 25 % más rápido.",
+            "Mejora la precisión y el zoom táctico al apuntar con armas de fuego.",
+            "Exclusivo de Fusilero: empiezas con 2 cajas portátiles de munición (en vez de 1). Pulsa G para desplegarlas al equipo.",
+            "Comienzas cada misión equipado directamente con un fusil Tier 2 y reserva completa.",
+            "Los ataques cuerpo a cuerpo consumen un 22 % menos de resistencia.",
+            "La voltereta evasiva consume un 21 % menos de resistencia.",
+            "Recuperas resistencia un 25 % más rápido al descansar.",
+            "El hacha de rescate inflige un 40 % más de daño en ataques con resistencia."
         };
 
         private void Awake()
@@ -109,26 +109,26 @@ namespace LineaDeRuptura.UI
             for (int i = 0; i < tabs.Length; i++)
             {
                 tabs[i].GetComponentInChildren<Text>().text = ClassProfile.Label((OperatorClass)i);
-                Paint(tabs[i], i == (int)viewed ? new Color32(126,43,55,255) : new Color32(44,52,57,255));
+                Paint(tabs[i], i == (int)viewed ? new Color32(126, 43, 55, 255) : new Color32(44, 52, 57, 255));
             }
             for (int i = 0; i < nodes.Length; i++)
             {
                 int level = i + 1;
-                symbols[i].sprite = insignias[group+i];
+                symbols[i].sprite = insignias[group + i];
                 var state = level <= owned ? (equipped ? "ACTIVO" : "ADQUIRIDO") :
                     level == owned + 1 ? GrenadierLevels.Price(level) + " PTS" : "BLOQUEADO";
                 captions[i].text = $"N{level}   /   {state}";
-                symbols[i].color = level > owned + 1 ? new Color32(151,159,161,255) : Color.white;
-                captions[i].color = level == selected ? new Color32(255,210,218,255) : Color.white;
-                Paint(nodes[i], level == selected ? new Color32(255,91,112,255) : Color.white);
+                symbols[i].color = level > owned + 1 ? new Color32(151, 159, 161, 255) : Color.white;
+                captions[i].color = level == selected ? new Color32(255, 210, 218, 255) : Color.white;
+                Paint(nodes[i], level == selected ? new Color32(255, 91, 112, 255) : Color.white);
             }
-            perkTitle.text = Names[group+selected-1];
-            perkDetail.text = Effects[group+selected-1];
+            perkTitle.text = Names[group + selected - 1];
+            perkDetail.text = Effects[group + selected - 1];
             int price = GrenadierLevels.Price(selected);
             buy.interactable = selected == owned + 1 && balance >= price;
             buy.GetComponentInChildren<Text>().text = selected <= owned ? "ADQUIRIDO" :
-                selected > owned + 1 ? $"REQUIERE NIVEL {selected-1}" :
-                balance < price ? $"FALTAN {price-balance} PTS" :
+                selected > owned + 1 ? $"REQUIERE NIVEL {selected - 1}" :
+                balance < price ? $"FALTAN {price - balance} PTS" :
                 confirming ? $"CONFIRMAR  /  {price} PTS" : $"COMPRAR  /  {price} PTS";
         }
 

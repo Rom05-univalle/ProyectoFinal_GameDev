@@ -95,7 +95,7 @@ namespace LineaDeRuptura.Combat
             HealTimer = default;
             AssistTimer = default;
             Health = Mathf.Max(0, Health - amount * (motor.Dodging ? dodgeDamageMultiplier : 1));
-            if (!Alive && mission != null && mission.Object.IsValid) DownPoints = mission.StagePoints;
+            if (!Alive && mission != null && mission.Object != null && mission.Object.IsValid) DownPoints = mission.StagePoints;
         }
 
         public bool TryAddMedkit()

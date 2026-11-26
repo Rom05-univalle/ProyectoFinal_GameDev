@@ -18,11 +18,11 @@ namespace LineaDeRuptura.Progression
 
         public static string Effect(int level) => level switch
         {
-            1 => "Una granada al iniciar la misión. Mantén Q para apuntar y suelta para lanzar.",
-            2 => "Dos granadas al iniciar la misión.",
-            3 => "Empieza con dos. Recupera una cada dos minutos, hasta acumular tres.",
-            4 => "La explosión interrumpe brevemente a los infectados que sobreviven.",
-            _ => "Las granadas se desbloquean con el nivel 1."
+            1 => "Empiezas con 1 granada fragmentaria. Mantén Q para apuntar el arco y suelta para lanzar.",
+            2 => "Aumenta tu carga inicial a 2 granadas al comenzar cada misión.",
+            3 => "Regenera 1 granada automáticamente cada 2 minutos, hasta acumular un máximo de 3.",
+            4 => "La explosión aturde e interrumpe brevemente a los infectados que sobreviven al impacto.",
+            _ => "Las granadas se desbloquean al nivel 1."
         };
 
         public static bool TryPurchase(int level, int credits, out int nextLevel, out int remaining)

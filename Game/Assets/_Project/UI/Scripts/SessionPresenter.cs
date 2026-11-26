@@ -52,6 +52,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private CinematicPresenter cinematics;
         [SerializeField] private OptionsMenu options;
         [SerializeField] private Button openOptions;
+        [SerializeField] private Text pauseMissionContext;
         private Text retryLabel;
         private bool wasFinished;
         private Vector3 markerPosition;
@@ -66,6 +67,11 @@ namespace LineaDeRuptura.UI
             retry.onClick.AddListener(Retry);
             retryLabel = retry.GetComponentInChildren<Text>();
             resultLeave.onClick.AddListener(Leave);
+            if (pauseMissionContext == null && menu != null)
+            {
+                foreach (var label in menu.GetComponentsInChildren<Text>(true))
+                    if (label.name == "Mission context") { pauseMissionContext = label; break; }
+            }
         }
 
         private void Resume()
@@ -125,6 +131,12 @@ namespace LineaDeRuptura.UI
             }
             if (openingMenu)
             {
+                if (pauseMissionContext != null && mission != null)
+                {
+                    var def = MissionCatalog.Get(mission.MissionId);
+                    pauseMissionContext.text = def.Title.ToUpperInvariant() + "  /  " +
+                        (mission.MissionId == MissionId.Mission02_AvenidaCortada ? "DISTRITO URBANO" : "SECTOR INDUSTRIAL");
+                }
                 if (pauseControls.activeSelf) ToggleControls();
                 EventSystem.current?.SetSelectedGameObject(resume.gameObject);
             }
