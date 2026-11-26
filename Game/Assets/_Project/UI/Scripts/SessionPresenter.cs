@@ -200,6 +200,13 @@ namespace LineaDeRuptura.UI
                 if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
             }
             interaction.text = "1 / 2 cambiar arma · R recargar · Esc menú";
+            if (!vitals.Alive)
+            {
+                interaction.text = vitals.BeingAssisted(out float assistRem)
+                    ? $"Te están reanimando · {assistRem:F1} s"
+                    : "CAÍDO  ·  Espera a que un compañero te reanime";
+                return;
+            }
             if (vitals.Alive && vitals.NearbyCasualty() != null)
             {
                 interaction.text = vitals.Assisting ? $"Reanimando · {vitals.AssistRemaining:F1} s" :

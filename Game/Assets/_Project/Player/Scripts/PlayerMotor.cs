@@ -51,7 +51,7 @@ namespace LineaDeRuptura.Player
             vitals = GetComponent<Combat.PlayerVitals>();
             combat = GetComponent<Combat.PlayerCombat>();
             grenades = GetComponent<Combat.GrenadeAbility>();
-            mission = FindFirstObjectByType<Missions.MissionDirector>();
+            mission = FindAnyObjectByType<Missions.MissionDirector>();
             if (HasStateAuthority) Stamina = 100f;
         }
 
@@ -82,6 +82,25 @@ namespace LineaDeRuptura.Player
                 DodgeTimer = TickTimer.CreateFromSeconds(Runner, 0.55f);
                 DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.8f);
                 DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
+            }
+            if (vitals != null && vitals.Assisting && !Dodging)
+            {
+                Aiming = false;
+                FireBuffer = default;
+                FireAligned = false;
+                motor.Move(Vector3.zero);
+                var casualty = vitals.NearbyCasualty();
+                if (casualty != null)
+                {
+                    var toCasualty = casualty.transform.position - transform.position;
+                    toCasualty.y = 0f;
+                    if (toCasualty.sqrMagnitude > 0.01f)
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                            Quaternion.LookRotation(toCasualty), 540f * Runner.DeltaTime);
+                }
+                if (RecoveryTimer.ExpiredOrNotRunning(Runner))
+                    Stamina = Mathf.Min(100f, Stamina + regeneration * (HasLevel(Networking.OperatorClass.Scout, 3) ? 1.25f : 1f) * Runner.DeltaTime);
+                return;
             }
             if (Dodging || vitals.Healing || grenades.Holding || grenades.Recovering ||
                 combat.Reloading || !combat.HasGun || combat.Equipped.Magazine <= 0 ||

@@ -21,8 +21,24 @@ namespace LineaDeRuptura.Combat
         [Networked] public PlayerRef AssistedPlayer { get; private set; }
         [Networked] public TickTimer AssistTimer { get; private set; }
         public float AssistDuration => motor.HasLevel(Networking.OperatorClass.Medic, 4) ? 2.5f : 5f;
-        public bool Assisting => AssistTimer.IsRunning;
+        public bool Assisting => !AssistTimer.ExpiredOrNotRunning(Runner);
         public float AssistRemaining => AssistTimer.RemainingTime(Runner) ?? 0f;
+
+        public bool BeingAssisted(out float remaining)
+        {
+            remaining = 0f;
+            if (Runner == null || Object == null || !Object.IsValid || Alive) return false;
+            var self = Object.InputAuthority;
+            foreach (var player in Runner.ActivePlayers)
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj) || obj == Object) continue;
+                var helper = obj.GetComponent<PlayerVitals>();
+                if (helper == null || !helper.Alive || !helper.Assisting || helper.AssistedPlayer != self) continue;
+                remaining = helper.AssistRemaining;
+                return true;
+            }
+            return false;
+        }
 
         public PlayerVitals NearbyCasualty()
         {

@@ -113,10 +113,7 @@ namespace LineaDeRuptura.UI
             return CanSkip() ? main + "\n<size=14>Mantén Espacio o Enter para saltar</size>" : main;
         }
 
-        private bool CanSkip()
-        {
-            return session.Runner == null || session.Runner.GameMode == Fusion.GameMode.Single || session.Runner.IsServer;
-        }
+        private bool CanSkip() => true;
 
         private void UpdateSkip()
         {

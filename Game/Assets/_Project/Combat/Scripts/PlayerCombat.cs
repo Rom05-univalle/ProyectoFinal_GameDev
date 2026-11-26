@@ -88,7 +88,7 @@ namespace LineaDeRuptura.Combat
                 Melee(MeleeDamage, MeleeYaw, loadout.Equipped.Id);
             }
             bool switching = pressed.IsSet(PlayerButton.Slot0) || pressed.IsSet(PlayerButton.Slot1);
-            bool grenadeAction = grenades.ReadThrow(input, switching || vitals.Healing || motor.Dodging ||
+            bool grenadeAction = grenades.ReadThrow(input, switching || vitals.Healing || vitals.Assisting || motor.Dodging ||
                 Reloading || !AttackTimer.ExpiredOrNotRunning(Runner) || pressed.IsSet(PlayerButton.Reload) ||
                 pressed.IsSet(PlayerButton.Heal) || pressed.IsSet(PlayerButton.Dodge));
             if (grenadeAction)
@@ -114,7 +114,7 @@ namespace LineaDeRuptura.Combat
                 RestoreLoadout(loadout);
                 ReloadTimer = default;
             }
-            if (pressed.IsSet(PlayerButton.Reload) && !Reloading && loadout.Equipped.Reserve > 0 &&
+            if (pressed.IsSet(PlayerButton.Reload) && !Reloading && !vitals.Assisting && loadout.Equipped.Reserve > 0 &&
                 loadout.Equipped.Magazine < Capacity(loadout.Equipped.Id))
                 ReloadTimer = TickTimer.CreateFromSeconds(Runner, ReloadDuration(loadout.Equipped.Id) * ReloadMultiplier);
             if (pressed.IsSet(PlayerButton.Interact) && mission != null && vitals.NearbyCasualty() == null)
@@ -127,7 +127,7 @@ namespace LineaDeRuptura.Combat
                 }
                 loadout = Loadout;
             }
-            if (pressed.IsSet(PlayerButton.DeployAmmo) && FieldCrates > 0 &&
+            if (pressed.IsSet(PlayerButton.DeployAmmo) && FieldCrates > 0 && !vitals.Assisting &&
                 !motor.Dodging && mission != null && mission.TryDeployAmmo(this, input.Yaw))
             {
                 FieldCrates--;
@@ -137,7 +137,7 @@ namespace LineaDeRuptura.Combat
             if (HasGun && (motor.WeaponFacing || trigger))
                 AimPoint = ResolveAimPoint(input, MuzzleOrigin);
 
-            if ((!trigger && !motor.FireQueued) || Reloading || vitals.Healing || motor.Dodging ||
+            if ((!trigger && !motor.FireQueued) || Reloading || vitals.Healing || vitals.Assisting || motor.Dodging ||
                 !AttackTimer.ExpiredOrNotRunning(Runner)) return;
             if (LoadoutRules.IsMelee(loadout.Equipped.Id))
             {
