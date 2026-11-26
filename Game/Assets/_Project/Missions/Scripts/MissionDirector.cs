@@ -271,12 +271,12 @@ namespace LineaDeRuptura.Missions
         {
             return Stage switch
             {
-                MissionStage.Advance or MissionStage.Hold => TrySpawnEnemy(enemySpawns) || TrySpawnEnemy(gallerySpawns),
-                MissionStage.Exit or MissionStage.PowerA => TrySpawnEnemy(gallerySpawns) || TrySpawnEnemy(enemySpawns),
-                MissionStage.PowerB or MissionStage.PumpHold => TrySpawnEnemy(gallerySpawns) || TrySpawnEnemy(yardSpawns),
-                MissionStage.Yard => TrySpawnEnemy(yardSpawns) || TrySpawnEnemy(gallerySpawns),
-                MissionStage.ExtractionHold => TrySpawnEnemy(yardSpawns) || TrySpawnEnemy(evacuationSpawns),
-                MissionStage.Evacuate => TrySpawnEnemy(evacuationSpawns) || TrySpawnEnemy(yardSpawns),
+                MissionStage.Advance or MissionStage.Hold => TrySpawnWithFallback(enemySpawns, gallerySpawns),
+                MissionStage.Exit or MissionStage.PowerA => TrySpawnWithFallback(gallerySpawns, enemySpawns),
+                MissionStage.PowerB or MissionStage.PumpHold => TrySpawnWithFallback(gallerySpawns, yardSpawns),
+                MissionStage.Yard => TrySpawnWithFallback(yardSpawns, gallerySpawns),
+                MissionStage.ExtractionHold => TrySpawnWithFallback(yardSpawns, evacuationSpawns),
+                MissionStage.Evacuate => TrySpawnWithFallback(evacuationSpawns, yardSpawns),
                 _ => false
             };
         }
@@ -471,50 +471,87 @@ namespace LineaDeRuptura.Missions
             });
         }
 
-        private bool TrySpawnEnemy(Transform[] points)
+        private bool TrySpawnWithFallback(Transform[] primary, Transform[] secondary)
+        {
+            // Tier 1: preferred out-of-sight spawns at comfortable distance (>= 9 m).
+            if (TrySpawnHidden(primary, 81f) || TrySpawnHidden(secondary, 81f)) return true;
+            // Tier 2: closer out-of-sight flanks (>= 5.5 m) for tight sectors or spread-out squads.
+            if (TrySpawnHidden(primary, 30.25f) || TrySpawnHidden(secondary, 30.25f)) return true;
+            // Tier 3: open-field / multi-player visibility fallback (>= 8 m, preferring peripheral/far ingresses).
+            if (TrySpawnVisible(primary, secondary, 64f, 3136f)) return true;
+            // Tier 4: anti-stall last resort (>= 4.5 m) so waves never dry up even when 4 players watch every angle.
+            return TrySpawnVisible(primary, secondary, 20.25f, 3136f);
+        }
+
+        private bool TrySpawnHidden(Transform[] points, float minDistSq)
         {
             int count = points?.Length ?? 0;
             if (count == 0) return false;
-            // Pass 1: strictly prefer out-of-sight ingresses.
             for (int offset = 0; offset < count; offset++)
             {
                 int index = (spawnIndex + offset) % count;
                 var point = points[index];
                 if (point == null || !NavMesh.SamplePosition(point.position, out var hit, 1.1f, NavMesh.AllAreas) ||
-                    !HiddenFromPlayers(hit.position)) continue;
-                if (enemies.Exists(e => e != null && e.IsValid && (e.transform.position - hit.position).sqrMagnitude < 4)) continue;
+                    !HiddenFromPlayers(hit.position, minDistSq)) continue;
+                if (IsCrowded(hit.position)) continue;
                 if (!CanReachTeam(hit.position)) continue;
                 enemies.Add(Runner.Spawn(enemyPrefab, hit.position, point.rotation));
                 spawnIndex = index + 1;
                 return true;
             }
-            // Pass 2: if players scan the whole open lane, fall back to the farthest valid ingress so waves never stall.
-            int bestIndex = -1;
+            return false;
+        }
+
+        private bool TrySpawnVisible(Transform[] primary, Transform[] secondary, float minDistSq, float maxDistSq)
+        {
+            bool found = false;
+            float bestScore = float.MinValue;
             Vector3 bestPos = default;
             Quaternion bestRot = Quaternion.identity;
-            float bestMinDistSq = 0f;
+            int bestNextIndex = spawnIndex;
+
+            EvaluateVisiblePool(primary, true, minDistSq, maxDistSq, ref found, ref bestScore, ref bestPos, ref bestRot, ref bestNextIndex);
+            EvaluateVisiblePool(secondary, false, minDistSq, maxDistSq, ref found, ref bestScore, ref bestPos, ref bestRot, ref bestNextIndex);
+
+            if (!found) return false;
+            enemies.Add(Runner.Spawn(enemyPrefab, bestPos, bestRot));
+            spawnIndex = bestNextIndex;
+            return true;
+        }
+
+        private void EvaluateVisiblePool(Transform[] points, bool isPrimary, float minDistSq, float maxDistSq,
+            ref bool found, ref float bestScore, ref Vector3 bestPos, ref Quaternion bestRot, ref int bestNextIndex)
+        {
+            int count = points?.Length ?? 0;
             for (int offset = 0; offset < count; offset++)
             {
                 int index = (spawnIndex + offset) % count;
                 var point = points[index];
                 if (point == null || !NavMesh.SamplePosition(point.position, out var hit, 1.1f, NavMesh.AllAreas)) continue;
-                if (enemies.Exists(e => e != null && e.IsValid && (e.transform.position - hit.position).sqrMagnitude < 4)) continue;
-                float minDistSq = NearestPlayerDistanceSq(hit.position);
-                if (minDistSq < 12f * 12f || minDistSq > 44f * 44f || minDistSq <= bestMinDistSq) continue;
+                if (IsCrowded(hit.position)) continue;
+                float nearestSq = NearestPlayerDistanceSq(hit.position);
+                if (nearestSq < minDistSq || nearestSq > maxDistSq) continue;
                 if (!CanReachTeam(hit.position)) continue;
-                bestMinDistSq = minDistSq;
-                bestIndex = index;
+
+                // Prefer points farther from players and away from center crosshair, with light rotation so bursts spread across ingresses.
+                float distScore = Mathf.Min(Mathf.Sqrt(nearestSq), 38f);
+                float maxDot = MaxPlayerViewDot(hit.position);
+                float peripheryBonus = (1f - Mathf.Clamp01((maxDot + 1f) * 0.5f)) * 18f;
+                float primaryBonus = isPrimary ? 6f : 0f;
+                float rotationBonus = (count - offset) * 0.25f;
+                float score = distScore + peripheryBonus + primaryBonus + rotationBonus;
+                if (score <= bestScore) continue;
+
+                found = true;
+                bestScore = score;
                 bestPos = hit.position;
                 bestRot = point.rotation;
+                bestNextIndex = index + 1;
             }
-            if (bestIndex >= 0)
-            {
-                enemies.Add(Runner.Spawn(enemyPrefab, bestPos, bestRot));
-                spawnIndex = bestIndex + 1;
-                return true;
-            }
-            return false;
         }
+
+        private bool IsCrowded(Vector3 position) =>
+            enemies.Exists(e => e != null && e.IsValid && (e.transform.position - position).sqrMagnitude < 4f);
 
         private float NearestPlayerDistanceSq(Vector3 position)
         {
@@ -528,12 +565,29 @@ namespace LineaDeRuptura.Missions
             return best;
         }
 
+        private float MaxPlayerViewDot(Vector3 position)
+        {
+            float maxDot = -1f;
+            foreach (var player in Runner.ActivePlayers)
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj) || !obj.GetComponent<PlayerVitals>().Alive) continue;
+                var motor = obj.GetComponent<Player.PlayerMotor>();
+                var eye = obj.transform.position + Vector3.up * (motor.Crouching ? 0.9f : 1.55f);
+                var toward = position + Vector3.up - eye;
+                if (toward.sqrMagnitude < 0.01f) return 1f;
+                var look = Quaternion.Euler(motor.ViewPitch, motor.ViewYaw, 0) * Vector3.forward;
+                float dot = Vector3.Dot(look, toward.normalized);
+                if (dot > maxDot) maxDot = dot;
+            }
+            return maxDot;
+        }
+
         private bool CanReachTeam(Vector3 position)
         {
             foreach (var player in Runner.ActivePlayers)
             {
                 if (!Runner.TryGetPlayerObject(player, out var obj) || !obj.GetComponent<PlayerVitals>().Alive) continue;
-                if ((obj.transform.position - position).sqrMagnitude > 44f * 44f ||
+                if ((obj.transform.position - position).sqrMagnitude > 56f * 56f ||
                     !NavMesh.SamplePosition(obj.transform.position, out var target, 2.5f, NavMesh.AllAreas)) continue;
                 if (NavMesh.CalculatePath(position, target.position, NavMesh.AllAreas, spawnPath) &&
                     spawnPath.status == NavMeshPathStatus.PathComplete) return true;
@@ -541,7 +595,7 @@ namespace LineaDeRuptura.Missions
             return false;
         }
 
-        private bool HiddenFromPlayers(Vector3 position)
+        private bool HiddenFromPlayers(Vector3 position, float minDistSq)
         {
             foreach (var player in Runner.ActivePlayers)
             {
@@ -549,7 +603,7 @@ namespace LineaDeRuptura.Missions
                 var motor = obj.GetComponent<Player.PlayerMotor>();
                 var eye = obj.transform.position + Vector3.up * (motor.Crouching ? 0.9f : 1.55f);
                 var toward = position + Vector3.up - eye;
-                if (toward.sqrMagnitude < 81) return false;
+                if (toward.sqrMagnitude < minDistSq) return false;
                 var look = Quaternion.Euler(motor.ViewPitch, motor.ViewYaw, 0) * Vector3.forward;
                 if (Vector3.Dot(look, toward.normalized) > 0.38f &&
                     !Physics.Linecast(eye, position + Vector3.up * 1.55f, 1, QueryTriggerInteraction.Ignore))

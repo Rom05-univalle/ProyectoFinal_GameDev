@@ -40,6 +40,21 @@
    - Nota honesta sobre la animación: el personaje caído usa la pose de cuerpo completo `"Down"` tendido en el suelo y el rescatador reutiliza `"Crouch"` + `"Heal"` + botiquín; como `"Heal"` dura ~2 s y no hace bucle, durante una reanimación de 5 s mantiene su último frame con el botiquín a un costado. Si se requiere un bucle dedicado de asistencia a dos manos, corresponde a una pasada futura de animación en Blender.
    - Evidencia en Play Mode (`Mission01`): [Revive_01_DownedTeammate.png](Evidence/CAMPAIGN-ENV-01/Revive_01_DownedTeammate.png) · [Revive_01b_DownedCloseUp.png](Evidence/CAMPAIGN-ENV-01/Revive_01b_DownedCloseUp.png) · [Revive_02_RevivingAction.png](Evidence/CAMPAIGN-ENV-01/Revive_02_RevivingAction.png) · [Revive_02b_RevivingCloseUp.png](Evidence/CAMPAIGN-ENV-01/Revive_02b_RevivingCloseUp.png).
 
+## Actualización adicional — Colisiones sólidas en props/NavMesh y spawn en 4 niveles anti-estancamiento
+
+- **Colisión de props para jugador e infectados (`Mission01.unity`, `Mission02.unity`):**
+  - Añadidos `BoxCollider` en capa `Default` a los props sin colisionador (`8` `Prop_SafetySign` + `4` `Helipad_Beacon_0..3` en `Mission01`; `Origin_SafetySign` + `Origin_DieselGenerator` en `Mission02`).
+  - Añadidos `NavMeshModifierVolume` (`Not Walkable`, sin coste de carving en runtime) sobre obstáculos altos (`>= 1.8 m`: contenedores, furgonetas, autobuses, generadores) y balizas de suelo para eliminar islas interiores de NavMesh, más `NavMeshModifier(ignoreFromBuild = true)` en las `6` persianas móviles (`gate`, `yardGate`, `extractionGate` de ambas misiones, manteniendo `NavMeshObstacle(carving = true)` al estar cerradas).
+  - Rehorneado `NavMeshSurface` en ambas escenas: `0` props sólidos transitables en su centro, `29/29` spawns válidos en `Mission01` y `29/29` en `Mission02`, y ruta continua `PathComplete` Inicio -> Salida con compuertas abiertas.
+  - Verificado en Play Mode (`Mission01`): `Physics.CapsuleCast` bloqueado y hueco NavMesh tallado en `Access_EntrySign`, `Access_GateSign`, `Gallery_PumpASign` y `Yard_EntrySign` (jugador y enemigos rodean el letrero en lugar de atravesarlo).
+- **Spawns de infectados en campos abiertos y cooperativo (`MissionDirector.cs`):**
+  - Implementada selección en 4 niveles (`TrySpawnWithFallback`):
+    1. Nivel 1: fuera de visión de todos los jugadores vivos a `>= 9 m` (primario y luego secundario).
+    2. Nivel 2: flancos fuera de visión a `>= 5.5 m`.
+    3. Nivel 3 (campo abierto / varios jugadores cubriendo visión): permite spawn visible a `>= 8 m` (hasta `56 m`), puntuando mayor distancia al jugador más cercano y menor alineación con la mira (prefiere bordes periféricos en vez de aparecer en el centro de pantalla).
+    4. Nivel 4 (respaldo final anti-estancamiento): visible a `>= 4.5 m` (hasta `56 m`) para garantizar oleadas continuas incluso con `4` jugadores cubriendo todos los ángulos.
+  - Verificado en Play Mode (`Mission01`): `10/10` en Patio abierto mirando al frente (`14.9–52.4 m`), `6/6` en Acceso y verificación directa `Tier3(>=8m) = True` y `Tier4(>=4.5m) = True` eligiendo flancos periféricos (`25.3 m`, `22.6 m`).
+
 ## Verificación ejecutada y pendiente del usuario
 
 - **Verificado en Play Mode (Editor):** compilación limpia (`0` errores propios en scripts), `MainMenu` (5 botones alineados + `Clases` con porcentajes), `Mission01` (Pausa, `Controles` visual, `Opciones` completo en pantalla, compañero caído y postura de reanimación), `Mission02` (Pausa con contexto urbano y cierre de alcobas).
