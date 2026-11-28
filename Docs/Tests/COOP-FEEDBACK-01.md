@@ -60,6 +60,15 @@
 | Panel `Controles` en Pausa actualizado | Teclado `15.0U` alineado sin desbordes ni recortes, `F · Curar al.` y `WASD` | [Coop2_06_ControlsF.png](Evidence/CAMPAIGN-ENV-01/Coop2_06_ControlsF.png) |
 | Transición directa `Mission01 -> Mission02` desde pantalla de victoria | Clic en `Siguiente misión · Avenida cortada` cargó `Mission02` con `RunnerRunning = True`, `Stage = Advance`, `DisplayName = Mateo`, `HP = 100` | [Coop2_07_NextMissionResult.png](Evidence/CAMPAIGN-ENV-01/Coop2_07_NextMissionResult.png) |
 
+## Anexo 2026-11-28 — Recarga automática al vaciar cargador
+
+- **Cambio en `Game/Assets/_Project/Combat/Scripts/PlayerCombat.cs`:** al quedar el arma de fuego equipada con `Magazine == 0` y `Reserve > 0` (tras finalizar `AttackTimer` del último disparo, al cambiar a un arma vacía o al reponer munición en estación), inicia `ReloadTimer` automáticamente mientras el jugador esté vivo y no esté curando, reanimando ni esquivando. Pulsar `R` sigue permitiendo recarga manual parcial en cualquier momento.
+- **Validación en Play Mode (`Mission01`, `0` errores propios en Console):**
+  - `0/48` sin pulsar `R`: recarga automática completada a `12/36` (`ReloadCompleteSerial: 0 -> 1`).
+  - `5/36` sin pulsar `R`: permanece en `5/36` (`Reloading = False`).
+  - `5/36` pulsando `R`: recarga manual completada a `12/29` (`ReloadCompleteSerial: 1 -> 2`).
+  - `0/0` sin reserva: `Reloading = False` (sin bucle).
+
 ## Pendiente para prueba jugable del autor
 
 1. Probar en 2 o más equipos reales (cuando el autor pida compilar el nuevo ejecutable):

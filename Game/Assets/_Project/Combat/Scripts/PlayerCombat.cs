@@ -114,9 +114,6 @@ namespace LineaDeRuptura.Combat
                 RestoreLoadout(loadout);
                 ReloadTimer = default;
             }
-            if (pressed.IsSet(PlayerButton.Reload) && !Reloading && !vitals.Assisting && loadout.Equipped.Reserve > 0 &&
-                loadout.Equipped.Magazine < Capacity(loadout.Equipped.Id))
-                ReloadTimer = TickTimer.CreateFromSeconds(Runner, ReloadDuration(loadout.Equipped.Id) * ReloadMultiplier);
             if (pressed.IsSet(PlayerButton.Interact) && mission != null && vitals.NearbyCasualty() == null)
             {
                 var result = mission.TryInteract(this);
@@ -127,6 +124,12 @@ namespace LineaDeRuptura.Combat
                 }
                 loadout = Loadout;
             }
+            bool canReload = !Reloading && !vitals.Healing && !vitals.Assisting && !motor.Dodging &&
+                HasGun && loadout.Equipped.Reserve > 0;
+            bool wantsReload = (pressed.IsSet(PlayerButton.Reload) && loadout.Equipped.Magazine < Capacity(loadout.Equipped.Id)) ||
+                (loadout.Equipped.Magazine == 0 && AttackTimer.ExpiredOrNotRunning(Runner));
+            if (canReload && wantsReload)
+                ReloadTimer = TickTimer.CreateFromSeconds(Runner, ReloadDuration(loadout.Equipped.Id) * ReloadMultiplier);
             if (pressed.IsSet(PlayerButton.DeployAmmo) && FieldCrates > 0 && !vitals.Assisting &&
                 !motor.Dodging && mission != null && mission.TryDeployAmmo(this, input.Yaw))
             {
