@@ -9,7 +9,6 @@ namespace LineaDeRuptura.Player
         [SerializeField] private float walkSpeed = 3.2f;
         [SerializeField] private float runSpeed = 5.4f;
         [SerializeField] private float crouchSpeed = 1.6f;
-        [SerializeField] private float crawlSpeed = 1.25f;
         [SerializeField] private float dodgeSpeed = 5.4f;
         [SerializeField] private float dodgeCost = 28f;
         [SerializeField] private float runDrain = 14f;
@@ -70,27 +69,11 @@ namespace LineaDeRuptura.Player
             }
             if (vitals != null && !vitals.Alive)
             {
-                ViewYaw = input.Yaw;
-                ViewPitch = input.Pitch;
                 Aiming = false;
                 Crouching = false;
                 FireBuffer = default;
                 FireAligned = false;
-                ApplyCapsule();
-                // Allow slow all-fours crawling unless a teammate is actively reviving this player.
-                if (vitals.BeingAssisted(out _))
-                {
-                    motor.Move(Vector3.zero);
-                    return;
-                }
-                var crawlDir = Quaternion.Euler(0, input.Yaw, 0) * new Vector3(input.Move.x, 0, input.Move.y);
-                motor.maxSpeed = crawlSpeed;
-                motor.acceleration = 28f;
-                motor.braking = 22f;
-                motor.Move(crawlDir);
-                if (crawlDir.sqrMagnitude > 0.01f)
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                        Quaternion.LookRotation(crawlDir), 360f * Runner.DeltaTime);
+                motor.Move(Vector3.zero);
                 return;
             }
             ViewYaw = input.Yaw;
@@ -181,7 +164,7 @@ namespace LineaDeRuptura.Player
 
         private void ApplyCapsule()
         {
-            capsule.height = (vitals != null && !vitals.Alive) ? 0.72f : Crouching ? 1.05f : 1.8f;
+            capsule.height = Crouching ? 1.05f : 1.8f;
             capsule.center = Vector3.up * (capsule.height * 0.5f);
         }
 

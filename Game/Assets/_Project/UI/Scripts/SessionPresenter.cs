@@ -54,6 +54,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private OptionsMenu options;
         [SerializeField] private Button openOptions;
         [SerializeField] private Text pauseMissionContext;
+        private ShoulderCamera shoulderCamera;
         private Text retryLabel;
         private Text nextMissionLabel;
         private bool wasFinished;
@@ -74,6 +75,7 @@ namespace LineaDeRuptura.UI
                 nextMissionLabel = nextMission.GetComponentInChildren<Text>();
             }
             resultLeave.onClick.AddListener(Leave);
+            shoulderCamera = FindAnyObjectByType<ShoulderCamera>();
             if (pauseMissionContext == null && menu != null)
             {
                 foreach (var label in menu.GetComponentsInChildren<Text>(true))
@@ -229,9 +231,26 @@ namespace LineaDeRuptura.UI
             interaction.text = "1 / 2 cambiar arma · R recargar · Esc menú";
             if (!vitals.Alive)
             {
-                interaction.text = vitals.BeingAssisted(out float assistRem)
-                    ? $"Te están reanimando · {assistRem:F1} s"
-                    : "CAÍDO · WASD arrastrarte · Espera ayuda";
+                if (vitals.Dead)
+                {
+                    interaction.text = shoulderCamera != null && shoulderCamera.Spectating
+                        ? $"ESPECTADOR · {shoulderCamera.SpectatedName} · Clic: cambiar"
+                        : "ELIMINADO · Esperando al equipo";
+                }
+                else if (vitals.BeingAssisted(out float assistRem))
+                {
+                    interaction.text = $"Te están reanimando · {assistRem:F1} s";
+                }
+                else
+                {
+                    int bleed = Mathf.CeilToInt(vitals.BleedoutRemaining);
+                    if (shoulderCamera != null && shoulderCamera.Spectating)
+                        interaction.text = $"CAÍDO ({bleed} s) · {shoulderCamera.SpectatedName} · Espacio: volver";
+                    else if (shoulderCamera != null && shoulderCamera.AliveTeammateCount > 0)
+                        interaction.text = $"CAÍDO · {bleed} s · Clic: ver compañeros";
+                    else
+                        interaction.text = $"CAÍDO · {bleed} s · Espera ayuda";
+                }
                 return;
             }
             if (vitals.BeingHealedByAlly(out var healerName, out float healRem))

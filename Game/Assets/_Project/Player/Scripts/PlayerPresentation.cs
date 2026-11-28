@@ -202,7 +202,7 @@ namespace LineaDeRuptura.Player
             }
             wasGrounded = grounded;
             bool meleeActive = Time.time < actionUntil && LoadoutRules.IsMelee(weapon) && vitals.Alive && !motor.Dodging;
-            string next = !vitals.Alive ? (motor.Velocity.sqrMagnitude > 0.06f ? "DownCrawl" : "Down") : motor.Dodging ? "Dodge" :
+            string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
                 vitals.Assisting ? "Crouch" :
                 !customPose && meleeActive ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
@@ -216,13 +216,12 @@ namespace LineaDeRuptura.Player
                 animator.CrossFadeInFixedTime(next, blend);
                 animationState = next;
             }
-            animator.SetFloat("MoveRate", next == "DownCrawl" ? Mathf.Clamp(motor.Velocity.magnitude / 1.15f, 0.7f, 1.35f) :
-                next == "Run" ? Mathf.Clamp(motor.Velocity.magnitude / 5.4f, 0.8f, 1.25f) :
+            animator.SetFloat("MoveRate", next == "Run" ? Mathf.Clamp(motor.Velocity.magnitude / 5.4f, 0.8f, 1.25f) :
                 next == "CrouchWalk" ? Mathf.Clamp(motor.Velocity.magnitude / 1.6f, 0.6f, 1.4f) :
                 Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", (weapon == WeaponId.Rifle ? 0.79f : 1.19f) / combat.ReloadMultiplier);
-            bool fullBody = !vitals.Assisting && (next == "Down" || next == "DownCrawl" || next == melee || next == "Dodge" || holdingAxe ||
+            bool fullBody = !vitals.Assisting && (next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
                 (LoadoutRules.IsMelee(weapon) && !meleeActive) ||
                 (next == "Run" && weapon != WeaponId.Rifle && !meleeActive));
             bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !vitals.Assisting && !combat.Reloading &&

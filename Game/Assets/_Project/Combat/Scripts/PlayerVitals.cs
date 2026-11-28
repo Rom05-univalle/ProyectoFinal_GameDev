@@ -6,11 +6,14 @@ namespace LineaDeRuptura.Combat
 {
     public sealed class PlayerVitals : NetworkBehaviour
     {
-        [SerializeField] private float healAmount = 45;
+        [SerializeField] private float healAmount = 60;
         [SerializeField] private float healDuration = 2;
+        [SerializeField] private float bleedoutDuration = 60f;
         [SerializeField] private float dodgeDamageMultiplier = 0.6f;
         [Networked] public float Health { get; set; }
         [Networked] public int Medkits { get; set; }
+        [Networked] public float BleedoutRemaining { get; set; }
+        [Networked] public NetworkBool Eliminated { get; set; }
         [Networked] public int HealCompleteSerial { get; private set; }
         [Networked] private TickTimer HealTimer { get; set; }
         [Networked] public PlayerRef HealingTarget { get; private set; }
@@ -25,6 +28,8 @@ namespace LineaDeRuptura.Combat
         public bool Assisting => !AssistTimer.ExpiredOrNotRunning(Runner);
         public float AssistRemaining => AssistTimer.RemainingTime(Runner) ?? 0f;
         public bool Alive => Health > 0;
+        public bool Downed => !Alive && !Eliminated;
+        public bool Dead => !Alive && Eliminated;
         public bool Healing => !HealTimer.ExpiredOrNotRunning(Runner);
         public bool HealingAlly => Healing && HealingTarget != PlayerRef.None;
         public float HealRemaining => HealTimer.RemainingTime(Runner) ?? 0f;
@@ -32,7 +37,7 @@ namespace LineaDeRuptura.Combat
         public bool BeingAssisted(out float remaining)
         {
             remaining = 0f;
-            if (Runner == null || Object == null || !Object.IsValid || Alive) return false;
+            if (Runner == null || Object == null || !Object.IsValid || !Downed) return false;
             var self = Object.InputAuthority;
             foreach (var player in Runner.ActivePlayers)
             {
@@ -73,7 +78,7 @@ namespace LineaDeRuptura.Combat
             {
                 if (!Runner.TryGetPlayerObject(player, out var obj) || obj == Object) continue;
                 var target = obj.GetComponent<PlayerVitals>();
-                if (target == null || target.Alive) continue;
+                if (target == null || !target.Downed) continue;
                 float distance = (target.transform.position - transform.position).sqrMagnitude;
                 if (distance > best || Physics.Linecast(transform.position + Vector3.up,
                         target.transform.position + Vector3.up * 0.6f, 1, QueryTriggerInteraction.Ignore)) continue;
@@ -137,14 +142,28 @@ namespace LineaDeRuptura.Combat
             if (HasStateAuthority)
             {
                 Health = 100;
+                Eliminated = false;
+                BleedoutRemaining = 0f;
                 HealingTarget = PlayerRef.None;
             }
         }
 
         public override void FixedUpdateNetwork()
         {
-            if (!HasStateAuthority || !Alive || !GetInput<PlayerCommand>(out var input)) return;
+            if (!HasStateAuthority) return;
             if (mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished) return;
+            if (!Alive)
+            {
+                // Pause bleedout while a teammate is actively reviving so a player never dies mid-revive.
+                if (!Eliminated && !BeingAssisted(out _))
+                {
+                    BleedoutRemaining = Mathf.Max(0f, BleedoutRemaining - Runner.DeltaTime);
+                    if (BleedoutRemaining <= 0f)
+                        Eliminated = true;
+                }
+                return;
+            }
+            if (!GetInput<PlayerCommand>(out var input)) return;
             Assist(input);
             var pressed = input.Buttons.GetPressed(PreviousButtons);
             PreviousButtons = input.Buttons;
@@ -196,17 +215,20 @@ namespace LineaDeRuptura.Combat
             }
             if (HealTimer.IsRunning && HealTimer.Expired(Runner))
             {
-                float restored = motor.HasLevel(Networking.OperatorClass.Medic, 4) ? 70 :
-                    motor.HasLevel(Networking.OperatorClass.Medic, 3) ? 60 : healAmount;
+                float restored = motor.HasLevel(Networking.OperatorClass.Medic, 4) ? 90f :
+                    motor.HasLevel(Networking.OperatorClass.Medic, 3) ? 75f : healAmount;
                 if (HealingTarget != PlayerRef.None &&
                     Runner.TryGetPlayerObject(HealingTarget, out var allyObj) &&
                     allyObj.GetComponent<PlayerVitals>() is { Alive: true } allyV)
                 {
-                    allyV.ReceiveHeal(restored);
+                    float allyRestore = motor.Operator == Networking.OperatorClass.Medic
+                        ? Mathf.Min(100f, restored + 15f)
+                        : restored;
+                    allyV.ReceiveHeal(allyRestore);
                 }
                 else
                 {
-                    Health = Mathf.Min(100, Health + restored);
+                    Health = Mathf.Min(100f, Health + restored);
                 }
                 Medkits--;
                 HealCompleteSerial++;
@@ -228,7 +250,12 @@ namespace LineaDeRuptura.Combat
             HealingTarget = PlayerRef.None;
             AssistTimer = default;
             Health = Mathf.Max(0, Health - amount * (motor.Dodging ? dodgeDamageMultiplier : 1));
-            if (!Alive && mission != null && mission.Object != null && mission.Object.IsValid) DownPoints = mission.StagePoints;
+            if (!Alive)
+            {
+                Eliminated = false;
+                BleedoutRemaining = bleedoutDuration;
+                if (mission != null && mission.Object != null && mission.Object.IsValid) DownPoints = mission.StagePoints;
+            }
         }
 
         public bool TryAddMedkit()
@@ -243,6 +270,8 @@ namespace LineaDeRuptura.Combat
             if (!HasStateAuthority) return;
             AssistTimer = default;
             DownPoints = 0;
+            Eliminated = false;
+            BleedoutRemaining = 0f;
             Health = Mathf.Clamp(health, 1, 100);
             Medkits = Mathf.Clamp(kits, 0, 2);
             HealTimer = default;
