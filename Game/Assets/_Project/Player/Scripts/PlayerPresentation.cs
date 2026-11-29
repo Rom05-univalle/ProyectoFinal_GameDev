@@ -188,6 +188,11 @@ namespace LineaDeRuptura.Player
                 }
             }
             bool grounded = controller.Grounded;
+            // Walking down/up stairs or smooth ramps can momentarily clear CharacterController.isGrounded
+            // even while the operator's boots remain on the slope; confirm real air clearance before playing Jump.
+            if (!grounded && motor.Velocity.y <= 1.5f &&
+                Physics.Raycast(transform.position + Vector3.up * 0.25f, Vector3.down, 0.58f, 1, QueryTriggerInteraction.Ignore))
+                grounded = true;
             if (!grounded && wasGrounded) airborneSince = Time.time;
             if (grounded)
             {

@@ -203,7 +203,10 @@ namespace LineaDeRuptura.Player
                     desiredShoulderX = -Mathf.Min(0.62f, leftClear);
 
                 float ceilClear = ProbeClearance(headCenter, Vector3.up, 0.72f);
-                float lift = Mathf.Min(0.36f * squeeze, Mathf.Max(0f, ceilClear - 0.10f));
+                // Only lift over the shoulder when squeezed by a vertical wall, not a low stairwell ceiling.
+                float lift = camBack.y < 0.25f
+                    ? Mathf.Min(0.36f * squeeze, Mathf.Max(0f, ceilClear - 0.14f))
+                    : 0f;
                 desiredVertical = DefaultVerticalArm + lift;
 
                 // Re-probe rear clearance from the adjusted shoulder pivot.
