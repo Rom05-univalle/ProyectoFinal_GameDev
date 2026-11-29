@@ -138,4 +138,22 @@ Tras el tercer playtest del autor (pose `"Jump"` al correr con `Shift` en escale
   - **Test 4 — Salto real con `Space` (en plano y en pleno sprint cuesta arriba en escaleras):** plano (`JumpStart = True`, `Jump = True`, `Land = True`, `maxY = 1.08`, `peakVy = 6.66`); escaleras (`JumpStart = True`, `Jump = True`, `Land = True`, `startY = 0.98`, `maxY = 2.45`, `peakVy = 6.66`).
   - **Test 5 — Caída real sin salto (`1.65 m`):** `sawAir = True`, `sawFallAnim = True`, `sawLand = True` (`JumpStart -> Jump -> Land`).
 
+---
+
+## 6. Blindaje global anti-pantalla negra en paredes y esquinas (`CAMERA-WALL-GUARD-01`, 2026-11-29)
+
+Tras la revisión del autor sobre prevención general de pantalla negra en paredes (no solo en Nivel 3 sino en toda la campaña), se auditaron los muros/colisionadores de `Mission01`, `Mission02` y `Mission03` y la arquitectura de `ShoulderCamera.cs`:
+
+- **Hallazgo en `Mission03.unity`:** `17` paneles `Subway_WallTile` (`S01_WallW_0..3`, `S01_WallE_0..2`, `S01_NorthTileC`, `S02_TileS_W/Mid/E`, `S02_TileN_1`, `S03_WallW_0..3`, `S03_NorthTile`) sobresalían `0.49–0.61 m` por delante de sus colisionadores de respaldo, permitiendo que jugador y cámara penetraran dentro de la pared visual. Se añadieron `BoxCollider` ajustados al volumen exacto de los `17` muros y se rehorneó `NavMeshSurface` (`31/31` spawns válidos; `Mission01` y `Mission02` confirmados con `0` muros huecos).
+- **Blindaje global en `ShoulderCamera.cs` (aplica a `Mission01`, `Mission02`, `Mission03` y futuras misiones):**
+  - `[DefaultExecutionOrder(-50)]` para ejecutar antes que `CinemachineBrain` y eliminar desfases de 1 frame al girar rápido junto a muros.
+  - Sondeo 3D diagonal `ClampPivotFromHead` (`SphereCast` desde `headCenter` hasta el pivote del hombro) + ajuste instantáneo hacia adentro (sin inercia al acercarse a muros) + `follow.Damping = Vector3.zero` cerca de paredes.
+  - Guardia final `OnCameraUpdated` en `CinemachineCore.CameraUpdatedEvent` con `SphereCast` + `Physics.CheckSphere` sobre la posición real de `Main Camera` tras Cinemachine (impide cualquier penetración de 1 frame en giros bruscos o esquinas agudas).
+  - Protección contra auto-recorte de cabeza/torso en rincones de `90°`: pasa los renderers locales a `ShadowCastingMode.ShadowsOnly` (conservando sombras reales y visibilidad total para aliados en red) bajo `0.46 m` y los restaura automáticamente sobre `0.54 m`, en cinemáticas o al desactivarse.
+- **Validación en Play Mode en las 3 misiones (`420°/s` giros `360°` pegados a muros y rincones, `0` errores propios en Console):**
+  - `Mission03` (`S01_WallE_1`, rincón `90°` `S01_WallW_3 + S01_NorthCornerW`, `S03_NorthTile`): `627/627` frames con `overlapHits = 0`, `sawHidden = True`, `restored = True`, `openDist = 3.20 m`, `remShadowOnly = 0`. [M03_FIX_12_WallTileNoBlack.png](Evidence/MISSION03/M03_FIX_12_WallTileNoBlack.png) · [M03_FIX_13_Tight90CornerNoBlack.png](Evidence/MISSION03/M03_FIX_13_Tight90CornerNoBlack.png).
+  - `Mission02` (`Ave_E_02`, `Pass_WallN_BayA_1`): `422/422` frames con `overlapHits = 0`.
+  - `Mission01` (`EastWall`, `Wall bay`): `352/352` frames con `overlapHits = 0`.
+
+
 
