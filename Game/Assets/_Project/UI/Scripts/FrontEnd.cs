@@ -81,7 +81,10 @@ namespace LineaDeRuptura.UI
                 BindLevelPreview(secondLevel, MissionId.Mission02_AvenidaCortada);
             }
             if (thirdLevel != null)
+            {
+                thirdLevel.onClick.AddListener(() => SelectMission(MissionId.Mission03_LineaSubterranea));
                 BindLevelPreview(thirdLevel, MissionId.Mission03_LineaSubterranea);
+            }
             levelBack.onClick.AddListener(ShowHome);
             back.onClick.AddListener(() => { if (online) ShowHome(); else ShowLevels(); });
             launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));

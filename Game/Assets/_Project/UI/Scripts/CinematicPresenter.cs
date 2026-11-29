@@ -167,6 +167,9 @@ namespace LineaDeRuptura.UI
             if (active != director) return;
             active = null;
             skipHold = 0f;
+            // Ensure any Cinemachine shot cameras parented to this director yield immediately back to ShoulderCamera.
+            foreach (var vcam in director.GetComponentsInChildren<CinemachineVirtualCameraBase>(true))
+                vcam.gameObject.SetActive(false);
             captions.SetActive(false);
             brain.enabled = true;
             var mission = FindAnyObjectByType<MissionDirector>();

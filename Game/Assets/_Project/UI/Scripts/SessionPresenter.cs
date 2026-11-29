@@ -151,8 +151,13 @@ namespace LineaDeRuptura.UI
                 if (pauseMissionContext != null && mission != null)
                 {
                     var def = MissionCatalog.Get(mission.MissionId);
-                    pauseMissionContext.text = def.Title.ToUpperInvariant() + "  /  " +
-                        (mission.MissionId == MissionId.Mission02_AvenidaCortada ? "DISTRITO URBANO" : "SECTOR INDUSTRIAL");
+                    string sector = mission.MissionId switch
+                    {
+                        MissionId.Mission02_AvenidaCortada => "DISTRITO URBANO",
+                        MissionId.Mission03_LineaSubterranea => "RED DE METRO",
+                        _ => "SECTOR INDUSTRIAL"
+                    };
+                    pauseMissionContext.text = def.Title.ToUpperInvariant() + "  /  " + sector;
                 }
                 if (pauseControls.activeSelf) ToggleControls();
                 EventSystem.current?.SetSelectedGameObject(resume.gameObject);

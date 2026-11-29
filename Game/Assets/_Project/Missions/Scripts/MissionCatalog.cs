@@ -110,18 +110,18 @@ namespace LineaDeRuptura.Missions
                 "Línea subterránea",
                 "NIVEL 03  /  RED DE METRO",
                 "NIVEL 3  /  LÍNEA SUBTERRÁNEA",
-                "Recorre andenes inundados y túneles con vagones descarrilados rumbo al sector norte.",
-                "En desarrollo · Próximo capítulo de campaña.",
+                "Desciende por el vestíbulo de la Línea Norte, restablece la tracción en la subestación subterránea y evacúa en el tren del andén principal.",
+                "Fuerza la compuerta del vestíbulo, energiza las vías y aborda el tren de evacuación.",
                 "LineaSubterranea",
                 "Mission03",
-                false,
+                true,
                 "LÍNEA SUBTERRÁNEA",
-                "El escuadrón desciende a los túneles del metro buscando paso hacia el laboratorio.",
-                "Avanza por los andenes y despeja el acceso técnico.",
-                4.0,
-                "MISIÓN COMPLETADA",
-                "Salida subterránea asegurada.",
-                "Has superado los túneles del metro."
+                "La persiana de superficie quedó sellada atrás. Bajo la avenida, la red de metro de la Línea Norte sigue intacta.",
+                "Crucen el vestíbulo, devuelvan la tracción a las vías y pongan en marcha el tren del andén principal.",
+                4.5,
+                "TREN EN MARCHA",
+                "Las puertas cerraron y el tren acelera por el túnel norte hacia un destino aún incierto.",
+                "Has puesto en marcha el tren de evacuación a través de la red subterránea."
             )
         };
 
@@ -160,13 +160,25 @@ namespace LineaDeRuptura.Missions
             string cleaned = raw.Trim().ToLowerInvariant();
             if (cleaned == "1" || cleaned == "mission02" || cleaned == "avenida" || cleaned == "avenidacortada")
                 return MissionId.Mission02_AvenidaCortada;
-            if (cleaned == "2" || cleaned == "mission03" || cleaned == "metro")
+            if (cleaned == "2" || cleaned == "mission03" || cleaned == "metro" || cleaned == "lineasubterranea" || cleaned == "subterranea")
                 return MissionId.Mission03_LineaSubterranea;
             return MissionId.Mission01_AbrirPaso;
         }
 
         public static string InteractionLabel(MissionId id, MissionStage stage)
         {
+            if (id == MissionId.Mission03_LineaSubterranea)
+            {
+                return stage switch
+                {
+                    MissionStage.Advance => "Forzar la compuerta del corredor técnico",
+                    MissionStage.PowerA => "Activar los fusibles de tracción",
+                    MissionStage.PowerB => "Restablecer energía del tercer riel",
+                    MissionStage.Yard => "Activar la consola del tren de evacuación",
+                    _ => null
+                };
+            }
+
             if (id == MissionId.Mission02_AvenidaCortada)
             {
                 return stage switch
@@ -191,6 +203,25 @@ namespace LineaDeRuptura.Missions
 
         public static string ObjectiveText(MissionId id, MissionStage stage, string countdown)
         {
+            if (id == MissionId.Mission03_LineaSubterranea)
+            {
+                return stage switch
+                {
+                    MissionStage.Hold => "01 / VESTÍBULO · Resiste mientras abre la compuerta de seguridad" + countdown,
+                    MissionStage.Exit => "01 / VESTÍBULO · Entra al corredor técnico",
+                    MissionStage.PowerA => "02 / SUBESTACIÓN · Activa los fusibles de tracción en la subestación sur",
+                    MissionStage.PowerB => "02 / SUBESTACIÓN · Restablece el tercer riel en la sala técnica norte",
+                    MissionStage.PumpHold => "02 / SUBESTACIÓN · Resiste mientras sube la energía hacia el andén" + countdown,
+                    MissionStage.Yard => "03 / ANDÉN NORTE · Llega al despacho y activa el tren de evacuación",
+                    MissionStage.ExtractionHold => "03 / ANDÉN NORTE · Defiende el andén mientras energiza el tren" + countdown,
+                    MissionStage.Evacuate => "03 / ANDÉN NORTE · Aborda el tren de evacuación",
+                    MissionStage.SealExit => "03 / ANDÉN NORTE · Cierra puertas y despeja el vagón",
+                    MissionStage.Success => "Tren de evacuación en marcha",
+                    MissionStage.Failure => "Misión fallida",
+                    _ => "01 / VESTÍBULO · Avanza por la taquilla y activa la compuerta técnica"
+                };
+            }
+
             if (id == MissionId.Mission02_AvenidaCortada)
             {
                 return stage switch
