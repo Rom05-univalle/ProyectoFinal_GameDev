@@ -184,6 +184,7 @@ namespace LineaDeRuptura.UI
                     if (hasNext && nextMissionLabel != null)
                         nextMissionLabel.text = "Siguiente misión · " + MissionCatalog.Get(nextId).Title;
                 }
+                LayoutResultButtons(hasNext);
                 string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
                 string detail = success ? MissionCatalog.Get(mission.MissionId).SuccessDetail : "Repite la etapa o vuelve al inicio.";
                 if (session.Runner != null && !session.Runner.IsServer)
@@ -302,6 +303,25 @@ namespace LineaDeRuptura.UI
             else
                 interaction.text = "E · Recoger " + pickup.Label + "  /  Tier " + LoadoutRules.Tier(pickup.Weapon) +
                     "\nSustituye " + LoadoutRules.Name(weapon.Id).ToLowerInvariant() + " · 1 / 2 para elegir";
+        }
+
+        private void LayoutResultButtons(bool hasNext)
+        {
+            if (retry == null || resultLeave == null) return;
+            var retryRect = (RectTransform)retry.transform;
+            var leaveRect = (RectTransform)resultLeave.transform;
+            if (hasNext && nextMission != null)
+            {
+                var nextRect = (RectTransform)nextMission.transform;
+                nextRect.anchoredPosition = new Vector2(0f, -2f);
+                retryRect.anchoredPosition = new Vector2(0f, -64f);
+                leaveRect.anchoredPosition = new Vector2(0f, -126f);
+            }
+            else
+            {
+                retryRect.anchoredPosition = new Vector2(0f, -24f);
+                leaveRect.anchoredPosition = new Vector2(0f, -90f);
+            }
         }
 
         private void UpdateResultSelection(bool opening)

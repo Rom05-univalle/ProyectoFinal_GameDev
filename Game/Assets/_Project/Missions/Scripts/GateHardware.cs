@@ -16,8 +16,8 @@ namespace LineaDeRuptura.Missions
 
         private void Awake()
         {
-            leftRest = leftBolt.localPosition;
-            rightRest = rightBolt.localPosition;
+            if (leftBolt != null) leftRest = leftBolt.localPosition;
+            if (rightBolt != null) rightRest = rightBolt.localPosition;
         }
 
         public void Present(float travel, bool waiting, float remaining)
@@ -26,9 +26,10 @@ namespace LineaDeRuptura.Missions
             float release = waiting ? Mathf.InverseLerp(0.8f, 0, remaining) :
                 Mathf.InverseLerp(0, 0.18f, travel);
             release = Mathf.SmoothStep(0, 1, release);
-            leftBolt.localPosition = leftRest - Vector3.right * (0.37f * release);
-            rightBolt.localPosition = rightRest + Vector3.right * (0.37f * release);
+            if (leftBolt != null) leftBolt.localPosition = leftRest - Vector3.right * (0.37f * release);
+            if (rightBolt != null) rightBolt.localPosition = rightRest + Vector3.right * (0.37f * release);
 
+            if (indicator == null) return;
             var state = travel >= 2.8f ? openIndicator :
                 waiting || travel > 0.02f ? waitingIndicator : lockedIndicator;
             if (appliedIndicator == state) return;

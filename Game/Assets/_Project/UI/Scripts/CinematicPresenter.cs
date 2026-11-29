@@ -99,7 +99,15 @@ namespace LineaDeRuptura.UI
             }
             var mission = FindAnyObjectByType<MissionDirector>();
             if (mission == null || mission.Object == null || !mission.Object.IsValid) return;
-            if (mission.Stage != MissionStage.Success) outroSeen = false;
+            if (mission.Stage != MissionStage.Success)
+            {
+                if (outroSeen && outro != null)
+                {
+                    foreach (var vcam in outro.GetComponentsInChildren<CinemachineVirtualCameraBase>(true))
+                        vcam.gameObject.SetActive(false);
+                }
+                outroSeen = false;
+            }
             if (mission.Stage == MissionStage.Success && !outroSeen && !Playing)
             {
                 outroSeen = true;
@@ -167,12 +175,14 @@ namespace LineaDeRuptura.UI
             if (active != director) return;
             active = null;
             skipHold = 0f;
-            // Ensure any Cinemachine shot cameras parented to this director yield immediately back to ShoulderCamera.
-            foreach (var vcam in director.GetComponentsInChildren<CinemachineVirtualCameraBase>(true))
-                vcam.gameObject.SetActive(false);
+            var mission = FindAnyObjectByType<MissionDirector>();
+            bool holdOutroBackdrop = director == outro && mission != null && mission.Object != null &&
+                mission.Object.IsValid && mission.Stage == MissionStage.Success && UsesCinemachine(director);
+            var vcams = director.GetComponentsInChildren<CinemachineVirtualCameraBase>(true);
+            for (int i = 0; i < vcams.Length; i++)
+                vcams[i].gameObject.SetActive(holdOutroBackdrop && i == vcams.Length - 1);
             captions.SetActive(false);
             brain.enabled = true;
-            var mission = FindAnyObjectByType<MissionDirector>();
             input.Capture(session.LocalPlayer != null && mission != null && mission.Object != null &&
                 mission.Object.IsValid && !mission.Finished);
         }

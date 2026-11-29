@@ -124,6 +124,73 @@ def add_cyl(bm, p0, p1, r0, r1=None, segs=14, mat_idx=0, cap=True):
     return verts
 
 
+def add_tube_curve(bm, points, radius, segs=10, mat_idx=0, cap_start=True, cap_end=True):
+    """Loft a smooth cylindrical tube along a 3D polyline (for curved handrails, conduits, armrests, hoses)."""
+    pts = [Vector(p) for p in points]
+    if len(pts) < 2:
+        return []
+    sections = []
+    prev_n = None
+    for i, p in enumerate(pts):
+        if i == 0:
+            t = (pts[1] - pts[0]).normalized()
+        elif i == len(pts) - 1:
+            t = (pts[-1] - pts[-2]).normalized()
+        else:
+            t1 = (pts[i] - pts[i - 1]).normalized()
+            t2 = (pts[i + 1] - pts[i]).normalized()
+            t = (t1 + t2)
+            t = t.normalized() if t.length > 1e-4 else t2
+        if prev_n is None:
+            ref = Vector((0, 0, 1)) if abs(t.z) < 0.85 else Vector((1, 0, 0))
+            n = t.cross(ref).normalized()
+        else:
+            n = (prev_n - t * prev_n.dot(t))
+            n = n.normalized() if n.length > 1e-4 else t.cross(Vector((0, 1, 0))).normalized()
+        b = t.cross(n).normalized()
+        prev_n = n
+        ring = []
+        for k in range(segs):
+            a = 2.0 * pi * k / segs
+            ring.append(p + (n * cos(a) + b * sin(a)) * radius)
+        sections.append(ring)
+    return add_loft(bm, sections, mat_idx=mat_idx, cap_start=cap_start, cap_end=cap_end, smooth=True)
+
+
+def add_extruded_profile_x(bm, x0, x1, profile_yz, mat_idx=0, smooth=True):
+    """Extrude a 2D (y, z) closed profile along X from x0 to x1 with clean quad side faces and caps."""
+    r0 = [(x0, y, z) for (y, z) in profile_yz]
+    r1 = [(x1, y, z) for (y, z) in profile_yz]
+    return add_loft(bm, [r0, r1], mat_idx=mat_idx, cap_start=True, cap_end=True, smooth=smooth)
+
+
+def add_stadium_z(bm, center_xy, z0, z1, width_x, length_y, arc_segs=8, mat_idx=0, bevel_top=0.0):
+    """Vertical rounded-bullnose (stadium) prism along Z: semicircular ends along Y, flat sides along X."""
+    cx, cy = center_xy
+    r = min(width_x * 0.5, length_y * 0.48)
+    straight_half = max(0.01, length_y * 0.5 - r)
+    ring_2d = []
+    # Front (-Y) semicircle from -X to +X
+    for i in range(arc_segs + 1):
+        a = pi + pi * (i / arc_segs)
+        ring_2d.append((cos(a) * r, -straight_half + sin(a) * r))
+    # Rear (+Y) semicircle from +X to -X
+    for i in range(arc_segs + 1):
+        a = pi * (i / arc_segs)
+        ring_2d.append((cos(a) * r, straight_half + sin(a) * r))
+    secs = []
+    if bevel_top > 0.0:
+        inset = max(0.70, 1.0 - bevel_top / max(r, 0.05))
+        secs.append([(cx + px * inset, cy + py * inset, z0) for (px, py) in ring_2d])
+        secs.append([(cx + px, cy + py, z0 + bevel_top) for (px, py) in ring_2d])
+        secs.append([(cx + px, cy + py, z1 - bevel_top) for (px, py) in ring_2d])
+        secs.append([(cx + px * inset, cy + py * inset, z1) for (px, py) in ring_2d])
+    else:
+        secs.append([(cx + px, cy + py, z0) for (px, py) in ring_2d])
+        secs.append([(cx + px, cy + py, z1) for (px, py) in ring_2d])
+    return add_loft(bm, secs, mat_idx=mat_idx, cap_start=True, cap_end=True, smooth=True)
+
+
 def add_arch_ribbon(bm, y0, y1, rx_in, rx_out, rz_in, rz_out, z_base, segs=14, mat_idx=0):
     """Build a solid arched shell spanning X in [-rx_out, +rx_out] from angle 0..pi extruded along Y."""
     # Closed ring profile around the arch cross-section at y0 and y1
@@ -347,56 +414,85 @@ def build_stair_entry_hero():
         add_box(bm, (sx, 4.52, 3.70), (0.24, 0.28, 2.62), mat_idx=SA_STEEL_GALV, bevel=0.01)
     add_box(bm, (0.0, 4.46, 4.90), (6.00, 0.42, 0.30), mat_idx=SA_STEEL_DARK, bevel=0.015)
 
-    # Stainless steel center & flanking handrails descending the stairs
+    # Stainless steel center & flanking handrails descending the stairs with curved return ends
     for hx in (-2.82, 0.0, 2.82):
-        add_cyl(bm, (hx, 3.05, 3.35), (hx, -4.35, 1.05), 0.036, 0.036, segs=10, mat_idx=SA_STEEL_GALV)
-        for t in (0.08, 0.40, 0.72, 0.96):
+        add_tube_curve(
+            bm,
+            [
+                (hx, 3.25, 2.40),
+                (hx, 3.25, 3.25),
+                (hx, 3.05, 3.35),
+                (hx, -4.35, 1.05),
+                (hx, -4.52, 0.96),
+                (hx, -4.52, 0.08),
+            ],
+            radius=0.036,
+            segs=10,
+            mat_idx=SA_STEEL_GALV,
+        )
+        for t in (0.12, 0.42, 0.72, 0.92):
             py = 3.05 + (-4.35 - 3.05) * t
             pz_top = 3.35 + (1.05 - 3.35) * t
             pz_bot = max(0.08, pz_top - 1.02)
-            add_cyl(bm, (hx, py, pz_bot), (hx, py, pz_top + 0.01), 0.028, 0.028, segs=8, mat_idx=SA_STEEL_DARK)
+            add_cyl(bm, (hx, py, pz_bot), (hx, py, pz_top + 0.01), 0.026, 0.026, segs=10, mat_idx=SA_STEEL_DARK)
+            add_cyl(bm, (hx, py, pz_bot - 0.018), (hx, py, pz_bot + 0.055), 0.065, 0.055, segs=10, mat_idx=SA_STEEL_DARK)
 
-    # Ceiling fluorescent cage lamps inside stairwell
+    # Ceiling fluorescent cage lamps inside stairwell with beveled reflectors
     for ly in (-2.4, 1.4):
-        add_box(bm, (0.0, ly, 4.92), (2.20, 0.38, 0.14), mat_idx=SA_STEEL_DARK, bevel=0.01)
-        add_box(bm, (0.0, ly, 4.83), (1.96, 0.22, 0.06), mat_idx=SA_FLUOR_EMIT, bevel=0.005)
+        add_box(bm, (0.0, ly, 4.92), (2.20, 0.42, 0.14), mat_idx=SA_STEEL_DARK, bevel=0.015, bevel_segs=2)
+        add_box(bm, (0.0, ly, 4.83), (1.96, 0.24, 0.06), mat_idx=SA_FLUOR_EMIT, bevel=0.008, bevel_segs=2)
+        for gx in (-0.85, -0.28, 0.28, 0.85):
+            add_box(bm, (gx, ly, 4.802), (0.032, 0.36, 0.042), mat_idx=SA_STEEL_GALV, bevel=0.004)
 
     return finalize_mesh(bm, "Subway_StairEntry_Hero",
                          wear_fn=lambda co: (0.48 if co.z < 0.75 else 0.15, 0.52 if co.z < 0.42 else 0.05, 0.0))
 
 
 def build_station_vault():
-    """Grand vaulted metro concourse/platform ceiling module (20.4 x 12.0 x 6.4 m) with grounded outer piers."""
+    """Grand OPEN-SIDE vaulted metro concourse/platform ceiling module (20.4 x 12.0 m, Z = 3.22..6.37 m).
+    Leaves all wall spans below Z = 3.22 m 100% open so side security gates and spawn alcoves are never obstructed.
+    """
     bm = bmesh.new()
-    # Grounded concrete outer abutment piers inset cleanly inside arch shell (Y = ±5.96, X inside 9.65..10.22)
-    for sx in (-9.93, 9.93):
-        add_box(bm, (sx, 0.0, 1.78), (0.50, 11.92, 3.56), mat_idx=SA_CONCRETE_DARK)
+    # Upper abutment haunch corbel beams along X = ±9.90 (strictly Z = 3.24..3.72, never dropping into doorways!)
+    for sx in (-9.90, 9.90):
+        add_box(bm, (sx, 0.0, 3.48), (0.64, 11.96, 0.48), mat_idx=SA_CONCRETE_DARK, bevel=0.03, bevel_segs=2)
+        in_x = sx - (0.34 if sx > 0 else -0.34)
         for py in (-5.65, 0.0, 5.65):
-            add_box(bm, (sx - (0.28 if sx > 0 else -0.28), py, 1.74), (0.30, 0.54, 3.44), mat_idx=SA_CONCRETE_MID, bevel=0.015)
+            add_box(bm, (in_x, py, 3.44), (0.32, 0.52, 0.42), mat_idx=SA_STEEL_DARK, bevel=0.018, bevel_segs=2)
 
     # Vaulted concrete ceiling arch spanning X = -10.22..+10.22 from Z_base = 3.45 up to crown Z = 6.37
-    add_arch_ribbon(bm, -6.0, 6.0, rx_in=9.65, rx_out=10.22, rz_in=2.45, rz_out=2.92, z_base=3.45, segs=16, mat_idx=SA_CONCRETE_MID)
+    add_arch_ribbon(bm, -6.0, 6.0, rx_in=9.65, rx_out=10.22, rz_in=2.45, rz_out=2.92, z_base=3.45, segs=20, mat_idx=SA_CONCRETE_MID)
 
-    # Structural riveted steel arch ribs inside vault (distinct Y & radii -> zero coplanar!)
+    # Structural riveted steel I-beam arch ribs inside vault (distinct Y & radii -> zero coplanar!)
     for ry in (-5.65, 0.0, 5.65):
-        add_arch_ribbon(bm, ry - 0.22, ry + 0.22, rx_in=9.36, rx_out=9.72, rz_in=2.24, rz_out=2.54, z_base=3.42, segs=16, mat_idx=SA_STEEL_DARK)
+        add_arch_ribbon(bm, ry - 0.22, ry + 0.22, rx_in=9.34, rx_out=9.72, rz_in=2.22, rz_out=2.54, z_base=3.42, segs=20, mat_idx=SA_STEEL_DARK)
+        # Inner steel flange cap along rib soffit (distinct z_base = 3.38 -> zero coplanar!)
+        add_arch_ribbon(bm, ry - 0.28, ry + 0.28, rx_in=9.28, rx_out=9.38, rz_in=2.16, rz_out=2.26, z_base=3.38, segs=20, mat_idx=SA_STEEL_GALV)
 
-    # Twin longitudinal overhead utility cable trays & suspended fluorescent light rows
+    # Twin longitudinal overhead utility cable trays, ventilation ducts & suspended industrial fluorescent lamps
     for lx in (-4.4, 4.4):
-        add_box(bm, (lx, 0.0, 5.30), (0.64, 11.92, 0.14), mat_idx=SA_STEEL_GALV, bevel=0.01)
+        add_box(bm, (lx, 0.0, 5.30), (0.66, 11.94, 0.14), mat_idx=SA_STEEL_GALV, bevel=0.015, bevel_segs=2)
+        # Parallel cylindrical steel ventilation conduit beside cable tray
+        vx = lx + (0.68 if lx > 0 else -0.68)
+        add_cyl(bm, (vx, -5.94, 5.20), (vx, 5.94, 5.20), 0.18, 0.18, segs=14, mat_idx=SA_STEEL_GALV)
         for hy in (-5.65, 0.0, 5.65):
-            add_cyl(bm, (lx, hy, 5.34), (lx, hy, 5.78), 0.032, 0.032, segs=8, mat_idx=SA_STEEL_DARK)
+            add_cyl(bm, (lx, hy, 5.34), (lx, hy, 5.78), 0.035, 0.035, segs=8, mat_idx=SA_STEEL_DARK)
+            add_cyl(bm, (vx, hy, 5.20), (vx, hy, 5.64), 0.032, 0.032, segs=8, mat_idx=SA_STEEL_DARK)
+            add_cyl(bm, (vx, hy - 0.06, 5.20), (vx, hy + 0.06, 5.20), 0.21, 0.21, segs=14, mat_idx=SA_STEEL_DARK)
         for fy in (-2.85, 2.85):
-            add_box(bm, (lx, fy, 5.19), (0.42, 2.40, 0.10), mat_idx=SA_STEEL_DARK, bevel=0.008)
-            add_box(bm, (lx, fy, 5.12), (0.28, 2.18, 0.05), mat_idx=SA_FLUOR_EMIT, bevel=0.004)
+            add_box(bm, (lx, fy, 5.19), (0.44, 2.42, 0.10), mat_idx=SA_STEEL_DARK, bevel=0.012, bevel_segs=2)
+            add_box(bm, (lx, fy, 5.115), (0.28, 2.18, 0.055), mat_idx=SA_FLUOR_EMIT, bevel=0.006, bevel_segs=2)
 
-    # Central spine beam + amber emergency beacon line
-    add_box(bm, (0.0, 0.0, 5.74), (0.56, 11.94, 0.28), mat_idx=SA_STEEL_DARK, bevel=0.015)
+    # Central spine I-beam + hooded amber emergency beacons
+    add_box(bm, (0.0, 0.0, 5.74), (0.56, 11.96, 0.28), mat_idx=SA_STEEL_DARK, bevel=0.02, bevel_segs=2)
     for ay in (-3.0, 3.0):
-        add_box(bm, (0.0, ay, 5.57), (0.34, 0.56, 0.10), mat_idx=SA_AMBER_EMIT, bevel=0.008)
+        add_box(bm, (0.0, ay, 5.60), (0.42, 0.64, 0.08), mat_idx=SA_STEEL_GALV, bevel=0.01, bevel_segs=2)
+        add_box(bm, (0.0, ay, 5.54), (0.30, 0.52, 0.08), mat_idx=SA_AMBER_EMIT, bevel=0.008, bevel_segs=2)
 
+    # Keep ground=False so vault remains at exact Z = 3.24..6.37 m when placed at Y = 0 in Mission03.unity!
     return finalize_mesh(bm, "Subway_StationVault",
-                         wear_fn=lambda co: (0.40 if co.z < 1.1 else 0.16, 0.45 if co.z < 0.55 else 0.04, 0.0))
+                         wear_fn=lambda co: (0.34 if co.z < 4.0 else 0.15, 0.28 if co.z < 3.6 else 0.04, 0.0),
+                         ground=False)
 
 
 def build_tunnel_arch():
@@ -431,27 +527,34 @@ def build_tunnel_arch():
 
 
 def build_wall_tiled():
-    """Modular metro tiled station wall (12.0 x 0.56 x 4.6 m) with crimson line stripe & recessed map frame."""
+    """Modular metro tiled station wall (12.0 x 0.56 x 4.6 m) with chamfered plinth, deep backlit map boxes & conduits."""
     bm = bmesh.new()
     # Core concrete backing wall (12.0 x 0.44 x 4.60 m, Z = 0..4.60)
     add_box(bm, (0.0, 0.04, 2.30), (12.00, 0.44, 4.60), mat_idx=SA_CONCRETE_DARK)
-    # Damp granite/concrete baseboard plinth (back Y = -0.155 -> distinct from pilasters -0.14!)
-    add_box(bm, (0.0, -0.205, 0.41), (11.92, 0.10, 0.78), mat_idx=SA_CONCRETE_MID, bevel=0.012)
-    # 5 vertical pilasters (distinct X ±5.92, Z 0.06..4.52, Y -0.14..-0.30)
+    # Beveled granite baseboard plinth with sloped top ledge
+    plinth_prof = [(-0.155, 0.02), (-0.285, 0.02), (-0.285, 0.68), (-0.215, 0.80), (-0.155, 0.80)]
+    add_extruded_profile_x(bm, -5.96, 5.96, plinth_prof, mat_idx=SA_CONCRETE_MID, smooth=False)
+    # 5 chamfered architectural concrete pilasters with stepped reveals
     for px in (-5.75, -2.90, 0.0, 2.90, 5.75):
-        add_box(bm, (px, -0.22, 2.29), (0.34, 0.16, 4.46), mat_idx=SA_CONCRETE_MID, bevel=0.015)
+        add_box(bm, (px, -0.22, 2.29), (0.36, 0.16, 4.46), mat_idx=SA_CONCRETE_MID, bevel=0.022, bevel_segs=2)
+        add_box(bm, (px, -0.30, 2.25), (0.20, 0.06, 4.22), mat_idx=SA_CONCRETE_DARK, bevel=0.012, bevel_segs=2)
     # 4 ceramic tiled mid-wall bay panels strictly between pilasters
     for bx in (-4.32, -1.45, 1.45, 4.32):
-        add_box(bm, (bx, -0.19, 2.12), (2.52, 0.08, 2.52), mat_idx=SA_TILE_CREAM, bevel=0.008)
-        add_box(bm, (bx, -0.238, 2.66), (2.46, 0.04, 0.24), mat_idx=SA_CRIMSON_STRIPE, bevel=0.004)
-    # Upper cornice beam (distinct X ±5.97 & Z 3.44..4.44) & horizontal conduit run
-    add_box(bm, (0.0, -0.23, 3.94), (11.94, 0.16, 1.00), mat_idx=SA_CONCRETE_DARK, bevel=0.015)
-    add_cyl(bm, (-5.94, -0.34, 3.68), (5.94, -0.34, 3.68), 0.042, 0.042, segs=8, mat_idx=SA_STEEL_GALV)
-    add_cyl(bm, (-5.94, -0.34, 3.84), (5.94, -0.34, 3.84), 0.032, 0.032, segs=8, mat_idx=SA_RUST_IRON)
-    # Framed transit map / poster display box on bays 2 & 3
+        add_box(bm, (bx, -0.19, 2.12), (2.50, 0.08, 2.52), mat_idx=SA_TILE_CREAM, bevel=0.012, bevel_segs=2)
+        add_box(bm, (bx, -0.238, 2.66), (2.44, 0.045, 0.24), mat_idx=SA_CRIMSON_STRIPE, bevel=0.008, bevel_segs=2)
+        add_box(bm, (bx, -0.245, 2.50), (2.44, 0.035, 0.045), mat_idx=SA_STEEL_GALV, bevel=0.005, bevel_segs=2)
+    # Upper cornice beam (back Y = -0.125, distinct from pilaster back -0.14!) & twin clamped steel overhead conduit pipes
+    add_box(bm, (0.0, -0.215, 3.94), (11.94, 0.18, 1.00), mat_idx=SA_CONCRETE_DARK, bevel=0.022, bevel_segs=2)
+    add_box(bm, (0.0, -0.325, 3.44), (11.90, 0.06, 0.09), mat_idx=SA_STEEL_DARK, bevel=0.01, bevel_segs=2)
+    add_cyl(bm, (-5.94, -0.35, 3.68), (5.94, -0.35, 3.68), 0.044, 0.044, segs=12, mat_idx=SA_STEEL_GALV)
+    add_cyl(bm, (-5.94, -0.35, 3.86), (5.94, -0.35, 3.86), 0.032, 0.032, segs=12, mat_idx=SA_RUST_IRON)
+    for cx in (-4.32, -1.45, 1.45, 4.32):
+        add_box(bm, (cx, -0.33, 3.77), (0.09, 0.14, 0.34), mat_idx=SA_STEEL_DARK, bevel=0.008, bevel_segs=2)
+    # Deep-beveled transit map / illuminated metro line lightboxes on bays 2 & 3
     for mx in (-1.45, 1.45):
-        add_box(bm, (mx, -0.245, 1.72), (1.76, 0.08, 1.18), mat_idx=SA_STEEL_DARK, bevel=0.01)
-        add_box(bm, (mx, -0.292, 1.72), (1.54, 0.03, 0.96), mat_idx=SA_AMBER_EMIT if mx < 0 else SA_CONCRETE_MID, bevel=0.004)
+        add_box(bm, (mx, -0.25, 1.72), (1.80, 0.10, 1.22), mat_idx=SA_STEEL_DARK, bevel=0.018, bevel_segs=2)
+        add_box(bm, (mx, -0.298, 1.72), (1.64, 0.05, 1.06), mat_idx=SA_STEEL_GALV, bevel=0.01, bevel_segs=2)
+        add_box(bm, (mx, -0.322, 1.72), (1.50, 0.03, 0.92), mat_idx=SA_AMBER_EMIT if mx < 0 else SA_CONCRETE_MID, bevel=0.004)
 
     return finalize_mesh(bm, "Subway_WallTiled",
                          wear_fn=lambda co: (0.45 if co.z < 0.9 else 0.12, 0.55 if co.z < 0.55 else 0.0, 0.0))
@@ -500,24 +603,38 @@ def build_platform_track():
 
 
 def build_column_tiled():
-    """Heavy structural metro station tiled pillar (0.90 x 0.90 x 5.20 m) with granite bumper & alarm box."""
+    """Sculpted octagonal-chamfered metro station tiled pillar (0.94 x 0.94 x 5.20 m) with flared capital & intercom."""
     bm = bmesh.new()
-    # Dark granite base bumper (Z = 0..0.78)
-    add_box(bm, (0.0, 0.0, 0.39), (0.90, 0.90, 0.78), mat_idx=SA_CONCRETE_DARK, bevel=0.025)
-    # Tiled column shaft (Z = 0.74..4.55)
-    add_box(bm, (0.0, 0.0, 2.65), (0.80, 0.80, 3.82), mat_idx=SA_TILE_CREAM, bevel=0.018)
-    # Crimson station identity band (proud 15mm)
-    add_box(bm, (0.0, 0.0, 2.70), (0.84, 0.84, 0.26), mat_idx=SA_CRIMSON_STRIPE, bevel=0.006)
-    # 4 vertical stainless steel corner guards
-    for sx in (-0.39, 0.39):
-        for sy in (-0.39, 0.39):
-            add_box(bm, (sx, sy, 1.72), (0.075, 0.075, 1.92), mat_idx=SA_STEEL_GALV, bevel=0.006)
-    # Flared structural concrete capital (Z = 4.48..5.20)
-    add_box(bm, (0.0, 0.0, 4.74), (0.96, 0.96, 0.46), mat_idx=SA_CONCRETE_MID, bevel=0.02)
-    add_box(bm, (0.0, 0.0, 5.06), (1.14, 1.14, 0.28), mat_idx=SA_CONCRETE_DARK, bevel=0.02)
-    # Emergency intercom / red call box on -Y face
-    add_box(bm, (0.0, -0.44, 1.48), (0.28, 0.12, 0.42), mat_idx=SA_CRIMSON_STRIPE, bevel=0.01)
-    add_box(bm, (0.0, -0.505, 1.56), (0.16, 0.03, 0.12), mat_idx=SA_AMBER_EMIT, bevel=0.004)
+    # Chamfered dark granite bumper plinth (Z = 0..0.78) with tapered bevel crown
+    def oct_ring(hw, ch, z):
+        return [
+            (-hw + ch, -hw, z), (hw - ch, -hw, z), (hw, -hw + ch, z), (hw, hw - ch, z),
+            (hw - ch, hw, z), (-hw + ch, hw, z), (-hw, hw - ch, z), (-hw, -hw + ch, z),
+        ]
+    add_loft(bm, [oct_ring(0.47, 0.10, 0.0), oct_ring(0.47, 0.10, 0.68), oct_ring(0.42, 0.09, 0.80)],
+             mat_idx=SA_CONCRETE_DARK, cap_start=True, cap_end=True, smooth=False)
+    # Tiled octagonal-beveled column shaft (Z = 0.74..4.48)
+    add_loft(bm, [oct_ring(0.405, 0.075, 0.74), oct_ring(0.405, 0.075, 4.48)],
+             mat_idx=SA_TILE_CREAM, cap_start=True, cap_end=True, smooth=False)
+    # Molded crimson station identity collar + brushed steel trim rings
+    add_loft(bm, [oct_ring(0.428, 0.08, 2.56), oct_ring(0.428, 0.08, 2.84)],
+             mat_idx=SA_CRIMSON_STRIPE, cap_start=True, cap_end=True, smooth=False)
+    for tz in (2.52, 2.86):
+        add_loft(bm, [oct_ring(0.435, 0.08, tz - 0.025), oct_ring(0.435, 0.08, tz + 0.025)],
+                 mat_idx=SA_STEEL_GALV, cap_start=True, cap_end=True, smooth=False)
+    # Flared 3-stage structural concrete capital loft (Z = 4.42..5.20)
+    add_loft(bm, [
+        oct_ring(0.415, 0.075, 4.42),
+        oct_ring(0.49, 0.09, 4.68),
+        oct_ring(0.51, 0.09, 4.92),
+        oct_ring(0.58, 0.10, 5.04),
+        oct_ring(0.58, 0.10, 5.20),
+    ], mat_idx=SA_CONCRETE_MID, cap_start=True, cap_end=True, smooth=False)
+    # Emergency intercom / red call box with curved protective hood & round push button on -Y face
+    add_box(bm, (0.0, -0.445, 1.48), (0.30, 0.13, 0.44), mat_idx=SA_CRIMSON_STRIPE, bevel=0.018, bevel_segs=2)
+    add_box(bm, (0.0, -0.47, 1.71), (0.32, 0.18, 0.04), mat_idx=SA_STEEL_DARK, bevel=0.008, bevel_segs=2)
+    add_box(bm, (0.0, -0.515, 1.56), (0.18, 0.03, 0.13), mat_idx=SA_AMBER_EMIT, bevel=0.005, bevel_segs=2)
+    add_cyl(bm, (0.0, -0.50, 1.38), (0.0, -0.54, 1.38), 0.038, 0.032, segs=12, mat_idx=SA_STEEL_GALV)
 
     return finalize_mesh(bm, "Subway_ColumnTiled",
                          wear_fn=lambda co: (0.42 if co.z < 0.85 else 0.10, 0.45 if co.z < 0.45 else 0.0, 0.0))
@@ -566,191 +683,310 @@ def build_security_gate_leaf():
 # =====================================================================
 
 def build_ticket_booth():
-    """Subway ticket kiosk (5.40 x 2.65 x 3.18 m) with armored glazing, trays & glowing sign fascia."""
+    """Sculpted metro ticket kiosk (5.40 x 2.65 x 3.18 m) with chamfered apron, coin scoops, speak-through grilles & interior desk."""
     bm = bmesh.new()
-    # Ground concrete plinth
-    add_box(bm, (0.0, 0.0, 0.09), (5.40, 2.65, 0.18), mat_idx=SP_CONCRETE, bevel=0.015)
-    # Lower tiled counter shell (Z = 0.16..1.16)
-    add_box(bm, (0.0, 0.0, 0.66), (5.18, 2.44, 1.00), mat_idx=SP_TILE_CREAM, bevel=0.015)
-    # Brushed steel counter ledge overhang
-    add_box(bm, (0.0, -0.06, 1.18), (5.36, 2.62, 0.10), mat_idx=SP_STEEL_BRUSHED, bevel=0.012)
-    # Corner & divider steel structural mullions (Z = 1.16..2.68, distinct from glass & rear wall!)
+    # Ground chamfered concrete plinth
+    add_box(bm, (0.0, 0.0, 0.09), (5.42, 2.68, 0.18), mat_idx=SP_CONCRETE, bevel=0.03, bevel_segs=2)
+    # Lower tiled counter shell with chamfered rounded corners (Z = 0.16..1.16)
+    add_box(bm, (0.0, 0.0, 0.66), (5.18, 2.44, 1.00), mat_idx=SP_TILE_CREAM, bevel=0.06, bevel_segs=3)
+    # Stainless kickplate rub-rail wrapping base
+    add_box(bm, (0.0, 0.0, 0.26), (5.26, 2.52, 0.14), mat_idx=SP_STEEL_BRUSHED, bevel=0.02, bevel_segs=2)
+    # Rounded bullnose brushed steel transaction counter overhang
+    add_box(bm, (0.0, -0.06, 1.18), (5.38, 2.66, 0.10), mat_idx=SP_STEEL_BRUSHED, bevel=0.035, bevel_segs=3)
+    # Corner & divider steel structural mullions (beveled cylindrical-corner posts)
     for mx in (-2.50, -0.84, 0.84, 2.50):
-        add_box(bm, (mx, -1.16, 1.92), (0.16, 0.16, 1.52), mat_idx=SP_METAL_DARK, bevel=0.01)
+        add_box(bm, (mx, -1.16, 1.92), (0.16, 0.18, 1.52), mat_idx=SP_METAL_DARK, bevel=0.025, bevel_segs=2)
     for mx in (-2.50, 2.50):
-        add_box(bm, (mx, 1.16, 1.92), (0.18, 0.18, 1.52), mat_idx=SP_METAL_DARK, bevel=0.01)
-    # Solid rear steel wall strictly between rear corner posts (width 4.86, Z = 1.20..2.64)
+        add_box(bm, (mx, 1.16, 1.92), (0.18, 0.18, 1.52), mat_idx=SP_METAL_DARK, bevel=0.025, bevel_segs=2)
+    # Solid rear steel bulkhead wall with recessed maintenance door trim
     add_box(bm, (0.0, 1.15, 1.92), (4.86, 0.14, 1.44), mat_idx=SP_METAL_DARK)
-    # Front armored glass window bays strictly between mullions (w = 1.52, Z = 1.24..2.58)
+    # Interior ticket desk & twin monitors solidly mounted on desk/counter shell
+    add_box(bm, (0.0, -0.76, 1.13), (4.96, 0.90, 0.08), mat_idx=SP_WOOD_SLAT, bevel=0.01, bevel_segs=2)
+    for dx in (-1.35, 1.35):
+        add_cyl(bm, (dx, -0.58, 1.12), (dx, -0.58, 1.24), 0.032, 0.028, segs=10, mat_idx=SP_METAL_DARK)
+        add_box(bm, (dx, -0.58, 1.32), (0.48, 0.08, 0.32), rot_euler=(radians(-12), 0, 0), mat_idx=SP_METAL_DARK, bevel=0.012, bevel_segs=2)
+        add_box(bm, (dx, -0.625, 1.32), (0.40, 0.02, 0.24), rot_euler=(radians(-12), 0, 0), mat_idx=SP_CYAN_EMIT)
+    # Front armored glass window bays with recessed steel trim, coin trays & perforated round speak-through grilles
     for wx in (-1.67, 0.0, 1.67):
         add_box(bm, (wx, -1.15, 1.91), (1.52, 0.06, 1.34), mat_idx=SP_GLASS_TINT)
-        add_box(bm, (wx, -1.26, 1.24), (0.56, 0.24, 0.05), mat_idx=SP_STEEL_BRUSHED, bevel=0.006)
-        add_cyl(bm, (wx, -1.16, 1.72), (wx, -1.21, 1.72), 0.12, 0.11, segs=14, mat_idx=SP_STEEL_BRUSHED)
-    # Side glass panels strictly between front & rear corner posts (sy = 2.18, Z = 1.24..2.58)
+        add_box(bm, (wx, -1.28, 1.24), (0.62, 0.26, 0.055), mat_idx=SP_STEEL_BRUSHED, bevel=0.014, bevel_segs=2)
+        add_cyl(bm, (wx, -1.15, 1.72), (wx, -1.225, 1.72), 0.135, 0.125, segs=18, mat_idx=SP_STEEL_BRUSHED)
+        add_cyl(bm, (wx, -1.21, 1.72), (wx, -1.245, 1.72), 0.085, 0.085, segs=16, mat_idx=SP_METAL_DARK)
+    # Side glass panels
     for sx in (-2.50, 2.50):
         add_box(bm, (sx, 0.0, 1.91), (0.08, 2.18, 1.34), mat_idx=SP_GLASS_TINT)
-    # Overhanging roof fascia with crimson metro stripe & backlit amber interior header (distinct Y!)
-    add_box(bm, (0.0, -0.04, 2.90), (5.52, 2.84, 0.56), mat_idx=SP_METAL_DARK, bevel=0.025)
-    add_box(bm, (0.0, -1.465, 3.06), (5.26, 0.05, 0.14), mat_idx=SP_CRIMSON, bevel=0.006)
-    add_box(bm, (0.0, -1.478, 2.81), (4.20, 0.06, 0.24), mat_idx=SP_AMBER_EMIT, bevel=0.006)
-    # Warm glowing interior ceiling light panel inside glass booth (inset cleanly below roof Z = 2.62)
-    add_box(bm, (0.0, 0.0, 2.60), (4.56, 1.76, 0.06), mat_idx=SP_AMBER_EMIT)
+    # Stepped chamfered roof canopy cornice with crimson transit stripe & backlit amber fascia
+    add_box(bm, (0.0, -0.04, 2.86), (5.56, 2.86, 0.44), mat_idx=SP_METAL_DARK, bevel=0.045, bevel_segs=3)
+    add_box(bm, (0.0, -0.04, 3.12), (5.24, 2.58, 0.16), mat_idx=SP_STEEL_BRUSHED, bevel=0.03, bevel_segs=2)
+    add_box(bm, (0.0, -1.465, 3.00), (5.24, 0.05, 0.12), mat_idx=SP_CRIMSON, bevel=0.008, bevel_segs=2)
+    add_box(bm, (0.0, -1.482, 2.78), (4.24, 0.06, 0.22), mat_idx=SP_AMBER_EMIT, bevel=0.008, bevel_segs=2)
+    # Warm glowing interior ceiling light panel inside glass booth
+    add_box(bm, (0.0, 0.0, 2.61), (4.56, 1.76, 0.06), mat_idx=SP_AMBER_EMIT)
+    # Front corner rounded steel protective bollards
+    for bx in (-2.56, 2.56):
+        add_cyl(bm, (bx, -1.24, 0.02), (bx, -1.24, 0.92), 0.075, 0.075, segs=14, mat_idx=SP_HAZARD_YELLOW)
+        add_cyl(bm, (bx, -1.24, 0.90), (bx, -1.24, 0.96), 0.072, 0.045, segs=14, mat_idx=SP_METAL_DARK)
 
     return finalize_mesh(bm, "Subway_TicketBooth",
                          wear_fn=lambda co: (0.38 if co.z < 0.6 else 0.10, 0.42 if co.z < 0.35 else 0.0, 0.0))
 
 
 def build_turnstile_bank():
-    """3-lane metro faregate turnstile bank (4.60 x 1.12 x 1.12 m) with damaged open center arm."""
+    """Sleek rounded-bullnose 3-lane metro faregate turnstile bank (4.60 x 1.12 x 1.12 m) with damaged open center arm."""
     bm = bmesh.new()
-    # Continuous grounded diamond-plate floor base (Z = 0..0.05)
-    add_box(bm, (0.0, 0.0, 0.025), (4.60, 1.10, 0.05), mat_idx=SP_METAL_DARK, bevel=0.006)
+    # Grounded beveled stainless/dark diamond-plate base
+    add_box(bm, (0.0, 0.0, 0.028), (4.60, 1.12, 0.056), mat_idx=SP_METAL_DARK, bevel=0.012, bevel_segs=2)
 
-    # 4 brushed steel faregate console housings spanning X = -1.95, -0.65, +0.65, +1.95
     xs = (-1.95, -0.65, 0.65, 1.95)
     for idx, x in enumerate(xs):
-        add_box(bm, (x, 0.0, 0.54), (0.34, 1.04, 1.00), mat_idx=SP_STEEL_BRUSHED, bevel=0.02)
-        # Sloped card-reader head on front (-Y) + red/cyan indicator strip
-        add_box(bm, (x, -0.46, 0.96), (0.28, 0.26, 0.16), rot_euler=(radians(-24), 0, 0), mat_idx=SP_METAL_DARK, bevel=0.01)
-        add_box(bm, (x, -0.52, 0.99), (0.18, 0.05, 0.14), rot_euler=(radians(-24), 0, 0),
-                mat_idx=SP_CYAN_EMIT if idx in (1, 2) else SP_RED_EMIT, bevel=0.004)
-        # Side crimson transit stripe
-        add_box(bm, (x, 0.0, 0.62), (0.365, 0.88, 0.10), mat_idx=SP_CRIMSON, bevel=0.004)
-        # Rotating tripod barrier hub & steel arms spanning into each lane (except bent/dropped center!)
+        # Smooth rounded-bullnose stadium stainless faregate console (not a sharp cube!)
+        add_stadium_z(bm, (x, 0.0), 0.04, 1.02, width_x=0.34, length_y=1.06, arc_segs=10, mat_idx=SP_STEEL_BRUSHED, bevel_top=0.03)
+        # Dark recessed base toe-kick plinth
+        add_stadium_z(bm, (x, 0.0), 0.03, 0.16, width_x=0.365, length_y=1.08, arc_segs=10, mat_idx=SP_METAL_DARK, bevel_top=0.01)
+        # Side crimson transit accent band
+        add_box(bm, (x, 0.0, 0.62), (0.358, 0.66, 0.10), mat_idx=SP_CRIMSON, bevel=0.008, bevel_segs=2)
+        # Angled RFID card-reader pod on front bullnose with glowing halo ring
+        add_box(bm, (x, -0.44, 0.97), (0.26, 0.28, 0.14), rot_euler=(radians(-24), 0, 0), mat_idx=SP_METAL_DARK, bevel=0.02, bevel_segs=2)
+        add_cyl(bm, (x, -0.49, 1.015), (x, -0.52, 1.03), 0.085, 0.085, segs=16,
+                mat_idx=SP_CYAN_EMIT if idx in (1, 2) else SP_RED_EMIT)
+        # Contoured cylindrical rotary tripod hub & stainless arms
         if idx < 3:
             hub_x = x + 0.19
-            add_cyl(bm, (x + 0.12, 0.0, 0.78), (hub_x + 0.06, 0.0, 0.78), 0.085, 0.075, segs=12, mat_idx=SP_METAL_DARK)
+            add_cyl(bm, (x + 0.11, 0.0, 0.78), (hub_x + 0.07, 0.0, 0.78), 0.095, 0.075, segs=16, mat_idx=SP_METAL_DARK)
+            add_cyl(bm, (hub_x + 0.05, 0.0, 0.78), (hub_x + 0.10, 0.0, 0.78), 0.065, 0.045, segs=14, mat_idx=SP_STEEL_BRUSHED)
             if idx == 1:
-                # Center lane visibly bent downward/broken open for visual storytelling
-                add_cyl(bm, (hub_x, 0.0, 0.78), (hub_x + 0.42, 0.10, 0.26), 0.024, 0.022, segs=8, mat_idx=SP_STEEL_BRUSHED)
+                # Center lane visibly bent downward/broken open
+                add_tube_curve(bm, [(hub_x, 0.0, 0.78), (hub_x + 0.16, 0.04, 0.64), (hub_x + 0.44, 0.12, 0.24)],
+                               radius=0.024, segs=10, mat_idx=SP_STEEL_BRUSHED)
             else:
-                # Closed horizontal barrier bar + angled lower tripod bar
-                add_cyl(bm, (hub_x, 0.0, 0.78), (hub_x + 0.88, 0.0, 0.78), 0.026, 0.024, segs=8, mat_idx=SP_STEEL_BRUSHED)
-                add_cyl(bm, (hub_x, 0.0, 0.76), (hub_x + 0.36, 0.30, 0.34), 0.022, 0.020, segs=8, mat_idx=SP_STEEL_BRUSHED)
+                add_cyl(bm, (hub_x, 0.0, 0.78), (hub_x + 0.88, 0.0, 0.78), 0.025, 0.023, segs=12, mat_idx=SP_STEEL_BRUSHED)
+                add_cyl(bm, (hub_x, 0.0, 0.76), (hub_x + 0.36, 0.30, 0.34), 0.022, 0.020, segs=10, mat_idx=SP_STEEL_BRUSHED)
 
     return finalize_mesh(bm, "Subway_TurnstileBank",
                          wear_fn=lambda co: (0.35 if co.z < 0.35 else 0.08, 0.30 if co.z < 0.2 else 0.0, 0.0))
 
 
 def build_station_bench():
-    """Metro waiting platform bench (2.60 x 0.84 x 0.92 m) with cast-iron legs & slatted seat."""
+    """Sculpted curved cast-iron & contoured slatted metro bench (2.60 x 0.84 x 0.94 m)."""
     bm = bmesh.new()
-    # 3 heavy cast-iron leg frames grounded at Z = 0, tall rear posts supporting all 3 backrest slats
+    # 3 sculpted curved cast-iron leg & backrest frames with bolted floor plates and curved tubular armrests
     for lx in (-1.08, 0.0, 1.08):
-        add_box(bm, (lx, 0.0, 0.04), (0.14, 0.72, 0.08), mat_idx=SP_METAL_DARK, bevel=0.008)
-        add_box(bm, (lx, -0.24, 0.24), (0.10, 0.10, 0.42), mat_idx=SP_METAL_DARK, bevel=0.008)
-        add_box(bm, (lx, 0.26, 0.49), (0.10, 0.10, 0.92), mat_idx=SP_METAL_DARK, bevel=0.008)
-        add_box(bm, (lx, 0.0, 0.42), (0.11, 0.56, 0.08), mat_idx=SP_METAL_DARK, bevel=0.008)
-        add_box(bm, (lx, 0.02, 0.62), (0.06, 0.50, 0.05), mat_idx=SP_STEEL_BRUSHED, bevel=0.006)
-        add_box(bm, (lx, -0.22, 0.52), (0.06, 0.06, 0.20), mat_idx=SP_STEEL_BRUSHED)
-    # 4 slatted seat planks
-    for sy in (-0.22, -0.07, 0.08, 0.22):
-        add_box(bm, (0.0, sy, 0.47), (2.56, 0.11, 0.045), mat_idx=SP_WOOD_SLAT, bevel=0.006)
-    # 3 slatted backrest planks seated solidly against rear upright posts (Y = 0.25..0.28 -> zero floating!)
-    for sz, sy in ((0.64, 0.255), (0.76, 0.268), (0.88, 0.280)):
-        add_box(bm, (0.0, sy, sz), (2.56, 0.05, 0.10), rot_euler=(radians(-8), 0, 0), mat_idx=SP_WOOD_SLAT, bevel=0.006)
+        # Bolted circular floor anchor pads
+        for fy in (-0.26, 0.24):
+            add_cyl(bm, (lx, fy, 0.0), (lx, fy, 0.045), 0.085, 0.075, segs=14, mat_idx=SP_METAL_DARK)
+        # Curved front & rear cast-iron leg arch supporting the contoured seat cradle
+        add_tube_curve(bm, [
+            (lx, -0.26, 0.03),
+            (lx, -0.25, 0.24),
+            (lx, -0.22, 0.42),
+            (lx, -0.04, 0.43),
+            (lx, 0.16, 0.44),
+            (lx, 0.24, 0.30),
+            (lx, 0.24, 0.03),
+        ], radius=0.036, segs=10, mat_idx=SP_METAL_DARK)
+        # Curved backrest spine rising seamlessly from rear knee of frame
+        add_tube_curve(bm, [
+            (lx, 0.16, 0.43),
+            (lx, 0.23, 0.54),
+            (lx, 0.26, 0.72),
+            (lx, 0.30, 0.91),
+        ], radius=0.032, segs=10, mat_idx=SP_METAL_DARK)
+        # Brushed stainless curved armrest loop
+        add_tube_curve(bm, [
+            (lx, -0.22, 0.42),
+            (lx, -0.24, 0.60),
+            (lx, -0.14, 0.64),
+            (lx, 0.14, 0.64),
+            (lx, 0.24, 0.60),
+        ], radius=0.022, segs=10, mat_idx=SP_STEEL_BRUSHED)
+
+    # Contoured ergonomic wood slats following curved waterfall front -> seat -> lumbar -> upper backrest
+    slat_poses = [
+        (-0.27, 0.445, 22),
+        (-0.14, 0.470, 4),
+        (0.00, 0.468, -4),
+        (0.13, 0.482, -16),
+        (0.225, 0.605, -78),
+        (0.255, 0.745, -80),
+        (0.285, 0.885, -80),
+    ]
+    for sy, sz, deg in slat_poses:
+        add_box(bm, (0.0, sy, sz), (2.56, 0.108, 0.038), rot_euler=(radians(deg), 0, 0),
+                mat_idx=SP_WOOD_SLAT, bevel=0.012, bevel_segs=2)
 
     return finalize_mesh(bm, "Subway_StationBench",
                          wear_fn=lambda co: (0.32 if co.z < 0.3 else 0.12, 0.25 if co.z < 0.18 else 0.0, 0.0))
 
 
 def build_power_console():
-    """Subway substation traction power console / dispatch control cabinet (1.85 x 0.96 x 2.22 m)."""
+    """Detailed industrial subway traction switchgear & dispatch console (1.85 x 0.98 x 2.26 m)."""
     bm = bmesh.new()
-    # Concrete base plinth
-    add_box(bm, (0.0, 0.0, 0.12), (1.84, 0.94, 0.24), mat_idx=SP_CONCRETE, bevel=0.018)
-    # Main steel control cabinet body
-    add_box(bm, (0.0, 0.04, 1.12), (1.66, 0.74, 1.78), mat_idx=SP_METAL_DARK, bevel=0.02)
-    # Sloped operator desk shelf protruding on front (-Y)
-    add_box(bm, (0.0, -0.38, 1.06), (1.56, 0.34, 0.14), rot_euler=(radians(-16), 0, 0), mat_idx=SP_STEEL_BRUSHED, bevel=0.012)
-    # Illuminated console keypad & buttons on desk
-    for bx, bm_i in ((-0.46, SP_CYAN_EMIT), (-0.15, SP_AMBER_EMIT), (0.18, SP_RED_EMIT)):
-        add_box(bm, (bx, -0.42, 1.135), (0.20, 0.12, 0.04), rot_euler=(radians(-16), 0, 0), mat_idx=bm_i, bevel=0.004)
-    # Heavy manual traction throw lever on right side of desk
-    add_box(bm, (0.56, -0.38, 1.15), (0.14, 0.18, 0.10), mat_idx=SP_METAL_DARK, bevel=0.008)
-    add_cyl(bm, (0.56, -0.38, 1.18), (0.56, -0.52, 1.48), 0.022, 0.022, segs=8, mat_idx=SP_STEEL_BRUSHED)
-    add_cyl(bm, (0.48, -0.52, 1.48), (0.64, -0.52, 1.48), 0.036, 0.036, segs=10, mat_idx=SP_CRIMSON)
-    # Upper recessed monitor display & high-voltage gauge bank
-    add_box(bm, (-0.34, -0.34, 1.56), (0.76, 0.06, 0.46), mat_idx=SP_CYAN_EMIT, bevel=0.006)
-    add_box(bm, (0.40, -0.34, 1.62), (0.50, 0.05, 0.32), mat_idx=SP_HAZARD_YELLOW, bevel=0.005)
-    add_box(bm, (0.40, -0.34, 1.38), (0.48, 0.05, 0.10), mat_idx=SP_AMBER_EMIT, bevel=0.004)
-    # Lower vented transformer doors
+    # Chamfered concrete mounting plinth with anchor bolts
+    add_box(bm, (0.0, 0.0, 0.11), (1.84, 0.96, 0.22), mat_idx=SP_CONCRETE, bevel=0.028, bevel_segs=2)
+    # Contoured sloped industrial steel console body (ergonomic angled profile — NOT a plain cube!)
+    body_prof = [
+        (-0.34, 0.20), (0.40, 0.20), (0.40, 2.02), (-0.28, 2.02),
+        (-0.34, 1.84), (-0.34, 1.24), (-0.54, 1.14), (-0.54, 0.98), (-0.34, 0.90),
+    ]
+    add_extruded_profile_x(bm, -0.82, 0.82, body_prof, mat_idx=SP_METAL_DARK, smooth=False)
+    # Side heavy steel trim cheeks framing the sloped console profile
+    for sx in (-0.84, 0.84):
+        add_box(bm, (sx, 0.03, 1.11), (0.07, 0.78, 1.82), mat_idx=SP_STEEL_BRUSHED, bevel=0.018, bevel_segs=2)
+    # Recessed hooded CRT/telemetry monitor + illuminated bezel on upper left
+    add_box(bm, (-0.32, -0.35, 1.58), (0.80, 0.12, 0.50), mat_idx=SP_STEEL_BRUSHED, bevel=0.02, bevel_segs=2)
+    add_box(bm, (-0.32, -0.415, 1.58), (0.68, 0.03, 0.38), mat_idx=SP_CYAN_EMIT, bevel=0.006, bevel_segs=2)
+    # 3 circular analog voltage/current dial gauges on upper right
+    for gx in (0.24, 0.44, 0.64):
+        add_cyl(bm, (gx, -0.33, 1.68), (gx, -0.40, 1.68), 0.078, 0.072, segs=16, mat_idx=SP_STEEL_BRUSHED)
+        add_cyl(bm, (gx, -0.39, 1.68), (gx, -0.412, 1.68), 0.058, 0.058, segs=14, mat_idx=SP_AMBER_EMIT)
+    # High-voltage warning plate + breaker toggle row (embedded cleanly into -0.34 cabinet face!)
+    add_box(bm, (0.44, -0.35, 1.42), (0.56, 0.05, 0.18), mat_idx=SP_HAZARD_YELLOW, bevel=0.008, bevel_segs=2)
+    for tx in (0.22, 0.33, 0.44, 0.55, 0.66):
+        add_cyl(bm, (tx, -0.30, 1.30), (tx, -0.43, 1.33), 0.014, 0.014, segs=8, mat_idx=SP_STEEL_BRUSHED)
+    # Sloped operator desk keys & heavy curved traction throw lever
+    for bx, bm_i in ((-0.50, SP_CYAN_EMIT), (-0.22, SP_AMBER_EMIT), (0.06, SP_RED_EMIT)):
+        add_box(bm, (bx, -0.44, 1.19), (0.20, 0.13, 0.045), rot_euler=(radians(-24), 0, 0), mat_idx=bm_i, bevel=0.008, bevel_segs=2)
+    add_box(bm, (0.54, -0.43, 1.18), (0.16, 0.20, 0.10), mat_idx=SP_METAL_DARK, bevel=0.014, bevel_segs=2)
+    add_tube_curve(bm, [(0.54, -0.43, 1.20), (0.54, -0.52, 1.38), (0.54, -0.56, 1.50)], radius=0.022, segs=10, mat_idx=SP_STEEL_BRUSHED)
+    add_cyl(bm, (0.44, -0.56, 1.50), (0.64, -0.56, 1.50), 0.036, 0.032, segs=14, mat_idx=SP_CRIMSON)
+    # Lower vented transformer access doors with handles & louver slats
     for sx in (-0.38, 0.38):
-        add_box(bm, (sx, -0.34, 0.58), (0.68, 0.05, 0.64), mat_idx=SP_STEEL_BRUSHED, bevel=0.008)
-        for lz in (0.38, 0.48, 0.58):
-            add_box(bm, (sx, -0.375, lz), (0.46, 0.03, 0.03), mat_idx=SP_METAL_DARK)
-    # Top conduit bus bars & caged amber status beacon
-    add_box(bm, (0.0, 0.04, 2.04), (1.72, 0.80, 0.09), mat_idx=SP_STEEL_BRUSHED, bevel=0.012)
+        add_box(bm, (sx, -0.35, 0.55), (0.68, 0.055, 0.62), mat_idx=SP_STEEL_BRUSHED, bevel=0.012, bevel_segs=2)
+        for lz in (0.36, 0.44, 0.52, 0.60):
+            add_box(bm, (sx, -0.385, lz), (0.46, 0.028, 0.028), rot_euler=(radians(18), 0, 0), mat_idx=SP_METAL_DARK)
+    # Top cornice cap + twin curved 90-degree bent steel conduit risers + caged rotary amber beacon
+    add_box(bm, (0.0, 0.06, 2.05), (1.76, 0.80, 0.08), mat_idx=SP_STEEL_BRUSHED, bevel=0.018, bevel_segs=2)
     for cx in (-0.56, -0.36):
-        add_cyl(bm, (cx, 0.14, 2.04), (cx, 0.14, 2.26), 0.042, 0.042, segs=10, mat_idx=SP_RUST_METAL)
-    add_cyl(bm, (0.54, -0.10, 2.06), (0.54, -0.10, 2.26), 0.08, 0.065, segs=12, mat_idx=SP_AMBER_EMIT)
+        add_tube_curve(bm, [(cx, 0.14, 2.04), (cx, 0.14, 2.24), (cx, 0.22, 2.30), (cx, 0.38, 2.30)],
+                       radius=0.042, segs=12, mat_idx=SP_RUST_METAL)
+    add_cyl(bm, (0.54, -0.06, 2.07), (0.54, -0.06, 2.13), 0.105, 0.095, segs=16, mat_idx=SP_METAL_DARK)
+    add_cyl(bm, (0.54, -0.06, 2.12), (0.54, -0.06, 2.29), 0.078, 0.064, segs=16, mat_idx=SP_AMBER_EMIT)
 
     return finalize_mesh(bm, "Subway_PowerConsole",
                          wear_fn=lambda co: (0.42 if co.z < 0.45 else 0.12, 0.40 if co.z < 0.25 else 0.0, 0.0))
 
 
 def build_luggage_barricade():
-    """Waist-high evacuation barricade cover (2.45 x 1.08 x 1.16 m): concrete barrier + abandoned luggage & crate."""
+    """Detailed Jersey concrete crowd barrier + sculpted rounded rolling suitcases, canvas duffle & ribbed emergency case."""
     bm = bmesh.new()
-    # Grounded concrete subway crowd barrier (distinct stepped sizes -> zero coplanar!)
-    add_box(bm, (0.0, 0.0, 0.14), (2.40, 0.76, 0.28), mat_idx=SP_CONCRETE, bevel=0.025)
-    add_box(bm, (0.0, 0.0, 0.56), (2.34, 0.42, 0.72), mat_idx=SP_CONCRETE, bevel=0.03)
-    add_box(bm, (0.0, 0.0, 0.94), (2.30, 0.28, 0.20), mat_idx=SP_CONCRETE, bevel=0.02)
-    # High-vis red/yellow reflective strip along both faces (red clearly proud of yellow!)
-    for sy in (-0.225, 0.225):
-        add_box(bm, (0.0, sy, 0.84), (2.12, 0.035, 0.12), mat_idx=SP_HAZARD_YELLOW, bevel=0.004)
+    # Authentic sloped trapezoidal Jersey concrete barrier cross-section (zero stacked cubes!)
+    jersey_prof = [
+        (-0.38, 0.00), (0.38, 0.00), (0.38, 0.12), (0.21, 0.34),
+        (0.14, 0.96), (0.09, 1.02), (-0.09, 1.02), (-0.14, 0.96),
+        (-0.21, 0.34), (-0.38, 0.12),
+    ]
+    add_extruded_profile_x(bm, -1.20, 1.20, jersey_prof, mat_idx=SP_CONCRETE, smooth=False)
+    # Recessed reflective chevron strip along both upper sloped faces
+    for sy in (-0.165, 0.165):
+        add_box(bm, (0.0, sy, 0.84), (2.14, 0.032, 0.12), mat_idx=SP_HAZARD_YELLOW, bevel=0.006, bevel_segs=2)
         for rx in (-0.72, 0.0, 0.72):
-            add_box(bm, (rx, sy + (0.024 if sy > 0 else -0.024), 0.84), (0.34, 0.024, 0.10), mat_idx=SP_CRIMSON, bevel=0.003)
+            add_box(bm, (rx, sy + (0.022 if sy > 0 else -0.022), 0.84), (0.34, 0.022, 0.10), mat_idx=SP_CRIMSON, bevel=0.004)
+    # Steel rebar lifting loops embedded in concrete barrier crest
+    for lx in (-0.68, 0.68):
+        add_tube_curve(bm, [(lx - 0.07, 0.0, 0.98), (lx - 0.06, 0.0, 1.09), (lx + 0.06, 0.0, 1.09), (lx + 0.07, 0.0, 0.98)],
+                       radius=0.015, segs=8, mat_idx=SP_RUST_METAL)
 
-    # Abandoned hard-shell suitcases & olive transit crate nested cleanly against barrier (distinct bottom Z!)
-    add_box(bm, (-0.64, -0.35, 0.39), (0.54, 0.32, 0.74), rot_euler=(0, 0, radians(10)), mat_idx=SP_LUGGAGE_NAVY, bevel=0.03)
-    add_box(bm, (-0.64, -0.35, 0.85), (0.22, 0.05, 0.24), rot_euler=(0, 0, radians(10)), mat_idx=SP_METAL_DARK, bevel=0.006)
-    add_box(bm, (0.14, -0.40, 0.28), (0.76, 0.44, 0.52), rot_euler=(0, 0, radians(-6)), mat_idx=SP_LUGGAGE_OLIVE, bevel=0.02)
-    add_box(bm, (0.82, 0.32, 0.33), (0.58, 0.34, 0.62), rot_euler=(0, 0, radians(-14)), mat_idx=SP_LUGGAGE_NAVY, bevel=0.025)
-    add_box(bm, (0.58, 0.02, 1.09), (0.62, 0.38, 0.24), rot_euler=(0, 0, radians(5)), mat_idx=SP_HAZARD_YELLOW, bevel=0.015)
+    # Hard-shell rounded rolling suitcase #1 (bevel_segs=3, ribbed shell, twin telescoping handle rods & caster wheels!)
+    rot1 = radians(10)
+    c1 = Vector((-0.66, -0.44, 0.42))
+    add_box(bm, c1, (0.52, 0.30, 0.72), rot_euler=(0, 0, rot1), mat_idx=SP_LUGGAGE_NAVY, bevel=0.065, bevel_segs=3)
+    for rz in (-0.18, 0.0, 0.18):
+        add_box(bm, c1 + Vector((0, 0, rz)), (0.545, 0.325, 0.032), rot_euler=(0, 0, rot1), mat_idx=SP_METAL_DARK, bevel=0.008, bevel_segs=2)
+    # Twin telescoping pull rods + curved top handle
+    for rx in (-0.10, 0.10):
+        off = Vector((rx * cos(rot1), rx * sin(rot1), 0))
+        add_cyl(bm, c1 + off + Vector((0, 0, 0.32)), c1 + off + Vector((0, 0, 0.56)), 0.014, 0.014, segs=8, mat_idx=SP_STEEL_BRUSHED)
+    add_box(bm, c1 + Vector((0, 0, 0.57)), (0.26, 0.045, 0.042), rot_euler=(0, 0, rot1), mat_idx=SP_METAL_DARK, bevel=0.012, bevel_segs=2)
+    for wx in (-0.18, 0.18):
+        for wy in (-0.09, 0.09):
+            w_off = Vector((wx * cos(rot1) - wy * sin(rot1), wx * sin(rot1) + wy * cos(rot1), -0.38))
+            add_cyl(bm, c1 + w_off, c1 + w_off + Vector((0, 0, 0.06)), 0.032, 0.032, segs=10, mat_idx=SP_METAL_DARK)
+
+    # Contoured cylindrical olive tactical duffle bag leaning against front of barrier
+    d_base = Vector((0.20, -0.48, 0.24))
+    add_cyl(bm, d_base + Vector((-0.38, 0.04, 0)), d_base + Vector((0.38, -0.04, 0)), 0.23, 0.21, segs=16, mat_idx=SP_LUGGAGE_OLIVE)
+    for sx in (-0.18, 0.18):
+        add_cyl(bm, d_base + Vector((sx - 0.03, -sx * 0.1, 0)), d_base + Vector((sx + 0.03, -sx * 0.1, 0)),
+                0.238, 0.238, segs=16, mat_idx=SP_METAL_DARK)
+
+    # Rounded hard-shell suitcase #2 on rear side
+    rot2 = radians(-14)
+    c2 = Vector((0.82, 0.42, 0.34))
+    add_box(bm, c2, (0.56, 0.32, 0.64), rot_euler=(0, 0, rot2), mat_idx=SP_LUGGAGE_NAVY, bevel=0.06, bevel_segs=3)
+    add_box(bm, c2 + Vector((0, 0, 0.34)), (0.20, 0.04, 0.05), rot_euler=(0, 0, rot2), mat_idx=SP_METAL_DARK, bevel=0.012, bevel_segs=2)
+
+    # Ribbed Pelican-style yellow emergency equipment case perched atop barrier
+    c3 = Vector((0.52, 0.02, 1.12))
+    add_box(bm, c3, (0.62, 0.36, 0.22), rot_euler=(0, 0, radians(5)), mat_idx=SP_HAZARD_YELLOW, bevel=0.035, bevel_segs=3)
+    add_box(bm, c3 + Vector((0, 0, 0.02)), (0.645, 0.385, 0.032), rot_euler=(0, 0, radians(5)), mat_idx=SP_METAL_DARK, bevel=0.006, bevel_segs=2)
 
     return finalize_mesh(bm, "Subway_LuggageBarricade",
                          wear_fn=lambda co: (0.45 if co.z < 0.45 else 0.15, 0.48 if co.z < 0.28 else 0.0, 0.0))
 
 
 def build_maintenance_cart():
-    """Subway technical maintenance utility railcar (2.82 x 7.60 x 2.58 m) for Sector 02 corridor."""
+    """Detailed yellow hi-rail subway maintenance utility railcar (2.82 x 7.60 x 2.66 m) with contoured cab, cable drum & crane arm."""
     bm = bmesh.new()
     # Twin grounded steel rail bogies
     add_rail_bogie(bm, -2.25, SP_METAL_DARK, SP_STEEL_BRUSHED, SP_RUST_METAL, track_half=0.74, wheel_r=0.38)
     add_rail_bogie(bm,  2.25, SP_METAL_DARK, SP_STEEL_BRUSHED, SP_RUST_METAL, track_half=0.74, wheel_r=0.38)
 
-    # Heavy steel flatbed deck & side bumper skirts (Z = 0.82..1.12)
-    add_box(bm, (0.0, 0.0, 0.96), (2.78, 7.45, 0.28), mat_idx=SP_METAL_DARK, bevel=0.025)
-    add_box(bm, (0.0, 0.0, 1.12), (2.68, 7.34, 0.08), mat_idx=SP_RUST_METAL, bevel=0.01)
+    # Heavy steel flatbed deck & side structural I-beam skirts + underbody cylindrical air tanks
+    add_box(bm, (0.0, 0.0, 0.96), (2.78, 7.45, 0.28), mat_idx=SP_METAL_DARK, bevel=0.035, bevel_segs=2)
+    add_box(bm, (0.0, 0.0, 1.12), (2.68, 7.34, 0.08), mat_idx=SP_RUST_METAL, bevel=0.014, bevel_segs=2)
+    for sx in (-1.05, 1.05):
+        add_cyl(bm, (sx, -0.85, 0.68), (sx, 0.85, 0.68), 0.18, 0.18, segs=14, mat_idx=SP_METAL_DARK)
     # Front & rear heavy yellow/black rail bumpers & couplers
     for sy in (-3.76, 3.76):
-        add_box(bm, (0.0, sy, 0.94), (2.74, 0.24, 0.34), mat_idx=SP_HAZARD_YELLOW, bevel=0.02)
-        add_box(bm, (0.0, sy + (0.16 if sy > 0 else -0.16), 0.84), (0.44, 0.34, 0.24), mat_idx=SP_METAL_DARK, bevel=0.015)
+        add_box(bm, (0.0, sy, 0.94), (2.74, 0.24, 0.34), mat_idx=SP_HAZARD_YELLOW, bevel=0.03, bevel_segs=2)
+        add_box(bm, (0.0, sy + (0.16 if sy > 0 else -0.16), 0.84), (0.46, 0.34, 0.24), mat_idx=SP_METAL_DARK, bevel=0.025, bevel_segs=2)
 
-    # Armored yellow operator cab on -Y end (Y = -3.35..-1.05, Z = 1.12..2.52)
-    add_box(bm, (0.0, -2.20, 1.82), (2.56, 2.28, 1.40), mat_idx=SP_HAZARD_YELLOW, bevel=0.04)
-    add_box(bm, (0.0, -3.35, 1.98), (2.18, 0.08, 0.72), mat_idx=SP_GLASS_TINT, bevel=0.01)
-    add_box(bm, (0.0, -1.05, 1.98), (2.06, 0.08, 0.64), mat_idx=SP_GLASS_TINT, bevel=0.01)
-    for sx in (-1.29, 1.29):
-        add_box(bm, (sx, -2.20, 1.98), (0.06, 1.56, 0.68), mat_idx=SP_GLASS_TINT, bevel=0.01)
-    # Front caged work headlights + rooftop amber strobe beacon
-    for sx in (-0.84, 0.84):
-        add_cyl(bm, (sx, -3.32, 1.38), (sx, -3.44, 1.38), 0.14, 0.12, segs=12, mat_idx=SP_AMBER_EMIT)
-    add_cyl(bm, (0.0, -2.20, 2.48), (0.0, -2.20, 2.68), 0.11, 0.085, segs=12, mat_idx=SP_AMBER_EMIT)
+    # Contoured sloped aerodynamic yellow operator cab (NOT a plain box!)
+    cab_prof = [
+        (-3.36, 1.12), (-1.06, 1.12), (-1.06, 2.48), (-1.22, 2.58),
+        (-2.96, 2.58), (-3.18, 2.42), (-3.38, 1.72), (-3.38, 1.24),
+    ]
+    add_extruded_profile_x(bm, -1.26, 1.26, cab_prof, mat_idx=SP_HAZARD_YELLOW, smooth=False)
+    # Recessed sloped front windshield + rear cab window + recessed side windows & grab bars
+    add_box(bm, (0.0, -3.28, 2.08), (2.18, 0.10, 0.68), rot_euler=(radians(-15), 0, 0), mat_idx=SP_METAL_DARK, bevel=0.015, bevel_segs=2)
+    add_box(bm, (0.0, -3.32, 2.08), (2.04, 0.06, 0.56), rot_euler=(radians(-15), 0, 0), mat_idx=SP_GLASS_TINT, bevel=0.01, bevel_segs=2)
+    add_box(bm, (0.0, -1.06, 2.02), (2.06, 0.08, 0.62), mat_idx=SP_GLASS_TINT, bevel=0.012, bevel_segs=2)
+    for sx in (-1.27, 1.27):
+        add_box(bm, (sx, -2.14, 2.02), (0.06, 1.56, 0.66), mat_idx=SP_GLASS_TINT, bevel=0.012, bevel_segs=2)
+        # External vertical stainless boarding grab rail beside cab door
+        gx = sx + (0.08 if sx > 0 else -0.08)
+        add_tube_curve(bm, [(sx, -1.24, 1.28), (gx, -1.24, 1.32), (gx, -1.24, 2.18), (sx, -1.24, 2.22)],
+                       radius=0.020, segs=8, mat_idx=SP_STEEL_BRUSHED)
+    # Front louvered radiator grille + twin hooded round work headlights + caged roof rotary beacon
+    for gz in (1.28, 1.38, 1.48):
+        add_box(bm, (0.0, -3.39, gz), (1.10, 0.05, 0.04), mat_idx=SP_METAL_DARK, bevel=0.005)
+    for sx in (-0.88, 0.88):
+        add_cyl(bm, (sx, -3.32, 1.40), (sx, -3.45, 1.40), 0.16, 0.15, segs=16, mat_idx=SP_METAL_DARK)
+        add_cyl(bm, (sx, -3.42, 1.40), (sx, -3.48, 1.40), 0.125, 0.115, segs=16, mat_idx=SP_AMBER_EMIT)
+    add_cyl(bm, (0.0, -2.10, 2.54), (0.0, -2.10, 2.60), 0.14, 0.13, segs=16, mat_idx=SP_METAL_DARK)
+    add_cyl(bm, (0.0, -2.10, 2.59), (0.0, -2.10, 2.76), 0.10, 0.08, segs=16, mat_idx=SP_AMBER_EMIT)
 
-    # Rear flatbed cargo: giant industrial high-voltage cable spool + steel equipment lockers + safety rails
-    add_box(bm, (0.0, 0.45, 1.24), (1.76, 1.48, 0.22), mat_idx=SP_METAL_DARK, bevel=0.01)
-    add_cyl(bm, (-0.72, 0.45, 1.82), (0.72, 0.45, 1.82), 0.56, 0.56, segs=18, mat_idx=SP_RUST_METAL)
+    # Rear flatbed cargo: detailed A-frame high-voltage cable drum + hydraulic folding service crane + tool locker
+    add_box(bm, (0.0, 0.45, 1.24), (1.82, 1.50, 0.22), mat_idx=SP_METAL_DARK, bevel=0.018, bevel_segs=2)
+    add_cyl(bm, (-0.70, 0.45, 1.84), (0.70, 0.45, 1.84), 0.56, 0.56, segs=22, mat_idx=SP_RUST_METAL)
+    for rx in (-0.54, -0.36, -0.18, 0.0, 0.18, 0.36, 0.54):
+        add_cyl(bm, (rx - 0.05, 0.45, 1.84), (rx + 0.05, 0.45, 1.84), 0.59, 0.59, segs=22, mat_idx=SP_METAL_DARK)
     for fx in (-0.76, 0.76):
-        add_cyl(bm, (fx - 0.05, 0.45, 1.82), (fx + 0.05, 0.45, 1.82), 0.72, 0.72, segs=18, mat_idx=SP_WOOD_SLAT)
-    add_box(bm, (-0.52, 2.45, 1.54), (1.28, 1.52, 0.82), mat_idx=SP_STEEL_BRUSHED, bevel=0.02)
-    add_box(bm, (0.76, 2.45, 1.44), (0.86, 1.44, 0.62), mat_idx=SP_LUGGAGE_OLIVE, bevel=0.02)
-    # Perimeter steel flatbed side rails
+        add_cyl(bm, (fx - 0.055, 0.45, 1.84), (fx + 0.055, 0.45, 1.84), 0.74, 0.74, segs=22, mat_idx=SP_WOOD_SLAT)
+        add_cyl(bm, (fx - 0.075, 0.45, 1.84), (fx + 0.075, 0.45, 1.84), 0.16, 0.16, segs=14, mat_idx=SP_METAL_DARK)
+    # Articulated hydraulic service crane pedestal & folded orange/yellow boom arm
+    add_cyl(bm, (0.76, 2.40, 1.14), (0.76, 2.40, 1.88), 0.20, 0.16, segs=14, mat_idx=SP_HAZARD_YELLOW)
+    add_box(bm, (0.76, 2.40, 1.94), (0.28, 0.36, 0.24), mat_idx=SP_METAL_DARK, bevel=0.02, bevel_segs=2)
+    add_box(bm, (0.36, 2.40, 2.12), (1.16, 0.20, 0.20), rot_euler=(0, radians(-14), 0), mat_idx=SP_HAZARD_YELLOW, bevel=0.02, bevel_segs=2)
+    add_cyl(bm, (0.58, 2.40, 1.54), (0.14, 2.40, 2.04), 0.055, 0.055, segs=10, mat_idx=SP_STEEL_BRUSHED)
+    # Heavy beveled brushed-steel equipment locker
+    add_box(bm, (-0.56, 2.45, 1.54), (1.28, 1.52, 0.82), mat_idx=SP_STEEL_BRUSHED, bevel=0.03, bevel_segs=2)
+    # Curved tubular perimeter flatbed safety rails
     for sx in (-1.28, 1.28):
-        add_cyl(bm, (sx, -0.95, 1.78), (sx, 3.55, 1.78), 0.032, 0.032, segs=8, mat_idx=SP_STEEL_BRUSHED)
-        for py in (-0.85, 0.65, 2.10, 3.50):
-            add_cyl(bm, (sx, py, 1.10), (sx, py, 1.80), 0.028, 0.028, segs=8, mat_idx=SP_METAL_DARK)
+        add_tube_curve(bm, [(sx, -0.96, 1.12), (sx, -0.96, 1.78), (sx, 3.54, 1.78), (sx, 3.54, 1.12)],
+                       radius=0.030, segs=10, mat_idx=SP_STEEL_BRUSHED)
+        for py in (0.55, 2.05):
+            add_cyl(bm, (sx, py, 1.10), (sx, py, 1.80), 0.026, 0.026, segs=8, mat_idx=SP_METAL_DARK)
 
     return finalize_mesh(bm, "Subway_MaintenanceCart",
                          wear_fn=lambda co: (0.48 if co.z < 0.95 else 0.16, 0.40 if co.z < 0.45 else 0.0, 0.0))
@@ -761,8 +997,9 @@ def build_maintenance_cart():
 # =====================================================================
 
 def build_metro_train_cab():
-    """Hero lead/tail metro train cab (3.96 x 15.20 x 3.56 m), sloped aerodynamic nose,
-    headlights, destination marquee, crimson/gold LINEA NORTE livery & twin rail bogies.
+    """Sculpted aerodynamic hero lead/tail metro cab (3.96 x 15.20 x 3.60 m):
+    6-station curved nose loft, recessed wraparound windshield + wipers, twin projector headlights,
+    Scharfenberg coupler + hoses, ribbed gangway bellows, louvered HVAC pods & crimson/gold livery.
     Blender -Y = nose front (Unity +Z forward!).
     """
     bm = bmesh.new()
@@ -770,238 +1007,336 @@ def build_metro_train_cab():
     add_rail_bogie(bm, -4.40, MT_METAL_DARK, MT_BODY_STEEL, MT_BOGIE_RUST, track_half=0.74, wheel_r=0.40)
     add_rail_bogie(bm,  4.40, MT_METAL_DARK, MT_BODY_STEEL, MT_BOGIE_RUST, track_half=0.74, wheel_r=0.40)
 
-    # Undercarriage chassis frame & battery/brake equipment skirts (Z = 0.62..1.06)
-    add_box(bm, (0.0, 0.20, 0.88), (3.44, 13.80, 0.38), mat_idx=MT_METAL_DARK, bevel=0.03)
-    for sx in (-1.78, 1.78):
-        add_box(bm, (sx, 0.0, 0.78), (0.28, 5.20, 0.42), mat_idx=MT_METAL_DARK, bevel=0.02)
+    # Undercarriage chassis frame, battery skirts & cylindrical compressed-air reservoirs
+    add_box(bm, (0.0, 0.20, 0.88), (3.44, 13.80, 0.38), mat_idx=MT_METAL_DARK, bevel=0.04, bevel_segs=2)
+    for sx in (-1.74, 1.74):
+        add_box(bm, (sx, 0.0, 0.78), (0.30, 5.10, 0.42), mat_idx=MT_METAL_DARK, bevel=0.03, bevel_segs=2)
+    for sx in (-1.10, 1.10):
+        add_cyl(bm, (sx, -1.50, 0.64), (sx, 1.50, 0.64), 0.17, 0.17, segs=14, mat_idx=MT_BOGIE_RUST)
 
-    # Aerodynamic contoured metro body loft along Y (nose at -7.55, rear gangway at +7.45)
-    # Each cross-section: (y, half_width, z_bottom, z_top, roof_narrow)
+    # Smooth 6-station aerodynamic curved subway body loft along Y (nose -7.56 -> rear gangway +7.38)
     body_prof = [
-        (-7.52, 1.62, 1.02, 1.84, 0.84),
-        (-7.10, 1.88, 0.94, 3.04, 0.82),
-        (-6.20, 1.96, 0.92, 3.36, 0.80),
-        ( 7.38, 1.96, 0.92, 3.36, 0.80),
+        (-7.56, 1.48, 1.06, 1.72, 0.86),
+        (-7.38, 1.74, 0.98, 2.18, 0.84),
+        (-7.04, 1.90, 0.94, 2.94, 0.80),
+        (-6.54, 1.96, 0.92, 3.28, 0.74),
+        (-5.90, 1.97, 0.92, 3.38, 0.70),
+        ( 7.38, 1.97, 0.92, 3.38, 0.70),
     ]
     secs = []
     for y, hw, zb, zt, rn in body_prof:
+        h = zt - zb
         secs.append([
-            (-hw * 0.92, y, zb), (hw * 0.92, y, zb),
-            (hw, y, zb + 0.22), (hw, y, zt - 0.36),
+            (-hw * 0.86, y, zb), (hw * 0.86, y, zb),
+            (hw * 0.98, y, zb + h * 0.12), (hw, y, zb + h * 0.32),
+            (hw, y, zt - h * 0.22), (hw * 0.93, y, zt - h * 0.08),
             (hw * rn, y, zt), (-hw * rn, y, zt),
-            (-hw, y, zt - 0.36), (-hw, y, zb + 0.22),
+            (-hw * 0.93, y, zt - h * 0.08), (-hw, y, zt - h * 0.22),
+            (-hw, y, zb + h * 0.32), (-hw * 0.98, y, zb + h * 0.12),
         ])
     add_loft(bm, secs, mat_idx=MT_BODY_STEEL, cap_start=True, cap_end=True, smooth=True)
 
-    # Slate upper window band & crimson/gold LINEA NORTE transit livery stripes along both sides
+    # Slate upper window band, crimson/gold transit livery, drip rails & rounded-bevel panoramic windows
     for sx in (-1, 1):
-        add_box(bm, (sx * 1.965, 0.60, 2.38), (0.04, 13.30, 0.98), mat_idx=MT_BODY_SLATE, bevel=0.008)
-        add_box(bm, (sx * 1.975, 0.60, 1.66), (0.04, 13.40, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.006)
-        add_box(bm, (sx * 1.985, 0.60, 1.46), (0.035, 13.40, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.003)
-        # 5 panoramic side passenger windows + 2 sealed cab/side doors
+        add_box(bm, (sx * 1.965, 0.65, 2.38), (0.04, 13.20, 0.98), mat_idx=MT_BODY_SLATE, bevel=0.012, bevel_segs=2)
+        add_box(bm, (sx * 1.978, 0.65, 1.66), (0.04, 13.32, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.01, bevel_segs=2)
+        add_box(bm, (sx * 1.988, 0.65, 1.46), (0.035, 13.32, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.005, bevel_segs=2)
+        # Exterior stainless rain gutter rail above windows
+        add_cyl(bm, (sx * 1.93, -5.80, 2.94), (sx * 1.93, 7.25, 2.94), 0.025, 0.025, segs=8, mat_idx=MT_BODY_STEEL)
         for wy in (-4.4, -2.0, 0.4, 2.8, 5.2):
-            add_box(bm, (sx * 1.99, wy, 2.40), (0.04, 1.80, 0.84), mat_idx=MT_GLASS_DARK, bevel=0.008)
-        # Warm interior glow strips behind side windows
+            add_box(bm, (sx * 1.986, wy, 2.40), (0.045, 1.88, 0.90), mat_idx=MT_RUBBER_SEAL, bevel=0.04, bevel_segs=3)
+            add_box(bm, (sx * 2.005, wy, 2.40), (0.035, 1.74, 0.78), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
         for dy in (-5.75, 6.45):
-            add_box(bm, (sx * 1.985, dy, 2.10), (0.05, 0.96, 1.98), mat_idx=MT_BODY_SLATE, bevel=0.008)
-            add_box(bm, (sx * 2.01, dy, 2.42), (0.03, 0.66, 0.88), mat_idx=MT_GLASS_DARK, bevel=0.006)
+            add_box(bm, (sx * 1.986, dy, 2.10), (0.05, 0.98, 1.98), mat_idx=MT_BODY_SLATE, bevel=0.02, bevel_segs=2)
+            add_box(bm, (sx * 2.012, dy, 2.42), (0.035, 0.68, 0.88), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
+        # External cab rear-view side mirrors on curved brackets
+        mx = sx * 2.10
+        add_tube_curve(bm, [(sx * 1.90, -6.25, 2.38), (mx, -6.38, 2.38), (mx, -6.38, 2.08)], radius=0.018, segs=8, mat_idx=MT_METAL_DARK)
+        add_box(bm, (mx, -6.40, 2.22), (0.06, 0.14, 0.34), mat_idx=MT_METAL_DARK, bevel=0.018, bevel_segs=2)
 
-    # Sloped wraparound front windshield + destination header marquee (LÍNEA NORTE)
-    add_box(bm, (0.0, -7.24, 2.38), (3.18, 0.14, 1.06), rot_euler=(radians(-24), 0, 0), mat_idx=MT_GLASS_DARK, bevel=0.015)
-    add_box(bm, (0.0, -7.02, 3.06), (2.42, 0.16, 0.30), rot_euler=(radians(-18), 0, 0), mat_idx=MT_METAL_DARK, bevel=0.012)
-    add_box(bm, (0.0, -7.11, 3.05), (2.14, 0.06, 0.20), rot_euler=(radians(-18), 0, 0), mat_idx=MT_DEST_AMBER_EMIT, bevel=0.005)
-    # Front crimson nose fascia, twin high-intensity LED headlights, twin red tail/marker lamps & heavy cowcatcher
-    add_box(bm, (0.0, -7.46, 1.62), (3.32, 0.14, 0.30), mat_idx=MT_CRIMSON_LIVERY, bevel=0.015)
-    for sx in (-1.18, 1.18):
-        add_box(bm, (sx, -7.52, 1.44), (0.58, 0.14, 0.24), mat_idx=MT_METAL_DARK, bevel=0.012)
-        add_box(bm, (sx, -7.59, 1.44), (0.44, 0.06, 0.16), mat_idx=MT_HEADLIGHT_EMIT, bevel=0.006)
-        # Upper red marker lamps (visible when train runs rear-first or departing)
-        add_box(bm, (sx * 0.95, -7.14, 2.98), (0.24, 0.10, 0.12), mat_idx=MT_TAILLIGHT_EMIT, bevel=0.006)
-        add_box(bm, (sx * 1.12, -7.55, 1.18), (0.32, 0.08, 0.10), mat_idx=MT_TAILLIGHT_EMIT, bevel=0.004)
-    # Front heavy anti-climber bumper & automatic Scharfenberg rail coupler
-    add_box(bm, (0.0, -7.58, 0.96), (3.44, 0.28, 0.28), mat_idx=MT_METAL_DARK, bevel=0.025)
-    add_box(bm, (0.0, -7.78, 0.78), (0.54, 0.42, 0.26), mat_idx=MT_BOGIE_RUST, bevel=0.018)
+    # Sloped wraparound front windshield proud of aerodynamic nose cowl with rubber gasket, wipers & destination marquee
+    add_box(bm, (0.0, -7.24, 2.40), (3.16, 0.18, 0.96), rot_euler=(radians(-25), 0, 0), mat_idx=MT_RUBBER_SEAL, bevel=0.04, bevel_segs=3)
+    add_box(bm, (0.0, -7.31, 2.40), (2.96, 0.10, 0.80), rot_euler=(radians(-25), 0, 0), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
+    # Twin windshield wipers
+    for wx in (-0.75, 0.75):
+        add_cyl(bm, (wx, -7.46, 2.00), (wx + 0.32, -7.26, 2.52), 0.015, 0.013, segs=6, mat_idx=MT_METAL_DARK)
+    # Illuminated destination header bezel
+    add_box(bm, (0.0, -6.96, 3.04), (2.48, 0.18, 0.30), rot_euler=(radians(-20), 0, 0), mat_idx=MT_METAL_DARK, bevel=0.028, bevel_segs=2)
+    add_box(bm, (0.0, -7.06, 3.03), (2.18, 0.06, 0.20), rot_euler=(radians(-20), 0, 0), mat_idx=MT_DEST_AMBER_EMIT, bevel=0.008, bevel_segs=2)
+    # Front crimson nose fascia, sculpted twin circular projector headlights & red marker lamps
+    add_box(bm, (0.0, -7.45, 1.62), (3.32, 0.16, 0.30), mat_idx=MT_CRIMSON_LIVERY, bevel=0.03, bevel_segs=2)
+    for sx in (-1.16, 1.16):
+        add_box(bm, (sx, -7.52, 1.44), (0.62, 0.14, 0.26), mat_idx=MT_METAL_DARK, bevel=0.03, bevel_segs=2)
+        for lx_off in (-0.14, 0.14):
+            add_cyl(bm, (sx + lx_off, -7.54, 1.44), (sx + lx_off, -7.62, 1.44), 0.095, 0.088, segs=16, mat_idx=MT_HEADLIGHT_EMIT)
+        add_cyl(bm, (sx * 0.96, -7.04, 2.98), (sx * 0.96, -7.14, 2.98), 0.075, 0.070, segs=14, mat_idx=MT_TAILLIGHT_EMIT)
+        add_box(bm, (sx * 1.12, -7.56, 1.18), (0.34, 0.08, 0.10), mat_idx=MT_TAILLIGHT_EMIT, bevel=0.015, bevel_segs=2)
+    # Heavy ribbed anti-climber bumper, sloped cowcatcher skirt & detailed Scharfenberg automatic coupler + brake hose
+    add_box(bm, (0.0, -7.58, 0.96), (3.44, 0.28, 0.28), mat_idx=MT_METAL_DARK, bevel=0.04, bevel_segs=2)
+    add_box(bm, (0.0, -7.46, 0.66), (3.16, 0.26, 0.32), rot_euler=(radians(24), 0, 0), mat_idx=MT_METAL_DARK, bevel=0.03, bevel_segs=2)
+    add_cyl(bm, (0.0, -7.45, 0.78), (0.0, -7.86, 0.78), 0.12, 0.12, segs=12, mat_idx=MT_BOGIE_RUST)
+    add_box(bm, (0.0, -7.90, 0.78), (0.48, 0.26, 0.28), mat_idx=MT_METAL_DARK, bevel=0.035, bevel_segs=2)
+    add_tube_curve(bm, [(-0.42, -7.58, 0.86), (-0.38, -7.74, 0.62), (-0.18, -7.82, 0.72)], radius=0.025, segs=8, mat_idx=MT_RUBBER_SEAL)
+    add_tube_curve(bm, [( 0.42, -7.58, 0.86), ( 0.38, -7.74, 0.62), ( 0.18, -7.82, 0.72)], radius=0.025, segs=8, mat_idx=MT_RUBBER_SEAL)
 
-    # Rear inter-car rubber accordion gangway bellows (Y = +7.38..+7.64)
-    add_box(bm, (0.0, 7.52, 2.08), (2.42, 0.32, 2.18), mat_idx=MT_RUBBER_SEAL, bevel=0.03)
-    # Rooftop HVAC air conditioning pods & amber departure beacon
+    # Ribbed multi-fold rear inter-car accordion rubber gangway bellows (solid core bridges bulkhead through all 3 ribs!)
+    add_box(bm, (0.0, 7.49, 2.08), (2.26, 0.30, 2.04), mat_idx=MT_RUBBER_SEAL, bevel=0.02, bevel_segs=2)
+    for gy in (7.40, 7.50, 7.60):
+        add_box(bm, (0.0, gy, 2.08), (2.42, 0.085, 2.18), mat_idx=MT_RUBBER_SEAL, bevel=0.022, bevel_segs=2)
+    # Streamlined beveled rooftop HVAC air conditioning shrouds with recessed louver grilles + rotary amber beacon
     for hy in (-2.4, 3.2):
-        add_box(bm, (0.0, hy, 3.44), (2.36, 3.40, 0.28), mat_idx=MT_BODY_SLATE, bevel=0.04)
-    add_cyl(bm, (0.0, -5.85, 3.34), (0.0, -5.85, 3.58), 0.14, 0.11, segs=12, mat_idx=MT_DEST_AMBER_EMIT)
+        add_box(bm, (0.0, hy, 3.45), (2.36, 3.42, 0.28), mat_idx=MT_BODY_SLATE, bevel=0.07, bevel_segs=3)
+        for lx in (-0.82, 0.82):
+            add_box(bm, (lx, hy, 3.59), (0.48, 2.60, 0.03), mat_idx=MT_METAL_DARK, bevel=0.008, bevel_segs=2)
+    add_cyl(bm, (0.0, -5.85, 3.34), (0.0, -5.85, 3.42), 0.17, 0.16, segs=16, mat_idx=MT_METAL_DARK)
+    add_cyl(bm, (0.0, -5.85, 3.41), (0.0, -5.85, 3.62), 0.13, 0.105, segs=16, mat_idx=MT_DEST_AMBER_EMIT)
 
     return finalize_mesh(bm, "Metro_TrainCab_Hero",
                          wear_fn=lambda co: (0.45 if co.z < 1.15 else 0.10, 0.22 if co.z < 0.75 else 0.0, 0.0))
 
 
 def build_metro_train_car():
-    """HOLLOW WALKABLE hero evacuation metro passenger car (3.96 x 14.80 x 3.56 m).
-    Interior floor deck sits at Z = 1.05 m (flush with station platform when train root Y = -1.05 m!).
-    Wide 2.68 m open boarding doorway on BOTH -X and +X (or -X open for platform, +X solid with windows)
-    so wait: Blender +X exports to Unity -X! Platform is at -X relative to train in Unity!
-    So putting the wide 2.68m open boarding doorway on Blender +X puts it on Unity -X (platform side!!).
+    """HOLLOW WALKABLE hero evacuation metro passenger car (3.96 x 14.80 x 3.60 m).
+    Matches cab curved roof silhouette, contoured passenger benches, overhead grab rails & hanging straps,
+    rounded recessed windows, ribbed accordion gangways & 2.76 m open platform boarding doorway on Blender +X (Unity -X).
     """
     bm = bmesh.new()
     # Twin grounded heavy metro bogies
     add_rail_bogie(bm, -4.40, MT_METAL_DARK, MT_BODY_STEEL, MT_BOGIE_RUST, track_half=0.74, wheel_r=0.40)
     add_rail_bogie(bm,  4.40, MT_METAL_DARK, MT_BODY_STEEL, MT_BOGIE_RUST, track_half=0.74, wheel_r=0.40)
 
-    # Undercarriage structural floor slab (Z = 0.72..1.05 m, full 3.94 x 14.76 m!)
-    add_box(bm, (0.0, 0.0, 0.885), (3.94, 14.76, 0.33), mat_idx=MT_METAL_DARK, bevel=0.02)
-    # Non-slip passenger interior floor surface (Z = 1.04..1.08 m, stepped inward -> zero coplanar!)
+    # Undercarriage structural floor slab + non-slip interior floor tread + underbody equipment & air tanks
+    add_box(bm, (0.0, 0.0, 0.885), (3.94, 14.76, 0.33), mat_idx=MT_METAL_DARK, bevel=0.03, bevel_segs=2)
     add_box(bm, (0.0, 0.0, 1.06), (3.70, 14.48, 0.04), mat_idx=MT_FLOOR_TREAD)
-    # Side underbody equipment boxes
-    for sx in (-1.78, 1.78):
-        add_box(bm, (sx, 0.0, 0.68), (0.28, 4.90, 0.36), mat_idx=MT_METAL_DARK, bevel=0.02)
+    for sx in (-1.76, 1.76):
+        add_box(bm, (sx, 0.0, 0.68), (0.30, 4.90, 0.36), mat_idx=MT_METAL_DARK, bevel=0.03, bevel_segs=2)
+    for sx in (-1.05, 1.05):
+        add_cyl(bm, (sx, -1.60, 0.62), (sx, 1.60, 0.62), 0.16, 0.16, segs=14, mat_idx=MT_BOGIE_RUST)
 
-    # Solid roof deck & exterior upper crown (Z = 3.16..3.40 m, leaves 2.08 m clear interior headroom!)
-    add_box(bm, (0.0, 0.0, 3.28), (3.94, 14.76, 0.24), mat_idx=MT_BODY_STEEL, bevel=0.04)
-    # Interior glowing ceiling light coves running full length of car
+    # Curved aerodynamic crown roof (Z = 3.16..3.42, matching cab profile!) + glowing ceiling coves + streamlined HVAC
+    roof_prof = [
+        (-1.97, 3.16), (1.97, 3.16), (1.94, 3.24), (1.82, 3.33),
+        (1.38, 3.41), (-1.38, 3.41), (-1.82, 3.33), (-1.94, 3.24),
+    ]
+    r0 = [(x, -7.38, z) for (x, z) in roof_prof]
+    r1 = [(x,  7.38, z) for (x, z) in roof_prof]
+    add_loft(bm, [r0, r1], mat_idx=MT_BODY_STEEL, cap_start=True, cap_end=True, smooth=True)
     for lx in (-0.92, 0.92):
-        add_box(bm, (lx, 0.0, 3.135), (0.36, 13.80, 0.06), mat_idx=MT_INTERIOR_EMIT, bevel=0.005)
-    # Rooftop HVAC pods
+        add_box(bm, (lx, 0.0, 3.135), (0.38, 13.80, 0.06), mat_idx=MT_INTERIOR_EMIT, bevel=0.012, bevel_segs=2)
     for hy in (-3.2, 3.2):
-        add_box(bm, (0.0, hy, 3.48), (2.38, 3.50, 0.24), mat_idx=MT_BODY_SLATE, bevel=0.04)
+        add_box(bm, (0.0, hy, 3.49), (2.38, 3.50, 0.24), mat_idx=MT_BODY_SLATE, bevel=0.07, bevel_segs=3)
+        for lx in (-0.82, 0.82):
+            add_box(bm, (lx, hy, 3.61), (0.48, 2.70, 0.03), mat_idx=MT_METAL_DARK, bevel=0.008, bevel_segs=2)
 
-    # Front & rear end bulkheads (width 3.68 strictly inside side walls, Z = 1.02..3.22 -> distinct!)
+    # Front & rear end bulkheads + ribbed multi-fold rubber accordion gangways (solid core bridges all 3 ribs!)
     for sy in (-7.26, 7.26):
-        add_box(bm, (0.0, sy, 2.12), (3.68, 0.22, 2.20), mat_idx=MT_BODY_STEEL, bevel=0.015)
-        add_box(bm, (0.0, sy + (0.16 if sy > 0 else -0.16), 2.08), (2.42, 0.28, 2.16), mat_idx=MT_RUBBER_SEAL, bevel=0.03)
+        add_box(bm, (0.0, sy, 2.12), (3.68, 0.22, 2.20), mat_idx=MT_BODY_STEEL, bevel=0.02, bevel_segs=2)
+        add_box(bm, (0.0, sy + (0.20 if sy > 0 else -0.20), 2.08), (2.26, 0.30, 2.02), mat_idx=MT_RUBBER_SEAL, bevel=0.02, bevel_segs=2)
+        for fold in (0.12, 0.21, 0.30):
+            fy = sy + (fold if sy > 0 else -fold)
+            add_box(bm, (0.0, fy, 2.08), (2.42, 0.075, 2.16), mat_idx=MT_RUBBER_SEAL, bevel=0.02, bevel_segs=2)
         in_y = sy - (0.12 if sy > 0 else -0.12)
-        add_box(bm, (0.0, in_y, 2.06), (1.36, 0.05, 1.94), mat_idx=MT_INTERIOR_PANEL, bevel=0.006)
+        add_box(bm, (0.0, in_y, 2.06), (1.38, 0.055, 1.94), mat_idx=MT_INTERIOR_PANEL, bevel=0.012, bevel_segs=2)
+        add_box(bm, (0.0, in_y - (0.035 if sy > 0 else -0.035), 2.36), (0.72, 0.03, 0.88), mat_idx=MT_GLASS_DARK, bevel=0.015, bevel_segs=2)
 
-    # FAR WALL (-X in Blender -> +X in Unity, track wall side): solid wall with panoramic windows & longitudinal benches
+    # FAR WALL (-X in Blender -> +X in Unity): solid wall with rounded-gasket panoramic windows & contoured seats
     add_box(bm, (-1.88, 0.0, 2.115), (0.18, 14.40, 2.17), mat_idx=MT_BODY_STEEL)
     add_box(bm, (-1.78, 0.0, 2.115), (0.05, 14.16, 2.04), mat_idx=MT_INTERIOR_PANEL)
-    add_box(bm, (-1.98, 0.0, 1.66), (0.04, 14.30, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.005)
-    add_box(bm, (-1.99, 0.0, 1.46), (0.035, 14.30, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.003)
+    add_box(bm, (-1.98, 0.0, 1.66), (0.04, 14.30, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.008, bevel_segs=2)
+    add_box(bm, (-1.99, 0.0, 1.46), (0.035, 14.30, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.005, bevel_segs=2)
+    add_cyl(bm, (-1.94, -7.15, 2.94), (-1.94, 7.15, 2.94), 0.024, 0.024, segs=8, mat_idx=MT_BODY_STEEL)
     for wy in (-5.0, -2.5, 0.0, 2.5, 5.0):
-        add_box(bm, (-1.985, wy, 2.40), (0.04, 1.95, 0.86), mat_idx=MT_GLASS_DARK, bevel=0.008)
-        add_box(bm, (-1.75, wy, 2.40), (0.04, 1.90, 0.82), mat_idx=MT_GLASS_DARK, bevel=0.006)
+        add_box(bm, (-1.986, wy, 2.40), (0.045, 2.00, 0.90), mat_idx=MT_RUBBER_SEAL, bevel=0.04, bevel_segs=3)
+        add_box(bm, (-2.005, wy, 2.40), (0.035, 1.86, 0.78), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
+        add_box(bm, (-1.75, wy, 2.40), (0.04, 1.92, 0.84), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
+    # Contoured ergonomic metro passenger benches along far wall with stainless divider armrests
     for by in (-4.4, 0.0, 4.4):
-        add_box(bm, (-1.50, by, 1.48), (0.50, 3.60, 0.10), mat_idx=MT_SEAT_BLUE, bevel=0.015)
-        add_box(bm, (-1.70, by, 1.78), (0.10, 3.60, 0.54), mat_idx=MT_SEAT_BLUE, bevel=0.015)
-        for leg_y in (by - 1.50, by, by + 1.50):
-            add_box(bm, (-1.48, leg_y, 1.26), (0.44, 0.08, 0.40), mat_idx=MT_METAL_DARK)
+        add_box(bm, (-1.50, by, 1.48), (0.50, 3.60, 0.11), mat_idx=MT_SEAT_BLUE, bevel=0.035, bevel_segs=3)
+        add_box(bm, (-1.69, by, 1.79), (0.12, 3.60, 0.56), rot_euler=(0, radians(6), 0), mat_idx=MT_SEAT_BLUE, bevel=0.035, bevel_segs=3)
+        for leg_y in (by - 1.55, by, by + 1.55):
+            add_box(bm, (-1.48, leg_y, 1.26), (0.44, 0.08, 0.40), mat_idx=MT_METAL_DARK, bevel=0.012, bevel_segs=2)
+        for end_y in (by - 1.78, by + 1.78):
+            add_tube_curve(bm, [(-1.72, end_y, 1.52), (-1.28, end_y, 1.52), (-1.28, end_y, 1.92), (-1.72, end_y, 1.92)],
+                           radius=0.020, segs=8, mat_idx=MT_BODY_STEEL)
 
-    # PLATFORM SIDE WALL (+X in Blender -> -X in Unity, facing the station platform!):
+    # PLATFORM SIDE WALL (+X in Blender -> -X in Unity, leaving 2.76 m open boarding doorway centered at Y = 0)
     for wy_c in (-4.28, 4.28):
         add_box(bm, (1.88, wy_c, 2.115), (0.18, 5.80, 2.17), mat_idx=MT_BODY_STEEL)
         add_box(bm, (1.78, wy_c, 2.115), (0.05, 5.66, 2.04), mat_idx=MT_INTERIOR_PANEL)
-        add_box(bm, (1.98, wy_c, 1.66), (0.04, 5.74, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.005)
-        add_box(bm, (1.99, wy_c, 1.46), (0.035, 5.74, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.003)
+        add_box(bm, (1.98, wy_c, 1.66), (0.04, 5.74, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.008, bevel_segs=2)
+        add_box(bm, (1.99, wy_c, 1.46), (0.035, 5.74, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.005, bevel_segs=2)
         for win_off in (-1.45, 1.45):
-            add_box(bm, (1.985, wy_c + win_off, 2.40), (0.04, 2.10, 0.86), mat_idx=MT_GLASS_DARK, bevel=0.008)
-            add_box(bm, (1.75, wy_c + win_off, 2.40), (0.04, 2.05, 0.82), mat_idx=MT_GLASS_DARK, bevel=0.006)
-        add_box(bm, (1.50, wy_c, 1.48), (0.50, 4.40, 0.10), mat_idx=MT_SEAT_BLUE, bevel=0.015)
-        add_box(bm, (1.70, wy_c, 1.78), (0.10, 4.40, 0.54), mat_idx=MT_SEAT_BLUE, bevel=0.015)
-        for leg_y in (wy_c - 1.80, wy_c, wy_c + 1.80):
-            add_box(bm, (1.48, leg_y, 1.26), (0.44, 0.08, 0.40), mat_idx=MT_METAL_DARK)
+            add_box(bm, (1.986, wy_c + win_off, 2.40), (0.045, 2.14, 0.90), mat_idx=MT_RUBBER_SEAL, bevel=0.04, bevel_segs=3)
+            add_box(bm, (2.005, wy_c + win_off, 2.40), (0.035, 2.00, 0.78), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
+            add_box(bm, (1.75, wy_c + win_off, 2.40), (0.04, 2.04, 0.84), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
+        add_box(bm, (1.50, wy_c, 1.48), (0.50, 4.40, 0.11), mat_idx=MT_SEAT_BLUE, bevel=0.035, bevel_segs=3)
+        add_box(bm, (1.69, wy_c, 1.79), (0.12, 4.40, 0.56), rot_euler=(0, radians(-6), 0), mat_idx=MT_SEAT_BLUE, bevel=0.035, bevel_segs=3)
+        for leg_y in (wy_c - 1.85, wy_c, wy_c + 1.85):
+            add_box(bm, (1.48, leg_y, 1.26), (0.44, 0.08, 0.40), mat_idx=MT_METAL_DARK, bevel=0.012, bevel_segs=2)
+        for end_y in (wy_c - 2.18, wy_c + 2.18):
+            add_tube_curve(bm, [(1.72, end_y, 1.52), (1.28, end_y, 1.52), (1.28, end_y, 1.92), (1.72, end_y, 1.92)],
+                           radius=0.020, segs=8, mat_idx=MT_BODY_STEEL)
 
-    # Doorway frame jambs (outer X = 1.98 -> behind crimson stripe at 2.00!) + illuminated top boarding threshold header
+    # Streamlined stainless doorway surround, top sliding door pocket track & backlit yellow boarding sill
     for dy in (-1.38, 1.38):
-        add_box(bm, (1.88, dy, 2.10), (0.20, 0.12, 2.06), mat_idx=MT_METAL_DARK, bevel=0.01)
-    add_box(bm, (1.88, 0.0, 3.14), (0.20, 2.86, 0.12), mat_idx=MT_METAL_DARK, bevel=0.01)
-    add_box(bm, (1.995, 0.0, 3.14), (0.06, 2.40, 0.09), mat_idx=MT_DEST_AMBER_EMIT, bevel=0.004)
-    add_box(bm, (1.82, 0.0, 1.084), (0.30, 2.66, 0.024), mat_idx=MT_GOLD_STRIPE, bevel=0.003)
+        add_box(bm, (1.88, dy, 2.10), (0.20, 0.12, 2.06), mat_idx=MT_METAL_DARK, bevel=0.018, bevel_segs=2)
+    add_box(bm, (1.88, 0.0, 3.14), (0.22, 2.86, 0.12), mat_idx=MT_METAL_DARK, bevel=0.018, bevel_segs=2)
+    add_box(bm, (2.01, 0.0, 3.16), (0.06, 5.40, 0.09), mat_idx=MT_METAL_DARK, bevel=0.012, bevel_segs=2)
+    add_box(bm, (1.995, 0.0, 3.12), (0.06, 2.40, 0.08), mat_idx=MT_DEST_AMBER_EMIT, bevel=0.008, bevel_segs=2)
+    add_box(bm, (1.82, 0.0, 1.084), (0.30, 2.66, 0.024), mat_idx=MT_GOLD_STRIPE, bevel=0.004)
 
-    # Interior stainless steel vertical grab poles safely away from center doorway (Y = ±3.8)
+    # Interior twin longitudinal overhead stainless grab-rails & vertical stanchions (safely clear of doorway!)
+    for gx in (-1.15, 1.15):
+        add_cyl(bm, (gx, -6.80, 2.86), (gx, 6.80, 2.86), 0.020, 0.020, segs=10, mat_idx=MT_BODY_STEEL)
+        for hy in (-5.6, -2.8, 0.0, 2.8, 5.6):
+            add_cyl(bm, (gx, hy, 2.86), (gx, hy, 3.17), 0.018, 0.018, segs=8, mat_idx=MT_METAL_DARK)
     for py in (-3.80, 3.80):
-        add_cyl(bm, (-0.15, py, 1.05), (-0.15, py, 3.18), 0.026, 0.026, segs=10, mat_idx=MT_BODY_STEEL)
+        add_cyl(bm, (-0.15, py, 1.05), (-0.15, py, 3.18), 0.026, 0.026, segs=12, mat_idx=MT_BODY_STEEL)
 
     return finalize_mesh(bm, "Metro_TrainCar_Hero",
                          wear_fn=lambda co: (0.40 if co.z < 1.1 else 0.08, 0.20 if co.z < 0.7 else 0.0, 0.0))
 
 
 def build_metro_train_door(name, side_sign):
-    """Separate animable metro sliding door leaf (0.12 x 1.38 x 2.14 m).
-    Grounded at Z = 0, centered in X/Y; parented inside Metro_TrainCar_Hero at platform doorway!
+    """Detailed beveled animable metro sliding door leaf (0.12 x 1.38 x 2.14 m) with rounded window,
+    double rubber meeting gasket, exterior pull pocket & interior safety handle.
     """
     bm = bmesh.new()
-    # Main brushed steel door body (Z = 0.03..2.11 -> distinct from bottom runner Z = 0.0..0.045!)
-    add_box(bm, (0.0, 0.0, 1.07), (0.10, 1.36, 2.08), mat_idx=MT_BODY_STEEL, bevel=0.012)
-    # Recessed panoramic door window
-    add_box(bm, (0.0, 0.0, 1.44), (0.125, 0.92, 0.98), mat_idx=MT_METAL_DARK, bevel=0.008)
-    add_box(bm, (0.0, 0.0, 1.44), (0.142, 0.80, 0.86), mat_idx=MT_GLASS_DARK, bevel=0.005)
-    # Exterior (+X in Blender -> -X platform side in Unity) crimson/gold livery band matching car
-    add_box(bm, (0.056, 0.0, 0.63), (0.028, 1.32, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.004)
-    add_box(bm, (0.062, 0.0, 0.43), (0.024, 1.32, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.003)
-    # Rubber meeting edge seal bumper on center-closing side
-    add_box(bm, (0.0, side_sign * 0.695, 1.07), (0.115, 0.055, 2.04), mat_idx=MT_RUBBER_SEAL, bevel=0.008)
-    # Top & bottom steel track rollers/runners
-    add_box(bm, (0.0, 0.0, 2.115), (0.12, 1.34, 0.05), mat_idx=MT_METAL_DARK, bevel=0.005)
-    add_box(bm, (0.0, 0.0, 0.0225), (0.12, 1.34, 0.045), mat_idx=MT_METAL_DARK, bevel=0.005)
+    # Main brushed steel door panel with rounded perimeter bevels
+    add_box(bm, (0.0, 0.0, 1.07), (0.10, 1.36, 2.08), mat_idx=MT_BODY_STEEL, bevel=0.022, bevel_segs=2)
+    # Recessed rounded panoramic door window + dark rubber gasket bezel
+    add_box(bm, (0.0, 0.0, 1.44), (0.125, 0.94, 1.00), mat_idx=MT_RUBBER_SEAL, bevel=0.04, bevel_segs=3)
+    add_box(bm, (0.0, 0.0, 1.44), (0.142, 0.80, 0.86), mat_idx=MT_GLASS_DARK, bevel=0.025, bevel_segs=2)
+    # Exterior (+X in Blender -> -X platform side in Unity) crimson/gold transit livery matching car seamlessly
+    add_box(bm, (0.056, 0.0, 0.63), (0.028, 1.32, 0.28), mat_idx=MT_CRIMSON_LIVERY, bevel=0.008, bevel_segs=2)
+    add_box(bm, (0.062, 0.0, 0.43), (0.024, 1.32, 0.08), mat_idx=MT_GOLD_STRIPE, bevel=0.005, bevel_segs=2)
+    # Exterior brushed emergency door-release pull pocket & interior stainless vertical grab bar
+    add_box(bm, (0.058, side_sign * 0.48, 1.06), (0.028, 0.14, 0.22), mat_idx=MT_METAL_DARK, bevel=0.008, bevel_segs=2)
+    add_tube_curve(bm, [(-0.04, side_sign * 0.46, 0.90), (-0.095, side_sign * 0.46, 0.94),
+                        (-0.095, side_sign * 0.46, 1.32), (-0.04, side_sign * 0.46, 1.36)],
+                   radius=0.016, segs=8, mat_idx=MT_BODY_STEEL)
+    # Thick ribbed rubber center meeting edge seal bumper
+    add_box(bm, (0.0, side_sign * 0.695, 1.07), (0.118, 0.06, 2.04), mat_idx=MT_RUBBER_SEAL, bevel=0.018, bevel_segs=2)
+    # Top rolling hanger track bar & bottom steel runner guide
+    add_box(bm, (0.0, 0.0, 2.115), (0.125, 1.34, 0.05), mat_idx=MT_METAL_DARK, bevel=0.01, bevel_segs=2)
+    add_box(bm, (0.0, 0.0, 0.0225), (0.125, 1.34, 0.045), mat_idx=MT_METAL_DARK, bevel=0.01, bevel_segs=2)
 
     return finalize_mesh(bm, name,
                          wear_fn=lambda co: (0.28 if co.z < 0.35 else 0.06, 0.15 if co.z < 0.18 else 0.0, 0.0))
 
 
 # =====================================================================
-# PROCEDURAL MATERIALS & CYCLES BAKING
+# PROCEDURAL MATERIALS & CYCLES BAKING (HIGH-DETAIL PBR)
 # =====================================================================
 
-def make_proc_mat(name, rgb, metallic, roughness, scale=6.0, grunge=0.22, bump=0.20, emit=None, emit_s=0.0, tile_brick=False):
+def make_proc_mat(name, rgb, metallic, roughness, scale=6.0, grunge=0.22, bump=0.20,
+                  emit=None, emit_s=0.0, tile_brick=False, brushed=False, concrete_streaks=False, wood=False, tread=False):
     mat = bpy.data.materials.new(name)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     tc = nt.nodes.new("ShaderNodeTexCoord")
 
+    # Directional vector mapping for brushed steel, wood grain or concrete vertical water streaks
+    vec_out = tc.outputs["Object"]
+    if brushed or wood or concrete_streaks:
+        mp = nt.nodes.new("ShaderNodeMapping")
+        if brushed:
+            mp.inputs["Scale"].default_value = (1.5, 14.0, 1.5)
+        elif wood:
+            mp.inputs["Scale"].default_value = (1.2, 10.0, 10.0)
+        elif concrete_streaks:
+            mp.inputs["Scale"].default_value = (2.4, 2.4, 0.42)
+        nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+        vec_out = mp.outputs["Vector"]
+
     n1 = nt.nodes.new("ShaderNodeTexNoise")
     n1.inputs["Scale"].default_value = scale
-    n1.inputs["Detail"].default_value = 8.0
-    n1.inputs["Roughness"].default_value = 0.65
-    nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
+    n1.inputs["Detail"].default_value = 10.0
+    n1.inputs["Roughness"].default_value = 0.68
+    nt.links.new(vec_out, n1.inputs["Vector"])
 
     n2 = nt.nodes.new("ShaderNodeTexNoise")
-    n2.inputs["Scale"].default_value = scale * 6.0
-    n2.inputs["Detail"].default_value = 6.0
+    n2.inputs["Scale"].default_value = scale * 6.5
+    n2.inputs["Detail"].default_value = 8.0
+    n2.inputs["Roughness"].default_value = 0.72
     nt.links.new(tc.outputs["Object"], n2.inputs["Vector"])
 
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     mix.inputs["A"].default_value = (*[max(0.01, c * (1 - grunge)) for c in rgb], 1.0)
-    mix.inputs["B"].default_value = (*[min(0.95, c * (1 + grunge * 0.55)) for c in rgb], 1.0)
+    mix.inputs["B"].default_value = (*[min(0.95, c * (1 + grunge * 0.58)) for c in rgb], 1.0)
     nt.links.new(n1.outputs["Fac"], mix.inputs["Factor"])
 
     color_src = mix.outputs["Result"]
     height_src = n2.outputs["Fac"]
 
     if tile_brick:
-        # Subtle subway ceramic tile mortar lines via Brick Texture
+        # Triplanar-projected subway ceramic tile mortar lines: U = X + Y, V = Z so BOTH X- and Y-facing walls get crisp tiles!
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+        add_xy = nt.nodes.new("ShaderNodeMath")
+        add_xy.operation = "ADD"
+        nt.links.new(sep.outputs["X"], add_xy.inputs[0])
+        nt.links.new(sep.outputs["Y"], add_xy.inputs[1])
+        comb = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(add_xy.outputs["Value"], comb.inputs["X"])
+        nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+
         bk = nt.nodes.new("ShaderNodeTexBrick")
         bk.offset = 0.5
-        bk.inputs["Scale"].default_value = 3.2
-        bk.inputs["Mortar Size"].default_value = 0.025
-        bk.inputs["Mortar Smooth"].default_value = 0.25
-        bk.inputs["Brick Width"].default_value = 0.55
-        bk.inputs["Row Height"].default_value = 0.26
+        bk.inputs["Scale"].default_value = 2.6
+        bk.inputs["Mortar Size"].default_value = 0.022
+        bk.inputs["Mortar Smooth"].default_value = 0.18
+        bk.inputs["Brick Width"].default_value = 0.62
+        bk.inputs["Row Height"].default_value = 0.28
         bk.inputs["Color1"].default_value = (*rgb, 1.0)
-        bk.inputs["Color2"].default_value = (*[max(0.02, c * 0.90) for c in rgb], 1.0)
-        bk.inputs["Mortar"].default_value = (0.16, 0.17, 0.16, 1.0)
-        nt.links.new(tc.outputs["Object"], bk.inputs["Vector"])
+        bk.inputs["Color2"].default_value = (*[max(0.02, c * 0.88) for c in rgb], 1.0)
+        bk.inputs["Mortar"].default_value = (0.14, 0.15, 0.14, 1.0)
+        nt.links.new(comb.outputs["Vector"], bk.inputs["Vector"])
 
         mix_tile = nt.nodes.new("ShaderNodeMix")
         mix_tile.data_type = "RGBA"
         mix_tile.blend_type = "MULTIPLY"
-        mix_tile.inputs["Factor"].default_value = 0.45
+        mix_tile.inputs["Factor"].default_value = 0.65
         nt.links.new(bk.outputs["Color"], mix_tile.inputs["A"])
         nt.links.new(mix.outputs["Result"], mix_tile.inputs["B"])
         color_src = mix_tile.outputs["Result"]
         height_src = bk.outputs["Fac"]
+    elif tread:
+        # Crisp ribbed/corrugated metal or anti-slip floor tread pattern
+        wv = nt.nodes.new("ShaderNodeTexWave")
+        wv.wave_type = "BANDS"
+        wv.bands_direction = "DIAGONAL"
+        wv.inputs["Scale"].default_value = 18.0
+        wv.inputs["Distortion"].default_value = 0.2
+        nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+        height_src = wv.outputs["Fac"]
+    elif concrete_streaks:
+        # Fine Voronoi concrete aggregate micro-pitting mixed with damp noise
+        vor = nt.nodes.new("ShaderNodeTexVoronoi")
+        vor.inputs["Scale"].default_value = 24.0
+        nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
+        mix_h = nt.nodes.new("ShaderNodeMath")
+        mix_h.operation = "MULTIPLY_ADD"
+        mix_h.inputs[1].default_value = 0.55
+        nt.links.new(vor.outputs["Distance"], mix_h.inputs[0])
+        nt.links.new(n2.outputs["Fac"], mix_h.inputs[2])
+        height_src = mix_h.outputs["Value"]
 
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
-    ao.samples = 8
-    ao.inputs["Distance"].default_value = 0.45
+    ao.samples = 14
+    ao.inputs["Distance"].default_value = 0.58
     mix_ao = nt.nodes.new("ShaderNodeMix")
     mix_ao.data_type = "RGBA"
     mix_ao.blend_type = "MULTIPLY"
-    mix_ao.inputs["Factor"].default_value = 0.34
+    mix_ao.inputs["Factor"].default_value = 0.44
     nt.links.new(color_src, mix_ao.inputs["A"])
     nt.links.new(ao.outputs["AO"], mix_ao.inputs["B"])
     nt.links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
 
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["To Min"].default_value = max(0.06, roughness - 0.14)
-    mr.inputs["To Max"].default_value = min(0.96, roughness + 0.14)
+    mr.inputs["To Min"].default_value = max(0.06, roughness - 0.16)
+    mr.inputs["To Max"].default_value = min(0.96, roughness + 0.16)
     nt.links.new(n1.outputs["Fac"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], bsdf.inputs["Roughness"])
     bsdf.inputs["Metallic"].default_value = metallic
@@ -1009,7 +1344,7 @@ def make_proc_mat(name, rgb, metallic, roughness, scale=6.0, grunge=0.22, bump=0
     if bump > 0:
         b = nt.nodes.new("ShaderNodeBump")
         b.inputs["Strength"].default_value = bump
-        b.inputs["Distance"].default_value = 0.010
+        b.inputs["Distance"].default_value = 0.014
         nt.links.new(height_src, b.inputs["Height"])
         nt.links.new(b.outputs["Normal"], bsdf.inputs["Normal"])
 
@@ -1023,35 +1358,35 @@ def make_proc_mat(name, rgb, metallic, roughness, scale=6.0, grunge=0.22, bump=0
 
 def create_arch_materials():
     return [
-        make_proc_mat("SA_ConcreteDark", (0.20, 0.22, 0.24), 0.0, 0.84, 4.5, 0.26, 0.34),
-        make_proc_mat("SA_ConcreteMid", (0.34, 0.36, 0.37), 0.0, 0.80, 5.0, 0.24, 0.30),
-        make_proc_mat("SA_TileCream", (0.64, 0.62, 0.56), 0.04, 0.34, 4.0, 0.16, 0.22, tile_brick=True),
-        make_proc_mat("SA_CrimsonStripe", (0.52, 0.10, 0.10), 0.08, 0.38, 5.0, 0.18, 0.14),
-        make_proc_mat("SA_SteelDark", (0.14, 0.16, 0.18), 0.84, 0.44, 5.5, 0.22, 0.20),
-        make_proc_mat("SA_SteelGalv", (0.48, 0.50, 0.52), 0.86, 0.34, 6.0, 0.20, 0.16),
-        make_proc_mat("SA_HazardYellow", (0.76, 0.54, 0.08), 0.06, 0.46, 5.0, 0.20, 0.14),
-        make_proc_mat("SA_RustIron", (0.28, 0.17, 0.12), 0.68, 0.64, 7.0, 0.28, 0.30),
-        make_proc_mat("SA_BallastGravel", (0.16, 0.155, 0.15), 0.0, 0.92, 11.0, 0.32, 0.46),
-        make_proc_mat("SA_WoodSleeper", (0.22, 0.17, 0.13), 0.0, 0.86, 7.5, 0.26, 0.34),
+        make_proc_mat("SA_ConcreteDark", (0.19, 0.21, 0.23), 0.0, 0.84, 4.5, 0.30, 0.42, concrete_streaks=True),
+        make_proc_mat("SA_ConcreteMid", (0.34, 0.36, 0.37), 0.0, 0.80, 5.0, 0.28, 0.38, concrete_streaks=True),
+        make_proc_mat("SA_TileCream", (0.65, 0.63, 0.57), 0.04, 0.32, 4.0, 0.18, 0.32, tile_brick=True),
+        make_proc_mat("SA_CrimsonStripe", (0.52, 0.10, 0.10), 0.08, 0.36, 5.0, 0.18, 0.16),
+        make_proc_mat("SA_SteelDark", (0.13, 0.15, 0.17), 0.86, 0.42, 5.5, 0.24, 0.24, brushed=True),
+        make_proc_mat("SA_SteelGalv", (0.50, 0.52, 0.54), 0.88, 0.30, 6.0, 0.22, 0.20, brushed=True),
+        make_proc_mat("SA_HazardYellow", (0.78, 0.55, 0.08), 0.06, 0.44, 5.0, 0.22, 0.18),
+        make_proc_mat("SA_RustIron", (0.28, 0.16, 0.11), 0.68, 0.62, 7.0, 0.32, 0.36),
+        make_proc_mat("SA_BallastGravel", (0.15, 0.145, 0.14), 0.0, 0.92, 12.0, 0.36, 0.52, concrete_streaks=True),
+        make_proc_mat("SA_WoodSleeper", (0.21, 0.16, 0.12), 0.0, 0.84, 7.5, 0.28, 0.38, wood=True),
         make_proc_mat("SA_FluorEmit", (0.86, 0.96, 0.98), 0.0, 0.14, 3.0, 0.04, 0.03, emit=(0.82, 0.95, 1.0), emit_s=4.8),
         make_proc_mat("SA_AmberEmit", (0.98, 0.64, 0.14), 0.0, 0.16, 3.0, 0.04, 0.03, emit=(1.0, 0.64, 0.14), emit_s=5.2),
-        make_proc_mat("SA_ShutterCorr", (0.24, 0.26, 0.28), 0.78, 0.48, 6.0, 0.26, 0.26),
+        make_proc_mat("SA_ShutterCorr", (0.24, 0.26, 0.28), 0.78, 0.46, 6.0, 0.26, 0.34, tread=True),
     ]
 
 
 def create_prop_materials():
     return [
-        make_proc_mat("SP_MetalDark", (0.14, 0.155, 0.175), 0.82, 0.44, 5.5, 0.20, 0.18),
-        make_proc_mat("SP_SteelBrushed", (0.52, 0.54, 0.56), 0.88, 0.30, 6.5, 0.18, 0.12),
-        make_proc_mat("SP_TileCream", (0.62, 0.60, 0.54), 0.04, 0.36, 4.5, 0.18, 0.20, tile_brick=True),
-        make_proc_mat("SP_Crimson", (0.56, 0.10, 0.10), 0.10, 0.40, 5.0, 0.18, 0.12),
-        make_proc_mat("SP_HazardYellow", (0.76, 0.52, 0.08), 0.08, 0.44, 5.0, 0.22, 0.16),
-        make_proc_mat("SP_Concrete", (0.36, 0.37, 0.36), 0.0, 0.86, 5.5, 0.26, 0.34),
-        make_proc_mat("SP_GlassTint", (0.05, 0.09, 0.12), 0.12, 0.12, 3.0, 0.08, 0.04),
-        make_proc_mat("SP_WoodSlat", (0.34, 0.23, 0.15), 0.0, 0.66, 6.5, 0.22, 0.24),
-        make_proc_mat("SP_LuggageNavy", (0.12, 0.19, 0.28), 0.06, 0.52, 5.5, 0.20, 0.16),
-        make_proc_mat("SP_LuggageOlive", (0.20, 0.25, 0.17), 0.04, 0.62, 5.5, 0.22, 0.18),
-        make_proc_mat("SP_RustMetal", (0.30, 0.18, 0.12), 0.66, 0.62, 6.5, 0.26, 0.28),
+        make_proc_mat("SP_MetalDark", (0.13, 0.145, 0.165), 0.84, 0.42, 5.5, 0.24, 0.22, brushed=True),
+        make_proc_mat("SP_SteelBrushed", (0.54, 0.56, 0.58), 0.90, 0.26, 6.5, 0.22, 0.18, brushed=True),
+        make_proc_mat("SP_TileCream", (0.64, 0.62, 0.56), 0.04, 0.34, 4.5, 0.18, 0.30, tile_brick=True),
+        make_proc_mat("SP_Crimson", (0.56, 0.10, 0.10), 0.10, 0.38, 5.0, 0.20, 0.16),
+        make_proc_mat("SP_HazardYellow", (0.78, 0.53, 0.08), 0.08, 0.42, 5.0, 0.24, 0.20),
+        make_proc_mat("SP_Concrete", (0.35, 0.36, 0.35), 0.0, 0.86, 5.5, 0.30, 0.42, concrete_streaks=True),
+        make_proc_mat("SP_GlassTint", (0.04, 0.08, 0.11), 0.14, 0.10, 3.0, 0.08, 0.04),
+        make_proc_mat("SP_WoodSlat", (0.34, 0.22, 0.14), 0.0, 0.60, 6.5, 0.26, 0.32, wood=True),
+        make_proc_mat("SP_LuggageNavy", (0.11, 0.18, 0.28), 0.06, 0.48, 5.5, 0.22, 0.20),
+        make_proc_mat("SP_LuggageOlive", (0.20, 0.25, 0.17), 0.04, 0.64, 6.0, 0.26, 0.26),
+        make_proc_mat("SP_RustMetal", (0.29, 0.17, 0.11), 0.66, 0.62, 6.5, 0.30, 0.34),
         make_proc_mat("SP_AmberEmit", (0.98, 0.64, 0.14), 0.0, 0.16, 3.5, 0.05, 0.04, emit=(1.0, 0.65, 0.14), emit_s=5.0),
         make_proc_mat("SP_CyanEmit", (0.24, 0.82, 0.92), 0.0, 0.16, 3.5, 0.05, 0.04, emit=(0.24, 0.86, 0.96), emit_s=4.4),
         make_proc_mat("SP_RedEmit", (0.94, 0.16, 0.12), 0.0, 0.18, 3.5, 0.05, 0.04, emit=(0.98, 0.18, 0.14), emit_s=4.5),
@@ -1060,17 +1395,17 @@ def create_prop_materials():
 
 def create_train_materials():
     return [
-        make_proc_mat("MT_BodySteel", (0.56, 0.58, 0.60), 0.84, 0.30, 5.0, 0.18, 0.12),
-        make_proc_mat("MT_BodySlate", (0.15, 0.19, 0.24), 0.36, 0.36, 4.5, 0.18, 0.12),
-        make_proc_mat("MT_CrimsonLivery", (0.58, 0.09, 0.09), 0.14, 0.36, 4.5, 0.16, 0.10),
-        make_proc_mat("MT_GoldStripe", (0.82, 0.62, 0.14), 0.22, 0.38, 5.0, 0.14, 0.10),
-        make_proc_mat("MT_MetalDark", (0.12, 0.13, 0.15), 0.84, 0.46, 5.5, 0.22, 0.18),
-        make_proc_mat("MT_BogieRust", (0.26, 0.16, 0.12), 0.70, 0.62, 7.0, 0.28, 0.28),
-        make_proc_mat("MT_GlassDark", (0.04, 0.07, 0.10), 0.14, 0.10, 3.0, 0.06, 0.03),
-        make_proc_mat("MT_RubberSeal", (0.06, 0.06, 0.065), 0.0, 0.84, 8.0, 0.14, 0.22),
-        make_proc_mat("MT_FloorTread", (0.22, 0.24, 0.26), 0.08, 0.72, 9.0, 0.22, 0.28),
-        make_proc_mat("MT_SeatBlue", (0.14, 0.24, 0.36), 0.04, 0.52, 5.5, 0.18, 0.14),
-        make_proc_mat("MT_InteriorPanel", (0.68, 0.69, 0.67), 0.06, 0.42, 4.5, 0.14, 0.10),
+        make_proc_mat("MT_BodySteel", (0.58, 0.60, 0.62), 0.86, 0.26, 5.5, 0.20, 0.16, brushed=True),
+        make_proc_mat("MT_BodySlate", (0.14, 0.18, 0.23), 0.38, 0.34, 4.5, 0.20, 0.16),
+        make_proc_mat("MT_CrimsonLivery", (0.58, 0.09, 0.09), 0.14, 0.34, 4.5, 0.18, 0.14),
+        make_proc_mat("MT_GoldStripe", (0.84, 0.64, 0.14), 0.24, 0.36, 5.0, 0.16, 0.12),
+        make_proc_mat("MT_MetalDark", (0.11, 0.12, 0.14), 0.86, 0.44, 5.5, 0.24, 0.22, brushed=True),
+        make_proc_mat("MT_BogieRust", (0.26, 0.15, 0.11), 0.70, 0.62, 7.0, 0.32, 0.34),
+        make_proc_mat("MT_GlassDark", (0.04, 0.07, 0.10), 0.16, 0.08, 3.0, 0.06, 0.03),
+        make_proc_mat("MT_RubberSeal", (0.06, 0.06, 0.065), 0.0, 0.84, 8.0, 0.16, 0.24),
+        make_proc_mat("MT_FloorTread", (0.22, 0.24, 0.26), 0.10, 0.68, 9.0, 0.24, 0.36, tread=True),
+        make_proc_mat("MT_SeatBlue", (0.13, 0.23, 0.36), 0.04, 0.50, 5.5, 0.20, 0.18),
+        make_proc_mat("MT_InteriorPanel", (0.70, 0.71, 0.68), 0.06, 0.40, 4.5, 0.16, 0.14),
         make_proc_mat("MT_HeadlightEmit", (0.98, 0.96, 0.88), 0.0, 0.12, 3.0, 0.03, 0.02, emit=(1.0, 0.96, 0.86), emit_s=7.0),
         make_proc_mat("MT_TaillightEmit", (0.96, 0.12, 0.10), 0.0, 0.14, 3.0, 0.03, 0.02, emit=(1.0, 0.14, 0.10), emit_s=6.0),
         make_proc_mat("MT_InteriorEmit", (0.95, 0.92, 0.82), 0.0, 0.16, 3.0, 0.04, 0.02, emit=(0.98, 0.94, 0.82), emit_s=4.5),
