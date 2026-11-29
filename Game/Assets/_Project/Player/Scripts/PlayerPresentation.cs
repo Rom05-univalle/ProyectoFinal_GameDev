@@ -47,7 +47,6 @@ namespace LineaDeRuptura.Player
         private float fireUntil;
         private float landUntil;
         private float airborneSince;
-        private float groundHeight;
         private bool visibleAirborne;
         private bool wasGrounded = true;
         private uint observedPlayerId;
@@ -187,33 +186,39 @@ namespace LineaDeRuptura.Player
                     activeFlash.enabled = true;
                 }
             }
-            bool grounded = controller.Grounded;
-            // Walking down/up stairs or smooth ramps can momentarily clear CharacterController.isGrounded
-            // even while the operator's boots remain on the slope; confirm real air clearance before playing Jump.
-            if (!grounded && motor.Velocity.y <= 1.5f &&
-                Physics.Raycast(transform.position + Vector3.up * 0.25f, Vector3.down, 0.58f, 1, QueryTriggerInteraction.Ignore))
+            bool intentionalJump = (motor.Jumping && (!controller.Grounded || motor.Velocity.y > 0.5f)) ||
+                (!controller.Grounded && !motor.OnSlopeGround && motor.Velocity.y > 3.2f);
+            bool grounded = !intentionalJump && (controller.Grounded || motor.OnSlopeGround);
+            // Confirm real air clearance with a capsule-width SphereCast before playing fall/jump on slopes or floor seams.
+            if (!grounded && !intentionalJump &&
+                Physics.SphereCast(transform.position + Vector3.up * 0.34f, 0.24f, Vector3.down,
+                    out var groundHit, 0.70f, motor.EnvironmentMask, QueryTriggerInteraction.Ignore) &&
+                groundHit.normal.y >= 0.65f &&
+                groundHit.distance - 0.10f <= 0.30f)
+            {
                 grounded = true;
+            }
             if (!grounded && wasGrounded) airborneSince = Time.time;
             if (grounded)
             {
                 if (visibleAirborne) landUntil = Time.time + 0.18f;
                 visibleAirborne = false;
-                groundHeight = transform.position.y;
             }
-            else if (Time.time - airborneSince >= 0.10f || transform.position.y - groundHeight > 0.12f)
+            else if (intentionalJump || Time.time - airborneSince >= 0.12f)
             {
-                // Small ground seams can briefly clear Grounded without a jump or fall.
+                // Play JumpStart/Jump immediately on real jumps, and after 0.12 s when genuinely falling off a drop (> 0.30 m).
                 visibleAirborne = true;
             }
             wasGrounded = grounded;
+            float planarSpeed = new Vector2(motor.Velocity.x, motor.Velocity.z).magnitude;
             bool meleeActive = Time.time < actionUntil && LoadoutRules.IsMelee(weapon) && vitals.Alive && !motor.Dodging;
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
                 vitals.Assisting ? "Crouch" :
                 !customPose && meleeActive ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
-                motor.Crouching ? (motor.Velocity.sqrMagnitude > 0.3f ? "CrouchWalk" : "Crouch") : motor.Velocity.sqrMagnitude > 0.3f ? "Walk" :
+                motor.Crouching ? (planarSpeed > 0.55f ? "CrouchWalk" : "Crouch") : planarSpeed > 0.55f ? "Walk" :
                 "Idle";
-            if (next == "Walk" && motor.Velocity.magnitude > 4) next = "Run";
+            if (next == "Walk" && planarSpeed > 4f) next = "Run";
             playerAudio?.Observe(next, next != animationState, animator);
             if (next != animationState)
             {
@@ -221,9 +226,9 @@ namespace LineaDeRuptura.Player
                 animator.CrossFadeInFixedTime(next, blend);
                 animationState = next;
             }
-            animator.SetFloat("MoveRate", next == "Run" ? Mathf.Clamp(motor.Velocity.magnitude / 5.4f, 0.8f, 1.25f) :
-                next == "CrouchWalk" ? Mathf.Clamp(motor.Velocity.magnitude / 1.6f, 0.6f, 1.4f) :
-                Mathf.Clamp(motor.Velocity.magnitude / 2.4f, 0.6f, 1.5f));
+            animator.SetFloat("MoveRate", next == "Run" ? Mathf.Clamp(planarSpeed / 5.4f, 0.8f, 1.25f) :
+                next == "CrouchWalk" ? Mathf.Clamp(planarSpeed / 1.6f, 0.6f, 1.4f) :
+                Mathf.Clamp(planarSpeed / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", (weapon == WeaponId.Rifle ? 0.79f : 1.19f) / combat.ReloadMultiplier);
             bool fullBody = !vitals.Assisting && (next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
