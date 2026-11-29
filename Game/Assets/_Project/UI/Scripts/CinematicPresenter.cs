@@ -5,6 +5,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Playables;
+using UnityEngine.Timeline;
 using UnityEngine.UI;
 
 namespace LineaDeRuptura.UI
@@ -139,12 +140,22 @@ namespace LineaDeRuptura.UI
             }
         }
 
+        private static bool UsesCinemachine(PlayableDirector director)
+        {
+            if (director == null || !(director.playableAsset is TimelineAsset timeline)) return false;
+            foreach (var track in timeline.GetOutputTracks())
+                if (track is CinemachineTrack) return true;
+            return false;
+        }
+
         private void Play(PlayableDirector director, string text)
         {
             active = director;
             skipHold = 0f;
             input.Capture(false);
-            brain.enabled = false;
+            // Keep CinemachineBrain active when the Timeline drives a CinemachineTrack;
+            // legacy AnimationTrack camera clips on Main Camera disable the brain during playback.
+            brain.enabled = UsesCinemachine(director);
             caption.text = text;
             captions.SetActive(true);
             director.time = 0;
