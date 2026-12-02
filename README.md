@@ -1,8 +1,8 @@
 # ProyectoFinal_GameDev
 
-Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Línea de Ruptura**. Campaña centrada en avanzar por mapas, checkpoints y puntos de aguante, con perks persistentes y extracciones ocasionales. La referencia principal de cámara y jugabilidad es World War Z. «Abrir paso» transcurre en un complejo industrial.
+Proyecto académico de acción cooperativa 3D para Windows en Unity 6. Título provisional: **Línea de Ruptura**. Campaña centrada en avanzar por mapas, checkpoints y puntos de aguante, con perks persistentes y extracciones ocasionales. La referencia principal de cámara y jugabilidad es World War Z. La campaña encadena los capítulos jugables **01 Abrir paso** (complejo industrial), **02 Avenida cortada** (ciudad) y **03 Línea subterránea** (metro y tren de evacuación), camino al Laboratorio lejano.
 
-Estado al 2026-11-23. «Abrir paso» es el primer nivel jugable, con campaña individual y sala cooperativa de hasta cuatro participantes. Los cuatro operadores (`Granadero` `ART-GR-03`, `Médico/Ugeer` `ART-UG-06`, `Fusilero` `ART-RF-02` y `Bombero` `ART-FF-03`) están renovados desde cero en `main` con escultura anatómica coherente, botas con tacos/cordones, mapas PBR `2048 × 2048` y rig `+Z`, conservando `Granadero` la granada lanzable (`GR-ABILITY-01`). Siguen abiertas la aceptación artística/jugable del elenco con el autor, las habilidades/mejoras de `Médico`, `Fusilero` y `Bombero`, y la validación jugada completa (individual y cooperativa) de «Abrir paso». [Cómo probar](Docs/MVP_RESUME.md) · [Cómo continuar](Docs/CHAT_HANDOFF.md). Repositorio privado [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
+Estado al 2026-12-02 (`067ce6f`). Los tres primeros niveles (`Mission01`, `Mission02` y `Mission03`) son jugables en campaña individual y cooperativa (1–4 jugadores con continuación directa entre capítulos sin salir de sala). Los cuatro operadores (`Granadero`, `Médico/Ugeer`, `Fusilero` y `Bombero`) cuentan con escultura/botas PBR `2048 × 2048`, rig `+Z` y árboles completos de 4 niveles. Se integraron mejoras cooperativas (`COOP-FEEDBACK-01/02`: placas compactas, desangrado `60 s` + espectador, curación a aliados `F`/`H`, respiro post-aguante `14 s`, recarga automática), estabilización física en escaleras/pendientes (`MISSION03-03`) y blindaje global anti-pantalla negra en cámara Opción A (`CAMERA-WALL-GUARD-01`). Siguiente foco activo: diseño y construcción del **Nivel 4 (`Mission04`)** continuando desde la salida del tren subterráneo ([MISSION04-PLAN](Docs/Tasks/MISSION04-PLAN.md)). Siguen abiertas las pruebas humanas completas, validación cooperativa en `2+` clientes sobre Photon Cloud y la build Windows actualizada. [Cómo probar](Docs/MVP_RESUME.md) · [Cómo continuar](Docs/CHAT_HANDOFF.md). Repositorio privado [Rom05-univalle/ProyectoFinal_GameDev](https://github.com/Rom05-univalle/ProyectoFinal_GameDev).
 
 ## Para el docente
 
@@ -36,9 +36,12 @@ Proyecto confirmado: Unity 6000.5.6f1 con URP 17.5.0. Versión comprobada tambi�
 | [BRIEFING](Docs/BRIEFING.md) | Respuestas y preguntas pendientes |
 | [ROADMAP](Docs/ROADMAP.md) | Calendario y objetivos de revisión |
 | [CHECKLISTS](Docs/CHECKLISTS.md) | Tareas por hitos |
-| [CLASS-PROGRESSION-01](Docs/Tasks/CLASS-PROGRESSION-01.md) | Estado del elenco, monedas y habilidades pendientes |
+| [CAMPAIGN-ENV-01](Docs/Tasks/CAMPAIGN-ENV-01.md) | Plan maestro de entornos y capítulos 1–3 |
+| [MISSION04-PLAN](Docs/Tasks/MISSION04-PLAN.md) | Borrador de arranque y decisiones para Nivel 4 |
+| [CLASS-PROGRESSION-01](Docs/Tasks/CLASS-PROGRESSION-01.md) | Estado del elenco, monedas y habilidades |
 | [CHARACTER_PIPELINE](Docs/CHARACTER_PIPELINE.md) | Estándar de escultura, botas, PBR, rig `+Z`, sockets y Play Mode |
-| [PRODUCTION_REVIEW](Docs/PRODUCTION_REVIEW.md) | Lecciones de producción, agarres, entorno y audio |
+| [PRODUCTION_REVIEW](Docs/PRODUCTION_REVIEW.md) | Lecciones de producción, agarres, entorno, cámara y audio |
+| [CINEMATICS](Docs/CINEMATICS.md) | Guía y registro de cinemáticas de campaña |
 | [SETUP](Docs/SETUP.md) | Instalación, Unity y nuevos chats |
 | [TOOLS](Docs/TOOLS.md) | Versiones y comprobaciones por equipo |
 | [MCP_SETUP](Docs/MCP_SETUP.md) | Configuración comprobada de Coplay para Codex/Antigravity |

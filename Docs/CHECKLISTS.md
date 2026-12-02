@@ -1,6 +1,6 @@
 # Checklists de producción
 
-Las casillas indican verificación completa, no intención. Hito activo: H1, validación de base jugable. Hay implementación inicial de primera misión; ver STATE y MVP_RESUME para distinguir implementado de validado. Referencia: GDD.md v0.3 y BRIEFING.md. Entrega: 1 de diciembre de 2026; revisiones martes/jueves, con objetivos intermedios propuestos en ROADMAP.md.
+Las casillas indican verificación completa, no intención. Estado al 2026-12-02 (`067ce6f`): `Mission01` («Abrir paso»), `Mission02` («Avenida cortada») y `Mission03` («Línea subterránea») están implementados y validados en Play Mode con el elenco de 4 operadores (`CHAR-POLISH-01`), mejoras cooperativas (`COOP-FEEDBACK-01/02`), física de escaleras (`MISSION03-03`) y cámara Opción A blindada (`CAMERA-WALL-GUARD-01`); siguiente foco activo en H5: **Nivel 4 (`Mission04`)** ([MISSION04-PLAN](Tasks/MISSION04-PLAN.md)). Las casillas de aceptación humana completa y red en `2+` clientes permanecen abiertas hasta su validación real. Ver [STATE](STATE.md) y [MVP_RESUME](MVP_RESUME.md). Referencia: [GDD.md](GDD.md) v0.3 y [BRIEFING.md](BRIEFING.md).
 
 ## Cómo usar las tareas
 
@@ -104,6 +104,8 @@ ENV-02 extiende los refuerzos hasta el cierre, con grupos y pausas según etapa 
 
 ## H4 - Presentación de la primera misión [UI-01, ANIM-01, FEEL-01]
 
+2026-12-02. **Cierre técnico de `CHAR-POLISH-01`, `CAMPAIGN-ENV-01` (Hitos B–E), `COOP-FEEDBACK-01/02`, `MISSION03-02/03` y `CAMERA-WALL-GUARD-01` (`067ce6f`):** elenco de 4 operadores congelado (`0.95°–1.44°` yaw en sprint), shader `EnvironmentWearLit.shader`, lluvia `PF_StormRain`, `VP_Industrial`/`VP_City`/`VP_Subway`, HUD `CanvasScaler.Expand` centrado en las 3 misiones, física estable de sprint en escaleras/rampas y blindaje global anti-pantalla negra en `ShoulderCamera.cs` (Opción A, `1.401/1.401` frames sin solapamiento en `Mission01/02/03`). Quedan abiertas la aceptación humana completa y la escucha/balance final de audio. [MISSION03-01](Tests/MISSION03-01.md) · [COOP-FEEDBACK-02](Tests/COOP-FEEDBACK-02.md).
+
 2026-11-24. **Bloqueo previo a escenarios ([CHAR-POLISH-01](Tasks/CHAR-POLISH-01.md)):** antes de integrar el upgrade de `Mission01` o producir nuevos mapas, corregir el vaivén de cabeza al correr con arma (`WeaponGrip.cs`, 4 operadores), aproximar Médico/Ugeer al retrato en juego (`operador-1.jpg`) y mejorar la cabeza/rostro de Granadero (`operador-0.jpg`). En paralelo quedó lista la Fase 2A aislada de [CAMPAIGN-ENV-01](Tasks/CAMPAIGN-ENV-01.md): `EnvironmentWearLit.shader`, `VP_Industrial.asset`, `Hero_InsertionHeli.fbx` y `IndustrialProps_Kit` (9 props) validados en Blender (`0` errores QA). Pendiente de importación/compilación y montaje en Unity tras `CHAR-POLISH-01`.
 
 ART-UG-06 renueva integralmente desde cero a Médico / Ugeer (`OperatorClass.Medic = 1`, sustituyendo la malla heredada de `ART-UG-01`/`ART-UG-04`) con escultura femenina atlética (`1,760 m`, `72.336` triángulos en `Ugeer_Body` + `1.040` en `Ugeer_Visor`, `Tools/Art/ugeer_sculpt.py` y `ugeer_boot.py`), melena larga en capas suelta bajo el casco, cuello fino continuo, polera táctica ajustada con cuello redondo y mangas cortas cerradas sobre el hombro junto al abdomen descubierto, rostro asiático femenino refinado con `UG_RestMask`, visor balístico ámbar translúcido (`M_Ugeer_Visor`), vendas 3D en relieve, MultiCam definido, botas tácticas coyote con tacos y cordones, pesos 360° continuos en cintura (`Hips -> Spine -> Chest`), `6` mapas PBR `2048 × 2048` Cycles CPU (`qa_check.py`: `0` errores en cuerpo y visor), `Ugeer_MedicAvatar` regenerado (`51` huesos, `Chest -> Chest`, `maxPosDiff = 0,000000`), `Visual Ugeer` reconstruido desempaquetado en `Player.prefab` (`+Z`, `bindHeadYawCorrection = 0`, `macheteGuardLift = 45`) y agarre `0,86` de pistola preservado de `ART-UG-05`. Validado en Play Mode (`0` errores Console, todas las armas, `Dodge` en 6 tiempos, curación `H` y regresión de los 4 operadores). Queda aceptación artística y jugable del autor. [ART-UG-06](Tests/ART-UG-06.md) · [ART-UG-05](Tests/ART-UG-05.md) · [ART-UG-04](Tests/ART-UG-04.md).
@@ -165,7 +167,12 @@ UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba
 
 ## H5 - Contenido, condicionado a calendario [CONTENT-01]
 
+2026-12-02. Capítulos `01 Abrir paso` (renovado), `02 Avenida cortada` (`Mission02.unity`) y `03 Línea subterránea` (`Mission03.unity`) implementados, encadenados en campaña individual/cooperativa y validados en Play Mode (`0` errores propios). Siguiente tarea priorizada por el autor: diseñar y construir **Nivel 4 (`Mission04`)** ([MISSION04-PLAN](Tasks/MISSION04-PLAN.md)).
+
 - [ ] PLAN-01A: acordar alcance final después de medir esfuerzo y requisito de duración.
+- [ ] CAMPAIGN-M02: `Mission02.unity` («Avenida cortada») — implementada y validada en Play Mode (`CAMPAIGN-ENV-01-D`, `MISSION02-COLLISION-FIX`); pendiente aceptación humana completa y coop en `2+` clientes.
+- [ ] CAMPAIGN-M03: `Mission03.unity` («Línea subterránea») — implementada y validada en Play Mode (`MISSION03-01/02/03`, `CAMERA-WALL-GUARD-01`); pendiente aceptación humana completa y coop en `2+` clientes.
+- [ ] CAMPAIGN-M04: `Mission04.unity` (Nivel 4) — siguiente tarea activa; confirmar ambientación y decisiones abiertas en [MISSION04-PLAN](Tasks/MISSION04-PLAN.md) antes de modelar y montar.
 - [ ] MIS-01A: cubrir recorridos por etapas y recuperación, con diferencias de decisiones comprobables; uno por vez.
 - [ ] LVL-01A: añadir sectores compatibles con assets y presupuesto.
 - [ ] AI-01B: introducir enemigos con función y lectura distintas.

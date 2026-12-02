@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 24 de noviembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 2 de diciembre de 2026.
 
 Documento de diseño vigente para revisión del autor y del docente. El título es provisional. Las secciones distinguen requisitos, propuestas y valores por probar. El estado de implementación y de pruebas se mantiene en Docs/STATE.md.
 
@@ -146,24 +146,28 @@ En movimiento normal, el personaje queda desplazado a un lado del encuadre y se 
 
 Evitar atravesar paredes, ocultar la mira detrás del personaje o disparar a través de obstáculos cercanos al cañón. Comprobar cámara al agacharse, saltar, esquivar, transportar y usar cuerpo a cuerpo. Priorizar respuesta y visibilidad sobre vibración o balanceo excesivos. Ofrecer sensibilidad ajustable e inversión vertical. No se adopta root motion para el desplazamiento de red antes de comprobar su integración.
 
+Decisión consolidada (2026-12-02, `CAMERA-WALL-GUARD-01` y `MISSION03-03`): contra paredes y rincones de `90°`, la cámara mantiene alineación exacta de puntería sin giro oblicuo automático, permanece estrictamente dentro de la geometría navegable (`[DefaultExecutionOrder(-50)]`, sondeo diagonal desde la cabeza, corte de `Damping` junto a muros y guardia post-Cinemachine con `SphereCast`/`CheckSphere`) y aplica **Opción A** (ocultado local mediante `ShadowCastingMode.ShadowsOnly` bajo `0,46 m`, restaurando sobre `0,54 m` y conservando visibilidad normal para aliados en red) para garantizar cero pantallas negras, cero exploits y cero recortes internos de cabeza/arma. En escaleras y pendientes, la física de locomoción evita lanzamientos espurios cuesta arriba y pérdida de contacto cuesta abajo al correr (`Shift`), preservando intactas las animaciones de salto y caída real.
+
 ### 4.2 Asignación inicial [INPUT-01]
 
-| Acción | Entrada propuesta |
+| Acción | Entrada vigente |
 | --- | --- |
 | Moverse | WASD |
 | Cámara y apuntado | Ratón |
 | Correr | Shift izquierdo |
-| Agacharse | Ctrl izquierdo, propuesta |
-| Saltar | Espacio, propuesta |
-| Esquivar | Alt izquierdo, propuesta por revisar |
-| Apuntar / disparar | Botón derecho / izquierdo |
-| Cuerpo a cuerpo | F, propuesta por revisar |
-| Interactuar | E |
-| Recargar | R |
-| Granada de Granadero | Mantener Q para apuntar, soltar Q para lanzar |
-| Marcar punto contextual | Botón central |
-| Soltar objetivo transportado | G |
-| Menú de sesión y opciones | Escape |
+| Agacharse | Ctrl izquierdo |
+| Saltar | Espacio |
+| Esquivar (voltereta) | Alt izquierdo |
+| Apuntar / disparar o cuerpo a cuerpo | Botón derecho / izquierdo |
+| Cambiar de arma (ranuras 1 y 2) | 1 / 2 |
+| Interactuar y reanimar aliado caído | E |
+| Recargar (manual; automática al vaciar cargador) | R |
+| Botiquín propio (o aliado cercano si salud completa) | H |
+| Curar directamente a aliado herido con tu botiquín | F |
+| Desplegar caja de munición (Fusilero) | G |
+| Granada de Granadero (mantener arco, soltar lanzar) | Q |
+| Alternar cámara espectador al caer o morir | Clic izquierdo / derecho (Espacio volver si caído) |
+| Menú de sesión, controles y opciones | Escape |
 
 Las asignaciones son propuestas. Evitar que una misma entrada provoque acciones incompatibles. El soporte de mando es opcional; navegación y feedback de teclado/ratón son obligatorios.
 
@@ -231,6 +235,14 @@ Criterios: viable con una persona y comprobada con dos clientes; etapa y objetiv
 
 La antigua propuesta Recuperar núcleo [MIS-REC-01] se conserva como variante secundaria futura de recuperación con transporte y extracción, fuera de la primera misión. No se implementa por conservar su identificador histórico.
 
+### 5.6 Continuidad de campaña: Niveles 2, 3 y plan de Nivel 4
+
+La campaña encadena sus capítulos hacia un **Laboratorio lejano** manteniendo continuidad diegética directa y permitiendo pasar al siguiente capítulo desde la pantalla de victoria sin abandonar la sesión Photon:
+
+- **Nivel 2 — «Avenida cortada» (`Mission02.unity`):** arranca saliendo por la persiana `DESPACHO INDUSTRIAL` del cierre de Nivel 1 hacia calles urbanas cortadas bajo lluvia (`3` sectores en L/S: avenida con tráfico bloqueado, pasaje comercial cubierto con subestación y plaza de la estación) y cierra descendiendo por la persiana `METRO · LÍNEA NORTE`.
+- **Nivel 3 — «Línea subterránea» (`Mission03.unity`):** continúa desde las escaleras húmedas tras la persiana sellada `METRO · LÍNEA NORTE` sin lluvia interior (`3` sectores / `3` aguantes: vestíbulo y taquilla, corredor técnico y subestación de vías con módulos `PowerA`/`PowerB`, y andén principal con tren héroe articulado). Al finalizar el aguante final se abren las puertas corredizas del vagón central, el escuadrón aborda y el tren acelera por el túnel norte hacia el siguiente destino.
+- **Nivel 4 — `Mission04` (siguiente capítulo planificado, borrador por confirmar en `Docs/Tasks/MISSION04-PLAN.md`):** continuará diegéticamente desde la llegada/detención del tren subterráneo al salir del túnel norte rumbo al Laboratorio. Su ambientación final, estructura exacta y posibles variaciones tácticas quedan abiertas hasta aprobación del autor.
+
 ## 6. Operadores, especialidades y equipamiento
 
 ### 6.1 Separación de sistemas [CHAR-01]
@@ -246,7 +258,7 @@ Los cuatro operadores tienen apariencia fija y clase exclusiva por sala. Cada á
 | Clase | N1 | N2 | N3 | N4 |
 | --- | --- | --- | --- | --- |
 | Granadero | Una granada inicial | Dos iniciales | Repone una cada 120 s hasta tres | Interrumpe 1,15 s a los infectados alcanzados |
-| Médico | Un botiquín inicial | Cura en 1,5 s | Restaura 60 de salud | Restaura 70 y reanima en 2,5 s |
+| Médico | Un botiquín inicial | Cura en 1,5 s | Restaura 75 propio / 90 a aliado | Restaura 90 propio / 100 a aliado y reanima en 2,5 s |
 | Fusilero | Recarga un 25 % más rápida | FOV de 43° al apuntar | Dos cajas iniciales de dos usos | Fusil inicial con 30/90 y machete |
 | Bombero | Coste cuerpo a cuerpo de 14 de estamina | Voltereta por 22 | Regenera 27,5 por segundo en reposo | Hachazo con estamina de 64 de daño |
 
@@ -290,9 +302,9 @@ Estados mínimos: patrullar, investigar, perseguir, atacar, reaccionar y morir. 
 
 ### 7.3 Salud e incapacitación [COOP-01]
 
-Cada operador puede llevar dos botiquines. H consume uno al completar la cura. La cura base tarda 2 s y restaura hasta 45 de salud, con tope de 100. Recibir daño, disparar o esquivar cancela el uso.
+Cada operador puede llevar dos botiquines. `H` aplica cura propia (o a un aliado herido cercano si el operador está al `100 %` de salud) y `F` cura directamente a un aliado herido usando tu botiquín. Balance vigente (`COOP-FEEDBACK-02`): la cura base tarda `2 s` y restaura `60` de salud (`75` cuando un Médico cura a un aliado; Médico N3 restaura `75`/`90` y N4 `90`/`100`, con tope `100` y velocidad `1,5 s` desde N2). Recibir daño, disparar o esquivar cancela el uso. Los aguantes completados conceden un respiro táctico de `14 s` para curar, recargar y reanimar.
 
-Un operador con salud cero queda caído. Un aliado vivo a 2,5 m o menos, con línea de visión, puede mantener E durante 5 s para devolverle 35 de salud. Médico N4 tarda 2,5 s. Soltar E, separarse o recibir daño interrumpe la ayuda. La caída de todo el equipo termina el intento. En Normal se recupera la instantánea personal del checkpoint con su equipo y recursos. Difícil devuelve al equipo al inicio.
+Un operador con salud cero queda caído e inmóvil (`Death01`) con temporizador de desangrado de `60 s` (pausado mientras un aliado lo reanima) y placa superior compacta translúcida (`CAÍDO · XX s`). Un aliado vivo a `2,5 m` o menos, con línea de visión, puede mantener `E` durante `5 s` (`2,5 s` con Médico N4) para devolverle `35` de salud; el reanimador queda inmóvil mirando al caído sin poder disparar. Si expira el desangrado, el operador pasa a estado eliminado hasta el cierre o reintento. Tanto caído como eliminado puede alternar cámara espectador sobre aliados vivos. La caída de todo el equipo termina el intento: en Normal se recupera la instantánea personal del checkpoint; en Difícil se reinicia la misión.
 
 ### 7.4 Comunicación [COOP-02]
 
@@ -620,3 +632,5 @@ Nivel 1 — Abrir paso (2026-11-08). El autor convierte la misión industrial de
 Actualización del 17 al 19 de noviembre de 2026. Se acuerdan monedas propias de cada personaje y compra secuencial. El siguiente encargo define las dos clases restantes y las habilidades de las cuatro. Se registra un borrador de granadas para Granadero con cuatro niveles provisionales.
 
 Actualización del 22 de noviembre de 2026. Se consolida el elenco de cuatro operadores, su equipo inicial y el estado de la progresión. El complejo industrial corresponde a la primera misión y la ambientación global sigue abierta.
+
+Actualización del 25 de noviembre al 2 de diciembre de 2026. Se cierra `CHAR-POLISH-01` (estabilización de cabeza en carrera y refinamiento final del elenco de 4 operadores), se integra la arquitectura multimisión (`MissionCatalog`, `MissionDirector` reutilizable, selector en menú/sala y paso directo entre capítulos), se renueva `Mission01` («Abrir paso») bajo tormenta/shaders `EnvironmentWearLit.shader` y se incorporan los capítulos jugables **Nivel 2 («Avenida cortada»)** y **Nivel 3 («Línea subterránea»)** con bibliotecas modulares propias en Blender. Se consolidan mejoras cooperativas (`COOP-FEEDBACK-01/02`: placas compactas, desangrado `60 s` + espectador, curación `F`/`H` con balance `60/75 HP`, respiro `14 s` y recarga automática), estabilización física en escaleras/pendientes (`MISSION03-03`) y blindaje global de cámara Opción A anti-pantalla negra (`CAMERA-WALL-GUARD-01`). Se prepara `Docs/Tasks/MISSION04-PLAN.md` para iniciar el diseño y producción del Nivel 4.
