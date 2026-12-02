@@ -1,0 +1,102 @@
+# MISSION04-01 · Nivel 4 «Viaducto roto» (`Mission04.unity`)
+
+Fecha: 2026-12-02 · Entorno: Unity `6000.5.6f1` (URP `17.5.0`, Photon Fusion `2.1.3`, Cinemachine `3.1.7`, Timeline `1.8.12`) y Blender `5.2.3 LTS`.  
+Revisión base: `ebd13ea`. Entregado en commits limpios por hito (`4A` arte Blender/PBR, `4B+4C` escena/cinemáticas/integración campaña, `docs` sincronización Obsidian/GDD).
+
+## Resumen del entregable
+
+Primera versión completa y jugable de `Mission04.unity` («Viaducto roto») como continuación diegética directa del cierre de `Mission03` («Línea subterránea»), reutilizando sin regresiones `MissionDirector.cs`, `GameSession.cs`, `LobbyRoom.cs`, `CinematicPresenter.cs`, `SessionPresenter.cs`, `EnvironmentWearLit.shader`, `ShoulderCamera.cs` (Opción A blindada), `PlayerMotor.cs` / `PlayerPresentation.cs` (física estable en escaleras/pendientes) y `StormRainRig.cs`.
+
+No se modificaron las mallas/rigs de los 4 operadores jugables, `Player.prefab`, `WeaponGrip.cs` ni el SDK `Game/Assets/Photon/`. No se generó build Windows.
+
+## 1. Hito 4A · Kit modular de viaducto y laboratorio en Blender 5.2.3 LTS
+
+- Generador reproducible: `Tools/Art/build_viaduct_lab_kit.py` -> fuente editable `ArtSource/Environment/ViaductLab_Kit.blend` -> `16` FBX mid-poly no cúbicos (`32 712` triángulos en total) exportados en `Game/Assets/_Project/Art/Environment/Viaduct/`.
+- `3` atlas PBR `2048 × 2048` horneados en Cycles CPU (`15` mapas PNG: BaseColor sRGB, Normal OpenGL, Roughness, Metallic, AO -> `M_ViaductStructure_Atlas.mat`, `M_ViaductPropsHero_Atlas.mat`, `M_LabExterior_Atlas.mat` sobre `LineaDeRuptura/EnvironmentWearLit.shader` con GPU Instancing, proyección triplanar vertical y Vertex Color `Col`), más materiales de superficie repetible (`M_LabConcreteTiled.mat`, `M_ViaductSteelSolid.mat`), emisivos de estado (`M_BridgeStatus_Locked/Lowering/Open`) y cielo de amanecer (`M_ViaductDawnSky.mat`).
+- `6` placas señaléticas opacas `1024 × 256` generadas por `Tools/Art/build_viaduct_signs.py` con `BarlowCondensed-SemiBold.ttf` (`T_Sign_ViaductoNorte`, `T_Sign_TorreDesvio`, `T_Sign_PasarelaControl`, `T_Sign_Contrapesos`, `T_Sign_PuenteBasculante`, `T_Sign_LaboratorioNorte`; URP/Lit `ZWrite On`, `Cull Back`).
+- Perfil de post-procesado propio: `Game/Assets/Settings/VP_Mission04.asset` (ACES, Bloom contenido, ColorAdjustments, SplitToning amanecer azulado/dorado pálido y Vignette).
+- Auditoría Blender (`qa_check.py --profile game`): **`16/16` aprobados con `0` errores** y `0` advertencias de exportación FBX (`export_asset.py --preset unity`).
+
+| Malla FBX | Atlas | Triángulos | QA (`--profile game`) |
+| --- | --- | ---: | --- |
+| `Viaduct_TunnelPortal` | ViaductStructure | 1 944 | PASS (0 errores) |
+| `Viaduct_DeckBroken` | ViaductStructure | 2 028 | PASS (0 errores) |
+| `Viaduct_ParapetWall` | ViaductStructure | 1 256 | PASS (0 errores) |
+| `Viaduct_PierColumn` | ViaductStructure | 432 | PASS (0 errores) |
+| `Viaduct_SteelTrussSpan` | ViaductStructure | 1 800 | PASS (0 errores) |
+| `Viaduct_CatwalkDeck` | ViaductStructure | 1 032 | PASS (0 errores) |
+| `Viaduct_CatwalkStair_Hero` | ViaductPropsHero | 5 084 | PASS (0 errores) |
+| `Viaduct_SignalTower` | ViaductPropsHero | 2 728 | PASS (0 errores) |
+| `Viaduct_FreightCar` | ViaductPropsHero | 4 076 | PASS (0 errores) |
+| `Viaduct_ControlConsole` | ViaductPropsHero | 848 | PASS (0 errores) |
+| `Viaduct_LightMast` | ViaductPropsHero | 636 | PASS (0 errores) |
+| `Viaduct_Drawbridge_Hero` | ViaductPropsHero | 4 548 | PASS (0 errores) |
+| `Viaduct_DrawbridgeTower` | ViaductPropsHero | 1 560 | PASS (0 errores) |
+| `Lab_MainFacade_Hero` | LabExterior | 2 268 | PASS (0 errores) |
+| `Lab_BlastDoor_Leaf` | LabExterior | 1 120 | PASS (0 errores) |
+| `Lab_VentTower_Hero` | LabExterior | 1 352 | PASS (0 errores) |
+
+Renders de revisión en Cycles: [ViaductKit_Structure_beauty.png](Evidence/MISSION04/ViaductKit_Structure_beauty.png) · [ViaductKit_PropsHero_beauty.png](Evidence/MISSION04/ViaductKit_PropsHero_beauty.png) · [ViaductKit_LabExterior_beauty.png](Evidence/MISSION04/ViaductKit_LabExterior_beauty.png).
+
+## 2. Hito 4B · Escena `Mission04.unity`, colisiones, NavMesh y cinemáticas
+
+- **Continuidad diegética y atmósfera contrastante:** `Hero_MetroTrain_Assembly` emerge del portal norte (`Viaduct_TunnelPortal`) y frena de emergencia al nivel del andén de servicio ante el tramo colapsado (`Viaduct_DeckBroken`), con puertas corredizas abiertas hacia `-X`. Amanecer neblinoso azul frío y horizonte dorado suave (`Skybox/Procedural` `M_ViaductDawnSky.mat`, `VP_Mission04.asset`) con llovizna residual fina (`PF_StormRain`, `outdoorRate = 115`, ocluida dentro del vagón, bahía baja de la Torre de Señalización y Esclusa del Laboratorio).
+- **Estructura en S (`+Z -> -X -> +Z`) en 3 sectores / 3 aguantes (`60 / 80 / 95 s`):**
+  1. **Sector 01 — Andén del Viaducto (`Advance -> Hold [60 s] -> Exit`):** salida del tren detenido en `(6.60, -0.92, 0.50)`, avance junto al vagón de carga, barricadas y generadores hasta activar `Mechanism_Gate1` y defender la apertura de `Gate1_ViaductGate_Leaf`.
+  2. **Sector 02 — Torre de Señalización en 2 niveles reales (`Y = 0.0 m` y `Y = +3.60 m`, `PowerA -> PowerB -> PumpHold [80 s] -> Yard`):** dos escaleras de acero calibradas (`S02_StairEast_Hero` y `S02_StairWest_Hero`, pendiente exacta `18.43495°`, `3.32 m` de ancho) que suben a la pasarela panorámica (`Panel_PowerA` en `+3.60 m`) y descienden hacia la bahía inferior cubierta de contrapesos (`Panel_PowerB` en `0.0 m`), abriendo `Gate2_TowerGate_Leaf` con checkpoint Normal.
+  3. **Sector 03 — Puente Basculante `26 m` -> Esclusa Blindada del Laboratorio (`Yard -> ExtractionHold [95 s] -> Evacuate -> SealExit`):** activación de `Panel_Drawbridge` y aguante mientras `ViaductSequence.cs` desciende en tiempo real `Hero_Drawbridge_Pivot` (`-64° -> 0°`) sincronizado con `HoldTimer`, pulsa balizas hidráulicas y cambia el indicador de cruce (`Locked -> Lowering -> Open`). En `Evacuate` se abren la barrera cercana (`BarrierBlockCollider` + `NavMeshObstacle`) y `Gate3_LabBlastDoor_Leaf`, el escuadrón cruza el puente de `26 m` hacia `Evacuation_LabAirlock` (equipado con compuerta interior blindada `S03_LabInnerAirlockDoor` y consola de enlace hacia `Mission05`), `Gate3` sella tras el equipo y las luces interiores pasan a blanco clínico de descontaminación.
+- **Colisiones, AntiClimb y NavMesh:** `BoxCollider` en `Layer 0` al ras del frente visible de cada muro/parapeto/pilar, colisionadores de techo en bahía baja de Torre (`S02_Tower_LowerCeilingCol`), Esclusa (`S03_AirlockCeiling_Col`) y vagón (`TrainCarRoofCamCol`), volúmenes `AntiClimbVolume` en `Layer 2` sin voladizos, y `NavMeshSurface` horneado con **`32/32` spawns válidos**, **`21/21` recursos y anclas válidos** y **`6/6` tramos `PathComplete`** (incluidas las dos escaleras a `+3.60 m` y el cruce completo del puente basculante hasta la Esclusa).
+- **Cinemáticas persistentes (`CinemachineTrack` + `removeStartOffset = false`):**
+  - `Game/Assets/_Project/Timeline/Mission04_Intro.playable` (`8.60 s`, saltable con `Espacio`/`Enter`): 2 planos (`CM_M04_IntroTrain` siguiendo el frenado real de `Hero_MetroTrain_Assembly` desde `Z = -8.50 m` hasta `+0.50 m` al salir del túnel norte, y `CM_M04_IntroViaduct` mostrando el trazado completo desde el viaducto hasta el puente levantado y el Laboratorio).
+  - `Game/Assets/_Project/Timeline/Mission04_Outro.playable` (`8.20 s`): 2 planos (`CM_M04_OutroLabFacade` sobre la fachada brutalista `COMPLEJO BIOCONTENCIÓN · LABORATORIO NORTE` con compuerta sellada, y `CM_M04_OutroAirlock` dentro de la esclusa descontaminada ante la compuerta interior hacia el futuro Nivel 5).
+
+## 3. Hito 4C · Integración en campaña y validación ejecutada en Play Mode
+
+### Cambios integrados en Hito 4C
+- Añadida `Assets/_Project/Scenes/Mission04.unity` a `Game/ProjectSettings/EditorBuildSettings.asset` (`6` escenas habilitadas).
+- Añadido `MissionId.Mission04_ViaductoRoto = 3` (`Playable = true`, `RoomCode = "ViaductoRoto"`) en `MissionCatalog.cs` con objetivos, etiquetas de interacción, subtítulos Intro/Outro, resumen de 2 líneas y transición directa desde `Mission03_LineaSubterranea`.
+- Portada propia `Game/Assets/_Project/UI/Art/ViaductoRoto.png` (`1920 × 1080`) conectada en `MainMenu.unity` (`FrontEnd` + `LobbyMenu`) y `MissionLoading.unity` (`MissionLaunch`).
+- Botón `04 VIADUCTO ROTO` conectado en `FrontEnd.cs` (Individual, altura uniforme `0.0790`) y `LobbyMission04` en `LobbyMenu.cs` / `MainMenu.unity` (Sala cooperativa, rango `0.00..0.70` despejado de `Normal`/`Difícil`), más subtítulo de pausa `"VIADUCTO ROTO  /  VIADUCTO NORTE"` en `SessionPresenter.cs`.
+
+### Resultados verificados en Play Mode real (`0` errores propios / `0` advertencias propias en Console)
+
+| Prueba ejecutada | Resultado medido |
+| --- | --- |
+| Selector Individual `MainMenu` (`04 VIADUCTO ROTO` + `Preparación` + `ViaductoRoto.png`) | PASS · los 4 botones alineados, ficha en 2 líneas limpias sin desborde (`overflow = False`) y carga limpia vía `MissionLoading` -> `Mission04.unity` |
+| Selector Sala cooperativa `LobbyMenu` (`LobbyMission04`) | PASS · botón cableado en `LobbyMenu.missionFourButton` (`anchorMin = (0.53, 0.00)`, `anchorMax = (0.70, 1.00)`, libre de botones de dificultad) |
+| `Mission04_Intro.playable` (`8.60 s`, 2 planos + frenado real del tren) | PASS · `Shot 1` (`t = 2.00 s`): tren en `(6.60, -0.92, -1.55)` saliendo del portal; `Shot 2` (`t = 6.00 s`): tren detenido en `(6.60, -0.92, 0.50)` + retorno limpio a `ShoulderCamera` y HUD |
+| Menú de pausa (`SessionPresenter`) | PASS · muestra `"VIADUCTO ROTO  /  VIADUCTO NORTE"` con `CanvasScaler.Expand` |
+| Sprint real (`Shift`, `5.41 m/s`) subida y bajada en escaleras `18.435°` + salto `Space` | PASS · `UP_EAST_STAIR`: `304` frames (`Y = 0.02 -> 3.63`, `5.41 m/s`, **`notGnd = 0`**, **`falseJump = 0`**); `DOWN_WEST_STAIR`: `318` frames (`Y = 3.63 -> 0.02`, `5.41 m/s`, **`notGnd = 0`**, **`falseJump = 0`**); `Space`: `Jump_Start -> Jump_Loop -> Jump_Land` (`peakY = 1.08 m`) |
+| Barrido de cámara `360°` (`420°/s`) en `6` paredes/rincones de `90°` de los `3` sectores | PASS · `977/977` frames (`S01_SW_Corner`: `153`, `S01_TrainWall`: `161`, `S02_TowerBay_Corner`: `156`, `S02_Catwalk_Rail`: `162`, `S03_BridgePier_Corner`: `168`, `S03_Airlock_Corner`: `177`), **`0` solapamientos de pared/techo** y `0` pantallas negras |
+| Oclusión de llovizna en vivo (`PF_StormRain` / `StormRainRig`) | PASS · `115` partículas/s en exterior (`Sector 01`, `Catwalk`, `Sector 03`) y **`0` partículas/s** bajo techo en bahía baja de Torre (`S02_TowerBay_Corner`), Esclusa (`S03_Airlock_Corner`) y vagón del tren |
+| Rendimiento con horda activa y descenso en tiempo real del puente basculante (`ViaductSequence.cs`) | PASS · **`15` infectados vivos** en `NavMesh` a **`211.7 FPS` promedio** (`min = 68.9 FPS` sobre `90` frames); puente `296.0° (-64°) -> 329.6° (-30.4°, Lowering) -> 0.0° (Open)`, barrera/NavMeshObstacle desactivados en `Evacuate` y `Gate3Y = 4.60 m` |
+| Cruce del puente `26 m`, sellado `SealExit`, `Mission04_Outro.playable`, `ResultPanel` y `RPC_Retry` | PASS · jugador `grounded = True` sobre puente en `(-57.00, 0.03, 125.00)`; entrada a Esclusa cierra `Gate3` (`Y = 0.00`), cambia luces a blanco clínico `(0.86, 0.96, 1.00)`, reproduce `Mission04_Outro` (`Shot 1` y `Shot 2`), muestra `ResultPanel` centrado (`nextMissionActive = False`) y `RPC_Retry` restaura `Stage = Advance`, `playerPos = (1.60, 0.02, 0.50)`, puente `296.0°`, barrera/obstáculo activos y luces ámbar |
+| Transición directa `Mission03 -> Mission04` en la misma sesión Photon | PASS · desde victoria de `Mission03`, `MissionCatalog.TryGetNextPlayable` devuelve `Mission04_ViaductoRoto`; tras `RPC_NextMission()` carga `Mission04.unity` conservando el **mismo `NetworkRunner`** (`sameRunner = True`), mismo operador (`Technician`, `sameOp = True`) y `0` errores propios en Console |
+
+### Evidencia visual revisada (`Docs/Tests/Evidence/MISSION04/`)
+
+- Selector de operaciones (`01` a `04`): [M04_QA_LevelSelect.png](Evidence/MISSION04/M04_QA_LevelSelect.png)
+- Preparación y portada `ViaductoRoto.png`: [M04_QA_MainMenu_Selector.png](Evidence/MISSION04/M04_QA_MainMenu_Selector.png)
+- Intro plano 1 (tren emergiendo del túnel norte): [M04_QA_Intro.png](Evidence/MISSION04/M04_QA_Intro.png)
+- Intro plano 2 (panorámica viaducto -> torre -> puente -> laboratorio): [M04_QA_Intro_Shot2.png](Evidence/MISSION04/M04_QA_Intro_Shot2.png)
+- Inicio jugable Sector 01 junto al tren: [M04_QA_Sector01_Start.png](Evidence/MISSION04/M04_QA_Sector01_Start.png)
+- Pasarela elevada `+3.60 m` en Torre de Señalización: [M04_QA_Sector02_Catwalk.png](Evidence/MISSION04/M04_QA_Sector02_Catwalk.png)
+- Combate en Sector 03 con puente descendiendo en vivo: [M04_QA_Sector03_CombatBridge.png](Evidence/MISSION04/M04_QA_Sector03_CombatBridge.png)
+- Cierre en fachada brutalista sellada del Laboratorio: [M04_QA_Outro.png](Evidence/MISSION04/M04_QA_Outro.png)
+
+## Cómo comprobar la función
+
+1. Abrir `Game/` en Unity `6000.5.6f1`, cargar `MainMenu.unity` y entrar en **Play Mode**.
+2. Seleccionar **Campaña individual -> `04 VIADUCTO ROTO` -> Iniciar misión** y comprobar:
+   - Cinemática de llegada del tren saliendo del túnel norte (`Mission04_Intro.playable`, saltable manteniendo `Espacio` o `Enter`) y paso limpio a cámara jugable/HUD.
+   - Subtítulo de pausa `"VIADUCTO ROTO  /  VIADUCTO NORTE"` con `Esc`.
+   - Subida y bajada corriendo (`Shift`) por las dos escaleras de acero hacia la pasarela `+3.60 m` (`Panel_PowerA`) y la bahía baja de contrapesos (`Panel_PowerB`, sin llovizna interior).
+   - Activación del puente basculante en Sector 03, descenso visible durante el aguante de `95 s`, apertura de barrera y compuerta del Laboratorio, cruce del puente de `26 m`, sellado con luz blanca de descontaminación, cinemática `Mission04_Outro.playable` y `Reintentar`.
+3. En **Campaña cooperativa -> Crear sala**, comprobar el selector de anfitrión con `01`, `02`, `03` y `04`.
+4. Al completar `Mission03`, pulsar **`Siguiente misión · Viaducto roto`** para verificar el paso directo a `Mission04` sin salir de la sesión.
+
+## Pendiente para el usuario
+
+- Partida humana completa de principio a fin en `Mission04.unity` para aprobar sensaciones de ritmo, visibilidad del amanecer neblinoso, combate en dos alturas y cruce del puente basculante.
+- Validación cooperativa real en `2+` clientes sobre Photon Cloud (selección de `04` en sala, defensas en Torre/Puente, sincronización visual de `ViaductSequence` en cliente remoto y transición directa `Mission03 -> Mission04` entre múltiples jugadores).
+- Decisión del autor para iniciar `Mission05` (interior del Laboratorio) y momento de generar nueva build Windows x64 con los 4 capítulos.

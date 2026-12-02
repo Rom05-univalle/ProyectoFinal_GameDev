@@ -1,8 +1,8 @@
-# MISSION04-PLAN · Borrador de diseño y producción para Nivel 4 (`Mission04`)
+# MISSION04-PLAN · Diseño aprobado y cierre técnico de Nivel 4 («Viaducto roto»)
 
-Borrador preparado el 2026-12-02 tras cerrar `Mission01`, `Mission02`, `Mission03`, la estabilización de sprint en escaleras (`MISSION03-03`) y el blindaje global de cámara Opción A (`CAMERA-WALL-GUARD-01`, `067ce6f`).
+Plan ejecutado y cerrado técnicamente en Play Mode el 2026-12-02 (`MISSION04-01`). Ver registro completo de producción, mediciones y evidencia en [MISSION04-01](../Tests/MISSION04-01.md).
 
-> **Nota de alcance (AGENTS regla 1):** Este documento separa lo ya **heredado y estable** de las **propuestas por confirmar con el autor** antes de modelar en Blender o montar `Mission04.unity`. No convierte propuestas en decisiones cerradas hasta aprobación explícita.
+> **Decisiones cerradas con el autor:** (1) Ambientación «Viaducto roto» al amanecer neblinoso frío-dorado con llovizna residual fina (`PF_StormRain`, `115` exterior / `0` interiores); (2) Capítulo intermedio (reservando el interior del Laboratorio para `Mission05`); (3) Tren héroe `Hero_MetroTrain_Assembly` frenando al salir del túnel norte ante el tramo colapsado; (4) `3` sectores en S reutilizando `MissionDirector.cs` (`60 / 80 / 95 s`) con verticalidad real de 2 plantas en Torre de Señalización (`+3.60 m`) y puente basculante `26 m` sincronizado con `ViaductSequence.cs` (`-64° -> 0°`) hasta la Esclusa Blindada exterior del Laboratorio; (5) Validación completa en Play Mode sin build Windows.
 
 ---
 
