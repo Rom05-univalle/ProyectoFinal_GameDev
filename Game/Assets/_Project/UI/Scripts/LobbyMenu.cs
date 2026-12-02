@@ -28,6 +28,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button missionOneButton;
         [SerializeField] private Button missionTwoButton;
         [SerializeField] private Button missionThreeButton;
+        [SerializeField] private Button missionFourButton;
         [SerializeField] private Button normalDifficultyButton;
         [SerializeField] private Button hardDifficultyButton;
         [SerializeField] private Text difficultyInfo;
@@ -60,6 +61,8 @@ namespace LineaDeRuptura.UI
                 missionTwoButton.onClick.AddListener(() => SetHostMission(MissionId.Mission02_AvenidaCortada));
             if (missionThreeButton != null)
                 missionThreeButton.onClick.AddListener(() => SetHostMission(MissionId.Mission03_LineaSubterranea));
+            if (missionFourButton != null)
+                missionFourButton.onClick.AddListener(() => SetHostMission(MissionId.Mission04_ViaductoRoto));
             if (normalDifficultyButton != null)
                 normalDifficultyButton.onClick.AddListener(() => SetHostDifficulty(false));
             if (hardDifficultyButton != null)
@@ -213,6 +216,7 @@ namespace LineaDeRuptura.UI
             StyleSelector(missionOneButton, currentMission == MissionId.Mission01_AbrirPaso, canEdit);
             StyleSelector(missionTwoButton, currentMission == MissionId.Mission02_AvenidaCortada, canEdit);
             StyleSelector(missionThreeButton, currentMission == MissionId.Mission03_LineaSubterranea, canEdit);
+            StyleSelector(missionFourButton, currentMission == MissionId.Mission04_ViaductoRoto, canEdit);
             StyleSelector(normalDifficultyButton, !hard, canEdit);
             StyleSelector(hardDifficultyButton, hard, canEdit);
             if (difficultyInfo != null)

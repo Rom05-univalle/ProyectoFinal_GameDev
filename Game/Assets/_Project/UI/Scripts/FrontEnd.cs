@@ -19,6 +19,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button availableLevel;
         [SerializeField] private Button secondLevel;
         [SerializeField] private Button thirdLevel;
+        [SerializeField] private Button fourthLevel;
         [SerializeField] private Button levelBack;
         [SerializeField] private GameObject roomFields;
         [SerializeField] private Text mode;
@@ -85,6 +86,11 @@ namespace LineaDeRuptura.UI
                 thirdLevel.onClick.AddListener(() => SelectMission(MissionId.Mission03_LineaSubterranea));
                 BindLevelPreview(thirdLevel, MissionId.Mission03_LineaSubterranea);
             }
+            if (fourthLevel != null)
+            {
+                fourthLevel.onClick.AddListener(() => SelectMission(MissionId.Mission04_ViaductoRoto));
+                BindLevelPreview(fourthLevel, MissionId.Mission04_ViaductoRoto);
+            }
             levelBack.onClick.AddListener(ShowHome);
             back.onClick.AddListener(() => { if (online) ShowHome(); else ShowLevels(); });
             launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
@@ -143,6 +149,7 @@ namespace LineaDeRuptura.UI
             ConfigureLevelButton(availableLevel, MissionId.Mission01_AbrirPaso);
             ConfigureLevelButton(secondLevel, MissionId.Mission02_AvenidaCortada);
             ConfigureLevelButton(thirdLevel, MissionId.Mission03_LineaSubterranea);
+            ConfigureLevelButton(fourthLevel, MissionId.Mission04_ViaductoRoto);
         }
 
         private static void ConfigureLevelButton(Button button, MissionId id)

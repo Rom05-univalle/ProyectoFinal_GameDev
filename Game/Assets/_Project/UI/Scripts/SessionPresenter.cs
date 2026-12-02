@@ -155,6 +155,7 @@ namespace LineaDeRuptura.UI
                     {
                         MissionId.Mission02_AvenidaCortada => "DISTRITO URBANO",
                         MissionId.Mission03_LineaSubterranea => "RED DE METRO",
+                        MissionId.Mission04_ViaductoRoto => "VIADUCTO NORTE",
                         _ => "SECTOR INDUSTRIAL"
                     };
                     pauseMissionContext.text = def.Title.ToUpperInvariant() + "  /  " + sector;

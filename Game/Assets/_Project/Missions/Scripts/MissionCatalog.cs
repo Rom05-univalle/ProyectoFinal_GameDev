@@ -6,7 +6,8 @@ namespace LineaDeRuptura.Missions
     {
         Mission01_AbrirPaso = 0,
         Mission02_AvenidaCortada = 1,
-        Mission03_LineaSubterranea = 2
+        Mission03_LineaSubterranea = 2,
+        Mission04_ViaductoRoto = 3
     }
 
     public sealed class MissionDefinition
@@ -122,6 +123,26 @@ namespace LineaDeRuptura.Missions
                 "TREN EN MARCHA",
                 "Las puertas cerraron y el tren acelera por el túnel norte hacia un destino aún incierto.",
                 "Has puesto en marcha el tren de evacuación a través de la red subterránea."
+            ),
+            new MissionDefinition(
+                MissionId.Mission04_ViaductoRoto,
+                4,
+                "04",
+                "Viaducto roto",
+                "NIVEL 04  /  VIADUCTO NORTE",
+                "NIVEL 4  /  VIADUCTO ROTO",
+                "Desembarca del tren ante el viaducto colapsado, opera la torre de señalización y baja el puente basculante al laboratorio.",
+                "Cruza el andén del viaducto, opera la torre de dos niveles y baja el puente hacia el laboratorio.",
+                "ViaductoRoto",
+                "Mission04",
+                true,
+                "VIADUCTO ROTO",
+                "El tren emergió del túnel norte y frenó de golpe ante el tramo colapsado bajo la niebla del amanecer.",
+                "Crucen el andén hacia la torre de señalización y bajen el puente basculante para alcanzar la esclusa del laboratorio.",
+                4.5,
+                "ESCLUSA DEL LABORATORIO SELLADA",
+                "La compuerta blindada cerró tras el escuadrón. El acceso al interior del laboratorio queda asegurado.",
+                "Has cruzado el viaducto y sellado la esclusa exterior del laboratorio."
             )
         };
 
@@ -162,11 +183,25 @@ namespace LineaDeRuptura.Missions
                 return MissionId.Mission02_AvenidaCortada;
             if (cleaned == "2" || cleaned == "mission03" || cleaned == "metro" || cleaned == "lineasubterranea" || cleaned == "subterranea")
                 return MissionId.Mission03_LineaSubterranea;
+            if (cleaned == "3" || cleaned == "mission04" || cleaned == "viaducto" || cleaned == "viaductoroto" || cleaned == "puente")
+                return MissionId.Mission04_ViaductoRoto;
             return MissionId.Mission01_AbrirPaso;
         }
 
         public static string InteractionLabel(MissionId id, MissionStage stage)
         {
+            if (id == MissionId.Mission04_ViaductoRoto)
+            {
+                return stage switch
+                {
+                    MissionStage.Advance => "Abrir el portón hacia la torre de señalización",
+                    MissionStage.PowerA => "Activar el relé hidráulico superior",
+                    MissionStage.PowerB => "Arrancar la bomba de contrapesos",
+                    MissionStage.Yard => "Iniciar el descenso del puente basculante",
+                    _ => null
+                };
+            }
+
             if (id == MissionId.Mission03_LineaSubterranea)
             {
                 return stage switch
@@ -203,6 +238,25 @@ namespace LineaDeRuptura.Missions
 
         public static string ObjectiveText(MissionId id, MissionStage stage, string countdown)
         {
+            if (id == MissionId.Mission04_ViaductoRoto)
+            {
+                return stage switch
+                {
+                    MissionStage.Hold => "01 / VIADUCTO · Resiste mientras abre el paso a la torre" + countdown,
+                    MissionStage.Exit => "01 / VIADUCTO · Cruza hacia el patio de señalización",
+                    MissionStage.PowerA => "02 / TORRE · Sube a la pasarela y activa el relé hidráulico A",
+                    MissionStage.PowerB => "02 / TORRE · Baja a la sala de contrapesos y arranca la bomba B",
+                    MissionStage.PumpHold => "02 / TORRE · Defiende la torre mientras libera la cabecera norte" + countdown,
+                    MissionStage.Yard => "03 / PUENTE · Activa la consola hidráulica del puente basculante",
+                    MissionStage.ExtractionHold => "03 / PUENTE · Resiste mientras desciende el puente basculante" + countdown,
+                    MissionStage.Evacuate => "03 / LABORATORIO · Puente encajado — cruza a la esclusa blindada",
+                    MissionStage.SealExit => "03 / LABORATORIO · Sellando compuerta blindada — despeja la esclusa",
+                    MissionStage.Success => "Esclusa del laboratorio sellada",
+                    MissionStage.Failure => "Misión fallida",
+                    _ => "01 / VIADUCTO · Avanza por el andén y activa el paso a la torre"
+                };
+            }
+
             if (id == MissionId.Mission03_LineaSubterranea)
             {
                 return stage switch
