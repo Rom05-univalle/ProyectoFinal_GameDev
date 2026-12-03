@@ -653,6 +653,20 @@ namespace LineaDeRuptura.Missions
                         Name = motor.DisplayName
                     };
                 }
+                var combat = obj.GetComponent<PlayerCombat>();
+                var vitals = obj.GetComponent<PlayerVitals>();
+                var grenade = obj.GetComponent<GrenadeAbility>();
+                if (combat != null)
+                {
+                    Networking.LobbyTravel.Carryover[player] = new Networking.PlayerCarryover
+                    {
+                        Loadout = combat.Loadout,
+                        Medkits = vitals != null ? vitals.Medkits : 0,
+                        FieldCrates = combat.FieldCrates,
+                        Grenades = grenade != null ? grenade.Charges : 0,
+                        GrenadeReplenish = grenade != null ? grenade.ReplenishRemaining : 0f
+                    };
+                }
                 Runner.SetPlayerObject(player, null);
                 Runner.Despawn(obj);
             }
@@ -681,21 +695,22 @@ namespace LineaDeRuptura.Missions
                 vitals.PreviousCheckpointAward = useCheckpoint ? Mathf.Max(vitals.PreviousCheckpointAward,
                     vitals.Alive ? FailurePoints : vitals.DownPoints) : 0;
                 bool resume = useCheckpoint && snapshots.ContainsKey(player);
+                var combat = obj.GetComponent<PlayerCombat>();
+                var grenade = obj.GetComponent<GrenadeAbility>();
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
-                    { Loadout = obj.GetComponent<PlayerCombat>().CreateInitialLoadout(), Health = 100, Stamina = 100, FieldCrates = obj.GetComponent<PlayerCombat>().InitialCrates,
-                      Medkits = obj.GetComponent<Player.PlayerMotor>().HasLevel(Networking.OperatorClass.Medic, 1) ? 1 : 0 };
+                    { Loadout = combat.MissionStartLoadout, Health = 100, Stamina = 100, FieldCrates = combat.MissionStartCrates,
+                      Medkits = vitals.MissionStartMedkits };
                 var defaultPos = ResolveCheckpointSpawn(retrySpawnPoint, retrySlot++, new Vector3(0, 0.1f, -4)) + Vector3.up * 0.05f;
                 var defaultRot = retrySpawnPoint != null ? retrySpawnPoint.rotation : Quaternion.identity;
                 obj.GetComponent<Fusion.NetworkCharacterController>().Teleport(
                     resume ? state.Position + Vector3.up * 0.05f : defaultPos,
                     resume ? state.Rotation : defaultRot);
                 obj.GetComponent<PlayerVitals>().Restore(state.Health, state.Medkits);
-                obj.GetComponent<PlayerCombat>().RestoreLoadout(state.Loadout);
-                obj.GetComponent<PlayerCombat>().FieldCrates = state.FieldCrates;
-                obj.GetComponent<PlayerCombat>().ResetActions();
-                var grenade = obj.GetComponent<GrenadeAbility>();
-                grenade.Restore(resume ? state.Grenades : Progression.GrenadierLevels.InitialCharges(grenade.Level),
-                    resume ? state.GrenadeReplenish : Progression.GrenadierLevels.ReplenishSeconds);
+                combat.RestoreLoadout(state.Loadout);
+                combat.FieldCrates = state.FieldCrates;
+                combat.ResetActions();
+                grenade.Restore(resume ? state.Grenades : (grenade.HasMissionCarryover ? grenade.MissionStartCharges : Progression.GrenadierLevels.InitialCharges(grenade.Level)),
+                    resume ? state.GrenadeReplenish : (grenade.HasMissionCarryover ? grenade.MissionStartReplenish : Progression.GrenadierLevels.ReplenishSeconds));
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
             FailurePoints = 0;

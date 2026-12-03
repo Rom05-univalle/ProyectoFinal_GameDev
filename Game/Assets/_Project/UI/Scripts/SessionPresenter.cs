@@ -377,17 +377,20 @@ namespace LineaDeRuptura.UI
             if (retry == null || resultLeave == null) return;
             var retryRect = (RectTransform)retry.transform;
             var leaveRect = (RectTransform)resultLeave.transform;
+            retryRect.sizeDelta = new Vector2(500f, 48f);
+            leaveRect.sizeDelta = new Vector2(500f, 48f);
             if (hasNext && nextMission != null)
             {
                 var nextRect = (RectTransform)nextMission.transform;
-                nextRect.anchoredPosition = new Vector2(0f, -2f);
-                retryRect.anchoredPosition = new Vector2(0f, -64f);
-                leaveRect.anchoredPosition = new Vector2(0f, -126f);
+                nextRect.sizeDelta = new Vector2(500f, 48f);
+                nextRect.anchoredPosition = new Vector2(0f, -14f);
+                retryRect.anchoredPosition = new Vector2(0f, -78f);
+                leaveRect.anchoredPosition = new Vector2(0f, -142f);
             }
             else
             {
-                retryRect.anchoredPosition = new Vector2(0f, -24f);
-                leaveRect.anchoredPosition = new Vector2(0f, -90f);
+                retryRect.anchoredPosition = new Vector2(0f, -44f);
+                leaveRect.anchoredPosition = new Vector2(0f, -108f);
             }
         }
 

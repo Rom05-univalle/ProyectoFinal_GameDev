@@ -39,13 +39,16 @@ namespace LineaDeRuptura.Networking
             HardDifficulty = hard;
         }
 
-        public bool Available(OperatorClass selection, PlayerRef player)
+        public int CountOf(OperatorClass selection, PlayerRef exclude = default)
         {
-            if ((int)selection >= Capacity) return false;
+            int count = 0;
             foreach (var member in Members)
-                if (member.Key != player && member.Value.Class == selection) return false;
-            return true;
+                if (member.Key != exclude && member.Value.Class == selection) count++;
+            return count;
         }
+
+        public bool Available(OperatorClass selection, PlayerRef player) =>
+            (int)selection >= 0 && (int)selection < Capacity;
 
         public override void FixedUpdateNetwork()
         {
@@ -61,24 +64,32 @@ namespace LineaDeRuptura.Networking
             foreach (var player in active)
             {
                 if (Members.ContainsKey(player)) continue;
+                var assigned = OperatorClass.Combatant;
                 for (int index = 0; index < Capacity; index++)
                 {
-                    var selection = (OperatorClass)index;
-                    if (!Available(selection, player)) continue;
-                    Members.Add(player, new LobbyMember { Class = selection, Name = $"Jugador {player.PlayerId}" });
-                    break;
+                    var candidate = (OperatorClass)index;
+                    if (CountOf(candidate, player) == 0) { assigned = candidate; break; }
                 }
+                Members.Add(player, new LobbyMember { Class = assigned, Name = $"Jugador {player.PlayerId}" });
             }
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-        public void RPC_Select(OperatorClass selection, RpcInfo info = default)
+        public void RPC_Select(OperatorClass selection, int classLevel, NetworkString<_16> playerName, RpcInfo info = default)
         {
             if (Launching || !Members.TryGet(info.Source, out var member) ||
-                member.Class == selection || !Available(selection, info.Source)) return;
+                !Available(selection, info.Source)) return;
+            if (member.Class == selection)
+            {
+                member.Name = Progression.ClassProfile.SanitizeName(playerName.ToString());
+                member.ClassLevel = Progression.GrenadierLevels.Clamp(classLevel);
+                Members.Set(info.Source, member);
+                return;
+            }
             member.Class = selection;
             member.Ready = false;
-            member.ClassLevel = 0;
+            member.Name = Progression.ClassProfile.SanitizeName(playerName.ToString());
+            member.ClassLevel = Progression.GrenadierLevels.Clamp(classLevel);
             Members.Set(info.Source, member);
         }
 
@@ -128,9 +139,21 @@ namespace LineaDeRuptura.Networking
             LobbyTravel.InitialSlot = initialSlot;
             LobbyTravel.Mission = SelectedMission;
             LobbyTravel.Members.Clear();
+            LobbyTravel.Carryover.Clear();
             foreach (var member in Members) LobbyTravel.Members[member.Key] = member.Value;
             Runner.LoadScene(definition.ScenePath, LoadSceneMode.Single);
         }
+    }
+
+    internal struct PlayerCarryover
+    {
+        public Equipment.LoadoutState Loadout;
+        public int Medkits;
+        public int FieldCrates;
+        public int Grenades;
+        public float GrenadeReplenish;
+        public bool HasWeapons =>
+            Loadout.Slot0.Id != Equipment.WeaponId.Empty || Loadout.Slot1.Id != Equipment.WeaponId.Empty;
     }
 
     internal static class LobbyTravel
@@ -140,6 +163,7 @@ namespace LineaDeRuptura.Networking
         internal static int InitialSlot;
         internal static MissionId Mission;
         internal static readonly Dictionary<PlayerRef, LobbyMember> Members = new();
+        internal static readonly Dictionary<PlayerRef, PlayerCarryover> Carryover = new();
 
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void Clear()
@@ -149,6 +173,7 @@ namespace LineaDeRuptura.Networking
             InitialSlot = 0;
             Mission = MissionId.Mission01_AbrirPaso;
             Members.Clear();
+            Carryover.Clear();
         }
     }
 }

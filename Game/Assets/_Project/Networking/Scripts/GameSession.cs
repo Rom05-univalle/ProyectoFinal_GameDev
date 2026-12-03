@@ -17,6 +17,8 @@ namespace LineaDeRuptura.Networking
         private NetworkRunner runner;
         private NetworkEvents events;
         private readonly System.Collections.Generic.Dictionary<PlayerRef, LobbyMember> members = new();
+        private readonly System.Collections.Generic.Dictionary<PlayerRef, PlayerCarryover> carryover = new();
+        private int spawnedCount;
         private bool leaving;
         private bool destroying;
         private OperatorClass soloClass;
@@ -45,6 +47,7 @@ namespace LineaDeRuptura.Networking
                 InitialSlot = LobbyTravel.InitialSlot;
                 soloClass = ClassProfile.Selected;
                 foreach (var member in LobbyTravel.Members) members[member.Key] = member.Value;
+                foreach (var carry in LobbyTravel.Carryover) carryover[carry.Key] = carry.Value;
                 LobbyTravel.Clear();
                 BindRunner();
                 StartCoroutine(EnterFromLobby());
@@ -164,25 +167,44 @@ namespace LineaDeRuptura.Networking
             if (!source.IsServer || source.TryGetPlayerObject(player, out _)) return;
             bool hasClass = members.TryGetValue(player, out var member);
             var selection = source.GameMode == GameMode.Single ? (hasClass ? member.Class : soloClass) : member.Class;
-            int offset = hasClass ? (int)selection : player.RawEncoded % LobbyRoom.Capacity;
-            if (offset >= 2) offset = 1 - offset;
-            var position = spawnPoint.position + spawnPoint.right * (offset * 1.2f);
+            // Use sequential join slot instead of OperatorClass so duplicate classes never spawn overlapping.
+            int slot = spawnedCount++;
+            int lateral = slot == 0 ? 0 : (slot % 2 == 1 ? 1 : -1) * ((slot + 1) / 2);
+            var candidate = spawnPoint.position + spawnPoint.right * (lateral * 1.15f);
+            var position = UnityEngine.AI.NavMesh.SamplePosition(candidate, out var navHit, 1.8f, UnityEngine.AI.NavMesh.AllAreas)
+                ? navHit.position : candidate;
             int level = hasClass ? member.ClassLevel : player == source.LocalPlayer ? ClassProfile.Level(selection) : 0;
             string displayName = hasClass && !string.IsNullOrWhiteSpace(member.Name.ToString())
                 ? member.Name.ToString()
                 : player == source.LocalPlayer ? ClassProfile.PlayerName : $"Jugador {player.PlayerId}";
+            int defaultMedkits = selection == OperatorClass.Medic && level > 0 ? 1 : 0;
             var obj = source.Spawn(playerPrefab, position, spawnPoint.rotation, player, (_, spawned) =>
             {
                 var pm = spawned.GetComponent<PlayerMotor>();
                 pm.Operator = selection;
                 pm.ClassLevel = level;
                 pm.DisplayName = ClassProfile.SanitizeName(displayName);
-                spawned.GetComponent<Combat.PlayerVitals>().Medkits = selection == OperatorClass.Medic && level > 0 ? 1 : 0;
+                var vitals = spawned.GetComponent<Combat.PlayerVitals>();
+                vitals.Medkits = defaultMedkits;
+                vitals.MissionStartMedkits = defaultMedkits;
             });
-            obj.GetComponent<Combat.GrenadeAbility>().Initialize(level);
+            var grenades = obj.GetComponent<Combat.GrenadeAbility>();
+            grenades.Initialize(level);
             source.SetPlayerObject(player, obj);
-            if (player == source.LocalPlayer && selection != OperatorClass.Scout)
+            if (carryover.TryGetValue(player, out var carried) && carried.HasWeapons)
+            {
+                var combat = obj.GetComponent<Combat.PlayerCombat>();
+                combat.ApplyMissionCarryover(carried.Loadout, carried.FieldCrates);
+                var vitals = obj.GetComponent<Combat.PlayerVitals>();
+                vitals.Medkits = carried.Medkits;
+                vitals.MissionStartMedkits = carried.Medkits;
+                if (grenades.Level > 0)
+                    grenades.ApplyMissionCarryover(carried.Grenades, carried.GrenadeReplenish);
+            }
+            else if (player == source.LocalPlayer && selection != OperatorClass.Scout)
+            {
                 obj.GetComponent<Combat.PlayerCombat>().EquippedSlot = InitialSlot;
+            }
         }
 
         private void PlayerLeft(NetworkRunner source, PlayerRef player)

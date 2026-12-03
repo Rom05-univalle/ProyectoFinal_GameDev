@@ -1,5 +1,11 @@
 # Decisiones aceptadas
 
+## 2026-12-03 — Continuidad de equipo entre misiones, Sala flexible 4 jugadores y estándar de pulido (`CAMPAIGN-POLISH-01`)
+
+- **Carryover de equipo entre capítulos (`NextMission`):** al avanzar a la siguiente misión desde resultados manteniendo la sala/sesión (`MissionDirector.RPC_NextMission`), cada jugador conserva sus armas equipadas, cargadores, reservas, botiquines, cajas portátiles y cargas de granada en el siguiente capítulo (con salud restaurada a `100` al iniciar el nuevo capítulo y conservando ese equipo inicial ante reintentos previos al primer checkpoint). Empezar partida nueva desde `MainMenu` o `Lobby` limpia el carryover.
+- **Sala cooperativa flexible sin bloqueo de 4 jugadores y mejoras en sala:** se reemplaza la exclusividad estricta de clase en sala (`LobbyRoom.Available`) por selección libre para los `4` participantes (conservando autoasignación diversa al entrar y mostrando el conteo de equipo y nivel `N#` en cada botón), con aparición secuencial sobre `NavMesh` en `GameSession` para evitar solapamientos con clases repetidas. Además, `Lobby` ofrece acceso directo a **`Clases y mejoras`** sin abandonar la sesión Photon para comprar mejoras o cambiar de operador en vivo.
+- **Señalética ambiental sobria y audio de disparos limpio:** los letreros del entorno (`Mission04`) abandonan franjas rojas/cian de interfaz y emisión artificial, pasando a chapas metálicas desgastadas sin brillo y físicamente ancladas sobre paredes o postes; los disparos (`Pistol1..5`, `Rifle1..5`) excluyen barridos sinusoidales agudos en cola para evitar el artefacto sonoro tipo pájaro. [MISSION04-01](Tests/MISSION04-01.md).
+
 ## 2026-12-02 — Diseño aprobado y entrega jugable de Nivel 4 («Viaducto roto», `MISSION04-01`)
 
 - **Identidad y continuidad narrativa de Nivel 4 (`Mission04.unity` — «Viaducto roto»):** el autor aprobó un capítulo intermedio de transición exterior que arranca con `Hero_MetroTrain_Assembly` emergiendo del túnel norte de `Mission03` y frenando de emergencia ante un viaducto colapsado bajo **amanecer neblinoso frío-dorado con llovizna residual fina** (`PF_StormRain`, `outdoorRate = 115`, ocluida en interiores), reservando el interior del complejo científico para un futuro **`Mission05`**.

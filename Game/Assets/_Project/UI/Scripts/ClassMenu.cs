@@ -19,6 +19,9 @@ namespace LineaDeRuptura.UI
         private OperatorClass viewed;
         private int selected;
         private bool confirming;
+        private bool lobbyContext;
+        private OperatorClass lobbyClass;
+        private Action<OperatorClass> onLobbyEquip;
         public Button FirstAction => tabs[(int)viewed];
         public event Action Back;
 
@@ -60,9 +63,33 @@ namespace LineaDeRuptura.UI
                 int level = i + 1;
                 nodes[i].onClick.AddListener(() => Select(level));
             }
-            equip.onClick.AddListener(() => { ClassProfile.Selected = viewed; Refresh(); });
+            equip.onClick.AddListener(EquipViewed);
             buy.onClick.AddListener(Buy);
             back.onClick.AddListener(GoBack);
+        }
+
+        public void OpenForSolo()
+        {
+            lobbyContext = false;
+            onLobbyEquip = null;
+        }
+
+        public void OpenForLobby(OperatorClass currentClass, Action<OperatorClass> onEquip)
+        {
+            lobbyContext = true;
+            lobbyClass = currentClass;
+            onLobbyEquip = onEquip;
+        }
+
+        private void EquipViewed()
+        {
+            ClassProfile.Selected = viewed;
+            if (lobbyContext)
+            {
+                lobbyClass = viewed;
+                onLobbyEquip?.Invoke(viewed);
+            }
+            Refresh();
         }
 
         public void GoBack()
@@ -71,7 +98,7 @@ namespace LineaDeRuptura.UI
             else Back?.Invoke();
         }
 
-        private void OnEnable() => Show(ClassProfile.Selected);
+        private void OnEnable() => Show(lobbyContext ? lobbyClass : ClassProfile.Selected);
 
         private void Show(OperatorClass op)
         {
@@ -88,8 +115,10 @@ namespace LineaDeRuptura.UI
 
         private void Buy()
         {
-            if (confirming) ClassProfile.TryBuy(viewed, selected);
+            bool bought = confirming && ClassProfile.TryBuy(viewed, selected);
             confirming = !confirming && ClassProfile.Level(viewed) < selected;
+            if (bought && lobbyContext && viewed == lobbyClass)
+                onLobbyEquip?.Invoke(viewed);
             Refresh();
         }
 
@@ -98,14 +127,18 @@ namespace LineaDeRuptura.UI
             int owned = ClassProfile.Level(viewed);
             int balance = ClassProfile.Credits(viewed);
             int group = (int)viewed * 4;
-            bool equipped = ClassProfile.Selected == viewed;
+            bool equipped = lobbyContext ? (lobbyClass == viewed) : (ClassProfile.Selected == viewed);
             title.text = ClassProfile.Label(viewed);
             role.text = Roles[(int)viewed];
             portrait.sprite = portraits[(int)viewed];
-            designation.text = equipped ? "EQUIPADA  /  INDIVIDUAL" : "OPERADOR DISPONIBLE";
+            designation.text = lobbyContext
+                ? (equipped ? "ACTIVA  /  EN SALA" : "DISPONIBLE  /  EN SALA")
+                : (equipped ? "EQUIPADA  /  INDIVIDUAL" : "OPERADOR DISPONIBLE");
             credits.text = balance.ToString("N0") + "  PUNTOS";
             equip.interactable = !equipped;
-            equip.GetComponentInChildren<Text>().text = equipped ? "CLASE EQUIPADA" : "EQUIPAR CLASE";
+            equip.GetComponentInChildren<Text>().text = equipped
+                ? (lobbyContext ? "EN USO EN SALA" : "CLASE EQUIPADA")
+                : (lobbyContext ? "USAR EN SALA" : "EQUIPAR CLASE");
             for (int i = 0; i < tabs.Length; i++)
             {
                 tabs[i].GetComponentInChildren<Text>().text = ClassProfile.Label((OperatorClass)i);

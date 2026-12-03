@@ -180,4 +180,48 @@ Tras el playtest del autor en `Mission04` se atendieron tres hallazgos integrale
 - Preparación en `MainMenu` con portada renovada: [M04_QA_MainMenu_Selector.png](Evidence/MISSION04/M04_QA_MainMenu_Selector.png)
 - Vistas de entorno completas: [M04_View01_TrainPortal.png](Evidence/MISSION04/M04_View01_TrainPortal.png) · [M04_View02_SignalTower.png](Evidence/MISSION04/M04_View02_SignalTower.png) · [M04_View03_DrawbridgeLab.png](Evidence/MISSION04/M04_View03_DrawbridgeLab.png) · [M04_View04_BridgeLoweredLab.png](Evidence/MISSION04/M04_View04_BridgeLoweredLab.png)
 
+---
+
+## 6. Pase integral post-playtest de campaña (`CAMPAIGN-POLISH-01`, 2026-12-03)
+
+Tras la prueba completa del juego por parte del autor, se corrigieron los `8` puntos reportados abarcando audio, colisiones de vacío en Nivel 2, barandas/hitboxes/letreros en Nivel 4, UI de pausa/resultados/sala, carryover de armas entre capítulos y gestión flexible de clases en Sala cooperativa:
+
+1. **Eliminado silbido de pájaro en disparos (`Tools/Audio/synthesize_audio.py`):** retiradas las dos resonancias sinusoidales descendentes agudas (`2520 -> 2300 Hz` a `0.235 s` y `3360 -> 3030 Hz` a `0.320 s`) en `weapon()` que generaban un pitido tipo pájaro al final de cada disparo. Regenerados `Pistol1..5.wav` y `Rifle1..5.wav` (`--weapons`, `48 kHz`), verificados por FFT (`tail_rms = 0.0004–0.0025`, relación pico/mediana `3.6x–4.2x`, cero tono puro residual).
+2. **Sellado de caídas al vacío en `Mission02.unity` (`67 -> 0` puntos de vacío):** la auditoría por flood-fill detectó `15` zonas abiertas en `Mission02` (`5` callejones de spawn `Ave_EastAlley`, `Ave_WestAlley`, `Plaza_WAlley`, `Plaza_EAlley1` y `Plaza_EAlley2` sin muros laterales detrás de las fachadas, más `5` juntas de cordón). Se añadieron `10` muros laterales sólidos en `Layer 0` emparejando material/altura (`6.40 m`), `2` subsuelos de seguridad bajo los cordones y se rehorneó `NavMeshSurface`: **`6 415` celdas comprobadas, `0` caídas al vacío y `29/29` spawns válidos**. Auditadas también `Mission01` (`6 729` celdas, `0` vacíos), `Mission03` (`1 608` celdas, `0` vacíos) y `Mission04` (`6 501` celdas, `0` vacíos).
+3. **Barandas de Sector 02, hitboxes de props y letreros en `Mission04.unity`:**
+   - **Barandas de descansos Este y Oeste (`02_SignalTowerYard`):** reconstruidas cerrando ambos huecos de `1.26 m` en las esquinas interiores entre las escaleras y la pasarela central, alineando el riel exterior con las barandas de escalera, añadiendo zócalos inferiores de chapa (`kickplates`) y postes intermedios uniformes.
+   - **Hitboxes ajustadas al milímetro (sin aire bajo los pies):** recortados `S01_Crates_01_Col`, `S02_Crates_E_Col` y `S03_Crates_E_Col` de `1.44 m` (sobraban `+41 cm` arriba y `+38 cm` por lado) al tamaño visual exacto `1.03 m`; recortados `S01_Barrier_01_Col`, `S02_Barrier_NW_Col` y `S03_Barrier_Mid_Col` de `1.10 m` a `0.92 m`; ajustados `S01_Quarantine_01_Col` y `S03_Quarantine_W_Col` a `2.08 m`. Rehorneado `NavMeshSurface` (`32/32` spawns válidos).
+   - **Letreros simplificados, sin rojo UI y sin flotar (`Tools/Art/build_viaduct_signs.py` + `Mission04.unity`):** rediseñadas las `6` placas como chapas metálicas industriales/ferroviarias desgastadas (pizarra mate y esmalte claro sobrio para el Laboratorio, sin franjas rojas/cian de interfaz y sin emisión en `M_Sign_*.mat`). Montado `Sign_TorreDesvio_Frame` (que flotaba a `5.86 m` de la cercha) sobre `2` postes de acero anclados al ras del cordón Este (`X = 3.48`), montado `Sign_PasarelaControl_Frame` (que flotaba `65 cm` sobre la baranda) con `2` postes de acero desde la pasarela (`Y = 3.60`), y fijados con ménsulas/anclaje al ras `Sign_ViaductoNorte`, `Sign_Contrapesos`, `Sign_PuenteBasculante` y `Sign_LaboratorioNorte`.
+4. **Carryover completo de armas y suministros entre misiones (`NextMission`):** añadido `PlayerCarryover` en `LobbyTravel` (`LobbyRoom.cs`), guardado por jugador en `MissionDirector.RPC_NextMission()` (arma 1/2, cargadores, reservas, ranura equipada, botiquines, cajas de munición y cargas/temporizador de granadas) y restaurado autoritativamente en `GameSession.PlayerJoined()` (`PlayerCombat.ApplyMissionCarryover`, `PlayerVitals.MissionStartMedkits`, `GrenadeAbility.ApplyMissionCarryover`, salud reiniciada a `100` para evitar aparecer caído, y conservando el equipo de llegada ante `RPC_Retry` previo a checkpoint). Corregido además el offset de aparición de `GameSession` por índice secuencial con proyección `NavMesh` para que clases duplicadas nunca se solapen al nacer.
+5. **Sala cooperativa flexible (sin bloqueo de 4 jugadores) y mejoras de clase en sala (`LobbyRoom.cs`, `LobbyMenu.cs`, `ClassMenu.cs`, `FrontEnd.cs`, `MainMenu.unity`):**
+   - Eliminado el bloqueo de clases ocupadas en `LobbyRoom.Available()` (autoasignación diversa al entrar, pero cualquier jugador puede cambiar libremente a cualquiera de las `4` clases incluso con `4` jugadores presentes; los botones muestran nivel `N#` y cuántos compañeros la usan sin deshabilitarla). `RPC_Select` sincroniza clase, nivel y nombre en un solo RPC atómico.
+   - Añadido botón **`Clases y mejoras`** (`LobbyClassesButton`) en la barra inferior de `Lobby` en `MainMenu.unity`, abriendo `ClassMenu` (`OpenForLobby`) sin desconectar el `NetworkRunner`: permite comprar mejoras (`N1..N4`) o cambiar operador (`USAR EN SALA`) y volver a `Lobby` sincronizando el nivel actualizado al instante.
+6. **Corrección integral de UI (`MainMenu.unity`, `SessionPresenter.cs`, `Mission01–04.unity`):**
+   - **`Pause` / `Controls guide` (`Mission01–04`):** ampliada `Pause card` a `1080 × 520` y encajado `Controls guide` (`612 × 318`) 100 % dentro de la tarjeta (antes sobresalía `152 px` por la derecha), y actualizados los subtítulos por defecto por escena.
+   - **`Result` (`Siguiente misión`, `Mission01–04`):** corregido el doble tintado que oscurecía casi a negro `Siguiente misión` (`Image.color = Color.white` + `normalColor` carmesí `#9E2938`), ampliada la tarjeta a `680 × 456`, unificados los `3` botones a `500 × 48` y espaciados bajo `Label` (`600 × 168`) sin solapamientos.
+   - **`MainMenu` (`Lobby` y `Preparation`):** ajustada tipografía y márgenes de `HostMissionControls` (`01 ABRIR PASO`, `02 AVENIDA`, `03 METRO`, `04 VIADUCTO`, `NORMAL`, `DIFÍCIL`) y cableado `FrontEnd.startingEquipment` para reflejar dinámicamente la clase equipada en Solo o indicar clase en sala en Cooperativo.
+
+### Validación ejecutada en Play Mode (`CAMPAIGN-POLISH-01`, `0` errores propios / `0` advertencias propias)
+
+| Prueba ejecutada | Resultado medido |
+| --- | --- |
+| Audio de disparos (`Pistol1..5`, `Rifle1..5`) | PASS · FFT sin pico sinusoidal en cola (`tail_rms = 0.0004–0.0025`, `3.6x–4.2x`), reproducción en Play Mode sin errores |
+| Flood-fill de vacío en las `4` misiones | PASS · `Mission01`: `0` (`6 729` celdas), `Mission02`: `0` (`6 415` celdas, `29/29` spawns), `Mission03`: `0` (`1 608` celdas), `Mission04`: `0` (`6 501` celdas, `32/32` spawns) |
+| Sala cooperativa + `Clases y mejoras` en vivo + `4/4` clases flexibles | PASS · `COOP_PREP_EQUIP` dinámico, `LOBBY_CONNECTED` (`3.7 s`), `FLEXIBLE_CLASSES_AVAILABLE = 4/4`, `IN_LOBBY_CLASSES runnerAlive = True` (`ACTIVA / EN SALA`), cambio `USAR EN SALA -> EN USO EN SALA`, retorno a `Lobby` con `stillListed = True` y `syncedClass = Medic` |
+| UI `Pause`/`Controls`, `Result` (`3` botones) y carryover `Mission01 -> Mission02` | PASS · `M01_BEFORE_NEXT: Rifle(23/90) + Bat + 2 medkits + 1 crate + 42 HP` -> `M02_AFTER_NEXT: sameRunner = True, Rifle(23/90) + Bat + 2 medkits + 1 crate + 100 HP`; `Ave_EastAlley` sellado (`south@2.20`, `north@2.20`) |
+| Hitboxes sobre cajas y barreras en `Mission04` Play Mode | PASS · `S01_Crates_01`: `visTopY = 1.026 == colTopY = 1.026`, `playerY = 1.051` (`grounded = True`); `S01_Barrier_01`: `visTopY = 0.920 == colTopY = 0.920`, `playerY = 0.945` (`grounded = True`) |
+
+### Evidencia visual (`Docs/Tests/Evidence/MISSION04/`)
+- Sala cooperativa renovada con `Clases y mejoras` y clases flexibles: [UI_QA_LobbyUpdated.png](Evidence/MISSION04/UI_QA_LobbyUpdated.png)
+- Pantalla `Clases` abierta desde sala sin desconectar: [UI_QA_LobbyClasses.png](Evidence/MISSION04/UI_QA_LobbyClasses.png)
+- Menú de pausa con `Controls guide` encajado dentro de la tarjeta: [UI_QA_PauseControls.png](Evidence/MISSION04/UI_QA_PauseControls.png)
+- Panel de resultados con `Siguiente misión` en carmesí y botones uniformes: [UI_QA_Result3Buttons.png](Evidence/MISSION04/UI_QA_Result3Buttons.png)
+- Barandas corregidas Sector 02 (`Mission04`): [M04_QA_RailingsFixed_East.png](Evidence/MISSION04/M04_QA_RailingsFixed_East.png) · [M04_QA_RailingsFixed_West.png](Evidence/MISSION04/M04_QA_RailingsFixed_West.png)
+- Letreros metálicos sobrios montados sobre postes/estructura: [M04_QA_Sign2Fixed.png](Evidence/MISSION04/M04_QA_Sign2Fixed.png) · [M04_QA_Sign1And5Fixed.png](Evidence/MISSION04/M04_QA_Sign1And5Fixed.png)
+- Botas apoyadas sin hueco de aire sobre `S01_Crates_01`: [M04_QA_CrateHitboxFixed.png](Evidence/MISSION04/M04_QA_CrateHitboxFixed.png)
+
+> Nota de control de versiones (Regla 5): todos los cambios de `CAMPAIGN-POLISH-01` quedan guardados y validados en el árbol de trabajo; no se ejecutó `git commit` automático porque existían cambios previos sin commitear en archivos compartidos (`PlayerCombat.cs`, `PlayerVitals.cs`, `SessionPresenter.cs`, `Tools/Audio/synthesize_audio.py`, `Docs/DECISIONS.md`) pertenecientes al paquete `combat-feedback` (`4a35584`) y a `ART-GR-03` (`Grenadier`), evitando mezclar cambios ajenos en el mismo commit.
+
+
+
 

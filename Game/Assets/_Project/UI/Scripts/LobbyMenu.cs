@@ -24,6 +24,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button ready;
         [SerializeField] private Button launch;
         [SerializeField] private Button leave;
+        [SerializeField] private Button openClassesButton;
         [Header("Host Mission & Difficulty Controls")]
         [SerializeField] private Button missionOneButton;
         [SerializeField] private Button missionTwoButton;
@@ -36,6 +37,8 @@ namespace LineaDeRuptura.UI
         private static readonly string[] ClassNames = { "Granadero", "Médico", "Fusilero", "Bombero" };
         private static readonly Color ActiveChoiceBg = new Color(0.62f, 0.16f, 0.22f, 0.96f);
         private static readonly Color InactiveChoiceBg = new Color(0.14f, 0.16f, 0.19f, 0.92f);
+        private static readonly Color ClassNormalBg = new Color(0.145f, 0.169f, 0.184f, 1f);
+        private static readonly Color ClassSelectedBg = new Color(0.56f, 0.16f, 0.21f, 1f);
         private NetworkRunner runner;
         private NetworkEvents events;
         private MissionLaunch.Request request;
@@ -43,6 +46,8 @@ namespace LineaDeRuptura.UI
         private bool missionSynced;
         private bool profileSynced;
         private string notice;
+        public OperatorClass LocalClass { get; private set; } = OperatorClass.Combatant;
+        public event Action OpenClassesRequested;
         public Button FirstAction => ready.interactable ? ready : leave;
 
         private void Awake()
@@ -55,6 +60,13 @@ namespace LineaDeRuptura.UI
             ready.onClick.AddListener(ToggleReady);
             launch.onClick.AddListener(() => room.Launch(0));
             leave.onClick.AddListener(Leave);
+            if (openClassesButton == null)
+            {
+                var found = transform.Find("LobbyClassesButton");
+                if (found != null) openClassesButton = found.GetComponent<Button>();
+            }
+            if (openClassesButton != null)
+                openClassesButton.onClick.AddListener(() => { if (RoomReady && !room.Launching) OpenClassesRequested?.Invoke(); });
             if (missionOneButton != null)
                 missionOneButton.onClick.AddListener(() => SetHostMission(MissionId.Mission01_AbrirPaso));
             if (missionTwoButton != null)
@@ -72,8 +84,25 @@ namespace LineaDeRuptura.UI
         private void SelectClass(OperatorClass selection)
         {
             if (!RoomReady) return;
-            room.RPC_Select(selection);
-            room.RPC_SetProfile(ClassProfile.PlayerName, ClassProfile.Level(selection));
+            LocalClass = selection;
+            room.RPC_Select(selection, ClassProfile.Level(selection), ClassProfile.PlayerName);
+        }
+
+        public void SelectClassFromMenu(OperatorClass selection)
+        {
+            if (!RoomReady || room.Launching) return;
+            LocalClass = selection;
+            room.RPC_Select(selection, ClassProfile.Level(selection), ClassProfile.PlayerName);
+        }
+
+        public void SyncLocalProfile()
+        {
+            if (!RoomReady || room.Launching) return;
+            if (room.Members.TryGet(runner.LocalPlayer, out var local))
+            {
+                LocalClass = local.Class;
+                room.RPC_SetProfile(ClassProfile.PlayerName, ClassProfile.Level(local.Class));
+            }
         }
 
         private void SetHostMission(MissionId mission)
@@ -162,9 +191,11 @@ namespace LineaDeRuptura.UI
             }
             if (listed && !profileSynced && !starting)
             {
+                LocalClass = local.Class;
                 room.RPC_SetProfile(ClassProfile.PlayerName, ClassProfile.Level(local.Class));
                 profileSynced = true;
             }
+            if (listed) LocalClass = local.Class;
             var displayMission = connected ? room.SelectedMission : request.Mission;
             bool displayHard = connected ? (bool)room.HardDifficulty : request.Hard;
             if (missionLabel != null)
@@ -177,6 +208,7 @@ namespace LineaDeRuptura.UI
             UpdateHostControls(host && !starting, displayMission, displayHard);
 
             leave.interactable = !busy && !starting;
+            if (openClassesButton != null) openClassesButton.interactable = listed && !starting;
             ready.interactable = listed && !starting;
             launch.gameObject.SetActive(request.Mode == GameMode.Host);
             launch.interactable = host && room.CanLaunch;
@@ -184,8 +216,8 @@ namespace LineaDeRuptura.UI
             status.text = starting ? "Iniciando misión…" : !listed ? notice :
                 host && room.CanLaunch ? "El equipo está listo." :
                 listed && local.Ready ? "Esperando al equipo y al anfitrión." :
-                host ? "Elige misión, dificultad, tu clase y marca listo." :
-                "Selecciona tu clase y marca listo (el anfitrión elige misión y dificultad).";
+                host ? "Elige misión, dificultad, tu clase (o mejórala) y marca listo." :
+                "Elige o mejora tu clase y marca listo (el anfitrión elige misión y dificultad).";
 
             int seat = 0;
             if (connected)
@@ -195,7 +227,8 @@ namespace LineaDeRuptura.UI
                     string rawName = member.Value.Name.ToString();
                     string baseName = string.IsNullOrWhiteSpace(rawName) ? $"Jugador {member.Key.PlayerId}" : rawName;
                     var label = you ? baseName + " (Tú)" : baseName;
-                    seats[seat++].text = $"{label}   ·   {ClassNames[(int)member.Value.Class]}   ·   " +
+                    string lvlTag = member.Value.ClassLevel > 0 ? $" N{member.Value.ClassLevel}" : "";
+                    seats[seat++].text = $"{label}   ·   {ClassNames[(int)member.Value.Class]}{lvlTag}   ·   " +
                         (member.Value.Ready ? "Listo" : "Preparando");
                 }
             while (seat < seats.Length) seats[seat++].text = "Plaza libre";
@@ -203,12 +236,28 @@ namespace LineaDeRuptura.UI
             for (int index = 0; index < classes.Length; index++)
             {
                 var selection = (OperatorClass)index;
-                bool available = listed && room.Available(selection, runner.LocalPlayer);
                 bool selected = listed && local.Class == selection;
-                classes[index].interactable = available && !selected && !starting;
-                classes[index].GetComponentInChildren<Text>().text = ClassNames[index] +
-                    (selected ? "  ·  Tu clase" : listed && !available ? "  ·  Ocupada" : "");
+                int others = listed ? room.CountOf(selection, runner.LocalPlayer) : 0;
+                int myLvl = ClassProfile.Level(selection);
+                // Any player can switch freely to any class even in a full 4-player lobby.
+                classes[index].interactable = listed && !selected && !starting;
+                string suffix = selected
+                    ? $"  ·  Tu clase{(myLvl > 0 ? $"  ·  N{myLvl}" : "")}"
+                    : others > 0
+                        ? $"  ·  N{myLvl}  ({others} en equipo)"
+                        : myLvl > 0 ? $"  ·  N{myLvl}" : "";
+                classes[index].GetComponentInChildren<Text>().text = ClassNames[index] + suffix;
+                StyleClassButton(classes[index], selected);
             }
+        }
+
+        private static void StyleClassButton(Button button, bool selected)
+        {
+            if (button == null) return;
+            var colors = button.colors;
+            colors.normalColor = selected ? ClassSelectedBg : ClassNormalBg;
+            colors.disabledColor = selected ? ClassSelectedBg : new Color(0.145f, 0.169f, 0.184f, 0.55f);
+            button.colors = colors;
         }
 
         private void UpdateHostControls(bool canEdit, MissionId currentMission, bool hard)

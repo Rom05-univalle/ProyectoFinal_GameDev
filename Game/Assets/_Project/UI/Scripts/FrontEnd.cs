@@ -40,6 +40,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button operationClasses;
         [SerializeField] private Button preparationClasses;
         [SerializeField] private Text activeClass;
+        [SerializeField] private Text startingEquipment;
         [SerializeField] private Text operationMode;
         [SerializeField] private OptionsMenu options;
         [SerializeField] private Button openOptions;
@@ -100,7 +101,13 @@ namespace LineaDeRuptura.UI
             homeClasses.onClick.AddListener(() => OpenClasses(home));
             operationClasses.onClick.AddListener(() => OpenClasses(levelSelection));
             preparationClasses.onClick.AddListener(() => OpenClasses(preparation));
+            if (lobby != null) lobby.OpenClassesRequested += () => OpenClasses(lobby.gameObject);
             classes.Back += CloseClasses;
+            if (startingEquipment == null && preparation != null)
+            {
+                var found = preparation.transform.Find("Starting equipment");
+                if (found != null) startingEquipment = found.GetComponent<Text>();
+            }
             if (normalDifficultyButton != null)
                 normalDifficultyButton.onClick.AddListener(() => SetDifficulty(false));
             if (hardDifficultyButton != null)
@@ -262,6 +269,21 @@ namespace LineaDeRuptura.UI
             activeClass.text = online
                 ? "Operador: " + ClassProfile.PlayerName + "  ·  Clase y misión en sala"
                 : "Operador: " + ClassProfile.PlayerName + "  ·  " + ClassProfile.Label(ClassProfile.Selected);
+            if (startingEquipment != null)
+            {
+                if (online)
+                {
+                    startingEquipment.text = "Equipo inicial  ·  Según clase elegida en sala";
+                }
+                else
+                {
+                    var op = ClassProfile.Selected;
+                    string gear = op == Networking.OperatorClass.Scout ? "Pistola y hacha de rescate"
+                        : (op == Networking.OperatorClass.Technician && ClassProfile.Level(op) >= 4) ? "Fusil Tier 2 y machete"
+                        : "Pistola y machete";
+                    startingEquipment.text = "Equipo inicial  ·  " + gear;
+                }
+            }
             UpdateJoin(room.text);
             EventSystem.current?.SetSelectedGameObject(null);
         }
@@ -386,6 +408,10 @@ namespace LineaDeRuptura.UI
             classReturn = from;
             from.SetActive(false);
             cover.SetActive(false);
+            if (lobby != null && from == lobby.gameObject)
+                classes.OpenForLobby(lobby.LocalClass, op => lobby.SelectClassFromMenu(op));
+            else
+                classes.OpenForSolo();
             classes.gameObject.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(null);
         }
@@ -393,6 +419,13 @@ namespace LineaDeRuptura.UI
         private void CloseClasses()
         {
             classes.gameObject.SetActive(false);
+            if (lobby != null && classReturn == lobby.gameObject)
+            {
+                lobby.gameObject.SetActive(true);
+                lobby.SyncLocalProfile();
+                EventSystem.current?.SetSelectedGameObject(null);
+                return;
+            }
             if (classReturn == preparation) Prepare();
             else if (classReturn == levelSelection) ShowLevels();
             else ShowHome();
