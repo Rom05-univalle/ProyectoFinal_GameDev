@@ -59,3 +59,17 @@ Registros numéricos: [Batch A](Evidence/ART-GR-03/playmode_batchA.txt) · [Batc
 3. Probar `Pistol` y `Machete` iniciales, y recoger `Rifle` y `Bat` en los bancos: comprobar apuntado sostenido (clic derecho, confirmando que la mochila no obstruye la retícula y que la cabeza mira al frente), recarga (`R`), carrera (`Shift`), agachado (`Ctrl`) y voltereta (`Alt`) en movimiento.
 4. Mantener y soltar `Q` para preparar y lanzar la granada de Granadero (`GR-ABILITY-01`, comprobando el agarre en mano derecha, arco y lanzamiento) y probar curación (`H`) con botiquín en la mano izquierda.
 5. Confirmar aceptación artística y jugable de Granadero.
+
+## 6. Corrección de unión pelvis-piernas en reposo y carrera (2026-12-03)
+
+Tras reporte visual del autor (las piernas de Granadero parecían separarse del torso en `Idle` y `Run`), se identificaron y corrigieron cuatro causas en `Tools/Art/grenadier_sculpt.py` y `Game/Assets/_Project/Art/Characters/Grenadier/Grenadier.fbx.meta`:
+
+1. **Escalón lateral de cadera y entrepierna abierta:** la pelvis inferior (`rx = 0,180 m`) saltaba `+5,5 cm` hacia los muslos superiores (`±0,235 m`) en `3,4 cm` de altura con puente horizontal amplio. Se desplazó suavemente el eje de tejido blando del muslo superior hacia el centro medial (`-2,8 cm` atenuados a `0` en la rodilla), se amplió la pelvis inferior (`rx = 0,194 m`) con glúteos continuos y se bajaron los bolsillos cargo a medio muslo (`Z = 0,634..0,816 m`).
+2. **Borde rígido de la camisa y holgura trasera:** se ajustó el faldón inferior de la camisa (`Z = 0,902..1,045 m`) ceñido a la pelvis con `9–10 mm` de holgura interna sobre el pantalón superior (evitando tanto el hueco oscuro inferior como cualquier roce/poke-through en `Idle`).
+3. **Pesos coherentes camisa-pelvis-muslo:** el faldón inferior de la camisa (`Z < 1,005 m`) mezcla ahora hasta `34–42 %` de `UpperLeg` (sin alterar el cinturón ni el equipo en `Z >= 1,005 m`), mientras que los pantalones conservan anclaje suave a `Hips` en glúteos y entrepierna (`Z = 0,735..0,995 m`) y la funda derecha inferior acompaña suavemente a `RightUpperLeg`.
+4. **Parámetros Humanoid en `Grenadier.fbx.meta`:** se restablecieron los valores estándar de Unity presentes en Fusilero y Bombero (`upperArmTwist/lowerArmTwist/upperLegTwist/lowerLegTwist = 0,5`, `armStretch/legStretch = 0,05`, `Chest -> Chest`, `51` huesos humanos, `maxPosDiff = 0,000000`, `mismatches = 0` en `Visual Grenadier`).
+
+Verificación tras re-horneado PBR `2048 × 2048` Cycles CPU y reimportación en Unity:
+- **QA Blender y FBX:** `qa_check.py` `pass = true`, `0` errores, `35.578` vértices, `70.140` triángulos, `materials = 1`, `uv_oob_pct = 0.0`, `uv_overlap_pct = 0.0`, `scale = [1, 1, 1]`, `ground_z = 0.0`, `5.903,5 KB`, `52` huesos (`Chest` presente). [Carrera espalda Blender](Evidence/ART-GR-03/corriendo-espalda.png)
+- **Play Mode (`Mission01`, `0` errores propios en Console, sin build Windows):** `Idle` trasero general y primer plano de cadera/entrepierna sin hueco ni puntos de roce, `Run` (`5,40 m/s`) en dos fases de zancada trasera y perfil lateral con piernas unidas y caída natural de camisa, y `Crouch` trasero 3/4 (`headDot = 0,998`). [Validación Play Mode piernas](Evidence/ART-GR-03/unity-gr-legs-fix.png) · [Registro numérico piernas](Evidence/ART-GR-03/playmode_legs_fix.txt)
+

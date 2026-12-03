@@ -1,5 +1,5 @@
 {
-  "file_kb": 5393.2,
+  "file_kb": 5903.5,
   "armature": "Grenadier_Rig.001",
   "armature_scale": [
     1.0,
@@ -11,10 +11,10 @@
   "mesh": "Grenadier_Body.001",
   "mesh_dims": [
     1.2305,
-    0.5264,
-    1.862
+    0.5263,
+    1.8579
   ],
-  "mesh_tris": 64052,
+  "mesh_tris": 70140,
   "uv_maps": 1,
   "materials": 1
 }

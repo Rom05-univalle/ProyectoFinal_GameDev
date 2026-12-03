@@ -1,0 +1,4 @@
+IDLE activeVis=Visual Grenadier totalActive=1 playerY=0.0167
+RUN_A spd=5.40 pos=(0.00, 0.03, -10.01)
+RUN_B spd=5.40 pos=(0.00, 0.02, -8.42)
+CROUCH crouch=true wf=True headDot=0.998

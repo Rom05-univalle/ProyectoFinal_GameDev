@@ -1222,9 +1222,10 @@ TORSO_PROFILE = (
     (1.205, 0.184, 0.132, 0.126),  # athletic midsection
     (1.125, 0.180, 0.129, 0.123),  # upper waist above tactical belt
     (1.045, 0.178, 0.128, 0.122),  # tactical belt cinch line
-    (0.985, 0.192, 0.136, 0.134),  # field shirt skirt below belt
-    (0.935, 0.197, 0.140, 0.139),  # mid skirt covering trouser pelvis cleanly
-    (0.892, 0.198, 0.141, 0.141),  # shirt bottom hem
+    (0.992, 0.189, 0.133, 0.135),  # contoured field shirt below belt
+    (0.945, 0.195, 0.135, 0.141),  # hip & upper glute drape
+    (0.908, 0.196, 0.134, 0.142),  # soft tailored shirt hem hugging pelvis cleanly
+    (0.902, 0.193, 0.131, 0.140),  # tucked cloth hem edge (strictly outside trouser pelvis, zero poke-through)
 )
 
 
@@ -1239,8 +1240,9 @@ def torso_surface_point(z: float, a: float) -> tuple:
     lats = 0.009 * exp(-((abs(u) - 0.50) / 0.30) ** 2 - ((z - 1.360) / 0.090) ** 2)
     spine_g = -0.005 * exp(-(u / 0.14) ** 2 - ((z - 1.275) / 0.135) ** 2)
 
+    hem_taper = smoothstep(0.902, 0.912, z)
     belt_gather = exp(-((z - 1.045) / 0.090) ** 2) * (0.0040 * sin(7.0 * a + 19.0 * z) + 0.0022 * cos(11.0 * a - 26.0 * z))
-    hem_folds = (1.0 - smoothstep(0.892, 1.02, z)) * (0.0046 * sin(6.0 * a + 0.5) + 0.0024 * sin(10.0 * a - 12.0 * z))
+    hem_folds = hem_taper * (1.0 - smoothstep(0.904, 1.02, z)) * (0.0032 * sin(6.0 * a + 0.5) + 0.0018 * sin(10.0 * a - 12.0 * z))
     chest_crease = exp(-((z - 1.25) / 0.10) ** 2) * 0.0022 * sin(5.0 * a + 22.0 * z)
     folds = belt_gather + hem_folds + chest_crease
 
@@ -1259,7 +1261,7 @@ def torso_surface_point(z: float, a: float) -> tuple:
             in_v = smoothstep(v_half + 0.010, max(0.0, v_half - 0.006), abs(x)) * smoothstep(1.425, 1.440, z)
             y += 0.022 * in_v
 
-    z_out = z + 0.0042 * sin(a * 4.0 + 0.4) * (1.0 - smoothstep(0.892, 0.98, z))
+    z_out = z + 0.0032 * sin(a * 4.0 + 0.4) * (1.0 - smoothstep(0.904, 0.985, z)) * hem_taper
     return x, y, z_out
 
 
@@ -1267,7 +1269,7 @@ def build_shirt_and_undershirt(collection: bpy.types.Collection, mats: dict) -> 
     """Build olive military field shirt, 3D open spread collar with crisp folded lapels,
     front placket, chest flap pockets, epaulettes, and clean V-framed white ribbed undershirt.
     """
-    zs = sorted(set([r[0] for r in TORSO_PROFILE] + [0.892 + i * (1.552 - 0.892) / 40.0 for i in range(41)]))
+    zs = sorted(set([r[0] for r in TORSO_PROFILE] + [0.908 + i * (1.552 - 0.908) / 40.0 for i in range(41)]))
     segs = 48
     rings = [[torso_surface_point(z, 2.0 * pi * i / segs) for i in range(segs)] for z in zs]
     torso_ob = make_ring_shell("Camisa | torso oliva", rings, mats["camisa_oliva"], collection, smooth=True)
@@ -1434,7 +1436,7 @@ def build_shirt_and_undershirt(collection: bpy.types.Collection, mats: dict) -> 
 
     # 3. Center front shirt button placket from open V apex down to bottom hem
     placket_pts = []
-    for z_p in [0.896, 0.955, 1.045, 1.140, 1.240, 1.340, 1.425]:
+    for z_p in [0.910, 0.960, 1.045, 1.140, 1.240, 1.340, 1.425]:
         surf_c = t_ray(0.0, z_p)
         placket_pts.append(Vector((0.0, surf_c.y - 0.0035, z_p)))
     created.append(
@@ -1678,8 +1680,14 @@ def build_arms_sleeves_gloves(
 # ---------------------------------------------------------------------------
 
 def _leg_center_and_radii(rig: bpy.types.Object, side: str, z: float) -> tuple:
-    """Compute leg bone centerline and athletic military cargo trouser radii at height z."""
+    """Compute leg centerline and athletic military cargo trouser radii at height z.
+
+    Shifts upper-thigh soft tissue slightly medially relative to the lateral femur bone axis so
+    the outer hip flows smoothly out of the pelvis without a horizontal shelf and inner thighs
+    form a natural anatomical crotch junction.
+    """
     pref = "Left" if side == "L" else "Right"
+    sgn = 1.0 if side == "L" else -1.0
     hip = rig.matrix_world @ rig.data.bones[pref + "UpperLeg"].head_local
     knee = rig.matrix_world @ rig.data.bones[pref + "LowerLeg"].head_local
     ankle = rig.matrix_world @ rig.data.bones[pref + "Foot"].head_local
@@ -1687,11 +1695,13 @@ def _leg_center_and_radii(rig: bpy.types.Object, side: str, z: float) -> tuple:
     if z >= knee.z:
         t = clamp((z - knee.z) / max(hip.z - knee.z, 1e-4))
         c = knee.lerp(hip, t)
+        t_med = smoothstep(knee.z, 0.855, z)
+        c = Vector((c.x - sgn * 0.028 * t_med, c.y - 0.004 * t_med, c.z))
     else:
         t = clamp((z - ankle.z) / max(knee.z - ankle.z, 1e-4))
         c = ankle.lerp(knee, t)
 
-    # Tailored solid military cargo trousers (slightly trimmer than Rifleman's super-baggy khakis)
+    # Tailored solid military cargo trousers with smooth pelvis-to-thigh silhouette
     stations = (
         (0.205, 0.053, 0.065),  # tucked cleanly inside tall combat boot shaft (z=0.262)
         (0.242, 0.065, 0.074),  # soft gather into boot collar
@@ -1701,9 +1711,10 @@ def _leg_center_and_radii(rig: bpy.types.Object, side: str, z: float) -> tuple:
         (0.430, 0.078, 0.084),  # mid calf
         (0.515, 0.077, 0.084),  # lower knee
         (0.585, 0.082, 0.088),  # knee joint
-        (0.670, 0.091, 0.097),  # lower thigh
-        (0.768, 0.100, 0.107),  # solid athletic thigh
-        (0.860, 0.105, 0.114),  # upper thigh at crotch junction
+        (0.670, 0.089, 0.095),  # lower thigh
+        (0.760, 0.094, 0.105),  # solid athletic thigh
+        (0.840, 0.096, 0.116),  # upper thigh at glute/crotch junction
+        (0.870, 0.096, 0.119),  # top thigh blend into pelvis
     )
     rx, ry = interpolate(stations, z)
     return c, rx, ry
@@ -1719,25 +1730,27 @@ def build_cargo_trousers_and_kneepads(
     """
     bm = bmesh.new()
 
-    # Keep hidden upper trouser pelvis tucked cleanly inside olive field shirt hem (z >= 0.892) so ZERO crouch poke-through!
-    pelvis_zs = [1.045, 1.005, 0.965, 0.925, 0.888, 0.862]
+    # Pelvis follows true hip & glute contour flush below shirt hem, tapering safely 9-10mm inside shirt above z=0.896
+    pelvis_zs = [1.045, 1.005, 0.965, 0.928, 0.896, 0.864]
     n_pelv = 48
     pelv_rings = []
 
     for z in pelvis_zs:
-        t_c = clamp((z - 0.862) / (1.045 - 0.862))
-        rx = 0.180 - 0.018 * t_c
-        ry_f = 0.116 - 0.014 * t_c
-        ry_b = 0.122 - 0.016 * t_c
+        t_c = clamp((z - 0.864) / (1.045 - 0.864))
+        t_in = smoothstep(0.872, 0.916, z)
+        rx = 0.194 - 0.028 * (t_c ** 1.10) - 0.005 * t_in
+        ry_f = 0.124 - 0.008 * t_c - 0.004 * t_in
+        ry_b = 0.132 - 0.018 * (t_c ** 1.10) - 0.006 * t_in
         ring = []
         for i in range(n_pelv):
             a = 2.0 * pi * i / n_pelv
             u, v = sin(a), cos(a)
             x = rx * (abs(u) ** 0.88) * (1.0 if u >= 0 else -1.0)
-            glute = 0.009 * exp(-((abs(u) - 0.42) / 0.30) ** 2) * (1.0 - t_c) if v < 0 else 0.0
-            crease = 0.0035 * sin(6.0 * a + 22.0 * z) * (1.0 - t_c)
-            y = -(ry_f + crease) * (abs(v) ** 0.78) if v >= 0 else (ry_b + glute + crease) * (abs(v) ** 0.82)
-            z_loc = z - 0.016 * (1.0 - t_c) * exp(-(abs(u) / 0.16) ** 2)
+            glute = 0.0095 * exp(-((abs(u) - 0.44) / 0.32) ** 2) * (1.0 - 0.72 * t_in) if v < 0 else 0.0
+            cleft = -0.0045 * exp(-(abs(u) / 0.12) ** 2) * (1.0 - t_c) if v < -0.5 else 0.0
+            crease = 0.0030 * sin(6.0 * a + 22.0 * z) * (1.0 - t_c)
+            y = -(ry_f + crease) * (abs(v) ** 0.78) if v >= 0 else (ry_b + glute + cleft + crease) * (abs(v) ** 0.82)
+            z_loc = z - 0.014 * (1.0 - t_c) * exp(-(abs(u) / 0.16) ** 2)
             ring.append(bm.verts.new((x, y, z_loc)))
         pelv_rings.append(ring)
 
@@ -1760,21 +1773,21 @@ def build_cargo_trousers_and_kneepads(
         tk = k / (n_sad + 1)
         p = v_front.co.lerp(v_back.co, tk)
         p.x = 0.0
-        p.z = 0.824 + 0.014 * ((tk - 0.5) * 2.0) ** 2
+        p.z = 0.824 + 0.018 * ((tk - 0.5) * 2.0) ** 2
         saddle.append(bm.verts.new(p))
 
     left_top = [bottom_ring[i] for i in range(25)] + list(reversed(saddle))
     right_top = [bottom_ring[i % n_pelv] for i in range(24, 49)] + list(saddle)
 
     leg_zs = [
-        0.828, 0.794, 0.758, 0.720, 0.684, 0.648, 0.614, 0.582, 0.552,
+        0.840, 0.814, 0.786, 0.754, 0.720, 0.684, 0.648, 0.614, 0.582, 0.552,
         0.522, 0.492, 0.458, 0.420, 0.382, 0.346, 0.316, 0.292, 0.274,
         0.258, 0.244, 0.230, 0.216, 0.205,
     ]
 
     for side, sgn, start_loop in (("L", 1.0, left_top), ("R", -1.0, right_top)):
         n_loop = len(start_loop)
-        c0, _, _ = _leg_center_and_radii(rig, side, 0.845)
+        c0, _, _ = _leg_center_and_radii(rig, side, 0.855)
         loop_angles = [atan2(v.co.x - c0.x, -(v.co.y - c0.y)) for v in start_loop]
 
         prev_loop = start_loop
@@ -1784,19 +1797,22 @@ def build_cargo_trousers_and_kneepads(
             knee_fold = exp(-((z - 0.570) / 0.085) ** 2)
             blouse_fold = exp(-((z - 0.295) / 0.068) ** 2)
             thigh_fold = exp(-((z - 0.735) / 0.095) ** 2)
+            glute_blend = smoothstep(0.765, 0.848, z)
             for ang in loop_angles:
                 u, v = sin(ang), cos(ang)
                 f_val = (
                     0.0052 * knee_fold * sin(58.0 * z + 2.0 * u - 1.2 * v)
                     + 0.0080 * blouse_fold * (0.45 + 0.55 * sin(64.0 * z + 2.8 * sin(ang) + 0.7 * sgn))
-                    + 0.0040 * thigh_fold * sin(42.0 * z - 1.8 * v)
+                    + 0.0038 * thigh_fold * sin(42.0 * z - 1.8 * v)
                 )
+                # Subtle rear gluteal transition on top rings so buttocks blend seamlessly into hamstrings
+                glute_back = 0.011 * glute_blend * max(0.0, -v) ** 1.4
                 px = c.x + (rx + f_val) * u
-                py = c.y - (ry + f_val) * v
+                py = c.y - (ry + f_val + glute_back) * v
                 if sgn > 0:
-                    px = max(0.006, px)
+                    px = max(0.005, px)
                 else:
-                    px = min(-0.006, px)
+                    px = min(-0.005, px)
                 pz = z - 0.009 * blouse_fold * (0.5 + 0.5 * cos(ang * 2.0 + sgn))
                 new_loop.append(bm.verts.new((px, py, pz)))
 
@@ -1839,8 +1855,8 @@ def build_cargo_trousers_and_kneepads(
         return Vector((leg_c.x + rx * sin(ang), leg_c.y - ry * cos(ang), z))
 
     for side, sgn in (("L", 1.0), ("R", -1.0)):
-        # 1. Sculpted Olive Bellows Cargo Pockets + Angled Flaps on outer thighs
-        for label, z_top, z_bot, depth in (("bolsillo cargo", 0.840, 0.665, 0.023), ("solapa cargo", 0.854, 0.804, 0.030)):
+        # 1. Sculpted Olive Bellows Cargo Pockets + Angled Flaps on mid-outer thighs (cleanly below hip hinge!)
+        for label, z_top, z_bot, depth in (("bolsillo cargo", 0.802, 0.634, 0.020), ("solapa cargo", 0.816, 0.768, 0.026)):
             verts, faces = [], []
             for back in (False, True):
                 for j in range(7):
@@ -2916,6 +2932,20 @@ def skin_grenadier(body: bpy.types.Object, rig: bpy.types.Object, categories: li
             elif co.z > 1.485:
                 t_n = smoothstep(1.485, 1.555, co.z) * (1.0 - smoothstep(0.075, 0.155, abs(co.x)))
                 weights = {"Neck": 0.52 * t_n, "Chest": 1.0 - 0.52 * t_n}
+            elif co.z < 1.005:
+                # Blend lower shirt skirt with hip/upper-leg stride so hem drapes WITH thighs
+                # instead of freezing as a boxy shelf while legs pull away underneath!
+                t_sk = 1.0 - smoothstep(0.902, 1.005, co.z)
+                leg_cap = 0.42 if co.y < 0.02 else 0.34
+                w_leg = leg_cap * t_sk
+                s_leg = "Left" if co.x >= 0.0 else "Right"
+                opp = "Right" if s_leg == "Left" else "Left"
+                cf = 0.5 * (1.0 - smoothstep(0.0, 0.055, abs(co.x)))
+                rem = max(0.0, 1.0 - w_leg)
+                weights = {k: v * rem for k, v in w_base.items()}
+                weights[s_leg + "UpperLeg"] = w_leg * (1.0 - cf)
+                if cf > 0.02:
+                    weights[opp + "UpperLeg"] = w_leg * cf
             else:
                 weights = w_base
         elif part.startswith(("Arnés |", "Bandolera 40mm", "Cinturón")):
@@ -2934,6 +2964,11 @@ def skin_grenadier(body: bpy.types.Object, rig: bpy.types.Object, categories: li
             az = anchor_z.get(part, belt_z)
             z_eff = 0.25 * co.z + 0.75 * az
             weights = waist_torso_weights(z_eff)
+            if part == "Estuche cadera | funda.R" and co.z < 0.96:
+                t_hol = 1.0 - smoothstep(0.86, 0.96, co.z)
+                w_rl = 0.28 * t_hol
+                weights = {k: v * (1.0 - w_rl) for k, v in weights.items()}
+                weights["RightUpperLeg"] = w_rl
         elif part.startswith(("Camisa | manga", "Camisa | doblez", "Brazo.", "Guante |")):
             if part.startswith("Guante | dedo "):
                 finger = part.split("dedo ")[1].split(".")[0]
@@ -2985,7 +3020,14 @@ def skin_grenadier(body: bpy.types.Object, rig: bpy.types.Object, categories: li
             }
         elif part.startswith("Pantalón"):
             s_leg = "Left" if co.x >= 0.0 else "Right"
-            w_hip = smoothstep(0.835, 1.005, co.z)
+            # Front bends slightly higher at hip crease; rear buttocks stay more anchored to Hips
+            # so pelvis, glutes and upper thighs stay solidly connected during Idle, Run and Crouch!
+            rear_t = smoothstep(-0.02, 0.07, co.y)
+            z_hip_lo = 0.770 - 0.035 * rear_t
+            z_hip_hi = 0.995 - 0.010 * rear_t
+            w_hip = smoothstep(z_hip_lo, z_hip_hi, co.z)
+            crotch_anchor = (1.0 - smoothstep(0.0, 0.065, abs(co.x))) * smoothstep(0.76, 0.85, co.z)
+            w_hip = max(w_hip, 0.58 * crotch_anchor)
             w_wt = waist_torso_weights(co.z)
             w_shin = 1.0 - smoothstep(0.510, 0.670, co.z)
             w_thigh = max(0.0, 1.0 - w_hip - w_shin)
@@ -2995,9 +3037,9 @@ def skin_grenadier(body: bpy.types.Object, rig: bpy.types.Object, categories: li
                 s_leg + "UpperLeg": w_thigh,
                 s_leg + "LowerLeg": w_shin,
             }
-            if 0.79 < co.z < 0.95 and abs(co.x) < 0.045:
+            if 0.76 < co.z < 0.96 and abs(co.x) < 0.060:
                 opp = "Right" if s_leg == "Left" else "Left"
-                cf = 0.5 * (1.0 - smoothstep(0.0, 0.045, abs(co.x)))
+                cf = 0.5 * (1.0 - smoothstep(0.0, 0.060, abs(co.x)))
                 t_val = weights[s_leg + "UpperLeg"]
                 weights[s_leg + "UpperLeg"] = t_val * (1.0 - cf)
                 weights[opp + "UpperLeg"] = t_val * cf
@@ -3140,6 +3182,27 @@ def render_review_suite(body: bpy.types.Object, rig: bpy.types.Object, out_dir: 
     bpy.context.view_layer.update()
     shoot("agachado-frente.png", (0.0, -0.05, 0.80), (1.15, -2.35, 0.24), 1.82, 768, 860)
     shoot("agachado-espalda.png", (0.0, 0.05, 0.82), (-1.30, 2.15, 0.24), 1.78, 768, 860)
+
+    # 3. Running stride from behind (directly validates pelvis/shirt-hem/upper-thigh continuity!)
+    rig.location = saved_loc
+    for b in rig.pose.bones:
+        b.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
+    for bname, deg_x in (("Spine", 10.0), ("Chest", 8.0)):
+        pb = rig.pose.bones[bname]
+        pb.rotation_mode = "XYZ"
+        pb.rotation_euler = Euler((math.radians(deg_x), 0.0, 0.0), "XYZ")
+    bpy.context.view_layer.update()
+    point_bone("LeftUpperLeg", (0.04, 0.42, -0.90))
+    point_bone("LeftLowerLeg", (0.02, 0.92, -0.35))
+    point_bone("RightUpperLeg", (-0.04, -0.58, -0.81))
+    point_bone("RightLowerLeg", (-0.02, 0.28, -0.95))
+    point_bone("LeftUpperArm", (0.14, -0.45, -0.86))
+    point_bone("LeftLowerArm", (-0.10, -0.92, -0.30))
+    point_bone("RightUpperArm", (-0.14, 0.35, -0.92))
+    point_bone("RightLowerArm", (0.05, -0.55, -0.82))
+    bpy.context.view_layer.update()
+    shoot("corriendo-espalda.png", (0.0, 0.05, 0.92), (0.0, 2.8, 0.32), 1.88, 768, 920)
 
     # Restore exact rest pose & cleanup studio scene
     for b in rig.pose.bones:
