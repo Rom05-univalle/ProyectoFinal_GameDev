@@ -17,11 +17,11 @@ namespace LineaDeRuptura.Combat
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private MaterialPropertyBlock mpb;
         private float flashTimer;
-        private float flashDuration = 0.055f;
+        private float flashDuration = 0.040f;
         private bool showingRifle;
         private float peakLightIntensity;
         private float lightTimer;
-        private float lightDuration = 0.075f;
+        private float lightDuration = 0.055f;
         private Vector3 baseScale = Vector3.one;
 
         private void Awake()
@@ -37,65 +37,67 @@ namespace LineaDeRuptura.Combat
             forward.Normalize();
             if (right.sqrMagnitude < 0.0001f) right = Vector3.Cross(Vector3.up, forward).normalized;
 
+            // Anchor strictly ahead of barrel tip so combustion gas never clips back into the weapon or operator arm.
+            Vector3 emitterPos = muzzlePos + forward * (isRifle ? 0.065f : 0.045f);
+
             showingRifle = isRifle;
-            flashDuration = isRifle ? 0.064f : 0.048f;
+            flashDuration = isRifle ? 0.042f : 0.032f;
             flashTimer = flashDuration;
-            lightDuration = isRifle ? 0.085f : 0.062f;
+            lightDuration = isRifle ? 0.060f : 0.046f;
             lightTimer = lightDuration;
 
             var activeRoot = isRifle ? rifleMeshRoot : pistolMeshRoot;
             var inactiveRoot = isRifle ? pistolMeshRoot : rifleMeshRoot;
             if (inactiveRoot != null) inactiveRoot.SetActive(false);
 
-            float scaleJitter = (isRifle ? Random.Range(1.06f, 1.34f) : Random.Range(0.98f, 1.22f)) * (reducedEffects ? 0.55f : 1.0f);
+            float scaleJitter = (isRifle ? Random.Range(0.76f, 0.94f) : Random.Range(0.70f, 0.86f)) * (reducedEffects ? 0.55f : 1.0f);
             baseScale = Vector3.one * scaleJitter;
-            // Random roll around barrel axis makes every rapid-fire frame look distinct and organic.
             var alignedRot = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.AngleAxis(Random.Range(0f, 360f), Vector3.forward);
             if (activeRoot != null)
             {
-                activeRoot.transform.SetPositionAndRotation(muzzlePos, alignedRot);
+                activeRoot.transform.SetPositionAndRotation(emitterPos, alignedRot);
                 activeRoot.transform.localScale = baseScale;
                 activeRoot.SetActive(true);
             }
 
             if (flashLight != null)
             {
-                flashLight.transform.position = muzzlePos + forward * 0.14f;
-                flashLight.range = isRifle ? 10.5f : 7.0f;
-                peakLightIntensity = reducedEffects ? (isRifle ? 1.8f : 1.0f) : (isRifle ? 14.0f : 8.5f);
+                flashLight.transform.position = emitterPos + forward * 0.16f;
+                flashLight.range = isRifle ? 7.5f : 5.2f;
+                peakLightIntensity = reducedEffects ? (isRifle ? 1.2f : 0.8f) : (isRifle ? 7.5f : 4.8f);
                 flashLight.intensity = peakLightIntensity;
             }
 
             if (sparkBurst != null)
             {
-                int sparkCount = reducedEffects ? (isRifle ? 5 : 3) : (isRifle ? 15 : 9);
+                int sparkCount = reducedEffects ? (isRifle ? 3 : 2) : (isRifle ? 6 : 4);
                 for (int i = 0; i < sparkCount; i++)
                 {
-                    var spread = forward + Random.insideUnitSphere * (isRifle ? 0.34f : 0.28f);
+                    var spread = forward + Random.insideUnitSphere * (isRifle ? 0.16f : 0.14f);
                     sparkBurst.Emit(new ParticleSystem.EmitParams
                     {
-                        position = muzzlePos + forward * Random.Range(0.02f, 0.12f),
-                        velocity = spread.normalized * Random.Range(isRifle ? 14f : 10f, isRifle ? 28f : 20f),
-                        startSize = Random.Range(0.032f, isRifle ? 0.072f : 0.055f),
-                        startLifetime = Random.Range(0.06f, 0.15f),
-                        startColor = Color.Lerp(new Color(1f, 0.94f, 0.65f, 1f), new Color(1f, 0.45f, 0.10f, 1f), Random.value)
+                        position = emitterPos + forward * Random.Range(0.03f, 0.10f),
+                        velocity = spread.normalized * Random.Range(isRifle ? 12f : 9f, isRifle ? 20f : 15f),
+                        startSize = Random.Range(0.014f, isRifle ? 0.030f : 0.022f),
+                        startLifetime = Random.Range(0.045f, 0.095f),
+                        startColor = Color.Lerp(new Color(1f, 0.92f, 0.68f, 0.92f), new Color(1f, 0.58f, 0.18f, 0.85f), Random.value)
                     }, 1);
                 }
             }
 
             if (gunSmoke != null)
             {
-                int smokeCount = isRifle ? 4 : 2;
+                int smokeCount = isRifle ? 3 : 2;
                 for (int i = 0; i < smokeCount; i++)
                 {
                     gunSmoke.Emit(new ParticleSystem.EmitParams
                     {
-                        position = muzzlePos + forward * Random.Range(0.04f, 0.22f),
-                        velocity = forward * Random.Range(0.9f, 2.2f) + Vector3.up * Random.Range(0.35f, 0.85f) + Random.insideUnitSphere * 0.35f,
-                        startSize = Random.Range(0.10f, isRifle ? 0.20f : 0.15f),
-                        startLifetime = Random.Range(0.32f, 0.58f),
+                        position = emitterPos + forward * Random.Range(0.04f, 0.18f),
+                        velocity = forward * Random.Range(1.0f, 2.2f) + Vector3.up * Random.Range(0.30f, 0.70f) + Random.insideUnitSphere * 0.22f,
+                        startSize = Random.Range(0.08f, isRifle ? 0.16f : 0.12f),
+                        startLifetime = Random.Range(0.28f, 0.50f),
                         rotation = Random.Range(0f, 360f),
-                        startColor = new Color(0.45f, 0.43f, 0.40f, isRifle ? 0.34f : 0.25f)
+                        startColor = new Color(0.42f, 0.41f, 0.39f, isRifle ? 0.28f : 0.22f)
                     }, 1);
                 }
             }
@@ -109,7 +111,7 @@ namespace LineaDeRuptura.Combat
                     position = breechPos,
                     velocity = ejectVel,
                     angularVelocity3D = new Vector3(Random.Range(-720f, 720f), Random.Range(-720f, 720f), Random.Range(-720f, 720f)),
-                    startSize = isRifle ? 1.15f : 0.95f,
+                    startSize = isRifle ? 1.05f : 0.88f,
                     startLifetime = Random.Range(1.2f, 1.7f),
                     startColor = Color.white
                 }, 1);
@@ -132,7 +134,7 @@ namespace LineaDeRuptura.Combat
                     float norm = Mathf.Clamp01(flashTimer / flashDuration);
                     var activeRoot = showingRifle ? rifleMeshRoot : pistolMeshRoot;
                     if (activeRoot != null)
-                        activeRoot.transform.localScale = baseScale * Mathf.Lerp(0.55f, 1.08f, norm);
+                        activeRoot.transform.localScale = baseScale * Mathf.Lerp(0.62f, 1.02f, norm);
                     ApplyFlashColor(norm, Player.ShoulderCamera.ReducedEffects);
                 }
             }
@@ -149,8 +151,8 @@ namespace LineaDeRuptura.Combat
         {
             var renderers = showingRifle ? rifleRenderers : pistolRenderers;
             if (renderers == null || mpb == null) return;
-            float hdr = (reducedEffects ? 1.2f : 3.8f) * Mathf.Pow(norm, 0.62f);
-            var col = new Color(hdr, hdr * Mathf.Lerp(0.55f, 0.95f, norm), hdr * Mathf.Lerp(0.12f, 0.72f, norm), norm);
+            float hdr = (reducedEffects ? 0.95f : 1.95f) * Mathf.Pow(norm, 0.75f);
+            var col = new Color(hdr, hdr * Mathf.Lerp(0.62f, 0.92f, norm), hdr * Mathf.Lerp(0.22f, 0.72f, norm), norm * 0.92f);
             mpb.SetColor(BaseColorId, col);
             mpb.SetColor(ColorId, col);
             for (int i = 0; i < renderers.Length; i++)

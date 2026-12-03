@@ -33,13 +33,6 @@ namespace LineaDeRuptura.Audio
                 stage = next;
                 if (next == MissionStage.Success) GameAudio.PlayUi(AudioCue.Success);
                 if (next == MissionStage.Failure) GameAudio.PlayUi(AudioCue.Failure);
-                if (next is MissionStage.Hold or MissionStage.PumpHold or MissionStage.ExtractionHold or
-                    MissionStage.Exit or MissionStage.Yard or MissionStage.Evacuate)
-                {
-                    var session = FindAnyObjectByType<Networking.GameSession>();
-                    if (session != null && session.LocalPlayer != null)
-                        session.LocalPlayer.GetComponent<PlayerAudio>()?.PlayRallyShout();
-                }
             }
 
             if (machinery != null)

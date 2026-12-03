@@ -285,18 +285,63 @@ namespace LineaDeRuptura.Combat
                 return;
             }
             var ray = AimPoint - muzzle;
+            var dir = ray.normalized;
+            float rayLen = Mathf.Max(ray.magnitude + 0.5f, 70f);
             ImpactPoint = AimPoint;
             ShotImpact = CombatImpact.None;
-            if (Physics.Raycast(muzzle, ray.normalized, out var hit, ray.magnitude + 0.1f, hitMask, QueryTriggerInteraction.Ignore))
+            bool gotHit = Physics.Raycast(muzzle, dir, out var hit, rayLen, hitMask, QueryTriggerInteraction.Ignore);
+            float maxEnemyDist = gotHit ? hit.distance + 0.35f : rayLen;
+
+            // Check direct hit first, plus thin head-ray grace to absorb 1-frame Animator/FixedUpdate bone sync lag.
+            EnemyAgent enemy = gotHit ? hit.collider.GetComponentInParent<EnemyAgent>() : null;
+            bool head = enemy != null && enemy.Alive && enemy.IsHeadHit(hit.collider);
+
+            if (enemy == null || !enemy.Alive)
+            {
+                if (Physics.SphereCast(muzzle, 0.08f, dir, out var headSnap, Mathf.Min(maxEnemyDist, 45f), 1 << 9, QueryTriggerInteraction.Ignore))
+                {
+                    var snapEnemy = headSnap.collider.GetComponentInParent<EnemyAgent>();
+                    if (snapEnemy != null && snapEnemy.Alive && snapEnemy.IsHeadHit(headSnap.collider))
+                    {
+                        enemy = snapEnemy;
+                        head = true;
+                        hit = headSnap;
+                        gotHit = true;
+                    }
+                }
+            }
+
+            if (gotHit)
             {
                 ImpactPoint = hit.point;
-                var enemy = hit.collider.GetComponentInParent<EnemyAgent>();
                 ShotImpact = CombatImpact.Surface;
                 if (enemy != null && enemy.Alive)
                 {
-                    bool head = enemy.IsHeadHit(hit.collider);
-                    float dealt = head ? damage * 2f : damage;
-                    enemy.TakeDamage(dealt, ray.normalized, 0f, 0f, 0.22f, head, DamageSourceKind.Bullet);
+                    // Hunched rushing infected lean their head inside the body capsule; check live head center along the shot ray.
+                    if (!head && enemy.HeadCollider != null)
+                    {
+                        Vector3 headCenter = enemy.HeadCollider.transform.position;
+                        if (enemy.HeadCollider.Raycast(new Ray(muzzle, dir), out var headHit, maxEnemyDist))
+                        {
+                            head = true;
+                            ImpactPoint = headHit.point;
+                        }
+                        else
+                        {
+                            float proj = Vector3.Dot(headCenter - muzzle, dir);
+                            if (proj > 0f && proj <= maxEnemyDist)
+                            {
+                                Vector3 closestOnRay = muzzle + dir * proj;
+                                if ((closestOnRay - headCenter).sqrMagnitude <= 0.26f * 0.26f)
+                                {
+                                    head = true;
+                                    ImpactPoint = headCenter;
+                                }
+                            }
+                        }
+                    }
+                    float dealt = head ? damage * 3.75f : damage;
+                    enemy.TakeDamage(dealt, dir, 0f, 0f, 0.22f, head, DamageSourceKind.Bullet);
                     LastShotDamage = dealt;
                     ShotKilled = !enemy.Alive;
                     ShotImpact = head ? CombatImpact.Head : CombatImpact.Body;
@@ -341,7 +386,7 @@ namespace LineaDeRuptura.Combat
                 bool headHit = enemy == directHeadTarget ||
                     (enemy.HeadCollider != null && pitch <= 10f && pitch >= -22f && Vector3.Dot(forward, away.normalized) >= 0.58f);
 
-                float dealt = headHit ? damage * 1.65f : damage;
+                float dealt = headHit ? damage * 2.65f : damage;
                 Vector3 contact = headHit && enemy.HeadCollider != null
                     ? enemy.HeadCollider.bounds.center
                     : collider.ClosestPoint(center + Vector3.up * 0.25f);

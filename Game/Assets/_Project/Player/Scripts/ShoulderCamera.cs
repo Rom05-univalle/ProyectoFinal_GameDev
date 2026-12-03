@@ -298,26 +298,26 @@ namespace LineaDeRuptura.Player
                 {
                     bool isRifle = combat.LastShotWeapon == Equipment.WeaponId.Rifle;
                     float aimMult = aiming ? 0.65f : 1f;
-                    lensPulse = Mathf.Max(lensPulse, (isRifle ? 2.4f : 3.2f) * fxScale);
-                    recoilPitch -= (isRifle ? 1.45f : 2.15f) * aimMult * fxScale;
-                    recoilYaw += Random.Range(-0.65f, 0.65f) * aimMult * fxScale;
-                    shakeTrauma = Mathf.Clamp01(shakeTrauma + (isRifle ? 0.15f : 0.19f) * fxScale);
+                    lensPulse = Mathf.Max(lensPulse, (isRifle ? 0.55f : 0.85f) * fxScale);
+                    recoilPitch -= (isRifle ? 0.35f : 0.55f) * aimMult * fxScale;
+                    recoilYaw += Random.Range(-0.10f, 0.10f) * aimMult * fxScale;
+                    shakeTrauma = Mathf.Clamp01(shakeTrauma + (isRifle ? 0.035f : 0.045f) * fxScale);
                 }
                 if (observedMeleeContact != combat.MeleeContactSerial &&
                     combat.MeleeImpact is (CombatImpact.Body or CombatImpact.Head))
                 {
                     bool head = combat.MeleeImpact == CombatImpact.Head;
-                    lensPulse = Mathf.Max(lensPulse, (head ? 3.0f : 1.9f) * fxScale);
-                    shakeTrauma = Mathf.Clamp01(shakeTrauma + (head ? 0.34f : 0.22f) * fxScale);
-                    recoilPitch -= (head ? 1.8f : 1.1f) * fxScale;
+                    lensPulse = Mathf.Max(lensPulse, (head ? 1.5f : 0.95f) * fxScale);
+                    shakeTrauma = Mathf.Clamp01(shakeTrauma + (head ? 0.22f : 0.14f) * fxScale);
+                    recoilPitch -= (head ? 0.85f : 0.50f) * fxScale;
                 }
                 if (vitals != null && vitals.Health < observedHealth - 0.1f)
                 {
-                    shakeTrauma = Mathf.Clamp01(shakeTrauma + 0.32f * fxScale);
-                    recoilPitch += 1.4f * fxScale;
+                    shakeTrauma = Mathf.Clamp01(shakeTrauma + 0.24f * fxScale);
+                    recoilPitch += 0.85f * fxScale;
                 }
                 if ((wasDodging && !player.Dodging) || (!wasGrounded && grounded))
-                    lensPulse = Mathf.Max(lensPulse, 1.1f * fxScale);
+                    lensPulse = Mathf.Max(lensPulse, 0.75f * fxScale);
             }
             else
             {
@@ -333,14 +333,14 @@ namespace LineaDeRuptura.Player
             wasDodging = player.Dodging;
             wasGrounded = grounded;
 
-            recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-14f * dt));
-            recoilYaw = Mathf.Lerp(recoilYaw, 0f, 1f - Mathf.Exp(-14f * dt));
-            shakeTrauma = Mathf.MoveTowards(shakeTrauma, 0f, dt * 1.9f);
+            recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-18f * dt));
+            recoilYaw = Mathf.Lerp(recoilYaw, 0f, 1f - Mathf.Exp(-18f * dt));
+            shakeTrauma = Mathf.MoveTowards(shakeTrauma, 0f, dt * 2.2f);
             float shakeAmp = shakeTrauma * shakeTrauma;
-            float shakeTime = Time.time * 28f + shakeSeed;
-            float shakePitch = (Mathf.PerlinNoise(shakeTime, 1.3f) - 0.5f) * 5.2f * shakeAmp;
-            float shakeYaw = (Mathf.PerlinNoise(2.7f, shakeTime) - 0.5f) * 4.4f * shakeAmp;
-            float shakeRoll = (Mathf.PerlinNoise(shakeTime, 5.1f) - 0.5f) * 3.8f * shakeAmp;
+            float shakeTime = Time.time * 24f + shakeSeed;
+            float shakePitch = (Mathf.PerlinNoise(shakeTime, 1.3f) - 0.5f) * 2.4f * shakeAmp;
+            float shakeYaw = (Mathf.PerlinNoise(2.7f, shakeTime) - 0.5f) * 2.0f * shakeAmp;
+            float shakeRoll = (Mathf.PerlinNoise(shakeTime, 5.1f) - 0.5f) * 0.9f * shakeAmp;
             trackingTarget.rotation = Quaternion.Euler(
                 Mathf.Clamp(input.Pitch + recoilPitch + shakePitch, -68f, 74f),
                 input.Yaw + recoilYaw + shakeYaw,

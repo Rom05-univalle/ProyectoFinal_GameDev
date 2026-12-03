@@ -108,22 +108,22 @@ def build_muzzle_flash(name, length, half_width, crown_radius, side_vents=True):
         rot = Euler((0.0, math.radians(deg), 0.0), "XYZ").to_matrix()
         add_quad_fin(bm, uv_layer, length, half_width, rot, Vector((0.0, -0.01, 0.0)), mat_index=0)
 
-    # Dual lateral muzzle-brake compensator gas jets for rifle (angled roll avoids coplanar z-fighting with axial fins)
+    # Compact forward-swept muzzle-brake compensator gas puffs for rifle (strictly ahead of barrel, never clipping operator)
     if side_vents:
         for side in (-1.0, 1.0):
-            yaw = math.radians(side * 68.0)
+            yaw = math.radians(side * 36.0)
             for roll in (28.0, 118.0):
                 rot = Euler((0.0, math.radians(roll), yaw), "XYZ").to_matrix()
                 add_quad_fin(
                     bm, uv_layer,
-                    length * 0.48, half_width * 0.72,
-                    rot, Vector((side * 0.018, -0.045, 0.0)),
-                    mat_index=0, taper=0.92
+                    length * 0.38, half_width * 0.56,
+                    rot, Vector((side * 0.014, -0.055, 0.0)),
+                    mat_index=0, taper=0.85
                 )
 
-    # Front crown starburst plane + slightly angled inner core plane for strong 3/4 visibility
-    add_crown_quad(bm, uv_layer, crown_radius, 0.035, tilt_deg=0.0, mat_index=1)
-    add_crown_quad(bm, uv_layer, crown_radius * 0.72, 0.095, tilt_deg=14.0, mat_index=1)
+    # Compact front rosette planes strictly ahead of muzzle tip
+    add_crown_quad(bm, uv_layer, crown_radius, 0.045, tilt_deg=0.0, mat_index=1)
+    add_crown_quad(bm, uv_layer, crown_radius * 0.72, 0.095, tilt_deg=12.0, mat_index=1)
 
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bm.to_mesh(mesh)
@@ -330,8 +330,8 @@ def export_unity_fbx(obj, out_path):
 def main():
     clear_scene()
     objs = [
-        build_muzzle_flash("VFX_MuzzleFlash_Rifle", length=0.68, half_width=0.145, crown_radius=0.185, side_vents=True),
-        build_muzzle_flash("VFX_MuzzleFlash_Pistol", length=0.44, half_width=0.110, crown_radius=0.140, side_vents=False),
+        build_muzzle_flash("VFX_MuzzleFlash_Rifle", length=0.34, half_width=0.078, crown_radius=0.105, side_vents=True),
+        build_muzzle_flash("VFX_MuzzleFlash_Pistol", length=0.22, half_width=0.062, crown_radius=0.080, side_vents=False),
         build_shell_casing("VFX_ShellCasing"),
         build_slash_arc("VFX_SlashArc"),
         build_shockwave_ring("VFX_ShockwaveRing"),

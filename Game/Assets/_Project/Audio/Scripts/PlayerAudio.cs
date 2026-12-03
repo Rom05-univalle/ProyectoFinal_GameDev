@@ -11,12 +11,10 @@ namespace LineaDeRuptura.Audio
         private PlayerMotor motor;
         private PlayerCombat combat;
         private PlayerVitals vitals;
-        private GrenadeAbility grenade;
         private bool observing;
         private bool reloading;
         private bool magazineInserted;
         private bool healing;
-        private bool grenadeRecovering;
         private int shot;
         private int melee;
         private int contact;
@@ -25,12 +23,9 @@ namespace LineaDeRuptura.Audio
         private int interaction;
         private int deploy;
         private int heal;
-        private int ping;
         private float health;
         private float nextHeartbeat;
         private float nextPainVoice;
-        private float nextCalloutVoice;
-        private float nextKillVoice;
         private Vector3 previousPosition;
         private float stride;
         private float previousGaitPhase = -1;
@@ -43,17 +38,9 @@ namespace LineaDeRuptura.Audio
             motor = GetComponent<PlayerMotor>();
             combat = GetComponent<PlayerCombat>();
             vitals = GetComponent<PlayerVitals>();
-            grenade = GetComponent<GrenadeAbility>();
         }
 
         public void ResetObservation() => observing = false;
-
-        public void PlayRallyShout()
-        {
-            if (vitals == null || !vitals.Alive || Time.time < nextCalloutVoice) return;
-            nextCalloutVoice = Time.time + 5.0f;
-            PlayVoice(IsFemale ? AudioCue.VoiceRallyFemale : AudioCue.VoiceRallyMale);
-        }
 
         public void Observe(string state, bool changed, Animator animator)
         {
@@ -68,13 +55,11 @@ namespace LineaDeRuptura.Audio
                 interaction = combat.InteractionSerial;
                 deploy = combat.DeploySerial;
                 heal = vitals.HealCompleteSerial;
-                ping = combat.PingSerial;
                 health = vitals.Health;
                 reloading = combat.Reloading;
                 magazineInserted = reloading;
                 reloadWeapon = combat.Equipped.Id;
                 healing = vitals.Healing;
-                grenadeRecovering = grenade != null && grenade.Recovering;
                 previousPosition = transform.position;
                 stride = 0;
                 previousGaitPhase = -1;
@@ -93,8 +78,6 @@ namespace LineaDeRuptura.Audio
                 GameAudio.PlayWorld(combat.LastShotWeapon == WeaponId.Rifle ? AudioCue.Rifle : AudioCue.Pistol,
                     combat.ShotOrigin);
                 PlayImpact(combat.ShotImpact, combat.ImpactPoint, false);
-                if (combat.ShotKilled && (combat.ShotImpact == CombatImpact.Head || Random.value < 0.34f))
-                    TryKillCallout();
             }
             if (Changed(ref melee, combat.MeleeSerial))
                 Play(combat.LastMeleeWeapon switch
@@ -104,37 +87,14 @@ namespace LineaDeRuptura.Audio
                     _ => AudioCue.Machete
                 });
             if (Changed(ref contact, combat.MeleeContactSerial))
-            {
                 PlayImpact(combat.MeleeImpact, combat.MeleeContactPoint, true);
-                if (combat.MeleeKilled && (combat.MeleeImpact == CombatImpact.Head || Random.value < 0.45f))
-                    TryKillCallout();
-            }
             if (Changed(ref dry, combat.DryFireSerial)) Play(AudioCue.DryFire);
-
-            if (Changed(ref ping, combat.PingSerial) && Time.time >= nextCalloutVoice - 1.5f)
-            {
-                nextCalloutVoice = Time.time + 2.6f;
-                PlayVoice(IsFemale ? AudioCue.VoicePingFemale : AudioCue.VoicePingMale);
-            }
-
-            bool nowGrenadeRecover = grenade != null && grenade.Recovering;
-            if (nowGrenadeRecover && !grenadeRecovering)
-            {
-                nextCalloutVoice = Time.time + 3.2f;
-                PlayVoice(IsFemale ? AudioCue.VoiceGrenadeFemale : AudioCue.VoiceGrenadeMale);
-            }
-            grenadeRecovering = nowGrenadeRecover;
 
             if (combat.Reloading && !reloading)
             {
                 reloadWeapon = combat.Equipped.Id;
                 magazineInserted = false;
                 Play(ReloadCue(AudioCue.PistolMagazineOut, AudioCue.RifleMagazineOut));
-                if (Time.time >= nextCalloutVoice && Random.value < 0.55f)
-                {
-                    nextCalloutVoice = Time.time + 6.5f;
-                    PlayVoice(IsFemale ? AudioCue.VoiceReloadFemale : AudioCue.VoiceReloadMale);
-                }
             }
             if (combat.Reloading && !magazineInserted &&
                 combat.ReloadRemaining < (reloadWeapon == WeaponId.Rifle ? 0.71f : 0.49f))
@@ -147,42 +107,18 @@ namespace LineaDeRuptura.Audio
             reloading = combat.Reloading;
 
             if (Changed(ref interaction, combat.InteractionSerial))
-            {
                 Play(combat.LastInteraction switch
                 {
                     InteractionResult.Panel => AudioCue.Panel,
                     InteractionResult.Supply => AudioCue.Supply,
                     _ => AudioCue.Pickup
                 });
-                if (combat.LastInteraction == InteractionResult.Panel)
-                    PlayRallyShout();
-            }
-            if (Changed(ref deploy, combat.DeploySerial))
-            {
-                Play(AudioCue.Deploy);
-                PlayRallyShout();
-            }
-        }
-
-        private void TryKillCallout()
-        {
-            if (Time.time < nextKillVoice || Time.time < nextCalloutVoice) return;
-            nextKillVoice = Time.time + 7.5f;
-            nextCalloutVoice = Time.time + 4.2f;
-            PlayVoice(IsFemale ? AudioCue.VoiceKillFemale : AudioCue.VoiceKillMale);
+            if (Changed(ref deploy, combat.DeploySerial)) Play(AudioCue.Deploy);
         }
 
         private void PlayVitals()
         {
-            if (vitals.Healing && !healing)
-            {
-                Play(AudioCue.HealStart);
-                if (Time.time >= nextCalloutVoice)
-                {
-                    nextCalloutVoice = Time.time + 5.0f;
-                    PlayVoice(IsFemale ? AudioCue.VoiceHealFemale : AudioCue.VoiceHealMale);
-                }
-            }
+            if (vitals.Healing && !healing) Play(AudioCue.HealStart);
             healing = vitals.Healing;
             if (Changed(ref heal, vitals.HealCompleteSerial)) Play(AudioCue.HealDone);
             float next = vitals.Health;
@@ -191,15 +127,15 @@ namespace LineaDeRuptura.Audio
                 if (next <= 0)
                 {
                     Play(AudioCue.Down);
-                    PlayVoice(IsFemale ? AudioCue.VoiceDownFemale : AudioCue.VoiceDownMale);
+                    Play(IsFemale ? AudioCue.VoiceDownFemale : AudioCue.VoiceDownMale, transform.position + Vector3.up * 1.55f);
                 }
                 else
                 {
                     Play(AudioCue.Damage);
                     if (Time.time >= nextPainVoice)
                     {
-                        nextPainVoice = Time.time + 0.62f;
-                        PlayVoice(IsFemale ? AudioCue.VoicePainFemale : AudioCue.VoicePainMale);
+                        nextPainVoice = Time.time + 1.35f;
+                        Play(IsFemale ? AudioCue.VoicePainFemale : AudioCue.VoicePainMale, transform.position + Vector3.up * 1.55f);
                     }
                 }
             }
@@ -287,14 +223,6 @@ namespace LineaDeRuptura.Audio
                 GameAudio.PlayWorld(AudioCue.MeleeSlashHit, position);
             if (combat.HasInputAuthority && impact is (CombatImpact.Body or CombatImpact.Head))
                 GameAudio.PlayUi(impact == CombatImpact.Head ? AudioCue.HeadConfirm : AudioCue.HitConfirm);
-        }
-
-        private void PlayVoice(AudioCue cue)
-        {
-            if (combat != null && combat.HasInputAuthority)
-                GameAudio.PlayUi(cue);
-            else
-                GameAudio.PlayWorld(cue, transform.position + Vector3.up * 1.6f);
         }
 
         private void Play(AudioCue cue) => Play(cue, transform.position + Vector3.up);

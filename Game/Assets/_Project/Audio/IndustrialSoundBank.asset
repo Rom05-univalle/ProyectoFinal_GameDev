@@ -161,7 +161,7 @@ MonoBehaviour:
   - cue: 27
     clips:
     - {fileID: 8300000, guid: f183370855b38764eb92f10d48de721f, type: 3}
-    volume: {x: 0.594, y: 0.66}
+    volume: {x: 0.46, y: 0.56}
     pitch: {x: 0.96, y: 1.045}
   - cue: 28
     clips:
@@ -293,103 +293,25 @@ MonoBehaviour:
     - {fileID: 8300000, guid: cfeee9abd808c6145833f9a610ebe28e, type: 3}
     - {fileID: 8300000, guid: 9ef167c06f389794abd3d091275fdbaa, type: 3}
     - {fileID: 8300000, guid: 37b019c67906a7048a4849e28672d8d2, type: 3}
-    volume: {x: 0.85, y: 0.96}
-    pitch: {x: 0.96, y: 1.04}
+    volume: {x: 0.38, y: 0.48}
+    pitch: {x: 0.97, y: 1.03}
   - cue: 53
     clips:
     - {fileID: 8300000, guid: dfa4ae61076079240b30a7c975086466, type: 3}
     - {fileID: 8300000, guid: 44a24654d10041249a5c2cb5ef0010e5, type: 3}
     - {fileID: 8300000, guid: a448276c43146ad41bacfc6fe7557d5b, type: 3}
     - {fileID: 8300000, guid: f8be15628c864c7408246e11a04a54f0, type: 3}
-    volume: {x: 0.85, y: 0.96}
-    pitch: {x: 0.96, y: 1.04}
+    volume: {x: 0.38, y: 0.48}
+    pitch: {x: 0.97, y: 1.03}
   - cue: 54
     clips:
     - {fileID: 8300000, guid: e6dc10e8953ff304095472f9c94fac6e, type: 3}
     - {fileID: 8300000, guid: ca617851886f0a34682759a13573c5e1, type: 3}
-    volume: {x: 0.92, y: 1}
-    pitch: {x: 0.96, y: 1.03}
+    volume: {x: 0.48, y: 0.58}
+    pitch: {x: 0.97, y: 1.02}
   - cue: 55
     clips:
     - {fileID: 8300000, guid: c3533cc9f7f701d4cabca362e2d37b0e, type: 3}
     - {fileID: 8300000, guid: 30e11cf5f767c8d42bb53167aaeb98c5, type: 3}
-    volume: {x: 0.92, y: 1}
-    pitch: {x: 0.96, y: 1.03}
-  - cue: 56
-    clips:
-    - {fileID: 8300000, guid: 3cc3f57accd3e0045892aad2b2374107, type: 3}
-    - {fileID: 8300000, guid: b38aaba740c9a734496adf60e1c911ff, type: 3}
-    - {fileID: 8300000, guid: ab7bb6daad710074b81d0dfcaaecfa66, type: 3}
-    volume: {x: 0.84, y: 0.94}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 57
-    clips:
-    - {fileID: 8300000, guid: cd252cff1150283468148c4922352448, type: 3}
-    - {fileID: 8300000, guid: e26b1f5a9bb8e0347aea65db47c8ff2b, type: 3}
-    - {fileID: 8300000, guid: c64e9092c7c2cdc43ae7f44a017f038f, type: 3}
-    volume: {x: 0.84, y: 0.94}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 58
-    clips:
-    - {fileID: 8300000, guid: f4f99f23294131d4d927b8b870ed6af9, type: 3}
-    - {fileID: 8300000, guid: 9b3997fc2b1085241a35500c82b8deca, type: 3}
-    volume: {x: 0.8, y: 0.9}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 59
-    clips:
-    - {fileID: 8300000, guid: 3822bc2dd742a42429991dfb6c4b155b, type: 3}
-    - {fileID: 8300000, guid: ec104a47c521423419f080ef2187783e, type: 3}
-    volume: {x: 0.8, y: 0.9}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 60
-    clips:
-    - {fileID: 8300000, guid: 6152a0741a2a70641a0020e5cc353699, type: 3}
-    - {fileID: 8300000, guid: d62ac03efc330b44892b11148a8743a4, type: 3}
-    volume: {x: 0.88, y: 0.96}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 61
-    clips:
-    - {fileID: 8300000, guid: 2d35d6b1b2be0e34f9f6b7be967def42, type: 3}
-    - {fileID: 8300000, guid: ba4796b58faf06d418ffdc3216a122be, type: 3}
-    volume: {x: 0.88, y: 0.96}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 62
-    clips:
-    - {fileID: 8300000, guid: a55be55f9ea7b624c99d07639c220085, type: 3}
-    - {fileID: 8300000, guid: 4fa6d80900bc80746b10af6f5181371e, type: 3}
-    - {fileID: 8300000, guid: 3676f35fab8348b4997791c39a880fed, type: 3}
-    volume: {x: 0.82, y: 0.92}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 63
-    clips:
-    - {fileID: 8300000, guid: 356aa9ae913512142a4387f36ced8338, type: 3}
-    - {fileID: 8300000, guid: 81427a30a461b5c4c95b1fb8c172d961, type: 3}
-    - {fileID: 8300000, guid: 4b40b637136af034e99e43d159a9c73c, type: 3}
-    volume: {x: 0.82, y: 0.92}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 64
-    clips:
-    - {fileID: 8300000, guid: d056d8bf084ea0740b0a27d97c1771fc, type: 3}
-    - {fileID: 8300000, guid: f71b8804d8dd5d64982975fc0d2c7364, type: 3}
-    - {fileID: 8300000, guid: b3b817769be34284fbf9e125a36bc82d, type: 3}
-    volume: {x: 0.82, y: 0.92}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 65
-    clips:
-    - {fileID: 8300000, guid: 38d4f3ca8a2006b40af3e219787f64de, type: 3}
-    - {fileID: 8300000, guid: 99138a9a4ba3b7741a8e28f2233f5f28, type: 3}
-    - {fileID: 8300000, guid: a365da7a479c2fc4bbdcd4e965dd03e4, type: 3}
-    volume: {x: 0.82, y: 0.92}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 66
-    clips:
-    - {fileID: 8300000, guid: 737f478fa4ec109489e5bd1d40c98e1f, type: 3}
-    - {fileID: 8300000, guid: 6f12fdc0895f8d447aea938ea2d301cd, type: 3}
-    volume: {x: 0.8, y: 0.9}
-    pitch: {x: 0.97, y: 1.03}
-  - cue: 67
-    clips:
-    - {fileID: 8300000, guid: 45228d818b2932c41bf1383b51131f08, type: 3}
-    - {fileID: 8300000, guid: 7f33416c25e24ea4a929f5af7bd7f51c, type: 3}
-    volume: {x: 0.8, y: 0.9}
-    pitch: {x: 0.97, y: 1.03}
+    volume: {x: 0.48, y: 0.58}
+    pitch: {x: 0.97, y: 1.02}

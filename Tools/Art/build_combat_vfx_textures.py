@@ -81,65 +81,62 @@ def fbm(x, y, octaves=4, seed=11):
 
 
 def gen_muzzle_spear(size=512):
-    """Longitudinal supersonic muzzle flame spear: V=0 (bottom) muzzle base -> V=1 (top) flame tip."""
+    """Realistic tactical combustion plume: V=0 muzzle exit -> V=1 forward tip (organic hot gas, non-cartoon)."""
     u = np.linspace(0.0, 1.0, size, dtype=np.float32)[None, :]
     v = np.linspace(1.0, 0.0, size, dtype=np.float32)[:, None]
     cx = np.abs(u - 0.5) * 2.0
 
-    # High-contrast fiery plasma filaments + spiky lateral gas streaks
-    n1 = fbm(u * 18.0, v * 4.2, 4, seed=101)
-    n2 = fbm(u * 38.0, v * 8.5, 3, seed=211)
-    streaks = fbm(u * 42.0 + 3.0, v * 2.5, 3, seed=223)
-    turb = n1 * 0.55 + n2 * 0.45
+    # Organic turbulent hot-gas breakup (no sharp anime spikes)
+    wx = fbm(u * 6.5 + 1.1, v * 5.2 + 2.3, 4, seed=101) - 0.5
+    wy = fbm(u * 8.0 + 4.7, v * 6.0 + 0.9, 4, seed=109) - 0.5
+    turb = fbm((u + wx * 0.14) * 11.0, (v + wy * 0.10) * 6.5, 5, seed=211)
+    fine = fbm(u * 24.0 + 2.0, v * 14.0 + 5.0, 3, seed=223)
 
-    # Sharp supersonic spear: wide ragged flare near muzzle (v~0.06..0.28), tapering into sharp fiery needle
-    flare = 0.42 * np.exp(-((v - 0.14) / 0.17) ** 2) + 0.24 * np.maximum(1.0 - v, 0.0) ** 1.15
-    width = flare * (0.58 + 0.85 * (turb ** 1.15))
+    # Compact teardrop barrel combustion envelope + secondary shock diamond around v=0.42
+    primary = 0.44 * np.exp(-((v - 0.18) / 0.22) ** 2) + 0.18 * np.exp(-((v - 0.52) / 0.24) ** 2)
+    width = primary * (0.62 + 0.65 * turb)
 
-    radial = np.clip(1.0 - cx / np.maximum(width, 0.012), 0.0, 1.0)
-    axial_fade = np.clip(v / 0.035, 0.0, 1.0) * np.clip((1.0 - v) / 0.15, 0.0, 1.0) ** 0.75
+    radial = np.clip(1.0 - cx / np.maximum(width, 0.015), 0.0, 1.0)
+    axial_fade = np.clip(v / 0.045, 0.0, 1.0) * np.clip((0.96 - v) / 0.22, 0.0, 1.0) ** 1.1
 
-    # Hot incandescent inner plasma spear + jagged fiery outer tongues + sharp Mach sparks
-    core = (radial ** 1.7) * np.exp(-v * 2.1) * axial_fade
-    tongue = (radial ** 0.75) * (0.35 + 1.15 * (streaks ** 1.3)) * axial_fade
-    border = np.clip((1.0 - cx) / 0.06, 0.0, 1.0) * np.clip(v / 0.02, 0.0, 1.0) * np.clip((1.0 - v) / 0.03, 0.0, 1.0)
+    core = (radial ** 2.1) * np.exp(-v * 2.8) * axial_fade
+    plume = (radial ** 1.15) * (0.45 + 0.78 * turb) * (0.75 + 0.35 * fine) * axial_fade
+    border = np.clip((0.96 - cx) / 0.08, 0.0, 1.0) * np.clip(v / 0.025, 0.0, 1.0) * np.clip((0.98 - v) / 0.04, 0.0, 1.0)
 
-    intensity = np.clip(core * 1.65 + tongue * 0.88, 0.0, 1.0) * border
-    alpha = np.clip((intensity ** 0.78) * 1.22, 0.0, 1.0)
+    intensity = np.clip(core * 1.45 + plume * 0.82, 0.0, 1.0) * border
+    alpha = np.clip((intensity ** 0.88) * 1.12, 0.0, 1.0)
 
-    # White-hot core -> bright golden yellow -> fierce deep orange flame edge
-    r = np.clip(1.0 * np.ones_like(alpha), 0.0, 1.0)
-    g = np.clip(0.24 + 0.72 * (intensity ** 1.15) + core * 0.45, 0.0, 1.0)
-    b = np.clip(0.03 + 0.92 * (core ** 1.35), 0.0, 1.0)
+    # Natural propellant colors: warm incandescent cream core -> rich amber-gold -> soft smoky orange outer edge
+    r = np.ones_like(alpha)
+    g = np.clip(0.36 + 0.60 * (intensity ** 1.05) + core * 0.35, 0.0, 1.0)
+    b = np.clip(0.08 + 0.84 * (core ** 1.35), 0.0, 1.0)
     write_png_rgba(VFX_TEX_DIR / "T_MuzzleSpear_HDR.png", np.stack([r, g, b, alpha], axis=-1))
 
 
 def gen_muzzle_crown(size=512):
-    """Razor-sharp 6-spike tactical flash star for front muzzle view."""
+    """Realistic compact gas-port combustion rosette (organic turbulent puffs, no cartoon anime spikes)."""
     y, x = np.mgrid[-1.0:1.0:complex(0, size), -1.0:1.0:complex(0, size)].astype(np.float32)
     dist = np.sqrt(x * x + y * y)
     ang = np.arctan2(y, x)
 
-    # Sharp jagged tapered spikes (much sharper tips than soft ovals!)
-    spikes6 = np.abs(np.cos(3.0 * ang + 0.22)) ** 7.5
-    spikes3 = np.abs(np.cos(1.5 * ang - 0.35)) ** 10.0
-    spikes_sub = np.abs(np.cos(6.0 * ang + 0.8)) ** 9.0
-    fine = fbm(np.cos(ang) * 7.5 + 3.0, np.sin(ang) * 7.5 + 3.0, 4, seed=307)
-    n_rad = fbm(x * 9.0 + 4.0, y * 9.0 + 4.0, 4, seed=313)
+    wx = fbm(x * 3.8 + 2.1, y * 3.8 + 5.4, 4, seed=307) - 0.5
+    wy = fbm(x * 3.8 + 7.2, y * 3.8 + 1.3, 4, seed=313) - 0.5
+    cloud = fbm((x + wx * 0.32) * 5.2 + 3.0, (y + wy * 0.32) * 5.2 + 3.0, 5, seed=331)
 
-    max_r = 0.16 + 0.76 * spikes6 * (0.68 + 0.42 * fine) + 0.35 * spikes3 + 0.28 * spikes_sub * n_rad
-    max_r = np.minimum(max_r, 0.94)
+    # Subtle 4-lobe gas venting modulated heavily by turbulence (stays compact within radius <= 0.68)
+    lobes = 0.28 + 0.24 * (0.5 + 0.5 * np.cos(4.0 * ang + 0.35)) ** 1.6
+    max_r = np.minimum(lobes * (0.68 + 0.62 * cloud), 0.72)
 
-    shape = np.clip(1.0 - dist / np.maximum(max_r, 0.015), 0.0, 1.0)
-    core = np.exp(-dist * dist * 20.0)
-    flame = (shape ** 0.95) * (0.55 + 0.75 * n_rad)
-    edge_clip = np.clip((0.97 - dist) / 0.05, 0.0, 1.0)
+    shape = np.clip(1.0 - dist / np.maximum(max_r, 0.02), 0.0, 1.0)
+    core = np.exp(-dist * dist * 18.0)
+    flame = (shape ** 1.25) * (0.48 + 0.72 * cloud)
+    edge_clip = np.clip((0.92 - dist) / 0.14, 0.0, 1.0)
 
-    intensity = np.clip(core * 1.55 + flame * 0.95, 0.0, 1.0) * edge_clip
-    alpha = np.clip((intensity ** 0.76) * 1.25, 0.0, 1.0)
+    intensity = np.clip(core * 1.35 + flame * 0.78, 0.0, 1.0) * edge_clip
+    alpha = np.clip((intensity ** 0.90) * 1.10, 0.0, 1.0)
     r = np.ones_like(alpha)
-    g = np.clip(0.28 + 0.70 * (intensity ** 1.1) + core * 0.45, 0.0, 1.0)
-    b = np.clip(0.04 + 0.94 * (core ** 1.25), 0.0, 1.0)
+    g = np.clip(0.38 + 0.58 * (intensity ** 1.05) + core * 0.32, 0.0, 1.0)
+    b = np.clip(0.10 + 0.82 * (core ** 1.30), 0.0, 1.0)
     write_png_rgba(VFX_TEX_DIR / "T_MuzzleCrown_HDR.png", np.stack([r, g, b, alpha], axis=-1))
 
 

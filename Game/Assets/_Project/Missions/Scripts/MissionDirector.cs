@@ -306,7 +306,11 @@ namespace LineaDeRuptura.Missions
                 if (distance > radius || Physics.Linecast(position, center, GrenadeProjectile.WorldMask,
                         QueryTriggerInteraction.Ignore)) continue;
                 var direction = new Vector3(offset.x, 0, offset.z).normalized;
-                enemy.TakeDamage(Mathf.Lerp(120f, 24f, distance / radius), direction,
+                float innerRadius = radius * 0.55f;
+                float blastDamage = distance <= innerRadius
+                    ? Mathf.Lerp(165f, 110f, distance / Mathf.Max(0.01f, innerRadius))
+                    : Mathf.Lerp(110f, 42f, (distance - innerRadius) / Mathf.Max(0.01f, radius - innerRadius));
+                enemy.TakeDamage(blastDamage, direction,
                     interrupts ? 1.15f : 0f, interrupts ? 0.45f : 0f);
             }
         }

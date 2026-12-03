@@ -120,9 +120,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.35
-  m_Height: 1.59
+  m_Height: 1.44
   m_Direction: 1
-  m_Center: {x: 0, y: 0.795, z: 0}
+  m_Center: {x: 0, y: 0.72, z: 0}
 --- !u!195 &5148239717555781912
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -161,6 +161,11 @@ MonoBehaviour:
   _ImpactVelocity: {x: 0, y: 0, z: 0}
   _AttackSerial: 0
   _ImpactSerial: 0
+  _DamageEventSerial: 0
+  _LastDamageAmount: 0
+  _LastDamageKind: 0
+  _LastHitHead:
+    RawValue: 0
   head: {fileID: 3061022180097288087}
 --- !u!114 &5263368849774270125
 MonoBehaviour:
@@ -242,7 +247,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.185
+  m_Radius: 0.22
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &8326188256727858549
 PrefabInstance:

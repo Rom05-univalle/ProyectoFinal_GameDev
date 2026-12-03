@@ -11,7 +11,7 @@ namespace LineaDeRuptura.Combat
         public const float FuseSeconds = 1.65f;
         internal const int WorldMask = 1;
         internal const float Radius = 0.065f;
-        private const float BlastRadius = 4.6f;
+        private const float BlastRadius = 6.4f;
 
         [SerializeField] private GameObject model;
         [SerializeField] private GameObject burst;
