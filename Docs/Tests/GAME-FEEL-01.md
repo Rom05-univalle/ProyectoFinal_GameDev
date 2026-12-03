@@ -20,3 +20,5 @@ El banco incorpora cinco muestras por arma de fuego, cuatro pisadas por grupo de
 - Para aceptación humana, probar clic individual y ráfaga mientras se sigue un infectado, acertar en cuerpo y cabeza, lanzar una granada cerca de una pared, recibir daño y curarse. Comparar la respuesta visual con F8 en ambas posiciones. Queda pendiente una campaña completa con jugadores en equipos distintos.
 
 La build final Windows x64 terminó con 0 errores y 485 advertencias de shaders. BuildReport atribuye 460 a ConvGeneric y las 25 restantes a shaders Hidden/Sentis.
+
+Entrega `LineaDeRuptura-20261203.zip`, 255.173.233 bytes, 215 entradas verificadas por CRC. SHA-256 `af859dcc5fc1bae733cd9275c87ddc563690985c273abe7d272475e332ffe1cb`. Se extrajo a una carpeta separada y se arrancó el ejecutable con Mission04 en solitario. Fusion registró al jugador local. La integración de combate corresponde a `24e195f`. La build incluye el estado local de campaña y sala presente al exportar.
