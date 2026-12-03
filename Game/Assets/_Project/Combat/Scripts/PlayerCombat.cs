@@ -8,6 +8,7 @@ namespace LineaDeRuptura.Combat
 {
     public enum CombatImpact { None, Surface, Body, Head }
     public enum InteractionResult { None, Panel, Supply, Pickup }
+    public enum PingKind { None, Enemy, Pickup, Location }
 
     public sealed class PlayerCombat : NetworkBehaviour
     {
@@ -30,6 +31,8 @@ namespace LineaDeRuptura.Combat
         [Networked] public WeaponId LastMeleeWeapon { get; private set; }
         [Networked] public NetworkBool ShotKilled { get; private set; }
         [Networked] public NetworkBool MeleeKilled { get; private set; }
+        [Networked] public float LastShotDamage { get; private set; }
+        [Networked] public float LastMeleeDamage { get; private set; }
         [Networked] public CombatImpact ShotImpact { get; private set; }
         [Networked] public CombatImpact MeleeImpact { get; private set; }
         [Networked] public Vector3 MeleeContactPoint { get; private set; }
@@ -40,6 +43,13 @@ namespace LineaDeRuptura.Combat
         [Networked] public int InteractionSerial { get; private set; }
         [Networked] public InteractionResult LastInteraction { get; private set; }
         [Networked] public int DeploySerial { get; private set; }
+        [Networked] public int PingSerial { get; private set; }
+        [Networked] public PingKind PingKind { get; private set; }
+        [Networked] public Vector3 PingPosition { get; private set; }
+        [Networked] public NetworkId PingTargetId { get; private set; }
+        [Networked] public NetworkString<_32> PingLabel { get; private set; }
+        [Networked] private TickTimer PingTimer { get; set; }
+        [Networked] private TickTimer PingCooldown { get; set; }
         [Networked] private TickTimer ReloadTimer { get; set; }
         [Networked] private int LastFirePress { get; set; }
         [Networked] private TickTimer PendingShot { get; set; }
@@ -47,6 +57,7 @@ namespace LineaDeRuptura.Combat
         [Networked] private TickTimer MeleeImpactTimer { get; set; }
         [Networked] private float MeleeDamage { get; set; }
         [Networked] private float MeleeYaw { get; set; }
+        [Networked] private float MeleePitch { get; set; }
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         private PlayerMotor motor;
         private PlayerVitals vitals;
@@ -55,6 +66,7 @@ namespace LineaDeRuptura.Combat
         private bool hasMissionCarryover;
         private LoadoutState missionCarryoverLoadout;
         private int missionCarryoverCrates;
+        public bool PingActive => PingKind != PingKind.None && !PingTimer.ExpiredOrNotRunning(Runner);
         public bool Reloading => !ReloadTimer.ExpiredOrNotRunning(Runner);
         public float ReloadRemaining => ReloadTimer.RemainingTime(Runner) ?? 0;
         public bool MeleeRecovering => LoadoutRules.IsMelee(Equipped.Id) && !AttackTimer.ExpiredOrNotRunning(Runner);
@@ -80,6 +92,8 @@ namespace LineaDeRuptura.Combat
             {
                 RestoreLoadout(CreateInitialLoadout());
                 FieldCrates = InitialCrates;
+                PingKind = PingKind.None;
+                PingTimer = default;
             }
         }
 
@@ -89,11 +103,15 @@ namespace LineaDeRuptura.Combat
             var pressed = input.Buttons.GetPressed(PreviousButtons);
             PreviousButtons = input.Buttons;
             if (mission != null && (mission.Object == null || !mission.Object.IsValid || mission.Finished)) return;
+
+            if (pressed.IsSet(PlayerButton.Ping) && PingCooldown.ExpiredOrNotRunning(Runner))
+                TryPing(input);
+
             var loadout = Loadout;
             if (MeleeImpactTimer.IsRunning && MeleeImpactTimer.Expired(Runner))
             {
                 MeleeImpactTimer = default;
-                Melee(MeleeDamage, MeleeYaw, loadout.Equipped.Id);
+                Melee(MeleeDamage, MeleeYaw, MeleePitch, loadout.Equipped.Id);
             }
             bool newPress = input.FirePressSerial != LastFirePress;
             LastFirePress = input.FirePressSerial;
@@ -174,6 +192,7 @@ namespace LineaDeRuptura.Combat
                     _ => rested ? 34 : 16
                 };
                 MeleeYaw = input.Yaw;
+                MeleePitch = input.Pitch;
                 LastMeleeWeapon = loadout.Equipped.Id;
                 MeleeSerial++;
             }
@@ -191,6 +210,55 @@ namespace LineaDeRuptura.Combat
                 DryFireSerial++;
         }
 
+        private void TryPing(PlayerCommand input)
+        {
+            var direction = Quaternion.Euler(input.Pitch, input.Yaw, 0) * Vector3.forward;
+            var fallbackOrigin = transform.position + Vector3.up * (motor.Crouching ? 0.95f : 1.55f);
+            var rayOrigin = Vector3.Distance(input.AimOrigin, fallbackOrigin) < 5f ? input.AimOrigin : fallbackOrigin;
+
+            // Generous spherecast first for snapping onto infected near crosshair
+            if (Physics.SphereCast(rayOrigin, 0.28f, direction, out var enemyHit, 65f, 1 << 9, QueryTriggerInteraction.Ignore))
+            {
+                var enemy = enemyHit.collider.GetComponentInParent<EnemyAgent>();
+                if (enemy != null && enemy.Alive && enemy.Object != null && enemy.Object.IsValid &&
+                    !Physics.Linecast(rayOrigin, enemyHit.point, 1, QueryTriggerInteraction.Ignore))
+                {
+                    PingKind = PingKind.Enemy;
+                    PingTargetId = enemy.Object.Id;
+                    PingPosition = enemy.transform.position + Vector3.up * 1.9f;
+                    PingLabel = "INFECTADO";
+                    PingTimer = TickTimer.CreateFromSeconds(Runner, 8.5f);
+                    PingCooldown = TickTimer.CreateFromSeconds(Runner, 0.55f);
+                    PingSerial++;
+                    return;
+                }
+            }
+
+            if (Physics.Raycast(rayOrigin, direction, out var worldHit, 75f, hitMask, QueryTriggerInteraction.Ignore))
+            {
+                var pickup = MissionDirector.FindNearbyPickup(worldHit.point);
+                if (pickup != null && (pickup.transform.position - worldHit.point).sqrMagnitude < 2.2f * 2.2f)
+                {
+                    PingKind = PingKind.Pickup;
+                    PingTargetId = default;
+                    PingPosition = pickup.transform.position;
+                    PingLabel = pickup.IsMedkit ? "BOTIQUÍN"
+                        : pickup.Ammo != AmmoSupply.None ? "MUNICIÓN"
+                        : pickup.Label.ToUpperInvariant();
+                }
+                else
+                {
+                    PingKind = PingKind.Location;
+                    PingTargetId = default;
+                    PingPosition = worldHit.point;
+                    PingLabel = "AQUÍ";
+                }
+                PingTimer = TickTimer.CreateFromSeconds(Runner, 8.5f);
+                PingCooldown = TickTimer.CreateFromSeconds(Runner, 0.55f);
+                PingSerial++;
+            }
+        }
+
         private Vector3 ResolveAimPoint(PlayerCommand input, Vector3 muzzle)
         {
             var direction = Quaternion.Euler(input.Pitch, input.Yaw, 0) * Vector3.forward;
@@ -206,6 +274,7 @@ namespace LineaDeRuptura.Combat
         {
             ShotSerial++;
             ShotKilled = false;
+            LastShotDamage = 0f;
             var muzzle = MuzzleOrigin;
             var origin = transform.position + Vector3.up * (motor.Crouching ? 0.98f : 1.43f);
             ShotOrigin = muzzle;
@@ -226,41 +295,71 @@ namespace LineaDeRuptura.Combat
                 if (enemy != null && enemy.Alive)
                 {
                     bool head = enemy.IsHeadHit(hit.collider);
-                    enemy.TakeDamage(head ? damage * 2f : damage, ray.normalized);
+                    float dealt = head ? damage * 2f : damage;
+                    enemy.TakeDamage(dealt, ray.normalized, 0f, 0f, 0.22f, head, DamageSourceKind.Bullet);
+                    LastShotDamage = dealt;
                     ShotKilled = !enemy.Alive;
                     ShotImpact = head ? CombatImpact.Head : CombatImpact.Body;
                 }
             }
         }
 
-        private void Melee(float damage, float yaw, WeaponId weapon)
+        private void Melee(float damage, float yaw, float pitch, WeaponId weapon)
         {
             var center = transform.position + Vector3.up;
+            var eye = transform.position + Vector3.up * (motor.Crouching ? 1.0f : 1.52f);
             var forward = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            var aimDir = Quaternion.Euler(pitch, yaw, 0) * Vector3.forward;
             MeleeKilled = false;
+            LastMeleeDamage = 0f;
             MeleeImpact = CombatImpact.None;
             if (Physics.Raycast(center, forward, out var surface, 1.65f, 1, QueryTriggerInteraction.Ignore))
             {
                 MeleeImpact = CombatImpact.Surface;
                 MeleeContactPoint = surface.point;
             }
+
+            // Detect direct head-aimed slash/cleave for rewarding melee headshots
+            EnemyAgent directHeadTarget = null;
+            if (Physics.SphereCast(eye - aimDir * 0.2f, 0.34f, aimDir, out var headCast, 2.15f, 1 << 9, QueryTriggerInteraction.Ignore))
+            {
+                var candidate = headCast.collider.GetComponentInParent<EnemyAgent>();
+                if (candidate != null && candidate.Alive && candidate.IsHeadHit(headCast.collider))
+                    directHeadTarget = candidate;
+            }
+
             var hit = new System.Collections.Generic.HashSet<EnemyAgent>();
-            foreach (var collider in Physics.OverlapSphere(center + forward * 0.8f, 1.15f, 1 << 9, QueryTriggerInteraction.Ignore))
+            foreach (var collider in Physics.OverlapSphere(center + forward * 0.85f, 1.22f, 1 << 9, QueryTriggerInteraction.Ignore))
             {
                 var enemy = collider.GetComponentInParent<EnemyAgent>();
                 if (enemy == null || !enemy.Alive || !hit.Add(enemy)) continue;
                 var away = Vector3.ProjectOnPlane(enemy.transform.position - transform.position, Vector3.up);
-                if (Vector3.Dot(forward, away.normalized) < 0.35f ||
+                if (Vector3.Dot(forward, away.normalized) < 0.32f ||
                     Physics.Linecast(center, enemy.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore)) continue;
-                if (MeleeImpact != CombatImpact.Body)
+
+                // Headshot if aimed directly at head OR swinging high (pitch <= +10 deg looking level/up) with blade/axe/bat
+                bool headHit = enemy == directHeadTarget ||
+                    (enemy.HeadCollider != null && pitch <= 10f && pitch >= -22f && Vector3.Dot(forward, away.normalized) >= 0.58f);
+
+                float dealt = headHit ? damage * 1.65f : damage;
+                Vector3 contact = headHit && enemy.HeadCollider != null
+                    ? enemy.HeadCollider.bounds.center
+                    : collider.ClosestPoint(center + Vector3.up * 0.25f);
+
+                if (headHit || MeleeImpact != CombatImpact.Head)
                 {
-                    MeleeImpact = CombatImpact.Body;
-                    MeleeContactPoint = collider.ClosestPoint(center);
+                    if (headHit || MeleeImpact != CombatImpact.Body)
+                    {
+                        MeleeImpact = headHit ? CombatImpact.Head : CombatImpact.Body;
+                        MeleeContactPoint = contact;
+                    }
                 }
+                LastMeleeDamage = Mathf.Max(LastMeleeDamage, dealt);
+
                 bool bat = weapon == WeaponId.Bat;
-                float stun = bat ? 0.85f : weapon == WeaponId.Axe ? 0.63f : 0.42f;
-                float push = bat ? 0.9f : weapon == WeaponId.Axe ? 0.4f : 0.24f;
-                enemy.TakeDamage(damage, away.normalized, stun, push, bat ? 0.32f : 0.22f);
+                float stun = bat ? 0.85f : weapon == WeaponId.Axe ? 0.65f : 0.44f;
+                float push = bat ? 0.95f : weapon == WeaponId.Axe ? 0.45f : 0.28f;
+                enemy.TakeDamage(dealt, away.normalized, stun, push, bat ? 0.32f : 0.22f, headHit, DamageSourceKind.Melee);
                 if (!enemy.Alive) MeleeKilled = true;
             }
             if (MeleeImpact != CombatImpact.None) MeleeContactSerial++;

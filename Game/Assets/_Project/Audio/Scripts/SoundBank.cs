@@ -10,7 +10,12 @@ namespace LineaDeRuptura.Audio
         Metal, Headshot, Walk, Run, Crouch, Roll, Jump, Land, HealStart, HealDone,
         Supply, Deploy, Pickup, Panel, Damage, Down, EnemyBreath, EnemyAlert,
         EnemyAttack, EnemyImpact, EnemyDown, Critical, Hover, Click, Confirm, Back,
-        Error, Checkpoint, Success, Failure, EnemyStep, GrenadeBurst, Axe, HitConfirm, HeadConfirm
+        Error, Checkpoint, Success, Failure, EnemyStep, GrenadeBurst, Axe, HitConfirm, HeadConfirm,
+        PingEnemy, PingLocation, MeleeSlashHit, GrenadeBounce,
+        VoicePainMale, VoicePainFemale, VoiceDownMale, VoiceDownFemale,
+        VoiceRallyMale, VoiceRallyFemale, VoiceReloadMale, VoiceReloadFemale,
+        VoiceGrenadeMale, VoiceGrenadeFemale, VoiceKillMale, VoiceKillFemale,
+        VoicePingMale, VoicePingFemale, VoiceHealMale, VoiceHealFemale
     }
 
     [CreateAssetMenu(menuName = "Línea de Ruptura/Sound Bank")]

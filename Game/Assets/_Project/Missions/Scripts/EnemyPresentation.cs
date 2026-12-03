@@ -20,6 +20,7 @@ namespace LineaDeRuptura.Missions
         private Transform spine, chest, head;
         private Vector3 impactAxis;
         private float impactWeight;
+        private bool impactWasHead;
         private float recoilStarted = float.NegativeInfinity;
         private string state;
         private Vector3 previousPosition;
@@ -60,14 +61,35 @@ namespace LineaDeRuptura.Missions
                 if (!falling)
                 {
                     falling = true;
-                    freezeAt = Time.time + 2.8f;
+                    bool blast = enemy.LastDamageKind == DamageSourceKind.Explosion;
+                    bool headKill = enemy.LastHitHead;
+                    freezeAt = Time.time + (blast ? 3.5f : 2.8f);
                     animator.enabled = false;
                     var velocity = enemy.ImpactVelocity;
-                    foreach (var part in ragdoll)
+                    float upLift = blast
+                        ? Mathf.Clamp(velocity.magnitude * 0.52f + 2.8f, 3.8f, 8.2f)
+                        : Mathf.Min(2.8f, velocity.magnitude * 0.42f);
+                    Vector3 baseLaunch = velocity + Vector3.up * upLift;
+
+                    for (int i = 0; i < ragdoll.Length; i++)
                     {
+                        var part = ragdoll[i];
+                        if (part == null) continue;
                         part.detectCollisions = true;
                         part.isKinematic = false;
-                        part.linearVelocity = velocity + Vector3.up * Mathf.Min(2.4f, velocity.magnitude * 0.4f);
+                        Vector3 partVel = baseLaunch;
+                        if (blast)
+                        {
+                            partVel += Random.insideUnitSphere * 2.2f;
+                            part.angularVelocity = Random.insideUnitSphere * 11f;
+                        }
+                        else if (headKill && (part.transform == head || part.transform == chest))
+                        {
+                            // Snap upper body and head dramatically backward on lethal headshots.
+                            partVel += velocity * 0.65f + Vector3.up * 1.1f;
+                            part.angularVelocity = Random.insideUnitSphere * 5.5f;
+                        }
+                        part.linearVelocity = partVel;
                     }
                 }
                 else if (Time.time >= freezeAt && !ragdoll[0].isKinematic)
@@ -90,7 +112,8 @@ namespace LineaDeRuptura.Missions
                 Time.time - recoilStarted >= .125f)
             {
                 impactAxis = Vector3.Cross(Vector3.up, enemy.ImpactVelocity.normalized).normalized;
-                impactWeight = Mathf.Clamp(enemy.ImpactVelocity.magnitude / 1.55f, .8f, 1.45f);
+                impactWasHead = enemy.LastHitHead;
+                impactWeight = Mathf.Clamp(enemy.ImpactVelocity.magnitude / 1.55f, .85f, impactWasHead ? 1.85f : 1.45f);
                 recoilStarted = Time.time;
             }
             // Network ticks can leave several render frames at the same position.
@@ -115,8 +138,8 @@ namespace LineaDeRuptura.Missions
                 if (bend > .001f && impactAxis.sqrMagnitude > .1f)
                 {
                     if (spine != null) spine.rotation = Quaternion.AngleAxis(9f * bend, impactAxis) * spine.rotation;
-                    chest.rotation = Quaternion.AngleAxis(16f * bend, impactAxis) * chest.rotation;
-                    if (head != null) head.rotation = Quaternion.AngleAxis(11f * bend, impactAxis) * head.rotation;
+                    chest.rotation = Quaternion.AngleAxis((impactWasHead ? 19f : 16f) * bend, impactAxis) * chest.rotation;
+                    if (head != null) head.rotation = Quaternion.AngleAxis((impactWasHead ? 28f : 12f) * bend, impactAxis) * head.rotation;
                 }
             }
         }

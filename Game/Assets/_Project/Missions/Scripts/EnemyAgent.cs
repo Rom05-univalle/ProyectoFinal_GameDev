@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fusion;
 using LineaDeRuptura.Audio;
 using LineaDeRuptura.Combat;
@@ -6,13 +7,37 @@ using UnityEngine.AI;
 
 namespace LineaDeRuptura.Missions
 {
+    public enum DamageSourceKind { Bullet, Melee, Explosion }
+
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class EnemyAgent : NetworkBehaviour
     {
+        public static readonly List<EnemyAgent> ActiveEnemies = new(32);
+
+        private static bool blastContextActive;
+        private static Vector3 blastContextOrigin;
+        private static float blastContextRadius;
+
+        public static void BeginBlastContext(Vector3 origin, float radius)
+        {
+            blastContextActive = true;
+            blastContextOrigin = origin;
+            blastContextRadius = Mathf.Max(0.5f, radius);
+        }
+
+        public static void EndBlastContext()
+        {
+            blastContextActive = false;
+        }
+
         [Networked] public float Health { get; set; }
         [Networked] public Vector3 ImpactVelocity { get; private set; }
         [Networked] public int AttackSerial { get; set; }
         [Networked] public int ImpactSerial { get; set; }
+        [Networked] public int DamageEventSerial { get; private set; }
+        [Networked] public float LastDamageAmount { get; private set; }
+        [Networked] public DamageSourceKind LastDamageKind { get; private set; }
+        [Networked] public NetworkBool LastHitHead { get; private set; }
         [Networked] private TickTimer StunTimer { get; set; }
         [Networked] private TickTimer PushTimer { get; set; }
         [Networked] private Vector3 PushOffset { get; set; }
@@ -27,11 +52,22 @@ namespace LineaDeRuptura.Missions
         private NavMeshAgent agent;
         private Collider body;
         private Vector3 pathTarget;
+        public Collider HeadCollider => head;
         public bool Alive => Health > 0;
         public bool Stunned => !StunTimer.ExpiredOrNotRunning(Runner);
         public bool ImpactRecent => StunTimer.TargetTick is int end &&
             Runner.Tick.Raw <= end + Mathf.CeilToInt(0.8f / Runner.DeltaTime);
         public bool IsHeadHit(Collider collider) => collider == head;
+
+        private void OnEnable()
+        {
+            if (!ActiveEnemies.Contains(this)) ActiveEnemies.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ActiveEnemies.Remove(this);
+        }
 
         public override void Spawned()
         {
@@ -49,6 +85,9 @@ namespace LineaDeRuptura.Missions
             agent.Warp(spawnPosition);
             transform.position = spawnPosition;
             Health = 90;
+            LastDamageAmount = 0;
+            LastHitHead = false;
+            LastDamageKind = DamageSourceKind.Bullet;
         }
 
         public override void FixedUpdateNetwork()
@@ -133,11 +172,38 @@ namespace LineaDeRuptura.Missions
         }
 
         public void TakeDamage(float amount, Vector3 pushDirection = default, float stun = 0,
-            float distance = 0, float pushDuration = 0.22f)
+            float distance = 0, float pushDuration = 0.22f, bool headHit = false, DamageSourceKind sourceKind = DamageSourceKind.Bullet)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
-            ImpactVelocity = pushDirection.normalized * Mathf.Clamp(amount * 0.055f, 1.2f, 6f);
+
+            bool isBlast = blastContextActive || sourceKind == DamageSourceKind.Explosion;
+            DamageSourceKind resolvedKind = isBlast ? DamageSourceKind.Explosion : sourceKind;
+            Vector3 resolvedDir = pushDirection;
+            float impulseSpeed;
+            if (isBlast && blastContextActive)
+            {
+                Vector3 fromBlast = (transform.position + Vector3.up * 0.9f) - blastContextOrigin;
+                float dist = fromBlast.magnitude;
+                float closeness = 1f - Mathf.Clamp01(dist / blastContextRadius);
+                resolvedDir = fromBlast.sqrMagnitude > 0.001f ? fromBlast.normalized : Vector3.up;
+                impulseSpeed = Mathf.Lerp(8.5f, 16.5f, closeness);
+            }
+            else if (headHit)
+            {
+                impulseSpeed = Mathf.Clamp(amount * 0.085f, 3.2f, 8.2f);
+            }
+            else
+            {
+                impulseSpeed = Mathf.Clamp(amount * 0.065f, 1.8f, 7.0f);
+            }
+
+            ImpactVelocity = (resolvedDir.sqrMagnitude > 0.001f ? resolvedDir.normalized : -transform.forward) * impulseSpeed;
+            LastDamageAmount = amount;
+            LastDamageKind = resolvedKind;
+            LastHitHead = headHit;
+            DamageEventSerial++;
             Health = Mathf.Max(0, Health - amount);
+
             if (Alive && stun > 0)
             {
                 WindupTimer = default;
@@ -162,7 +228,7 @@ namespace LineaDeRuptura.Missions
                 if (agent.isOnNavMesh) agent.isStopped = true;
                 body.enabled = false;
                 head.enabled = false;
-                DespawnTimer = TickTimer.CreateFromSeconds(Runner, 4);
+                DespawnTimer = TickTimer.CreateFromSeconds(Runner, 5.2f);
             }
         }
 

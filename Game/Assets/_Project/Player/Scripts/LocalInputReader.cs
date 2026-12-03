@@ -60,6 +60,7 @@ namespace LineaDeRuptura.Player
             Latch(PlayerButton.Slot0, keyboard.digit1Key.wasPressedThisFrame);
             Latch(PlayerButton.Slot1, keyboard.digit2Key.wasPressedThisFrame);
             Latch(PlayerButton.DeployAmmo, keyboard.gKey.wasPressedThisFrame);
+            Latch(PlayerButton.Ping, mouse.middleButton.wasPressedThisFrame || keyboard.vKey.wasPressedThisFrame);
         }
 
         private void Latch(PlayerButton button, bool down)

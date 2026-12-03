@@ -44,15 +44,27 @@ namespace LineaDeRuptura.Player
         private float currentDistance = 3.2f;
         private PlayerCombat observedCombat;
         private int observedShot;
+        private int observedMeleeContact;
+        private float observedHealth;
         private float lensPulse;
+        private float recoilPitch;
+        private float recoilYaw;
+        private float shakeTrauma;
+        private float shakeSeed;
         private bool wasDodging, wasGrounded;
         public static bool ReducedEffects { get; private set; }
         private const string ReducedEffectsKey = "campaign.options.reducedEffects";
 
         public void BlastPulse(Vector3 position)
         {
-            if (!ReducedEffects && session.LocalPlayer != null)
-                lensPulse = Mathf.Max(lensPulse, 4f * Mathf.Clamp01(1f - Vector3.Distance(position, session.LocalPlayer.transform.position) / 14f));
+            if (session.LocalPlayer == null) return;
+            float dist = Vector3.Distance(position, session.LocalPlayer.transform.position);
+            float proximity = Mathf.Clamp01(1f - dist / 24f);
+            if (proximity <= 0.01f) return;
+            float scale = ReducedEffects ? 0.25f : 1f;
+            lensPulse = Mathf.Max(lensPulse, 6.2f * proximity * scale);
+            shakeTrauma = Mathf.Clamp01(shakeTrauma + (0.45f + 0.55f * proximity) * scale);
+            recoilPitch -= 3.2f * proximity * scale;
         }
 
         public bool Spectating { get; private set; }
@@ -279,18 +291,61 @@ namespace LineaDeRuptura.Player
             bool grounded = player.OnSlopeGround;
             float sprintBlend = Mathf.InverseLerp(3.8f, 5.4f, Vector3.ProjectOnPlane(player.Velocity, Vector3.up).magnitude);
             float baseFov = aiming ? (player.HasLevel(OperatorClass.Technician, 2) && combat.HasGun ? 43f : 48f) : 65f;
-            if (observedCombat == combat && !ReducedEffects && alive && !Spectating)
+            if (observedCombat == combat && alive && !Spectating)
             {
+                float fxScale = ReducedEffects ? 0.22f : 1f;
                 if (observedShot != combat.ShotSerial)
-                    lensPulse = combat.LastShotWeapon == Equipment.WeaponId.Rifle ? 2f : 2.8f;
-                else if ((wasDodging && !player.Dodging) || (!wasGrounded && grounded))
-                    lensPulse = Mathf.Max(lensPulse, 1.1f);
+                {
+                    bool isRifle = combat.LastShotWeapon == Equipment.WeaponId.Rifle;
+                    float aimMult = aiming ? 0.65f : 1f;
+                    lensPulse = Mathf.Max(lensPulse, (isRifle ? 2.4f : 3.2f) * fxScale);
+                    recoilPitch -= (isRifle ? 1.45f : 2.15f) * aimMult * fxScale;
+                    recoilYaw += Random.Range(-0.65f, 0.65f) * aimMult * fxScale;
+                    shakeTrauma = Mathf.Clamp01(shakeTrauma + (isRifle ? 0.15f : 0.19f) * fxScale);
+                }
+                if (observedMeleeContact != combat.MeleeContactSerial &&
+                    combat.MeleeImpact is (CombatImpact.Body or CombatImpact.Head))
+                {
+                    bool head = combat.MeleeImpact == CombatImpact.Head;
+                    lensPulse = Mathf.Max(lensPulse, (head ? 3.0f : 1.9f) * fxScale);
+                    shakeTrauma = Mathf.Clamp01(shakeTrauma + (head ? 0.34f : 0.22f) * fxScale);
+                    recoilPitch -= (head ? 1.8f : 1.1f) * fxScale;
+                }
+                if (vitals != null && vitals.Health < observedHealth - 0.1f)
+                {
+                    shakeTrauma = Mathf.Clamp01(shakeTrauma + 0.32f * fxScale);
+                    recoilPitch += 1.4f * fxScale;
+                }
+                if ((wasDodging && !player.Dodging) || (!wasGrounded && grounded))
+                    lensPulse = Mathf.Max(lensPulse, 1.1f * fxScale);
             }
-            else lensPulse = 0;
+            else
+            {
+                lensPulse = 0f;
+                recoilPitch = 0f;
+                recoilYaw = 0f;
+                shakeTrauma = 0f;
+            }
             observedCombat = combat;
             observedShot = combat.ShotSerial;
+            observedMeleeContact = combat.MeleeContactSerial;
+            observedHealth = vitals != null ? vitals.Health : 100f;
             wasDodging = player.Dodging;
             wasGrounded = grounded;
+
+            recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-14f * dt));
+            recoilYaw = Mathf.Lerp(recoilYaw, 0f, 1f - Mathf.Exp(-14f * dt));
+            shakeTrauma = Mathf.MoveTowards(shakeTrauma, 0f, dt * 1.9f);
+            float shakeAmp = shakeTrauma * shakeTrauma;
+            float shakeTime = Time.time * 28f + shakeSeed;
+            float shakePitch = (Mathf.PerlinNoise(shakeTime, 1.3f) - 0.5f) * 5.2f * shakeAmp;
+            float shakeYaw = (Mathf.PerlinNoise(2.7f, shakeTime) - 0.5f) * 4.4f * shakeAmp;
+            float shakeRoll = (Mathf.PerlinNoise(shakeTime, 5.1f) - 0.5f) * 3.8f * shakeAmp;
+            trackingTarget.rotation = Quaternion.Euler(
+                Mathf.Clamp(input.Pitch + recoilPitch + shakePitch, -68f, 74f),
+                input.Yaw + recoilYaw + shakeYaw,
+                shakeRoll);
+
             if (!ReducedEffects && alive && !aiming && !Spectating) baseFov += 2.5f * sprintBlend;
             virtualCamera.Lens.FieldOfView = Mathf.Lerp(virtualCamera.Lens.FieldOfView, baseFov + lensPulse, aimBlend);
             lensPulse *= Mathf.Exp(-9f * dt);

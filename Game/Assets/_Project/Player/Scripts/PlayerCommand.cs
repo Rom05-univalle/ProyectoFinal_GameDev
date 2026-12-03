@@ -6,7 +6,7 @@ namespace LineaDeRuptura.Player
     public enum PlayerButton
     {
         Run, Crouch, Jump, Dodge, Aim, Fire, Reload, Interact, Heal, Slot0, Slot1, DeployAmmo,
-        PrepareGrenade, ThrowGrenade, Assist, HealAlly
+        PrepareGrenade, ThrowGrenade, Assist, HealAlly, Ping
     }
 
     public struct PlayerCommand : INetworkInput

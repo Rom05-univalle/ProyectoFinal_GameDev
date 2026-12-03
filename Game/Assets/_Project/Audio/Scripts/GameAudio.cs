@@ -126,7 +126,9 @@ namespace LineaDeRuptura.Audio
                     enemyVoice = index;
                 }
             }
-            if (free < 0 && cue is (AudioCue.Pistol or AudioCue.Rifle or AudioCue.GrenadeBurst))
+            if (free < 0 && cue is (AudioCue.Pistol or AudioCue.Rifle or AudioCue.GrenadeBurst or
+                AudioCue.Headshot or AudioCue.MeleeSlashHit or AudioCue.VoicePainMale or AudioCue.VoicePainFemale or
+                AudioCue.VoiceDownMale or AudioCue.VoiceDownFemale))
                 free = enemyVoice;
             if (free < 0 || (enemy && activeEnemies >= EnemyVoiceLimit) ||
                 !bank.TrySample(cue, out var clip, out var volume, out var pitch)) return;
@@ -137,9 +139,11 @@ namespace LineaDeRuptura.Audio
                 enemyVoices[free] = enemy;
                 source.transform.position = position;
             }
-            if (cue == AudioCue.GrenadeBurst) duckUntil = Time.unscaledTime + .45f;
+            if (cue == AudioCue.GrenadeBurst) duckUntil = Time.unscaledTime + 0.85f;
             else if (cue == AudioCue.Pistol || cue == AudioCue.Rifle)
-                duckUntil = Mathf.Max(duckUntil, Time.unscaledTime + .11f);
+                duckUntil = Mathf.Max(duckUntil, Time.unscaledTime + 0.14f);
+            else if (cue >= AudioCue.VoicePainMale)
+                duckUntil = Mathf.Max(duckUntil, Time.unscaledTime + 0.45f);
             source.clip = clip;
             source.volume = cue == AudioCue.Hover ? volume * 0.55f : volume;
             source.pitch = pitch;

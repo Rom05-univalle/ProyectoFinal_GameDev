@@ -66,43 +66,21 @@ namespace LineaDeRuptura.UI
         private PlayerCombat observedCombat;
         private int observedShot, observedContact;
         private float hitTime, hitSize;
-        private Image damageArrow;
-        private CanvasGroup criticalEdges;
-        private float previousHealth, damageTime;
+        private DamageFeedbackHud damageHud;
+        private TacticalPingHud pingHud;
 
         private void UpdateHitMarker(PlayerCombat combat)
         {
+            damageHud?.Observe(combat, session != null ? session.Runner : null);
             if (combat != observedCombat || combat == null)
             {
                 observedCombat = combat;
-                previousHealth = combat == null ? 0 : combat.GetComponent<PlayerVitals>().Health;
-                damageTime = 0;
-                damageArrow.enabled = false;
-                criticalEdges.alpha = 0;
                 observedShot = combat == null ? 0 : combat.ShotSerial;
                 observedContact = combat == null ? 0 : combat.MeleeContactSerial;
-                hitMarker.alpha = hitTime = 0;
+                if (hitMarker != null) hitMarker.alpha = 0f;
+                hitTime = 0f;
                 return;
             }
-            var vitals = combat.GetComponent<PlayerVitals>();
-            if (vitals.Health < previousHealth && vitals.DamageDirection.sqrMagnitude > .1f)
-                damageTime = .48f;
-            previousHealth = vitals.Health;
-            damageArrow.enabled = damageTime > 0 && vitals.Alive;
-            if (damageArrow.enabled && Camera.main is Camera cam)
-            {
-                float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up),
-                    Vector3.ProjectOnPlane(vitals.DamageDirection, Vector3.up), Vector3.up);
-                var direction = Quaternion.Euler(0, 0, -angle);
-                damageArrow.rectTransform.localRotation = direction;
-                damageArrow.rectTransform.anchoredPosition = direction * (Vector3.up * 66f);
-                damageArrow.color = new Color(.9f,.12f,.19f,Mathf.Clamp01(damageTime * 4));
-            }
-            damageTime = Mathf.Max(0, damageTime - Time.unscaledDeltaTime);
-            float injury = Mathf.InverseLerp(85f, 5f, vitals.Health);
-            float heartbeat = vitals.Health <= 25f && !ShoulderCamera.ReducedEffects
-                ? .06f * Mathf.Sin(Time.unscaledTime * 4.5f) : 0f;
-            criticalEdges.alpha = vitals.Alive ? Mathf.Clamp01(injury * .87f + heartbeat) : 0f;
             bool shot = observedShot != combat.ShotSerial;
             bool melee = observedContact != combat.MeleeContactSerial;
             observedShot = combat.ShotSerial;
@@ -111,23 +89,34 @@ namespace LineaDeRuptura.UI
             if ((shot || melee) && impact is (CombatImpact.Body or CombatImpact.Head))
             {
                 bool killed = shot ? combat.ShotKilled : combat.MeleeKilled;
-                hitSize = killed ? 1.65f : impact == CombatImpact.Head ? 1.3f : 1f;
-                hitTime = killed ? .28f : .16f;
-                foreach (var stroke in hitStrokes)
-                    stroke.color = killed || impact == CombatImpact.Head ? new Color(1,.23f,.31f) : Color.white;
+                bool head = impact == CombatImpact.Head;
+                hitSize = killed ? 1.75f : head ? 1.42f : 1.05f;
+                hitTime = killed ? 0.30f : head ? 0.22f : 0.15f;
+                var strokeCol = head ? new Color(1f, 0.16f, 0.22f, 1f) : killed ? new Color(1f, 0.34f, 0.36f, 1f) : Color.white;
+                if (hitStrokes != null)
+                {
+                    foreach (var stroke in hitStrokes)
+                        stroke.color = strokeCol;
+                }
             }
-            hitMarker.alpha = Mathf.Clamp01(hitTime * 10f);
-            hitMarker.transform.localScale = Vector3.one * (hitSize + hitTime);
+            if (hitMarker != null)
+            {
+                hitMarker.alpha = Mathf.Clamp01(hitTime * 9.5f);
+                hitMarker.transform.localScale = Vector3.one * (hitSize + hitTime * 1.15f);
+            }
             hitTime = Mathf.Max(0, hitTime - Time.unscaledDeltaTime);
         }
 
         private void Awake()
         {
-            hitMarker = Instantiate(Resources.Load<GameObject>("HitMarker"), hud.transform).GetComponent<CanvasGroup>();
-            hitStrokes = hitMarker.GetComponentsInChildren<Image>();
-            var warning = Instantiate(Resources.Load<GameObject>("DamageFeedback"), hud.transform);
-            damageArrow = warning.transform.Find("Direction").GetComponent<Image>();
-            criticalEdges = warning.transform.Find("Edges").GetComponent<CanvasGroup>();
+            var hmObj = Resources.Load<GameObject>("HitMarker");
+            if (hmObj != null)
+            {
+                hitMarker = Instantiate(hmObj, hud.transform).GetComponent<CanvasGroup>();
+                hitStrokes = hitMarker.GetComponentsInChildren<Image>();
+            }
+            damageHud = DamageFeedbackHud.Create(hud.transform);
+            pingHud = TacticalPingHud.Create(hud.transform);
             openOptions.onClick.AddListener(options.Open);
             resume.onClick.AddListener(Resume);
             leave.onClick.AddListener(Leave);
@@ -301,7 +290,7 @@ namespace LineaDeRuptura.UI
                     objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.WaypointPosition)) + " m";
                 if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
             }
-            interaction.text = "1 / 2 cambiar arma · R recargar · Esc menú";
+            interaction.text = "1/2 arma · R recargar · V marcar · Esc menú";
             if (!vitals.Alive)
             {
                 if (vitals.Dead)
@@ -414,6 +403,13 @@ namespace LineaDeRuptura.UI
 
         private void LateUpdate()
         {
+            if (pingHud != null)
+            {
+                if (hud.activeSelf && session != null && session.LocalPlayer != null)
+                    pingHud.RenderPings(session.Runner, session.LocalPlayer.transform);
+                else
+                    pingHud.HideAll();
+            }
             if (objectiveMarker == null || !hud.activeSelf) return;
             var camera = Camera.main;
             bool show = hasMarkerTarget && camera != null;

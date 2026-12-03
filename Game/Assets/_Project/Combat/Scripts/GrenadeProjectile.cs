@@ -11,7 +11,7 @@ namespace LineaDeRuptura.Combat
         public const float FuseSeconds = 1.65f;
         internal const int WorldMask = 1;
         internal const float Radius = 0.065f;
-        private const float BlastRadius = 3.6f;
+        private const float BlastRadius = 4.6f;
 
         [SerializeField] private GameObject model;
         [SerializeField] private GameObject burst;
@@ -21,9 +21,11 @@ namespace LineaDeRuptura.Combat
         [Networked] private NetworkBool Interrupts { get; set; }
         [Networked] private NetworkBool Resting { get; set; }
         [Networked] private NetworkBool Exploded { get; set; }
+        [Networked] private int BounceSerial { get; set; }
         [Networked] private TickTimer Timer { get; set; }
         private MissionDirector mission;
         private float burstAt = float.NegativeInfinity;
+        private int observedBounce;
 
         public void Launch(Vector3 velocity, bool interrupts)
         {
@@ -34,6 +36,7 @@ namespace LineaDeRuptura.Combat
         public override void Spawned()
         {
             mission = FindAnyObjectByType<MissionDirector>();
+            observedBounce = BounceSerial;
             if (HasStateAuthority) Timer = TickTimer.CreateFromSeconds(Runner, FuseSeconds);
         }
 
@@ -49,7 +52,15 @@ namespace LineaDeRuptura.Combat
             if (Exploded) return;
             if (Timer.Expired(Runner))
             {
-                mission.ApplyGrenadeBlast(transform.position, BlastRadius, Interrupts);
+                EnemyAgent.BeginBlastContext(transform.position, BlastRadius);
+                try
+                {
+                    mission.ApplyGrenadeBlast(transform.position, BlastRadius, Interrupts);
+                }
+                finally
+                {
+                    EnemyAgent.EndBlastContext();
+                }
                 Exploded = true;
                 Timer = TickTimer.CreateFromSeconds(Runner, 1.8f);
                 return;
@@ -61,6 +72,7 @@ namespace LineaDeRuptura.Combat
             bool hit = Advance(ref position, ref velocity, Runner.DeltaTime, out var normal);
             if (hit)
             {
+                if (velocity.sqrMagnitude > 2.2f) BounceSerial++;
                 velocity = Vector3.Reflect(velocity, normal) * 0.43f;
                 Resting = normal.y > 0.55f && velocity.sqrMagnitude < 2.56f;
             }
@@ -88,25 +100,23 @@ namespace LineaDeRuptura.Combat
 
         public override void Render()
         {
+            if (!Exploded && BounceSerial != observedBounce)
+            {
+                observedBounce = BounceSerial;
+                GameAudio.PlayWorld(AudioCue.GrenadeBounce, transform.position);
+            }
             if (!Exploded) return;
             if (float.IsNegativeInfinity(burstAt))
             {
                 burstAt = Time.time;
-                model.SetActive(false);
-                trail.emitting = false;
-                burst.transform.rotation = Quaternion.identity;
-                burst.SetActive(true);
+                if (model != null) model.SetActive(false);
+                if (trail != null) trail.emitting = false;
+                if (burst != null) burst.SetActive(false);
+                if (burstLight != null) burstLight.intensity = 0f;
+                MegaExplosionFx.Spawn(transform.position, Player.ShoulderCamera.ReducedEffects);
                 FindAnyObjectByType<Player.ShoulderCamera>()?.BlastPulse(transform.position);
-                if (Physics.Raycast(transform.position + Vector3.up * .18f, Vector3.down,
-                    out var ground, 2f, WorldMask, QueryTriggerInteraction.Ignore))
-                {
-                    var marks = ImpactMarks.Create(null);
-                    ImpactMarks.Emit(marks, ground, 2.1f, 5f, new Color(.095f,.076f,.06f));
-                    Destroy(marks.gameObject, 5.2f);
-                }
                 GameAudio.PlayWorld(AudioCue.GrenadeBurst, transform.position);
             }
-            burstLight.intensity = (Player.ShoulderCamera.ReducedEffects ? 0.5f : 9f) * Mathf.Clamp01(1f - (Time.time - burstAt) / 0.17f);
         }
     }
 }
