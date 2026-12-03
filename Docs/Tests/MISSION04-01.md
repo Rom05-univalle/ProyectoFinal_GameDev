@@ -100,3 +100,30 @@ Renders de revisión en Cycles: [ViaductKit_Structure_beauty.png](Evidence/MISSI
 - Partida humana completa de principio a fin en `Mission04.unity` para aprobar sensaciones de ritmo, visibilidad del amanecer neblinoso, combate en dos alturas y cruce del puente basculante.
 - Validación cooperativa real en `2+` clientes sobre Photon Cloud (selección de `04` en sala, defensas en Torre/Puente, sincronización visual de `ViaductSequence` en cliente remoto y transición directa `Mission03 -> Mission04` entre múltiples jugadores).
 - Decisión del autor para iniciar `Mission05` (interior del Laboratorio) y momento de generar nueva build Windows x64 con los 4 capítulos.
+
+---
+
+## 4. Corrección de cámara junto a objetos (`CAMERA-SMOOTH-01`, 2026-12-02)
+
+Tras el playtest del autor en `Mission04` (salto brusco lateral/de distancia al acercarse a cajas, muros y props), la auditoría confirmó que las colisiones de `Mission04` coinciden con sus mallas (`S01_Crates_01_Col` `1.44 m`, `S01_Quarantine_01_Col` `1.30 m`) y que la causa raíz estaba en `ShoulderCamera.cs` (afectando a las `4` misiones):
+
+1. **Volteo automático de hombro en `1` frame:** al rozar objetos a la derecha (`rightClear < 0.24 m`), el código previo invertía `ShoulderOffset.x` de `+0.55` a `-0.47 / -0.60` sin interpolación (`Mathf.Sign !=`), teletransportando la cámara al hombro izquierdo.
+2. **Empujón lateral y elevación `+0.30 m`:** al tener un objeto a `< 1.15 m` detrás, empujaba `ShoulderOffset.x` hacia afuera y subía `VerticalArmLength` con discontinuidad en `camBack.y = 0.25`.
+3. **Salto brusco al alejarse (`nearWall ? 1f : blend`) y pelea de 3 solucionadores:** `distBlend = 1f` también al recuperar distancia, conmutación de `follow.Damping`, `AvoidObstacles` compitiendo contra el sondeo manual y `OnCameraUpdated` sin sincronizar `currentDistance`.
+
+### Solución aplicada (`Game/Assets/_Project/Player/Scripts/ShoulderCamera.cs`)
+- Un único solucionador continuo dueño de la colisión (`follow.AvoidObstacles.Enabled = false`, `follow.Damping = Vector3.zero`), igualando la geometría exacta de `CinemachineThirdPersonFollow.GetRawRigPositions`.
+- Encuadre fijo de hombro derecho (`ShoulderOffset.x` en `[0..+0.55]`, `VerticalArmLength` en `[0..+0.15]`): sondeo vertical primero (`Y = 1.55 -> 1.70 m`, evitando que cajas/barreras de cintura `<= 1.44 m` desplacen el pivote) y luego extensión lateral derecha con paso fino `0.06`, prohibiendo volteos al hombro izquierdo y tirones verticales.
+- Retroceso inmediato solo ante contacto real (`0` paredes atravesadas / `0` pantallas negras) y recuperación exponencial siempre suave (`recoverDistBlend`, `recoverPivotBlend`); la comprobación final de solapamiento solo retrocede hacia adentro y nunca salta hacia afuera, y el respaldo `OnCameraUpdated` sincroniza `currentDistance` si recorta. Se conserva Opción A (`ShadowCastingMode.ShadowsOnly` bajo `0.46 m` / restauración sobre `0.54 m`).
+
+### Validación ejecutada en Play Mode (`0` errores propios / `2 327` frames)
+
+| Escenario probado | Frames | Solapamientos | Volteos hombro (`< 0`) | `maxVertArm` | `maxOutStep` | `maxShJump` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Mission04` · Punto exacto cajas (`S01_Crates_01`) + caminata rozando | 400 | 0 | 0 | `0.150` | `0.000 m` | `0.000 m` |
+| `Mission04` · Caminata pegado a muro `S01_EastTruss` y separación | 404 | 0 | 0 | `0.150` | `0.032 m` | `0.005 m` |
+| `Mission04` · `6` barridos `360°` (`420°/s`: cajas, farola, `4` rincones `90°`) | 1 014 | 0 | 0 | `0.150` | `<= 0.157 m` | `<= 0.139 m` |
+| `Mission03` · Regresión `3` barridos `360°` (`420°/s`: spawn y muros vestíbulo) | 509 | 0 | 0 | `0.150` | `<= 0.031 m` | `<= 0.005 m` |
+
+Evidencia visual en el mismo punto de la captura del usuario: [M04_QA_CameraFix_CrateSpot.png](Evidence/MISSION04/M04_QA_CameraFix_CrateSpot.png) (`shX = 0.550`, `vArm = 0.150`, `dist = 3.20`).
+

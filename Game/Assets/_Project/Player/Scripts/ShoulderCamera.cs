@@ -22,12 +22,13 @@ namespace LineaDeRuptura.Player
         private const int WorldCollisionMask = 1; // Default layer only (ignores Layer 2 AntiClimbVolume and player hitboxes)
         private const float DefaultShoulderX = 0.55f;
         private const float DefaultVerticalArm = 0.15f;
-        private const float ProbeRadius = 0.26f;
-        private const float PivotProbeRadius = 0.22f;
-        private const float WallPadding = 0.14f;
+        private const float PivotProbeRadius = 0.15f;
+        private const float PivotPadding = 0.03f;
+        private const float CameraProbeRadius = 0.18f;
+        private const float CameraPadding = 0.05f;
+        private const float DiagonalProbeRadius = 0.14f;
         private const float SelfHideDistance = 0.46f;
         private const float SelfShowDistance = 0.54f;
-        private static readonly Vector3 OpenDamping = new(0.05f, 0.05f, 0.05f);
         private readonly List<PlayerMotor> aliveAllies = new(4);
         private readonly Dictionary<Renderer, ShadowCastingMode> hiddenRenderers = new();
         private CinematicPresenter cinematics;
@@ -36,8 +37,11 @@ namespace LineaDeRuptura.Player
         private int spectateIndex = -1;
         private bool wasDowned;
         private bool wasDead;
-        private float currentShoulderX = DefaultShoulderX;
-        private float currentVerticalArm = DefaultVerticalArm;
+        private bool rigInitialized;
+        private float currentSideScale = 1f;
+        private float currentVertScale = 1f;
+        private float desiredBaseDistance = 3.2f;
+        private float currentDistance = 3.2f;
 
         public bool Spectating { get; private set; }
         public string SpectatedName { get; private set; }
@@ -49,12 +53,10 @@ namespace LineaDeRuptura.Player
             if (follow != null)
             {
                 follow.CameraSide = 1f;
-                follow.AvoidObstacles.Enabled = true;
-                follow.AvoidObstacles.CollisionFilter = WorldCollisionMask;
-                follow.AvoidObstacles.IgnoreTag = "Player";
-                follow.AvoidObstacles.CameraRadius = 0.26f;
-                follow.AvoidObstacles.DampingIntoCollision = 0f;
-                follow.AvoidObstacles.DampingFromCollision = 0.25f;
+                // ShoulderCamera owns the single unified collision solver so Cinemachine's
+                // internal AvoidObstacles and Damping never fight or pop against it.
+                follow.Damping = Vector3.zero;
+                follow.AvoidObstacles.Enabled = false;
             }
             var mainCam = Camera.main;
             if (mainCam != null && mainCam.nearClipPlane > 0.10f)
@@ -108,6 +110,7 @@ namespace LineaDeRuptura.Player
             if (player == null)
             {
                 RestoreHiddenPlayer();
+                rigInitialized = false;
                 Spectating = false;
                 SpectatedName = null;
                 aliveAllies.Clear();
@@ -185,113 +188,79 @@ namespace LineaDeRuptura.Player
             trackingTarget.position = headCenter;
             trackingTarget.rotation = camRot;
 
-            float blend = 1f - Mathf.Exp(-10f * Time.deltaTime);
+            float dt = Time.deltaTime;
+            float aimBlend = 1f - Mathf.Exp(-10f * dt);
+            float recoverPivotBlend = 1f - Mathf.Exp(-7f * dt);
+            float recoverDistBlend = 1f - Mathf.Exp(-6.5f * dt);
             bool aiming = alive && input.Aiming;
-            float desiredDistance = Spectating ? 3.5f : aiming ? 1.5f : 3.2f;
+            float targetBaseDist = Spectating ? 3.5f : aiming ? 1.5f : 3.2f;
+            if (!rigInitialized)
+            {
+                rigInitialized = true;
+                currentSideScale = 1f;
+                currentVertScale = 1f;
+                desiredBaseDistance = targetBaseDist;
+                currentDistance = targetBaseDist;
+            }
+            else
+            {
+                desiredBaseDistance = Mathf.Lerp(desiredBaseDistance, targetBaseDist, aimBlend);
+            }
 
-            // Keep shoulder pivot and camera strictly clear of walls, corners, lintels and ceilings.
-            // Every probe starts from headCenter (inside the player capsule = guaranteed empty air) so
-            // SphereCast never starts inside a wall collider and never misses it.
-            Vector3 camRight = camRot * Vector3.right;
+            // Match CinemachineThirdPersonFollow.GetRawRigPositions exactly:
+            // lift vertically first (staying above waist-high crates/barriers/rails) then extend right shoulder.
+            Quaternion heading = Quaternion.Euler(0f, input.Yaw, 0f);
+            Vector3 vertStep = camRot * new Vector3(0f, DefaultVerticalArm, 0f);
+            Vector3 sideStep = heading * new Vector3(DefaultShoulderX, 0f, 0f);
             Vector3 camBack = -(camRot * Vector3.forward);
 
-            float rightClear = ProbeClearance(headCenter, camRight, DefaultShoulderX + 0.22f, ProbeRadius);
-            float leftClear = ProbeClearance(headCenter, -camRight, DefaultShoulderX + 0.22f, ProbeRadius);
-            float desiredShoulderX = DefaultShoulderX;
-            if (rightClear < DefaultShoulderX)
-            {
-                if (rightClear < 0.24f && leftClear > rightClear + 0.16f)
-                    desiredShoulderX = -Mathf.Min(DefaultShoulderX * 0.85f, leftClear);
-                else
-                    desiredShoulderX = Mathf.Max(0f, rightClear);
-            }
+            // Keep right-shoulder framing stable: never flip to the opposite shoulder and never lurch upward.
+            float safeVertScale = ComputeSafeSegmentScale(headCenter, vertStep);
+            currentVertScale = safeVertScale < currentVertScale
+                ? safeVertScale
+                : Mathf.Lerp(currentVertScale, safeVertScale, recoverPivotBlend);
 
-            float desiredVertical = DefaultVerticalArm;
-            bool pivotClamped = ClampPivotFromHead(headCenter, camRight, ref desiredShoulderX, ref desiredVertical);
+            Vector3 pivotOrigin = headCenter + vertStep * currentVertScale;
+            float safeSideScale = ComputeSafeSegmentScale(pivotOrigin, sideStep);
+            currentSideScale = safeSideScale < currentSideScale
+                ? safeSideScale
+                : Mathf.Lerp(currentSideScale, safeSideScale, recoverPivotBlend);
 
-            Vector3 safePivot = headCenter + camRight * desiredShoulderX + Vector3.up * desiredVertical;
-            float backClear = ProbeClearance(safePivot, camBack, desiredDistance + 0.12f, ProbeRadius);
+            Vector3 handPos = pivotOrigin + sideStep * currentSideScale;
+            float safeDistance = ComputeSafeDistance(headCenter, handPos, camBack, desiredBaseDistance);
 
-            if (backClear < 1.15f)
-            {
-                float squeeze = 1f - Mathf.Clamp01((backClear - 0.28f) / 0.87f);
-                float candShoulderX = desiredShoulderX;
-                float extraSide = 0.16f * squeeze;
-                if (candShoulderX >= 0f && rightClear >= DefaultShoulderX + extraSide)
-                    candShoulderX = Mathf.Min(0.68f, candShoulderX + extraSide);
-                else if (leftClear >= 0.45f && rightClear < 0.40f)
-                    candShoulderX = -Mathf.Min(0.60f, leftClear);
+            // Pull inward immediately on obstacle contact to guarantee zero wall clipping / black screens,
+            // and always glide smoothly outward when space opens up so props/corners never cause sudden distance pops.
+            float nextDistance = safeDistance < currentDistance
+                ? safeDistance
+                : Mathf.Lerp(currentDistance, safeDistance, recoverDistBlend);
 
-                float ceilClear = ProbeClearance(headCenter, Vector3.up, 0.70f, PivotProbeRadius);
-                // Only lift over the shoulder when squeezed by a vertical wall, not a low stairwell ceiling.
-                float lift = camBack.y < 0.25f
-                    ? Mathf.Min(0.30f * squeeze, Mathf.Max(0f, ceilClear - 0.14f))
-                    : 0f;
-                float candVertical = DefaultVerticalArm + lift;
-
-                // Validate the exact 3D diagonal segment from headCenter to the adjusted pivot.
-                bool adjustedClamped = ClampPivotFromHead(headCenter, camRight, ref candShoulderX, ref candVertical);
-                pivotClamped |= adjustedClamped;
-                desiredShoulderX = candShoulderX;
-                desiredVertical = candVertical;
-
-                safePivot = headCenter + camRight * desiredShoulderX + Vector3.up * desiredVertical;
-                backClear = ProbeClearance(safePivot, camBack, desiredDistance + 0.12f, ProbeRadius);
-            }
-
-            // Snap inward immediately whenever walls constrain the pivot; blend smoothly only when space opens up.
-            bool shrinkingX = Mathf.Abs(desiredShoulderX) < Mathf.Abs(currentShoulderX) - 0.005f ||
-                Mathf.Sign(desiredShoulderX) != Mathf.Sign(currentShoulderX);
-            bool shrinkingY = desiredVertical < currentVerticalArm - 0.005f;
-            currentShoulderX = shrinkingX || pivotClamped
-                ? desiredShoulderX
-                : Mathf.Lerp(currentShoulderX, desiredShoulderX, blend);
-            currentVerticalArm = shrinkingY || pivotClamped
-                ? desiredVertical
-                : Mathf.Lerp(currentVerticalArm, desiredVertical, blend);
-
-            // Re-validate actual blended pivot so expanding outward never crosses a newly turned corner.
-            if (ClampPivotFromHead(headCenter, camRight, ref currentShoulderX, ref currentVerticalArm))
-                pivotClamped = true;
-
-            Vector3 actualPivot = headCenter + camRight * currentShoulderX + Vector3.up * currentVerticalArm;
-            float actualBackClear = ProbeClearance(actualPivot, camBack, desiredDistance + 0.12f, ProbeRadius);
-            float targetDistance = Mathf.Clamp(actualBackClear, 0f, desiredDistance);
-
-            // Hard final overlap guarantee: never let the final camera lens sit inside any world collider.
-            bool nearWall = pivotClamped || targetDistance < desiredDistance - 0.15f;
-            while (targetDistance > 0.02f &&
-                   Physics.CheckSphere(actualPivot + camBack * targetDistance, 0.16f,
+            // Safety check: if outward recovery touches a newly rotated corner, step INWARD only (never jump outward).
+            while (nextDistance > 0.02f &&
+                   Physics.CheckSphere(handPos + camBack * nextDistance, 0.14f,
                        WorldCollisionMask, QueryTriggerInteraction.Ignore))
             {
-                targetDistance = Mathf.Max(0f, targetDistance - 0.06f);
-                nearWall = true;
+                nextDistance = Mathf.Max(0f, nextDistance - 0.04f);
             }
-            for (int step = 0; step < 4 &&
-                 Physics.CheckSphere(actualPivot + camBack * targetDistance, 0.14f,
-                     WorldCollisionMask, QueryTriggerInteraction.Ignore); step++)
-            {
-                currentShoulderX *= 0.5f;
-                currentVerticalArm = Mathf.Lerp(DefaultVerticalArm * 0.4f, currentVerticalArm, 0.5f);
-                actualPivot = headCenter + camRight * currentShoulderX + Vector3.up * currentVerticalArm;
-                targetDistance = Mathf.Min(targetDistance, ProbeClearance(actualPivot, camBack, targetDistance, ProbeRadius));
-                nearWall = true;
-            }
+            currentDistance = Mathf.Min(nextDistance, safeDistance);
 
-            // Eliminate Cinemachine position damping near walls so fast mouse turns cannot drag the pivot into a corner.
-            follow.Damping = nearWall ? Vector3.zero : OpenDamping;
-            float distBlend = targetDistance < follow.CameraDistance || nearWall ? 1f : blend;
+            float currentShoulderX = DefaultShoulderX * currentSideScale;
+            float currentVerticalArm = DefaultVerticalArm * currentVertScale;
 
+            follow.Damping = Vector3.zero;
+            follow.AvoidObstacles.Enabled = false;
             var shoulder = follow.ShoulderOffset;
             shoulder.x = currentShoulderX;
+            shoulder.y = 0f;
+            shoulder.z = 0f;
             follow.ShoulderOffset = shoulder;
             follow.VerticalArmLength = currentVerticalArm;
-            follow.CameraDistance = Mathf.Lerp(follow.CameraDistance, targetDistance, distBlend);
+            follow.CameraDistance = currentDistance;
             virtualCamera.Lens.FieldOfView = Mathf.Lerp(virtualCamera.Lens.FieldOfView,
-                aiming ? (player.HasLevel(OperatorClass.Technician, 2) && player.GetComponent<PlayerCombat>().HasGun ? 43f : 48f) : 65f, blend);
+                aiming ? (player.HasLevel(OperatorClass.Technician, 2) && player.GetComponent<PlayerCombat>().HasGun ? 43f : 48f) : 65f, aimBlend);
 
-            // Prevent dark self-head/torso clipping and awkward cut-off weapons when squeezed into tight 90-degree corners.
-            Vector3 finalCamPos = actualPivot + camBack * follow.CameraDistance;
+            // Prevent dark self-head/torso clipping when squeezed into tight 90-degree corners (Option A).
+            Vector3 finalCamPos = handPos + camBack * currentDistance;
             ApplySelfBodyGuard(player, alive, headCenter, finalCamPos);
         }
 
@@ -304,33 +273,44 @@ namespace LineaDeRuptura.Player
             var player = session != null ? session.LocalPlayer : null;
             if (player == null) return;
 
-            // Final hard guard directly on the live output camera after Cinemachine solves:
-            // prevents even single-frame corner/wall penetration on rapid mouse flicks or teleports.
+            // Backstop directly on the live output camera after Cinemachine solves:
+            // prevents single-frame corner penetration on teleports or rapid flicks, and syncs
+            // currentDistance if clamped so the next frame eases back smoothly instead of snapping.
             Transform camTf = brain.OutputCamera.transform;
             Vector3 head = trackingTarget.position;
             Vector3 camPos = camTf.position;
             Vector3 delta = camPos - head;
             float dist = delta.magnitude;
+            bool clamped = false;
             if (dist > 0.02f)
             {
                 Vector3 dir = delta / dist;
-                if (Physics.SphereCast(head, 0.16f, dir, out RaycastHit hit, dist,
+                if (Physics.SphereCast(head, DiagonalProbeRadius, dir, out RaycastHit hit, dist,
                         WorldCollisionMask, QueryTriggerInteraction.Ignore))
                 {
-                    float safe = Mathf.Max(0f, hit.distance - 0.10f);
+                    float safe = Mathf.Max(0f, hit.distance - 0.06f);
                     if (safe < dist)
                     {
                         camPos = head + dir * safe;
                         dist = safe;
+                        clamped = true;
                     }
                 }
                 while (dist > 0.04f &&
                        Physics.CheckSphere(camPos, 0.13f, WorldCollisionMask, QueryTriggerInteraction.Ignore))
                 {
-                    dist = Mathf.Max(0f, dist - 0.05f);
+                    dist = Mathf.Max(0f, dist - 0.04f);
                     camPos = head + dir * dist;
+                    clamped = true;
                 }
-                camTf.position = camPos;
+                if (clamped)
+                {
+                    camTf.position = camPos;
+                    Vector3 camBack = -(trackingTarget.rotation * Vector3.forward);
+                    float projectedBack = Mathf.Max(0f, Vector3.Dot(camPos - head, camBack));
+                    if (projectedBack < currentDistance)
+                        currentDistance = projectedBack;
+                }
             }
 
             var vitals = player.GetComponent<PlayerVitals>();
@@ -347,33 +327,68 @@ namespace LineaDeRuptura.Player
             UpdateLocalBodyVisibility(shouldHideLocal ? player : null);
         }
 
-        private static bool ClampPivotFromHead(Vector3 headCenter, Vector3 camRight, ref float shoulderX, ref float verticalArm)
+        private static float ComputeSafeSegmentScale(Vector3 origin, Vector3 offset)
         {
-            Vector3 offset = camRight * shoulderX + Vector3.up * verticalArm;
-            float dist = offset.magnitude;
-            if (dist < 0.01f) return false;
-            if (Physics.SphereCast(headCenter, PivotProbeRadius, offset / dist, out RaycastHit hit, dist + 0.08f,
+            float len = offset.magnitude;
+            if (len < 0.001f) return 1f;
+            Vector3 dir = offset / len;
+            float scale = 1f;
+            if (Physics.SphereCast(origin, PivotProbeRadius, dir, out RaycastHit hit, len + PivotPadding,
                     WorldCollisionMask, QueryTriggerInteraction.Ignore))
             {
-                float safeDist = Mathf.Max(0f, hit.distance - WallPadding);
-                if (safeDist < dist)
-                {
-                    float ratio = safeDist / dist;
-                    shoulderX *= ratio;
-                    verticalArm *= ratio;
-                    return true;
-                }
+                scale = Mathf.Clamp01((hit.distance - PivotPadding) / len);
             }
-            return false;
+            for (int i = 0; i < 16 && scale > 0.02f &&
+                 Physics.CheckSphere(origin + offset * scale, 0.14f,
+                     WorldCollisionMask, QueryTriggerInteraction.Ignore); i++)
+            {
+                scale = Mathf.Max(0f, scale - 0.06f);
+            }
+            return scale;
         }
 
-        private static float ProbeClearance(Vector3 origin, Vector3 direction, float maxDistance, float radius)
+        private static float ComputeSafeDistance(Vector3 headCenter, Vector3 handPos, Vector3 camBack, float maxDistance)
         {
-            if (maxDistance <= 0.001f) return 0f;
-            if (Physics.SphereCast(origin, radius, direction, out RaycastHit hit, maxDistance,
+            float safe = maxDistance;
+            if (safe > 0.001f &&
+                Physics.SphereCast(handPos, CameraProbeRadius, camBack, out RaycastHit rearHit, safe + CameraPadding,
                     WorldCollisionMask, QueryTriggerInteraction.Ignore))
-                return Mathf.Max(0f, hit.distance - WallPadding);
-            return maxDistance;
+            {
+                safe = Mathf.Clamp(rearHit.distance - CameraPadding, 0f, safe);
+            }
+
+            // Ensure thin corners cutting across the head -> camera diagonal cannot trap the camera behind geometry.
+            Vector3 candPos = handPos + camBack * safe;
+            Vector3 diag = candPos - headCenter;
+            float diagLen = diag.magnitude;
+            if (diagLen > 0.05f &&
+                Physics.SphereCast(headCenter, DiagonalProbeRadius, diag / diagLen, out RaycastHit diagHit,
+                    diagLen - 0.02f, WorldCollisionMask, QueryTriggerInteraction.Ignore))
+            {
+                float lo = 0f;
+                float hi = safe;
+                for (int iter = 0; iter < 6; iter++)
+                {
+                    float mid = 0.5f * (lo + hi);
+                    Vector3 testPos = handPos + camBack * mid;
+                    Vector3 testDiag = testPos - headCenter;
+                    float testLen = testDiag.magnitude;
+                    bool blocked = testLen > 0.05f &&
+                        Physics.SphereCast(headCenter, DiagonalProbeRadius, testDiag / testLen, out _,
+                            testLen - 0.02f, WorldCollisionMask, QueryTriggerInteraction.Ignore);
+                    if (blocked) hi = mid;
+                    else lo = mid;
+                }
+                safe = Mathf.Max(0f, lo - 0.03f);
+            }
+
+            while (safe > 0.02f &&
+                   Physics.CheckSphere(handPos + camBack * safe, 0.15f,
+                       WorldCollisionMask, QueryTriggerInteraction.Ignore))
+            {
+                safe = Mathf.Max(0f, safe - 0.04f);
+            }
+            return safe;
         }
 
         private void UpdateLocalBodyVisibility(PlayerMotor targetToHide)
