@@ -41,6 +41,8 @@ namespace LineaDeRuptura.Combat
         [Networked] public InteractionResult LastInteraction { get; private set; }
         [Networked] public int DeploySerial { get; private set; }
         [Networked] private TickTimer ReloadTimer { get; set; }
+        [Networked] private int LastFirePress { get; set; }
+        [Networked] private TickTimer PendingShot { get; set; }
         [Networked] private TickTimer AttackTimer { get; set; }
         [Networked] private TickTimer MeleeImpactTimer { get; set; }
         [Networked] private float MeleeDamage { get; set; }
@@ -56,6 +58,7 @@ namespace LineaDeRuptura.Combat
         public bool Reloading => !ReloadTimer.ExpiredOrNotRunning(Runner);
         public float ReloadRemaining => ReloadTimer.RemainingTime(Runner) ?? 0;
         public bool MeleeRecovering => LoadoutRules.IsMelee(Equipped.Id) && !AttackTimer.ExpiredOrNotRunning(Runner);
+        public bool HasPendingShot => !PendingShot.ExpiredOrNotRunning(Runner);
         public bool HasGun => LoadoutRules.IsFirearm(Equipped.Id);
         public bool GunRecovering => HasGun && !AttackTimer.ExpiredOrNotRunning(Runner);
         public WeaponState Equipped => Loadout.Equipped;
@@ -92,10 +95,17 @@ namespace LineaDeRuptura.Combat
                 MeleeImpactTimer = default;
                 Melee(MeleeDamage, MeleeYaw, loadout.Equipped.Id);
             }
+            bool newPress = input.FirePressSerial != LastFirePress;
+            LastFirePress = input.FirePressSerial;
             bool switching = pressed.IsSet(PlayerButton.Slot0) || pressed.IsSet(PlayerButton.Slot1);
             bool grenadeAction = grenades.ReadThrow(input, switching || vitals.Healing || vitals.Assisting || motor.Dodging ||
                 Reloading || !AttackTimer.ExpiredOrNotRunning(Runner) || pressed.IsSet(PlayerButton.Reload) ||
                 pressed.IsSet(PlayerButton.Heal) || pressed.IsSet(PlayerButton.Dodge));
+            if (grenadeAction || switching || Reloading || vitals.Healing || vitals.Assisting || motor.Dodging ||
+                pressed.IsSet(PlayerButton.Reload))
+                PendingShot = default;
+            else if (newPress && HasGun)
+                PendingShot = TickTimer.CreateFromSeconds(Runner, .40f);
             if (grenadeAction)
             {
                 motor.ClearFireRequest();
@@ -145,7 +155,9 @@ namespace LineaDeRuptura.Combat
             if (HasGun && (motor.WeaponFacing || trigger))
                 AimPoint = ResolveAimPoint(input, MuzzleOrigin);
 
-            if ((!trigger && !motor.FireQueued) || Reloading || vitals.Healing || vitals.Assisting || motor.Dodging ||
+            bool wantsAttack = HasGun ? !PendingShot.ExpiredOrNotRunning(Runner) ||
+                input.FireHeld : trigger;
+            if (!wantsAttack || Reloading || vitals.Healing || vitals.Assisting || motor.Dodging ||
                 !AttackTimer.ExpiredOrNotRunning(Runner)) return;
             if (LoadoutRules.IsMelee(loadout.Equipped.Id))
             {
@@ -171,6 +183,7 @@ namespace LineaDeRuptura.Combat
                 motor.ClearFireRequest();
                 RestoreLoadout(loadout);
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, loadout.Equipped.Id == WeaponId.Rifle ? 0.14f : 0.32f);
+                PendingShot = default;
                 LastShotWeapon = loadout.Equipped.Id;
                 Shoot(loadout.Equipped.Id == WeaponId.Rifle ? 24 : 28);
             }

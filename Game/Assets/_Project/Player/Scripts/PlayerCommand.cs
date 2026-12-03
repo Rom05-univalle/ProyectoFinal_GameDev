@@ -12,6 +12,8 @@ namespace LineaDeRuptura.Player
     public struct PlayerCommand : INetworkInput
     {
         public Vector2 Move;
+        public int FirePressSerial;
+        public NetworkBool FireHeld;
         public float Yaw;
         public float Pitch;
         public Vector3 AimOrigin;

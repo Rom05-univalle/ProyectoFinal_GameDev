@@ -122,7 +122,7 @@ namespace LineaDeRuptura.Player
                 PressedButtons.IsSet(PlayerButton.Reload) || PressedButtons.IsSet(PlayerButton.Slot0) ||
                 PressedButtons.IsSet(PlayerButton.Slot1))
                 FireBuffer = default;
-            else if (PressedButtons.IsSet(PlayerButton.Fire))
+            else if (PressedButtons.IsSet(PlayerButton.Fire) || combat.HasPendingShot)
                 FireBuffer = TickTimer.CreateFromSeconds(Runner, 0.45f);
 
             bool attackingWithAxe = combat.Equipped.Id == Equipment.WeaponId.Axe &&
@@ -197,8 +197,8 @@ namespace LineaDeRuptura.Player
             if (facing)
                 transform.rotation = Quaternion.RotateTowards(previousRotation, Quaternion.Euler(0, input.Yaw, 0),
                     720f * Runner.DeltaTime);
-            // Give the rendered root a tick to catch up before showing a shot at the end of a turn.
-            FireAligned = facing && Mathf.Abs(Mathf.DeltaAngle(previousRotation.eulerAngles.y, input.Yaw)) <= 0.75f;
+            // Check the pose after rotating this tick so tracking a moving target preserves cadence.
+            FireAligned = facing && Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, input.Yaw)) <= 4f;
         }
 
         public void ClearFireRequest() => FireBuffer = default;

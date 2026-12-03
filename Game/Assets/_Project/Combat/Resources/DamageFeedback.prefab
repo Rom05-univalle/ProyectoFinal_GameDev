@@ -122,7 +122,8 @@ GameObject:
   m_Component:
   - component: {fileID: 3776294856568755536}
   - component: {fileID: 1436369852646449118}
-  - component: {fileID: 2724594891954398626}
+  - component: {fileID: 842396802377828106}
+  - component: {fileID: 6318962837373866710}
   m_Layer: 0
   m_Name: Edges
   m_TagString: Untagged
@@ -158,10 +159,18 @@ CanvasGroup:
   m_GameObject: {fileID: 4789771028886442118}
   m_Enabled: 1
   m_Alpha: 0
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
---- !u!114 &2724594891954398626
+--- !u!222 &842396802377828106
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4789771028886442118}
+  m_CullTransparentMesh: 1
+--- !u!114 &6318962837373866710
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -170,14 +179,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 4789771028886442118}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e80817f8b89528f41a913a55c3e9601b, type: 3}
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.CriticalHealthEdges
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.85, g: 0.04, b: 0.11, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
+  m_Texture: {fileID: 2800000, guid: 22589bf420480684a8acf05b4adb1f88, type: 3}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1

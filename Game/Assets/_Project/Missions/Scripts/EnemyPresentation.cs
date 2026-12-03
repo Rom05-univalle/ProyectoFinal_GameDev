@@ -17,7 +17,9 @@ namespace LineaDeRuptura.Missions
         [SerializeField] private Rigidbody[] ragdoll = new Rigidbody[0];
         private bool falling;
         private float freezeAt;
-        private Transform chest;
+        private Transform spine, chest, head;
+        private Vector3 impactAxis;
+        private float impactWeight;
         private float recoilStarted = float.NegativeInfinity;
         private string state;
         private Vector3 previousPosition;
@@ -26,6 +28,8 @@ namespace LineaDeRuptura.Missions
         private void Awake()
         {
             enemy = GetComponent<EnemyAgent>();
+            spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+            head = animator.GetBoneTransform(HumanBodyBones.Head);
             chest = animator.GetBoneTransform(HumanBodyBones.Chest);
             previousPosition = transform.position;
         }
@@ -83,8 +87,12 @@ namespace LineaDeRuptura.Missions
                 state = "Impact";
             }
             else if (enemy.Alive && tookDamage && !enemy.Stunned &&
-                Time.time - recoilStarted >= BallisticRecoilDuration)
+                Time.time - recoilStarted >= .125f)
+            {
+                impactAxis = Vector3.Cross(Vector3.up, enemy.ImpactVelocity.normalized).normalized;
+                impactWeight = Mathf.Clamp(enemy.ImpactVelocity.magnitude / 1.55f, .8f, 1.45f);
                 recoilStarted = Time.time;
+            }
             // Network ticks can leave several render frames at the same position.
             // Keep locomotion active between ticks instead of restarting its blend.
             if ((transform.position - previousPosition).sqrMagnitude > 0.000001f)
@@ -102,9 +110,14 @@ namespace LineaDeRuptura.Missions
             if (chest != null && enemy.Alive && next != "Impact")
             {
                 float phase = Mathf.Clamp01((Time.time - recoilStarted) / BallisticRecoilDuration);
-                float bend = Mathf.Sin(Mathf.PI * phase) * (1f - phase);
-                var axis = Vector3.Cross(Vector3.up, enemy.ImpactVelocity.normalized);
-                chest.rotation = Quaternion.AngleAxis(19f * bend, axis) * chest.rotation;
+                float bend = Mathf.Sin(Mathf.Min(1f, phase * 6f) * Mathf.PI * .5f) *
+                    (1f - Mathf.SmoothStep(0f, 1f, phase)) * impactWeight;
+                if (bend > .001f && impactAxis.sqrMagnitude > .1f)
+                {
+                    if (spine != null) spine.rotation = Quaternion.AngleAxis(9f * bend, impactAxis) * spine.rotation;
+                    chest.rotation = Quaternion.AngleAxis(16f * bend, impactAxis) * chest.rotation;
+                    if (head != null) head.rotation = Quaternion.AngleAxis(11f * bend, impactAxis) * head.rotation;
+                }
             }
         }
 

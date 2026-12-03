@@ -106,7 +106,7 @@ namespace LineaDeRuptura.Combat
                 }
                 GameAudio.PlayWorld(AudioCue.GrenadeBurst, transform.position);
             }
-            burstLight.intensity = (Player.ShoulderCamera.ReducedEffects ? 0.5f : 5.5f) * Mathf.Clamp01(1f - (Time.time - burstAt) / 0.17f);
+            burstLight.intensity = (Player.ShoulderCamera.ReducedEffects ? 0.5f : 9f) * Mathf.Clamp01(1f - (Time.time - burstAt) / 0.17f);
         }
     }
 }

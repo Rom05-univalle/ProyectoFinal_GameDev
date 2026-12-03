@@ -99,8 +99,10 @@ namespace LineaDeRuptura.UI
                 damageArrow.color = new Color(.9f,.12f,.19f,Mathf.Clamp01(damageTime * 4));
             }
             damageTime = Mathf.Max(0, damageTime - Time.unscaledDeltaTime);
-            criticalEdges.alpha = vitals.Alive && vitals.Health <= 25f
-                ? .20f + (ShoulderCamera.ReducedEffects ? 0 : .08f * Mathf.Sin(Time.unscaledTime * 4.5f)) : 0;
+            float injury = Mathf.InverseLerp(85f, 5f, vitals.Health);
+            float heartbeat = vitals.Health <= 25f && !ShoulderCamera.ReducedEffects
+                ? .06f * Mathf.Sin(Time.unscaledTime * 4.5f) : 0f;
+            criticalEdges.alpha = vitals.Alive ? Mathf.Clamp01(injury * .87f + heartbeat) : 0f;
             bool shot = observedShot != combat.ShotSerial;
             bool melee = observedContact != combat.MeleeContactSerial;
             observedShot = combat.ShotSerial;

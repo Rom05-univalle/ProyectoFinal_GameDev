@@ -21,6 +21,7 @@ namespace LineaDeRuptura.Player
             Cursor.visible = !enabled;
             command.Move = Vector2.zero;
             command.Buttons = default;
+            command.FireHeld = false;
             pressed = default;
         }
 
@@ -39,10 +40,15 @@ namespace LineaDeRuptura.Player
                 (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0)), 1f);
             command.Buttons.Set(PlayerButton.Run, keyboard.leftShiftKey.isPressed);
             command.Buttons.Set(PlayerButton.Aim, mouse.rightButton.isPressed);
-            command.Buttons.Set(PlayerButton.Fire, mouse.leftButton.isPressed);
+            command.FireHeld = mouse.leftButton.isPressed;
+            command.Buttons.Set(PlayerButton.Fire, command.FireHeld);
             command.Buttons.Set(PlayerButton.PrepareGrenade, keyboard.qKey.isPressed);
             Latch(PlayerButton.ThrowGrenade, keyboard.qKey.wasReleasedThisFrame);
-            Latch(PlayerButton.Fire, mouse.leftButton.wasPressedThisFrame);
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                command.FirePressSerial++;
+                Latch(PlayerButton.Fire, true);
+            }
             Latch(PlayerButton.Crouch, keyboard.leftCtrlKey.wasPressedThisFrame);
             Latch(PlayerButton.Jump, keyboard.spaceKey.wasPressedThisFrame);
             Latch(PlayerButton.Dodge, keyboard.leftAltKey.wasPressedThisFrame);

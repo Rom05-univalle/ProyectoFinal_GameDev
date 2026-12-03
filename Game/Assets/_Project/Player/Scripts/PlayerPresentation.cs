@@ -48,7 +48,7 @@ namespace LineaDeRuptura.Player
         private Vector3 traceEnd;
         private float traceDuration;
         private ParticleSystem particles;
-        private ParticleSystem marks;
+        private ParticleSystem marks, muzzleFlame;
         private float nextSwingParticle;
         private Light muzzleLight;
         private int observedContact;
@@ -78,6 +78,7 @@ namespace LineaDeRuptura.Player
         private void Awake()
         {
             marks = ImpactMarks.Create(transform);
+            muzzleFlame = Instantiate(Resources.Load<GameObject>("MuzzleFlame"), transform).GetComponent<ParticleSystem>();
             var feedback = Instantiate(Resources.Load<GameObject>("CombatParticles"), transform);
             particles = feedback.GetComponent<ParticleSystem>();
             muzzleLight = feedback.GetComponent<Light>();
@@ -207,6 +208,21 @@ namespace LineaDeRuptura.Player
                 EmitImpact(combat.ShotImpact, traceEnd, (traceEnd - traceStart).normalized);
                 if (!blocked && fired)
                 {
+                    var direction = (traceEnd - traceStart).normalized;
+                    float length = weapon == WeaponId.Rifle ? .64f : .41f;
+                    if (ShoulderCamera.ReducedEffects) length *= .52f;
+                    for (int plume = 0; plume < 6; plume++)
+                    {
+                        float t = plume / 5f;
+                        var flame = new ParticleSystem.EmitParams
+                        {
+                            position = traceStart + direction * (.035f + t * length),
+                            velocity = direction * (1.8f + t) + Random.insideUnitSphere * .65f,
+                            startSize = length * Mathf.Lerp(.48f,.14f,t), startLifetime = .058f + .014f * t,
+                            startColor = Color.Lerp(new Color(1,.96f,.65f), new Color(1,.27f,.035f,.7f), t)
+                        };
+                        muzzleFlame.Emit(flame, 1);
+                    }
                     particles.transform.position = traceStart;
                     muzzleLight.intensity = ShoulderCamera.ReducedEffects ? 0f : weapon == WeaponId.Rifle ? 2.6f : 1.8f;
                     Emit(traceStart, Vector3.up * 0.4f, new Color(.34f,.32f,.30f,.45f), 3, .07f, .3f);
@@ -313,6 +329,13 @@ namespace LineaDeRuptura.Player
             var drift = flesh ? forward * 1.4f : -forward * 1.2f;
             Emit(point, drift, flesh ? new Color(.37f,.025f,.045f) : new Color(.82f,.69f,.47f),
                 impact == CombatImpact.Head ? 16 : 8, flesh ? .075f : .04f, .28f);
+            if (flesh)
+            {
+                // Back-spatter stays visible on the near side of the infected.
+                Emit(point - forward * .10f, -forward * 2f + Vector3.up * .65f, new Color(.87f,.024f,.048f),
+                    impact == CombatImpact.Head ? 21 : 13, .13f, .47f);
+                Emit(point, forward * 2.6f + Vector3.up, new Color(.45f,.009f,.025f), 9, .10f, .57f);
+            }
             if (flesh) Emit(point, Vector3.up * .7f, new Color(.52f,.47f,.25f,.7f), 4, .035f, .48f);
         }
 

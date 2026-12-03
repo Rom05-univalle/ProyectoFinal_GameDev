@@ -82,3 +82,5 @@ Tripo, Meshy y Hunyuan3D forman parte del flujo autorizado de producción; ver G
 ## GAME-FEEL-01 · Sonido y efectos de combate
 
 Audio original del proyecto, creado por síntesis determinista con Python. Disparos, hacha, confirmaciones, impactos, variantes de pisadas y música se reproducen con `py Tools/Audio/synthesize_audio.py --combat-feedback`. Las pistas renovadas se renderizan a 48 kHz. El menú conserva su progresión armónica. Las partículas y marcas usan el material propio del polvo de granada. Los indicadores del HUD son geometría uGUI propia. Toda esta revisión emplea recursos del proyecto sin muestras externas.
+
+El borde de heridas `UI/Art/InjuryBorder.png` es una textura original generada con ruido y gotas distribuidas en el perímetro. Se presenta como RawImage de uGUI con transparencia dependiente de la salud.
