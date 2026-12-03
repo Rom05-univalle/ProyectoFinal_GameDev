@@ -127,3 +127,57 @@ Tras el playtest del autor en `Mission04` (salto brusco lateral/de distancia al 
 
 Evidencia visual en el mismo punto de la captura del usuario: [M04_QA_CameraFix_CrateSpot.png](Evidence/MISSION04/M04_QA_CameraFix_CrateSpot.png) (`shX = 0.550`, `vArm = 0.150`, `dist = 3.20`).
 
+---
+
+## 5. Corrección de pisos, renovación PBR `2048 px` y entorno de cañón fluvial (`MISSION04-02`, 2026-12-02)
+
+Tras el playtest del autor en `Mission04` se atendieron tres hallazgos integrales: (1) hundimiento visual de pies en el piso interior de Sector 02, (2) materiales planos/repetitivos o con `_BaseMap` vacío y (3) sensación de viaducto suspendido sobre pilares en la nada sin contexto arquitectónico ni luz solar real.
+
+### 5.1 Auditoría y corrección de pisos y colisionadores (`2` fallos raíz corregidos)
+1. **Bahía inferior de la Torre de Señalización (`Viaduct_SignalTower` en `Tools/Art/build_viaduct_lab_kit.py`):** la malla contenía una losa interior sólida de `12.2 × 9.2 × 0.32 m` a `Y = +0.32 m` sin colisionador sobre el piso real `S02_YardDeck` (`Y = 0.00 m`), enterrando ~`32 cm` las botas de jugadores e infectados. **Corrección:** retirada la losa interior completa conservando únicamente zócalos perimetrales bajo los muros traseros y laterales (`0` triángulos horizontales elevados en la bahía transitable).
+2. **Escaleras de acero de Sector 02 (`Viaduct_CatwalkStair_Hero` en `Tools/Art/build_viaduct_lab_kit.py`):** las vigas laterales bajaban a `Z = -0.14 m`, provocando que `finalize_mesh(ground=True)` elevara ambas escaleras (`S02_StairEast_Hero`, `S02_StairWest_Hero`) `+15 cm` (`Y = 3.75 m` en el descanso superior frente a `S02_CatwalkDeck_Col = 3.60 m`). **Corrección:** vigas recortadas estrictamente a `Z >= 0.00`, dejando el descanso superior al ras exacto de `Y = 3.600 m`.
+3. **Legibilidad de señalización:** bajado `Sign_Contrapesos_Frame` a `(-24.00, 3.16, 81.25)` para evitar cualquier recorte de la línea superior bajo la viga de la pasarela.
+
+### 5.2 Texturas PBR `2048 × 2048` sin costuras y UVs a escala real (`0` materiales sin mapa base)
+- Nuevo generador reproducible `Tools/Art/build_viaduct_pbr_textures.py` (ejecutable con Python embebido de Blender 5.2 / `numpy`): genera **`7` juegos PBR sin costuras de `2048 × 2048` (`21` PNGs: BaseColor sRGB, Normal OpenGL y Surface RGBA `[R=Metallic, G=AO, A=Smoothness]`)** en `Game/Assets/_Project/Art/Environment/Viaduct/Textures/Surfaces/`:
+  - `T_ViaductDeck_Slabs` (losas de hormigón vertido con juntas de alquitrán, árido fino y fisuras orgánicas sutiles).
+  - `T_ViaductWall_Formwork` (paneles de hormigón encofrado brutalista con veta de tabla, juntas rebajadas, tirantes y chorretones de óxido).
+  - `T_ViaductSteel_Riveted` (planchas de acero estructural remachado y cepillado con óxido en bordes).
+  - `T_ViaductCatwalk_Grate` (rejilla industrial de chapa diamantada en relieve a `45°`).
+  - `T_ViaductBallast_Track` (balasto de granito triturado, traviesas de madera creosotada y placas metálicas oxidadas).
+  - `T_CliffRock_Stratified` (roca basáltica estratificada con deformación orgánica y musgo alpino).
+  - `T_RiverWater_Canal` (agua de canal fluvial con ondas direccionales y tono turquesa-pizarra profundo).
+- Cableados los `9` materiales de superficie en `Game/Assets/_Project/Art/Environment/Viaduct/Materials/` (`M_ViaductConcreteDeck`, `M_ViaductDeckWet`, `M_LabConcreteTiled`, `M_ViaductSteelSolid`, `M_ViaductCatwalkGrate`, `M_ViaductAirlockFloor`, `M_ViaductTrackBallast`, `M_ViaductCliffBasalt`, `M_ViaductGorgeWater`), confirmando **`0` materiales no emisivos con `_BaseMap == NULL`** en `Mission04_ViaductEnvironment`.
+- Generadas **`52` mallas persistentes con UVs proporcionales al metro real** en `Game/Assets/_Project/Art/Environment/Viaduct/Meshes/*.asset` para andenes, patios, lecho de vía, descansos, muros, compuertas y bastiones de muelle, eliminando el estiramiento UV de los cubos primitivos.
+
+### 5.3 Ampliación del kit Blender (`16 -> 19` FBX) y reconstrucción ambiental del cañón fluvial
+- Añadidas `3` mallas héroe esculpidas no cúbicas en `Tools/Art/build_viaduct_lab_kit.py` -> `ArtSource/Environment/ViaductLab_Kit.blend` -> `Game/Assets/_Project/Art/Environment/Viaduct/`:
+  - `Env_RockyCliff_Hero.fbx` (`440` tris, acantilado basáltico desplazado con material `M_ViaductCliffBasalt`).
+  - `Env_PineTree_Cluster.fbx` (`632` tris, grupo de `3` coníferas alpinas sobre montículo rocoso con material dedicado `VS_PineFoliage`).
+  - `Env_DamWall_Hero.fbx` (`1 120` tris, presa hidroeléctrica monumental de hormigón con contrafuertes, compuertas, aliviaderos, sala de turbinas y grúa pórtico).
+- Reforzados los shaders procedurales de los `3` atlas Cycles `2048 px` (`VS_ConcreteWeathered`, `VP_ConcreteMid`, `VP_BrickOxide`, `VP_SteelTread`). Auditoría Blender `qa_check.py --profile game`: **`19/19` aprobados con `0` errores** y `0` advertencias en `export_asset.py --preset unity`.
+- Reconstruido `04_DawnGorgeBackdrop` (`95` elementos de paisaje anclados y sin colisionadores sobre zona jugable):
+  - Canal fluvial elevado de `Y = -18.2 m` a **`Y = -7.6 m`** (`BG_RiverCanal_Water` con `M_ViaductGorgeWater`).
+  - Sustituidos los pilares aislados por bastiones y muelles macizos de hormigón encofrado con tajamares descendiendo directamente al agua bajo Sector 01, Sector 02, estribo sur del puente, península norte del Laboratorio (`Z = 137.8`) y malecón occidental (`X = -102`), conservando un canal navegable claro de `26 m` justo bajo el puente basculante.
+  - Presa hidroeléctrica `BG_HydroDam_SouthWest` río abajo (`Y = -9.6`), escombros de viaducto colapsado cayendo al cauce, siluetas urbanas lejanas en la ribera oeste (`City_Facade_Apartment`, `City_Facade_Shopfront`, `Prop_Container`) enlazando con `Mission01–03`, `17` riscos `Env_RockyCliff_Hero` solapados en cordillera continua (retirados los `9` cubos grises de fondo) y `21` grupos de pinos `Env_PineTree_Cluster` firmemente asentados.
+- **Iluminación solar restaurada:** reactivada la luz direccional `Daylight` (heredada desactivada de `Mission03` subterráneo) con rotación `(28°, 146°, 0°)`, tono dorado de amanecer `#FFE0BD`, intensidad `2.05` y sombras suaves, coordinada con `M_ViaductDawnSky.mat`, ambiente trilight y niebla alpina (`fogDensity = 0.0028`). Regenerada la portada `Game/Assets/_Project/UI/Art/ViaductoRoto.png` (`1920 × 1080`).
+
+### 5.4 Validación ejecutada en Play Mode (`MISSION04-02`, `0` errores propios / `0` advertencias propias)
+
+| Prueba ejecutada | Resultado medido |
+| --- | --- |
+| Auditoría `NavMesh` y materiales de entorno | PASS · **`32/32` spawns válidos**, **`0` materiales no emisivos con `_BaseMap == NULL`** |
+| Piso interior Torre de Señalización (`TOWER_BAY_FLOOR`) | PASS · jugador en `(-24.000, 0.025, 84.800)`, `grounded = True`, botas completas sobre losas húmedas sin recorte visual |
+| Escalera corregida al ras `Y = 3.600 m` (`STAIR_UP_FIXED`) | PASS · `479` frames de subida hasta `(-10.800, 3.625, 71.833)`, **`notGnd = 0`**, **`falseJump = 0`** |
+| Rendimiento con horda activa + luz solar + nuevas texturas `2048 px` (`OVERHAUL_HORDE_FPS`) | PASS · **`13` infectados activos**, `303` frames, **`189.4 FPS` promedio** (`min = 86.4 FPS`) |
+| Portada renovada `ViaductoRoto.png` en `MainMenu` (`Preparación`) | PASS · encuadre nítido del canal fluvial, puente levantado, acantilados con pinos y fachada del Laboratorio |
+
+### Evidencia visual actualizada (`Docs/Tests/Evidence/MISSION04/`)
+- Bahía inferior de Torre con piso corregido (mismo sector reportado por el autor): [M04_QA_Sector02_TowerBayFixed.png](Evidence/MISSION04/M04_QA_Sector02_TowerBayFixed.png)
+- Inicio jugable Sector 01 con luz solar, losas `2048 px`, balasto y cañón fluvial: [M04_QA_Sector01_Start.png](Evidence/MISSION04/M04_QA_Sector01_Start.png)
+- Pasarela elevada `+3.60 m` con chapa diamantada y cordillera con pinares: [M04_QA_Sector02_Catwalk.png](Evidence/MISSION04/M04_QA_Sector02_Catwalk.png)
+- Combate en Sector 03 con puente basculante, río canalizado y Laboratorio iluminado: [M04_QA_Sector03_CombatBridge.png](Evidence/MISSION04/M04_QA_Sector03_CombatBridge.png)
+- Preparación en `MainMenu` con portada renovada: [M04_QA_MainMenu_Selector.png](Evidence/MISSION04/M04_QA_MainMenu_Selector.png)
+- Vistas de entorno completas: [M04_View01_TrainPortal.png](Evidence/MISSION04/M04_View01_TrainPortal.png) · [M04_View02_SignalTower.png](Evidence/MISSION04/M04_View02_SignalTower.png) · [M04_View03_DrawbridgeLab.png](Evidence/MISSION04/M04_View03_DrawbridgeLab.png) · [M04_View04_BridgeLoweredLab.png](Evidence/MISSION04/M04_View04_BridgeLoweredLab.png)
+
+
