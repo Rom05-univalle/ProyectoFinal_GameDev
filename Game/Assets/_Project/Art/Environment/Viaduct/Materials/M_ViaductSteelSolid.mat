@@ -25,11 +25,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: c8fa89686d5529b45802c6b1af449598, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: f6c7cc5dad11c0e4da4af6dea1c4d56d, type: 3}
+        m_Texture: {fileID: 2800000, guid: b33380ef2fbdddd418bb455dc80c4b1a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
@@ -37,39 +37,39 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 5890714e0bd6d034c84397ab493aa198, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 5890714e0bd6d034c84397ab493aa198, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpScale: 1
+    - _BumpScale: 1.25
     - _Cull: 2
     - _Cutoff: 0.5
     - _GrimeHeight: 0.95
-    - _GrimeStrength: 0.55
+    - _GrimeStrength: 0.28
     - _GrimeWetness: 0.25
     - _GroundY: 0
-    - _MacroContrast: 0.22
+    - _MacroContrast: 0.16
     - _MacroRoughnessVar: 0.12
-    - _MacroScale: 0.18
-    - _Metallic: 0.72
+    - _MacroScale: 0.14
+    - _Metallic: 0.88
     - _OcclusionStrength: 0.85
     - _PuddleDarken: 0.55
     - _PuddleScale: 0.24
-    - _PuddleSmoothness: 0.92
+    - _PuddleSmoothness: 0.9
     - _PuddleSoftness: 0.08
-    - _PuddleStrength: 0
-    - _PuddleThreshold: 0.62
-    - _RainWetness: 0.25
-    - _Smoothness: 0.44
+    - _PuddleStrength: 0.15
+    - _PuddleThreshold: 0.64
+    - _RainWetness: 0.2
+    - _Smoothness: 0.68
     - _Surface: 0
     - _VertexColorStrength: 0
     m_Colors:
-    - _BaseColor: {r: 0.18, g: 0.23, b: 0.28, a: 1}
+    - _BaseColor: {r: 0.92, g: 0.94, b: 0.98, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _GrimeColor: {r: 0.13999996, g: 0.14999998, b: 0.12999997, a: 1}
     - _MossColor: {r: 0.13999996, g: 0.19999996, b: 0.10999996, a: 1}

@@ -235,6 +235,7 @@ VS_BALLAST = 8
 VS_WOOD_SLEEPER = 9
 VS_HAZARD_YELLOW = 10
 VS_AMBER_EMIT = 11
+VS_PINE_FOLIAGE = 12
 
 # =====================================================================
 # MATERIAL INDICES — ATLAS 2 (Tower, Stairs, Freight Car, Drawbridge)
@@ -492,23 +493,24 @@ def build_catwalk_stair_hero():
     y_end = -total_run * 0.5       # -5.40 m (top)
     clear_half_x = 1.66            # 3.32 m wide walkable treads
 
-    # Solid sloped underside steel soffit stringer spine
+    # Solid sloped underside steel soffit stringer spine (kept strictly >= Z=0.00 so finalize_mesh shift == 0.000!)
     for sx in (-clear_half_x - 0.14, 0.0, clear_half_x + 0.14):
         w = 0.24 if sx != 0.0 else 0.32
-        add_beam(bm, (sx, y_start + 0.15, 0.06), (sx, y_end - 0.15, total_rise - 0.16),
-                 w, 0.40, mat_idx=VP_STEEL_SLATE, bevel=0.015)
+        add_beam(bm, (sx, y_start - 0.15, 0.22), (sx, y_end - 0.10, total_rise - 0.24),
+                 w, 0.32, mat_idx=VP_STEEL_SLATE, bevel=0.012)
 
-    # Bottom approach threshold plate (Z = 0.00..0.06, strictly clear of step 0 top)
-    add_box(bm, (0.0, y_start + 0.38, 0.03), (clear_half_x * 2 + 0.44, 0.72, 0.06), mat_idx=VP_STEEL_TREAD, bevel=0.008)
+    # Bottom approach threshold plate (Z = 0.00..0.04, flush with floor so finalize_mesh min_z == 0.000!)
+    add_box(bm, (0.0, y_start + 0.38, 0.02), (clear_half_x * 2 + 0.44, 0.72, 0.04), mat_idx=VP_STEEL_TREAD, bevel=0.006)
 
-    # First 23 solid grounded steel-grate stair treads; step 24 extends seamlessly into top landing (zero Z=3.60 overlap!)
+    # First 23 solid grounded steel-grate stair treads; step 24 extends seamlessly into top landing (EXACT Z=3.600!)
     for i in range(steps - 1):
         ty_front = y_start - i * run_per
         ty_mid = ty_front - run_per * 0.5
         tz_top = (i + 1) * rise_per
-        add_box(bm, (0.0, ty_mid, tz_top - 0.13), (clear_half_x * 2 + 0.08, run_per + 0.04, 0.26),
-                mat_idx=VP_STEEL_TREAD, bevel=0.010, bevel_segs=2)
-        add_box(bm, (0.0, ty_front - 0.025, tz_top - 0.006), (clear_half_x * 2 - 0.08, 0.055, 0.024),
+        tread_h = min(0.24, tz_top - 0.005)
+        add_box(bm, (0.0, ty_mid, tz_top - tread_h * 0.5), (clear_half_x * 2 + 0.08, run_per + 0.04, tread_h),
+                mat_idx=VP_STEEL_TREAD, bevel=0.008, bevel_segs=2)
+        add_box(bm, (0.0, ty_front - 0.025, tz_top - 0.006), (clear_half_x * 2 - 0.08, 0.055, 0.020),
                 mat_idx=VP_HAZARD_YELLOW, bevel=0.004)
     # 24th step + top landing plate as ONE continuous top deck slab at Z = 3.60 (Y = -4.95 .. -6.36)
     add_box(bm, (0.0, y_end - 0.255, total_rise - 0.14), (clear_half_x * 2 + 0.46, 1.42, 0.28),
@@ -547,29 +549,32 @@ def build_catwalk_stair_hero():
 def build_signal_tower():
     """Iconic 2-story brick-and-steel railway Signal Control Tower (12.4 x 9.6 x 8.4 m).
     Lower level (Z = 0..3.6 m): open-front counterweight & relay bay (facing +Y -> Unity -Z toward yard) with
-    solid rear/side walls and heavy steel ceiling girders; upper level (Z = 3.6..7.6 m): cantilevered glazed
-    panoramic signalman's observation cabin, sloped corrugated roof, vent chimney & radio antenna mast.
+    NO raised interior floor slab (walkable ground stays flush at Z = 0.00 on S02_YardDeck!), solid rear/side walls
+    and heavy steel ceiling girders; upper level (Z = 3.6..7.6 m): cantilevered glazed panoramic cabin & roof.
     """
     bm = bmesh.new()
-    # Grounded concrete plinth foundation + lower masonry walls (non-overlapping Z/Y bounds -> 0 z-fight!)
-    add_box(bm, (0.0, 0.0, 0.16), (12.2, 9.2, 0.32), mat_idx=VP_CONCRETE_MID, bevel=0.03, bevel_segs=2)
-    # Rear brick wall (-Y -> Unity +Z)
-    add_box(bm, (0.0, -4.15, 1.93), (11.76, 0.68, 3.52), mat_idx=VP_BRICK_OXIDE, bevel=0.04, bevel_segs=2)
-    # Left & right side brick walls (slightly taller & wider than rear/front joints to prevent coplanar faces)
+    # Grounded perimeter foundation plinths ONLY under rear/side walls (non-coplanar Z bases -> 0 z-fight!)
+    add_box(bm, (0.0, -4.18, 0.18), (12.24, 0.96, 0.36), mat_idx=VP_CONCRETE_MID, bevel=0.03, bevel_segs=2)
     for sx in (-5.58, 5.58):
-        add_box(bm, (sx, -0.35, 1.94), (0.72, 7.64, 3.58), mat_idx=VP_BRICK_OXIDE, bevel=0.04, bevel_segs=2)
+        add_box(bm, (sx, -0.35, 0.20), (0.98, 7.60, 0.34), mat_idx=VP_CONCRETE_MID, bevel=0.03, bevel_segs=2)
+    # Rear brick wall (-Y -> Unity +Z) seated cleanly inside rear plinth (Z = 0.26..3.68 -> 0 coplanar bottom!)
+    add_box(bm, (0.0, -4.15, 1.97), (11.76, 0.68, 3.42), mat_idx=VP_BRICK_OXIDE, bevel=0.04, bevel_segs=2)
+    # Left & right side brick walls seated inside side plinths (Z = 0.28..3.72)
+    for sx in (-5.58, 5.58):
+        add_box(bm, (sx, -0.35, 2.00), (0.72, 7.64, 3.44), mat_idx=VP_BRICK_OXIDE, bevel=0.04, bevel_segs=2)
     # Front portal corner piers leaving wide 8.6 m clear entrance bay into lower counterweight room
     for sx in (-5.05, 5.05):
-        add_box(bm, (sx, 3.85, 1.91), (1.76, 0.94, 3.46), mat_idx=VP_CONCRETE_MID, bevel=0.04, bevel_segs=2)
+        add_box(bm, (sx, 3.85, 1.82), (1.76, 0.94, 3.64), mat_idx=VP_CONCRETE_MID, bevel=0.04, bevel_segs=2)
         add_box(bm, (sx, 4.34, 0.92), (1.30, 0.08, 0.28), mat_idx=VP_HAZARD_YELLOW, bevel=0.008)
     # Heavy steel lintel girder across lower bay entrance + interior structural ceiling slab
     add_box(bm, (0.0, 3.85, 3.46), (11.96, 1.00, 0.42), mat_idx=VP_STEEL_SLATE, bevel=0.025)
     add_box(bm, (0.0, 0.0, 3.76), (12.40, 9.60, 0.44), mat_idx=VP_CONCRETE_MID, bevel=0.04, bevel_segs=2)
 
-    # Interior lower counterweight iron drums & hydraulic pipes mounted along rear wall
+    # Interior lower counterweight iron drums & hydraulic pipes mounted flush at Z = 0.00 clear of rear plinth
     for cx in (-3.2, -1.6, 1.6, 3.2):
-        add_cyl(bm, (cx, -3.35, 0.28), (cx, -3.35, 3.60), 0.34, 0.34, segs=12, mat_idx=VP_RUST_HEAVY)
-        add_box(bm, (cx, -3.35, 1.85), (0.86, 0.82, 0.24), mat_idx=VP_STEEL_DARK, bevel=0.015)
+        add_box(bm, (cx, -3.18, 0.04), (0.88, 0.88, 0.08), mat_idx=VP_STEEL_DARK, bevel=0.012)
+        add_cyl(bm, (cx, -3.18, 0.06), (cx, -3.18, 3.60), 0.34, 0.34, segs=12, mat_idx=VP_RUST_HEAVY)
+        add_box(bm, (cx, -3.18, 1.85), (0.86, 0.82, 0.24), mat_idx=VP_STEEL_DARK, bevel=0.015)
 
     # Cantilevered Upper Observation Cabin (Z = 3.94..7.05 m)
     add_box(bm, (0.0, 0.0, 4.56), (12.00, 9.00, 1.26), mat_idx=VP_STEEL_SLATE, bevel=0.04, bevel_segs=2)
@@ -1019,38 +1024,185 @@ def make_proc_mat(name, rgb, metallic, roughness, scale=6.0, grunge=0.24, bump=0
 
 def create_viaduct_struct_materials():
     return [
-        make_proc_mat("VS_ConcreteWeathered", (0.48, 0.46, 0.41), 0.0, 0.78, 4.2, 0.28, 0.38, concrete_streaks=True),
-        make_proc_mat("VS_ConcreteDark", (0.28, 0.29, 0.29), 0.0, 0.84, 4.8, 0.30, 0.42, concrete_streaks=True),
-        make_proc_mat("VS_RockBasalt", (0.17, 0.18, 0.20), 0.0, 0.90, 5.5, 0.36, 0.56, concrete_streaks=True),
-        make_proc_mat("VS_TrussSlateBlue", (0.19, 0.27, 0.34), 0.78, 0.44, 5.5, 0.26, 0.26, brushed=True),
-        make_proc_mat("VS_SteelDark", (0.13, 0.15, 0.18), 0.86, 0.40, 5.5, 0.24, 0.22, brushed=True),
-        make_proc_mat("VS_SteelGalv", (0.54, 0.56, 0.58), 0.88, 0.30, 6.0, 0.22, 0.18, brushed=True),
-        make_proc_mat("VS_RustHeavy", (0.34, 0.18, 0.11), 0.64, 0.66, 7.0, 0.34, 0.38),
-        make_proc_mat("VS_AsphaltDamp", (0.18, 0.19, 0.21), 0.04, 0.54, 7.5, 0.32, 0.38, concrete_streaks=True),
-        make_proc_mat("VS_Ballast", (0.20, 0.19, 0.18), 0.0, 0.92, 12.0, 0.36, 0.54, concrete_streaks=True),
-        make_proc_mat("VS_WoodSleeper", (0.23, 0.17, 0.12), 0.0, 0.84, 7.5, 0.28, 0.36, wood=True),
-        make_proc_mat("VS_HazardYellow", (0.80, 0.56, 0.09), 0.06, 0.42, 5.0, 0.22, 0.18),
+        make_proc_mat("VS_ConcreteWeathered", (0.50, 0.49, 0.45), 0.0, 0.78, 4.2, 0.26, 0.42, tile_brick=True, brick_scale=0.55, brick_panel=True),
+        make_proc_mat("VS_ConcreteDark", (0.30, 0.31, 0.32), 0.0, 0.82, 4.8, 0.28, 0.44, tile_brick=True, brick_scale=0.65, brick_panel=True),
+        make_proc_mat("VS_RockBasalt", (0.20, 0.21, 0.22), 0.0, 0.90, 5.5, 0.34, 0.62, concrete_streaks=True),
+        make_proc_mat("VS_TrussSlateBlue", (0.18, 0.25, 0.32), 0.78, 0.42, 5.5, 0.26, 0.30, brushed=True),
+        make_proc_mat("VS_SteelDark", (0.13, 0.15, 0.18), 0.86, 0.38, 5.5, 0.24, 0.24, brushed=True),
+        make_proc_mat("VS_SteelGalv", (0.54, 0.56, 0.58), 0.88, 0.28, 6.0, 0.22, 0.20, brushed=True),
+        make_proc_mat("VS_RustHeavy", (0.36, 0.18, 0.10), 0.62, 0.66, 7.0, 0.34, 0.42),
+        make_proc_mat("VS_AsphaltDamp", (0.20, 0.22, 0.24), 0.04, 0.52, 7.5, 0.30, 0.42, tread=True),
+        make_proc_mat("VS_Ballast", (0.22, 0.21, 0.20), 0.0, 0.92, 14.0, 0.38, 0.58, concrete_streaks=True),
+        make_proc_mat("VS_WoodSleeper", (0.22, 0.16, 0.11), 0.0, 0.84, 7.5, 0.28, 0.40, wood=True),
+        make_proc_mat("VS_HazardYellow", (0.82, 0.58, 0.09), 0.06, 0.40, 5.0, 0.22, 0.20),
         make_proc_mat("VS_AmberEmit", (0.98, 0.64, 0.14), 0.0, 0.16, 3.0, 0.04, 0.03, emit=(1.0, 0.64, 0.14), emit_s=5.4),
+        make_proc_mat("VS_PineFoliage", (0.11, 0.20, 0.12), 0.0, 0.88, 9.0, 0.34, 0.44),
     ]
 
 
 def create_viaduct_props_materials():
     return [
-        make_proc_mat("VP_BrickOxide", (0.44, 0.22, 0.16), 0.0, 0.82, 4.5, 0.26, 0.42, tile_brick=True, brick_scale=2.8),
-        make_proc_mat("VP_ConcreteMid", (0.44, 0.44, 0.41), 0.0, 0.80, 4.8, 0.28, 0.38, concrete_streaks=True),
-        make_proc_mat("VP_SteelSlate", (0.20, 0.27, 0.33), 0.78, 0.44, 5.5, 0.24, 0.24, brushed=True),
-        make_proc_mat("VP_SteelDark", (0.13, 0.15, 0.17), 0.86, 0.40, 5.5, 0.24, 0.22, brushed=True),
-        make_proc_mat("VP_SteelGalv", (0.56, 0.58, 0.60), 0.88, 0.28, 6.0, 0.22, 0.18, brushed=True),
-        make_proc_mat("VP_SteelTread", (0.25, 0.28, 0.31), 0.72, 0.48, 8.0, 0.24, 0.36, tread=True),
-        make_proc_mat("VP_FreightTeal", (0.18, 0.31, 0.30), 0.36, 0.54, 5.2, 0.30, 0.28, brushed=True),
-        make_proc_mat("VP_RustHeavy", (0.36, 0.19, 0.11), 0.62, 0.66, 7.0, 0.34, 0.38),
-        make_proc_mat("VP_HazardYellow", (0.80, 0.56, 0.09), 0.06, 0.42, 5.0, 0.22, 0.18),
-        make_proc_mat("VP_Crimson", (0.56, 0.10, 0.10), 0.10, 0.36, 5.0, 0.18, 0.14),
+        make_proc_mat("VP_BrickOxide", (0.46, 0.22, 0.15), 0.0, 0.82, 4.5, 0.28, 0.54, tile_brick=True, brick_scale=3.2),
+        make_proc_mat("VP_ConcreteMid", (0.48, 0.47, 0.44), 0.0, 0.78, 4.8, 0.26, 0.44, tile_brick=True, brick_scale=0.60, brick_panel=True),
+        make_proc_mat("VP_SteelSlate", (0.19, 0.26, 0.32), 0.78, 0.42, 5.5, 0.24, 0.28, brushed=True),
+        make_proc_mat("VP_SteelDark", (0.13, 0.15, 0.17), 0.86, 0.38, 5.5, 0.24, 0.24, brushed=True),
+        make_proc_mat("VP_SteelGalv", (0.56, 0.58, 0.60), 0.88, 0.28, 6.0, 0.22, 0.20, brushed=True),
+        make_proc_mat("VP_SteelTread", (0.24, 0.27, 0.30), 0.74, 0.44, 8.0, 0.24, 0.46, tread=True),
+        make_proc_mat("VP_FreightTeal", (0.16, 0.32, 0.30), 0.38, 0.50, 5.2, 0.30, 0.34, brushed=True),
+        make_proc_mat("VP_RustHeavy", (0.38, 0.19, 0.10), 0.60, 0.66, 7.0, 0.34, 0.42),
+        make_proc_mat("VP_HazardYellow", (0.82, 0.58, 0.09), 0.06, 0.40, 5.0, 0.22, 0.20),
+        make_proc_mat("VP_Crimson", (0.58, 0.10, 0.10), 0.10, 0.36, 5.0, 0.18, 0.16),
         make_proc_mat("VP_GlassDark", (0.05, 0.09, 0.13), 0.18, 0.09, 3.0, 0.06, 0.03),
         make_proc_mat("VP_AmberEmit", (0.98, 0.64, 0.14), 0.0, 0.16, 3.0, 0.04, 0.03, emit=(1.0, 0.65, 0.14), emit_s=5.4),
         make_proc_mat("VP_CyanEmit", (0.28, 0.86, 0.94), 0.0, 0.16, 3.0, 0.04, 0.03, emit=(0.28, 0.88, 0.96), emit_s=4.8),
         make_proc_mat("VP_WhiteEmit", (0.96, 0.95, 0.88), 0.0, 0.14, 3.0, 0.03, 0.02, emit=(1.0, 0.96, 0.86), emit_s=6.0),
     ]
+
+
+def build_rocky_cliff_hero():
+    """Sculpted craggy stratified canyon rock cliff formation (~32 x 20 x 24 m, organic non-cubic silhouette!).
+    Uses displaced radial stepped basalt shelves so hillsides & riverbanks look natural instead of flat cubes.
+    """
+    bm = bmesh.new()
+    rings = 10
+    segs = 20
+    ring_verts = []
+    for r in range(rings + 1):
+        t = r / rings  # 0=base (Z=0), 1=ridge crest (Z=24)
+        # Taper outward slightly at base, stepped rocky shelves mid-cliff, rugged narrow ridge at top
+        rx = (16.5 * (1.0 - 0.58 * (t ** 1.35))) + 1.3 * sin(t * 14.0)
+        ry = (10.5 * (1.0 - 0.62 * (t ** 1.25))) + 0.9 * cos(t * 11.0)
+        z = t * 24.0
+        row = []
+        for s in range(segs):
+            a = 2.0 * pi * (s / segs)
+            # Multi-frequency organic crag displacement (deterministic, zero self-intersection)
+            crag = (
+                1.0
+                + 0.18 * sin(a * 3.0 + t * 4.5)
+                + 0.11 * cos(a * 5.0 - t * 7.0)
+                + 0.06 * sin(a * 7.0 + t * 11.0)
+            )
+            vx = cos(a) * rx * crag
+            vy = sin(a) * ry * crag
+            vz = z if r == 0 else z + (0.85 * sin(a * 3.0 + t * 5.0) * (1.0 - 0.5 * t))
+            vz = max(0.0, vz)
+            row.append(bm.verts.new(Vector((vx, vy, vz))))
+        ring_verts.append(row)
+
+    for r in range(rings):
+        for s in range(segs):
+            sn = (s + 1) % segs
+            f = bm.faces.new((ring_verts[r][s], ring_verts[r][sn], ring_verts[r + 1][sn], ring_verts[r + 1][s]))
+            f.material_index = VS_ROCK_BASALT
+            f.smooth = False
+
+    # Cap base & jagged summit cleanly (strictly manifold closed rock solid)
+    top_center = bm.verts.new(Vector((0.0, 0.0, 24.8)))
+    bot_center = bm.verts.new(Vector((0.0, 0.0, 0.0)))
+    for s in range(segs):
+        sn = (s + 1) % segs
+        ft = bm.faces.new((ring_verts[rings][s], ring_verts[rings][sn], top_center))
+        ft.material_index = VS_ROCK_BASALT
+        ft.smooth = False
+        fb = bm.faces.new((ring_verts[0][sn], ring_verts[0][s], bot_center))
+        fb.material_index = VS_ROCK_BASALT
+        fb.smooth = False
+
+    return finalize_mesh(bm, "Env_RockyCliff_Hero",
+                         wear_fn=lambda co: (0.18, 0.42 if co.z > 12.0 else 0.12, 0.0))
+
+
+def build_pine_tree_cluster():
+    """Mid-poly mountain alpine pine cluster (3 varied conifers grounded into a rocky moss mound, 0 floating parts)."""
+    bm = bmesh.new()
+    # Grounded rocky moss mound anchoring all 3 trunks firmly (Z = 0.00..0.95)
+    mound = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    for v in mound["verts"]:
+        v.co.x *= 3.8
+        v.co.y *= 3.2
+        v.co.z = max(0.0, (v.co.z + 0.55) * 0.72)
+    for f in {f for v in mound["verts"] for f in v.link_faces}:
+        f.material_index = VS_ROCK_BASALT
+        f.smooth = False
+
+    trees = [
+        (0.0, 0.0, 11.2, 2.35, 5),
+        (-2.2, 1.3, 8.6, 1.85, 4),
+        (2.1, -1.1, 7.2, 1.60, 4),
+    ]
+    for tx, ty, th, base_r, tiers in trees:
+        # Tapered timber bark trunk embedded cleanly inside the mound
+        add_cyl(bm, (tx, ty, 0.18), (tx, ty, th * 0.86), 0.30 * (th / 10.0), 0.07, segs=8, mat_idx=VS_WOOD_SLEEPER)
+        # Tiered dark alpine pine foliage skirts (non-overlapping, crisp stylized silhouettes)
+        for k in range(tiers):
+            frac = k / max(1, tiers - 1)
+            z0 = th * (0.24 + frac * 0.54)
+            tier_h = th * (0.34 - frac * 0.08)
+            r0 = base_r * (1.0 - frac * 0.58)
+            r1 = 0.06 if k == tiers - 1 else r0 * 0.18
+            ret = bmesh.ops.create_cone(
+                bm, cap_ends=True, cap_tris=True, segments=9,
+                radius1=r0, radius2=r1, depth=tier_h,
+            )
+            verts = ret["verts"]
+            for v in verts:
+                # Organic irregular branch tips on bottom ring
+                ang = atan2(v.co.y, v.co.x)
+                if v.co.z < 0.0:
+                    wobble = 1.0 + 0.14 * sin(ang * 3.0 + k * 1.7 + tx)
+                    v.co.x *= wobble
+                    v.co.y *= wobble
+                v.co.x += tx
+                v.co.y += ty
+                v.co.z += z0 + tier_h * 0.5
+            for f in {f for v in verts for f in v.link_faces}:
+                f.material_index = VS_PINE_FOLIAGE
+                f.smooth = False
+
+    return finalize_mesh(bm, "Env_PineTree_Cluster",
+                         wear_fn=lambda co: (0.05, 0.85 if co.z > 2.2 else 0.35, 0.0))
+
+
+def build_dam_wall_hero():
+    """Monumental concrete hydroelectric floodgate dam & spillway wall (76 x 16 x 28 m) spanning the distant river."""
+    bm = bmesh.new()
+    # Massive battered trapezoidal main dam wall (wider at base Y = +-8, narrower at crest Y = +-3.6)
+    add_loft(bm, [
+        [(-38.0, -7.8, 0.0), (38.0, -7.8, 0.0), (38.0, 7.8, 0.0), (-38.0, 7.8, 0.0)],
+        [(-38.0, -5.2, 14.0), (38.0, -5.2, 14.0), (38.0, 5.4, 14.0), (-38.0, 5.4, 14.0)],
+        [(-38.0, -3.4, 26.0), (38.0, -3.4, 26.0), (38.0, 3.6, 26.0), (-38.0, 3.6, 26.0)],
+    ], mat_idx=VS_CONCRETE_WEATHERED)
+
+    # 6 heavy concrete spillway buttress piers (offset base Z=0.08 -> 0 coplanar bottom with dam wall!)
+    for px in (-28.0, -16.8, -5.6, 5.6, 16.8, 28.0):
+        add_loft(bm, [
+            [(px - 1.6, -9.2, 0.08), (px + 1.6, -9.2, 0.08), (px + 1.6, 9.2, 0.08), (px - 1.6, 9.2, 0.08)],
+            [(px - 1.3, -5.8, 16.0), (px + 1.3, -5.8, 16.0), (px + 1.3, 5.8, 16.0), (px - 1.3, 5.8, 16.0)],
+            [(px - 1.2, -4.2, 27.6), (px + 1.2, -4.2, 27.6), (px + 1.2, 4.2, 27.6), (px - 1.2, 4.2, 27.6)],
+        ], mat_idx=VS_CONCRETE_DARK)
+
+    # 5 dark armored spillway sluice gates between the buttress piers
+    for gx in (-22.4, -11.2, 0.0, 11.2, 22.4):
+        add_box(bm, (gx, 4.8, 19.2), (7.8, 1.4, 6.2), mat_idx=VS_STEEL_DARK, bevel=0.04)
+        add_box(bm, (gx, -4.8, 19.2), (7.8, 1.4, 6.2), mat_idx=VS_STEEL_DARK, bevel=0.04)
+        # Spillway concrete apron chute at water base (offset Z=0.14)
+        add_box(bm, (gx, 8.2, 2.34), (7.6, 4.4, 4.4), mat_idx=VS_CONCRETE_DARK, bevel=0.05)
+
+    # Top roadway overhang deck, concrete parapet curbs & spillway gantry crane housing
+    add_box(bm, (0.0, 0.0, 26.42), (77.6, 8.8, 1.2), mat_idx=VS_CONCRETE_DARK, bevel=0.05)
+    for sy in (-4.0, 4.0):
+        add_box(bm, (0.0, sy, 27.58), (77.0, 0.55, 1.4), mat_idx=VS_CONCRETE_WEATHERED, bevel=0.03)
+    # Powerhouse control block on dam crest (inset cleanly into deck)
+    add_box(bm, (-20.0, 0.0, 29.6), (12.0, 6.4, 5.6), mat_idx=VS_STEEL_DARK, bevel=0.05)
+    add_box(bm, (-20.0, 3.25, 30.8), (8.4, 0.18, 0.9), mat_idx=VS_AMBER_EMIT)
+    # Gantry crane frame on dam crest
+    for cx in (12.0, 20.0):
+        add_box(bm, (cx, 0.0, 31.0), (1.1, 5.8, 8.4), mat_idx=VS_TRUSS_SLATE_BLUE, bevel=0.03)
+    add_box(bm, (16.0, 0.0, 35.6), (11.2, 6.4, 1.5), mat_idx=VS_HAZARD_YELLOW, bevel=0.04)
+
+    return finalize_mesh(bm, "Env_DamWall_Hero",
+                         wear_fn=lambda co: (0.40 if co.z < 5.0 else 0.14, 0.22 if co.z < 4.0 else 0.0, 0.0))
 
 
 def create_lab_exterior_materials():
@@ -1327,6 +1479,9 @@ def run():
         ("Viaduct_ParapetWall", build_parapet_wall, (13.0, 26.0, 0.0)),
         ("Viaduct_PierColumn", build_pier_column, (22.0, 26.0, 0.0)),
         ("Viaduct_CatwalkDeck", build_catwalk_deck, (32.0, 26.0, 0.0)),
+        ("Env_RockyCliff_Hero", build_rocky_cliff_hero, (-48.0, 52.0, 0.0)),
+        ("Env_PineTree_Cluster", build_pine_tree_cluster, (-14.0, 52.0, 0.0)),
+        ("Env_DamWall_Hero", build_dam_wall_hero, (36.0, 62.0, 0.0)),
     ]
 
     prop_specs = [
