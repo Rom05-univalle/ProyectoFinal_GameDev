@@ -1,5 +1,12 @@
 # Decisiones aceptadas
 
+## 2026-12-03 — Feedback visceral de combate, ping táctico, números de daño y voces humanas (`GAME-FEEL-02`)
+
+- **Explosión tipo bombona y fogonazo 3D volumétrico:** las granadas detonan mediante un prefab independiente `GrenadeMegaBurst.prefab` (`MegaExplosionFx.cs`, radio `4.6 m`, vida `6.5 s`) con bola de fuego turbulenta multicapa, anillo de onda 3D, columna de humo carbón, chispas, cráter persistente e impulso ragdoll amplificado (`8.5–16.5 m/s`). Los disparos reemplazan el sprite plano difuso por mallas 3D HDR (`MuzzleFlashRig.prefab`) con freno de boca, casquillos 3D y luz dinámica.
+- **Borde de heridas no invasivo y arcos direccionales curvos:** se conserva el borde progresivo de sangre (`InjuryBorder.png`) ajustado al `8–11 %` exterior del borde con gamma arterial más sobria y centro despejado; el indicador direccional plano previo (`24 × 4 px`) se sustituye por arcos curvos carmesí (`T_DamageArc.png`) orientados respecto a la cámara en vivo más destellos periféricos suaves.
+- **Marcado táctico cooperativo (`V` / clic medio) y lectura de daño:** los jugadores pueden marcar infectados (seguimiento en vivo con limpieza automática al morir), suministros o posiciones del entorno sincronizados por Fusion (`PlayerCombat` + `TacticalPingHud`); los impactos de armas, cuerpo a cuerpo (con headshots `1.65×` y estela 3D `SlashArcFx`) y explosiones muestran números flotantes y micro-barras temporales (`DamageFeedbackHud`).
+- **Voces humanas por género de operador:** se incorporan quejidos de dolor/caída (CC0 OpenGameArt) y avisos breves de combate (`Come on`, `Let's go`, recarga, granada, baja, marcado y curación) diferenciando operadores masculinos (Granadero, Fusilero, Bombero) y femenino (Médico/Ugeer), con prioridad de voces y atenuación musical en `GameAudio` + `IndustrialMix`. [GAME-FEEL-01](Tests/GAME-FEEL-01.md).
+
 ## 2026-12-03 — Continuidad de equipo entre misiones, Sala flexible 4 jugadores y estándar de pulido (`CAMPAIGN-POLISH-01`)
 
 - **Carryover de equipo entre capítulos (`NextMission`):** al avanzar a la siguiente misión desde resultados manteniendo la sala/sesión (`MissionDirector.RPC_NextMission`), cada jugador conserva sus armas equipadas, cargadores, reservas, botiquines, cajas portátiles y cargas de granada en el siguiente capítulo (con salud restaurada a `100` al iniciar el nuevo capítulo y conservando ese equipo inicial ante reintentos previos al primer checkpoint). Empezar partida nueva desde `MainMenu` o `Lobby` limpia el carryover.
