@@ -44,7 +44,7 @@ namespace LineaDeRuptura.Audio
                 if (target > 0 && !machinery.isPlaying) machinery.Play();
                 if (target == 0 && machinery.volume == 0 && machinery.isPlaying) machinery.Stop();
             }
-            GameAudio.SetDefense(next is MissionStage.PumpHold or MissionStage.ExtractionHold);
+            GameAudio.SetDefense(next is MissionStage.Hold or MissionStage.PumpHold or MissionStage.ExtractionHold);
         }
     }
 }

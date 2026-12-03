@@ -23,6 +23,9 @@ namespace LineaDeRuptura.Combat
         private PlayerVitals vitals;
         private MissionDirector mission;
         private LocalInputReader input;
+        internal bool HasMissionCarryover { get; private set; }
+        internal int MissionStartCharges { get; private set; }
+        internal float MissionStartReplenish { get; private set; }
 
         public bool WindingUp => !Windup.ExpiredOrNotRunning(Runner);
         public bool Recovering => !Recovery.ExpiredOrNotRunning(Runner);
@@ -46,6 +49,15 @@ namespace LineaDeRuptura.Combat
                 Level = motor.Operator == OperatorClass.Combatant ? GrenadierLevels.Clamp(level) : 0;
                 Restore(GrenadierLevels.InitialCharges(Level), GrenadierLevels.ReplenishSeconds);
             }
+        }
+
+        public void ApplyMissionCarryover(int charges, float replenishSeconds)
+        {
+            if (!HasStateAuthority) return;
+            HasMissionCarryover = true;
+            MissionStartCharges = Mathf.Clamp(charges, 0, GrenadierLevels.Capacity(Level));
+            MissionStartReplenish = replenishSeconds > 0f ? replenishSeconds : GrenadierLevels.ReplenishSeconds;
+            Restore(MissionStartCharges, MissionStartReplenish);
         }
 
         internal void Restore(int charges, float seconds)

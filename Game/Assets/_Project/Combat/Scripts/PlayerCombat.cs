@@ -28,6 +28,8 @@ namespace LineaDeRuptura.Combat
         [Networked] public Vector3 ShotOrigin { get; set; }
         [Networked] public WeaponId LastShotWeapon { get; private set; }
         [Networked] public WeaponId LastMeleeWeapon { get; private set; }
+        [Networked] public NetworkBool ShotKilled { get; private set; }
+        [Networked] public NetworkBool MeleeKilled { get; private set; }
         [Networked] public CombatImpact ShotImpact { get; private set; }
         [Networked] public CombatImpact MeleeImpact { get; private set; }
         [Networked] public Vector3 MeleeContactPoint { get; private set; }
@@ -48,6 +50,9 @@ namespace LineaDeRuptura.Combat
         private PlayerVitals vitals;
         private GrenadeAbility grenades;
         private MissionDirector mission;
+        private bool hasMissionCarryover;
+        private LoadoutState missionCarryoverLoadout;
+        private int missionCarryoverCrates;
         public bool Reloading => !ReloadTimer.ExpiredOrNotRunning(Runner);
         public float ReloadRemaining => ReloadTimer.RemainingTime(Runner) ?? 0;
         public bool MeleeRecovering => LoadoutRules.IsMelee(Equipped.Id) && !AttackTimer.ExpiredOrNotRunning(Runner);
@@ -187,6 +192,7 @@ namespace LineaDeRuptura.Combat
         private void Shoot(float damage)
         {
             ShotSerial++;
+            ShotKilled = false;
             var muzzle = MuzzleOrigin;
             var origin = transform.position + Vector3.up * (motor.Crouching ? 0.98f : 1.43f);
             ShotOrigin = muzzle;
@@ -207,7 +213,8 @@ namespace LineaDeRuptura.Combat
                 if (enemy != null && enemy.Alive)
                 {
                     bool head = enemy.IsHeadHit(hit.collider);
-                    enemy.TakeDamage(head ? damage * 2f : damage);
+                    enemy.TakeDamage(head ? damage * 2f : damage, ray.normalized);
+                    ShotKilled = !enemy.Alive;
                     ShotImpact = head ? CombatImpact.Head : CombatImpact.Body;
                 }
             }
@@ -217,6 +224,7 @@ namespace LineaDeRuptura.Combat
         {
             var center = transform.position + Vector3.up;
             var forward = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            MeleeKilled = false;
             MeleeImpact = CombatImpact.None;
             if (Physics.Raycast(center, forward, out var surface, 1.65f, 1, QueryTriggerInteraction.Ignore))
             {
@@ -240,6 +248,7 @@ namespace LineaDeRuptura.Combat
                 float stun = bat ? 0.85f : weapon == WeaponId.Axe ? 0.63f : 0.42f;
                 float push = bat ? 0.9f : weapon == WeaponId.Axe ? 0.4f : 0.24f;
                 enemy.TakeDamage(damage, away.normalized, stun, push, bat ? 0.32f : 0.22f);
+                if (!enemy.Alive) MeleeKilled = true;
             }
             if (MeleeImpact != CombatImpact.None) MeleeContactSerial++;
         }
@@ -255,6 +264,19 @@ namespace LineaDeRuptura.Combat
             if (motor.HasLevel(Networking.OperatorClass.Technician, 4))
                 state.Slot0 = new WeaponState(WeaponId.Rifle, 30, 90);
             return state;
+        }
+
+        internal LoadoutState MissionStartLoadout => hasMissionCarryover ? missionCarryoverLoadout : CreateInitialLoadout();
+        internal int MissionStartCrates => hasMissionCarryover ? missionCarryoverCrates : InitialCrates;
+
+        public void ApplyMissionCarryover(LoadoutState state, int crates)
+        {
+            if (!HasStateAuthority) return;
+            hasMissionCarryover = true;
+            missionCarryoverLoadout = state;
+            missionCarryoverCrates = Mathf.Max(0, crates);
+            RestoreLoadout(state);
+            FieldCrates = missionCarryoverCrates;
         }
 
         public void RestoreLoadout(LoadoutState state)

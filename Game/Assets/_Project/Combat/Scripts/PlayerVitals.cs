@@ -11,6 +11,7 @@ namespace LineaDeRuptura.Combat
         [SerializeField] private float bleedoutDuration = 60f;
         [SerializeField] private float dodgeDamageMultiplier = 0.6f;
         [Networked] public float Health { get; set; }
+        [Networked] public Vector3 DamageDirection { get; private set; }
         [Networked] public int Medkits { get; set; }
         [Networked] public float BleedoutRemaining { get; set; }
         [Networked] public NetworkBool Eliminated { get; set; }
@@ -20,6 +21,7 @@ namespace LineaDeRuptura.Combat
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         private PlayerMotor motor;
         private Missions.MissionDirector mission;
+        internal int MissionStartMedkits { get; set; }
         [Networked] public int PreviousCheckpointAward { get; set; }
         [Networked] public int DownPoints { get; private set; }
         [Networked] public PlayerRef AssistedPlayer { get; private set; }
@@ -243,9 +245,10 @@ namespace LineaDeRuptura.Combat
             Health = Mathf.Min(100f, Health + amount);
         }
 
-        public void TakeDamage(float amount)
+        public void TakeDamage(float amount, Vector3 direction = default)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
+            DamageDirection = direction.normalized;
             HealTimer = default;
             HealingTarget = PlayerRef.None;
             AssistTimer = default;

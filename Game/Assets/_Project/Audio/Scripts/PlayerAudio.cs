@@ -21,6 +21,7 @@ namespace LineaDeRuptura.Audio
         private int deploy;
         private int heal;
         private float health;
+        private float nextHeartbeat;
         private Vector3 previousPosition;
         private float stride;
         private float previousGaitPhase = -1;
@@ -72,7 +73,12 @@ namespace LineaDeRuptura.Audio
                 PlayImpact(combat.ShotImpact, combat.ImpactPoint);
             }
             if (Changed(ref melee, combat.MeleeSerial))
-                Play(combat.LastMeleeWeapon == WeaponId.Bat ? AudioCue.Bat : AudioCue.Machete);
+                Play(combat.LastMeleeWeapon switch
+                {
+                    WeaponId.Axe => AudioCue.Axe,
+                    WeaponId.Bat => AudioCue.Bat,
+                    _ => AudioCue.Machete
+                });
             if (Changed(ref contact, combat.MeleeContactSerial))
                 PlayImpact(combat.MeleeImpact, combat.MeleeContactPoint);
             if (Changed(ref dry, combat.DryFireSerial)) Play(AudioCue.DryFire);
@@ -112,8 +118,12 @@ namespace LineaDeRuptura.Audio
             if (next < health)
             {
                 Play(next <= 0 ? AudioCue.Down : AudioCue.Damage);
-                if (next > 0 && next <= 25 && health > 25 && combat.HasInputAuthority)
-                    GameAudio.PlayUi(AudioCue.Critical);
+
+            }
+            if (next > 0 && next <= 25 && combat.HasInputAuthority && Time.time >= nextHeartbeat)
+            {
+                GameAudio.PlayUi(AudioCue.Critical);
+                nextHeartbeat = Time.time + Mathf.Lerp(1.15f, 1.85f, next / 25f);
             }
             health = next;
         }
@@ -180,7 +190,7 @@ namespace LineaDeRuptura.Audio
             return true;
         }
 
-        private static void PlayImpact(CombatImpact impact, Vector3 position)
+        private void PlayImpact(CombatImpact impact, Vector3 position)
         {
             var cue = impact switch
             {
@@ -190,6 +200,8 @@ namespace LineaDeRuptura.Audio
                 _ => AudioCue.None
             };
             if (cue != AudioCue.None) GameAudio.PlayWorld(cue, position);
+            if (combat.HasInputAuthority && impact is (CombatImpact.Body or CombatImpact.Head))
+                GameAudio.PlayUi(impact == CombatImpact.Head ? AudioCue.HeadConfirm : AudioCue.HitConfirm);
         }
 
         private void Play(AudioCue cue) => Play(cue, transform.position + Vector3.up);

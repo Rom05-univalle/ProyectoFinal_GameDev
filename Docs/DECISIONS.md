@@ -302,3 +302,7 @@ La revisión UI-FLOW-02 aplica gris cálido en reposo, raya carmesí y granate a
 Un arma Tier 2 como máximo por jugador. La regla autoritativa se aplica al recoger y se muestra en el HUD. Seleccionar la ranura que contiene el Tier 2 permite reemplazarlo y conservar su munición en el objeto soltado. Se permiten dos Tier 1.
 
 El bate pasa a 30 puntos con stamina y 15 sin ella. Conserva su alcance, aturdimiento y desplazamiento nominal de 0,9 m en suelo libre. El empuje dura 0,32 s y desacelera. Las transiciones de BatSwing se suavizan con el clip existente. El balance y la sensación quedan para prueba del autor. [MVP-GEAR-03](Tests/MVP-GEAR-03.md).
+
+## GAME-FEEL-01 · Respuesta de combate, 2026-12-02
+
+Icor oscuro y esporas, respuesta lateral de torso y ragdoll local de once cuerpos en las bajas. Fusion conserva la autoridad sobre daño y muerte. F8 reduce los pulsos de FOV y los destellos. La música usa síntesis propia reproducible. La aceptación perceptiva corresponde a pruebas humanas.

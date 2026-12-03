@@ -73,15 +73,18 @@ def effect(name, length, layers, modes=(), peak=0.6, room=0.15):
 
 
 def weapon(name, rifle, variant):
-    length = 0.54 if rifle else 0.36
-    tone = (92 if rifle else 141) + variant * 5
+    length = 0.54 if rifle else 0.44
+    tone = (92 if rifle else 138) + variant * 5
+    # Pure ballistic crack, body thump, subtle mechanical bolt click and room decay —
+    # no high-frequency sinusoidal sweeps (which sounded like bird chirps in the tail).
     effect(name, length, [
-        decay(0.025, 850, 7200, 1.8),
-        decay(0.10 if rifle else 0.071, 120, 1750, 1.75),
-        decay(0.34 if rifle else 0.22, 90, 750, 0.48, 0.025),
-        decay(0.20, 210, 1100, 0.15, 0.095 if rifle else 0.068),
-    ], [(0.17 if rifle else 0.105, tone * 1.9, tone * 0.73, 0.81)],
-        peak=0.90 if rifle else 0.69, room=0.44 if rifle else 0.27)
+        decay(0.022, 900, 7400, 1.95),
+        decay(0.095 if rifle else 0.068, 110, 1750, 1.85),
+        decay(0.30 if rifle else 0.20, 85, 720, 0.52, 0.022),
+        decay(0.014, 1800, 5600, 0.22, 0.055 if rifle else 0.042),
+        decay(0.18, 180, 980, 0.16, 0.088 if rifle else 0.064),
+    ], [(0.15 if rifle else 0.095, tone * 1.85, tone * 0.72, 0.80)],
+        peak=0.90 if rifle else 0.72, room=0.40 if rifle else 0.25)
 
 
 def creature(name, length, root, strength, attack=False):
@@ -152,6 +155,17 @@ def score(name, action):
                     value += swell * (sin(p) + .26 * sin(2.001 * p + side * .55)
                         + .11 * sin((3 + side * .004) * p)) * (.056 if voice == 0 else .029)
                 samples[onset + index] += value
+            if action:
+                for step in range(8):
+                    onset_time = (bar * 4 + step / 2) * beat
+                    weight = .09 if step % 4 == 2 else .035
+                    noise_layer(samples, rng, .085, 720, 5400, weight, onset_time)
+                    if step in (2, 6):
+                        resonance(samples, .23, 153, 83, .075, onset_time)
+            else:
+                at = (bar * 4 + 2.5) * beat
+                bell = 440 * 2 ** ((chord[2] + 12 - 69) / 12)
+                resonance(samples, .78, bell, bell * .998, .017, at)
             for pulse in ((0, 1.5, 2, 3.5) if action else (0, 2.5)):
                 at = (bar * 4 + pulse) * beat
                 note = chord[0] if pulse < 2 else chord[1]
@@ -271,6 +285,42 @@ def grenade_burst():
     ], [(0.58, 79, 31, 0.72, 0.007)], peak=0.84, room=0.48)
 
 
+def combat_feedback():
+    global RATE
+    previous_rate = RATE
+    RATE = 48000
+    try:
+        render_combat_feedback()
+    finally:
+        RATE = previous_rate
+
+
+def render_combat_feedback():
+    score("Menu", False)
+    score("Defense", True)
+    ambience("Mission", 22, [(47,.11,1), (70.5,.025,3), (118,.012,4)], .075, 2, .23,
+        creaks=((4.6,164), (13.2,228), (19.1,181)))
+    for name, length, low, high, tone in (("Walk", .20, 160, 2300, 140),
+            ("Run", .25, 115, 2800, 118), ("EnemyStep", .26, 140, 1800, 95)):
+        for variant in range(4 if name == "EnemyStep" else 3, 5):
+            effect(f"{name}{variant}", length,
+                [decay(.085, low, high), decay(.105, 780, 4400, .59, .013 * variant)],
+                [(.12, tone, tone * .52, .39)], .55 if name == "Run" else .44)
+    grenade_burst()
+    for label, freq in (("Flesh", 140), ("Headshot", 260)):
+        effect(label, .23, [decay(.043, 140, 2700, 1.25), decay(.026, 1300, 6300, .88, .016)],
+            [(.14, freq, freq * .42, .65)], .70)
+
+    effect("Axe", .41, [decay(.22, 170, 1800, 1.3), decay(.10, 760, 6400, .95, .065)],
+        [(.18, 222, 79, .46, .058), (.12, 1380, 870, .11, .096)], .72)
+    effect("HitConfirm", .065, [decay(.019, 980, 4200, .46)], [(.044, 840, 420, .32)], .46, 0)
+    effect("HeadConfirm", .095, [decay(.021, 1700, 6300, .44)],
+        [(.045, 1230, 940, .34), (.047, 1700, 1270, .21, .024)], .49, 0)
+    for rifle, label in ((False, "Pistol"), (True, "Rifle")):
+        for variant in range(1, 6):
+            weapon(f"{label}{variant}", rifle, variant)
+
+
 def main():
     for variant in (1, 2, 3):
         weapon(f"Pistol{variant}", False, variant)
@@ -340,10 +390,27 @@ def main():
     grenade_burst()
     revision()
     final_mix()
+    combat_feedback()
+
+
+def weapons_only():
+    global RATE
+    previous_rate = RATE
+    RATE = 48000
+    try:
+        for rifle, label in ((False, "Pistol"), (True, "Rifle")):
+            for variant in range(1, 6):
+                weapon(f"{label}{variant}", rifle, variant)
+    finally:
+        RATE = previous_rate
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--revision"]:
+    if sys.argv[1:] == ["--combat-feedback"]:
+        combat_feedback()
+    elif sys.argv[1:] == ["--weapons"]:
+        weapons_only()
+    elif sys.argv[1:] == ["--revision"]:
         revision()
     elif sys.argv[1:] == ["--final-mix"]:
         final_mix()

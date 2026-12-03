@@ -61,8 +61,71 @@ namespace LineaDeRuptura.UI
         private Vector3 markerPosition;
         private bool hasMarkerTarget;
 
+        private CanvasGroup hitMarker;
+        private Image[] hitStrokes;
+        private PlayerCombat observedCombat;
+        private int observedShot, observedContact;
+        private float hitTime, hitSize;
+        private Image damageArrow;
+        private CanvasGroup criticalEdges;
+        private float previousHealth, damageTime;
+
+        private void UpdateHitMarker(PlayerCombat combat)
+        {
+            if (combat != observedCombat || combat == null)
+            {
+                observedCombat = combat;
+                previousHealth = combat == null ? 0 : combat.GetComponent<PlayerVitals>().Health;
+                damageTime = 0;
+                damageArrow.enabled = false;
+                criticalEdges.alpha = 0;
+                observedShot = combat == null ? 0 : combat.ShotSerial;
+                observedContact = combat == null ? 0 : combat.MeleeContactSerial;
+                hitMarker.alpha = hitTime = 0;
+                return;
+            }
+            var vitals = combat.GetComponent<PlayerVitals>();
+            if (vitals.Health < previousHealth && vitals.DamageDirection.sqrMagnitude > .1f)
+                damageTime = .48f;
+            previousHealth = vitals.Health;
+            damageArrow.enabled = damageTime > 0 && vitals.Alive;
+            if (damageArrow.enabled && Camera.main is Camera cam)
+            {
+                float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up),
+                    Vector3.ProjectOnPlane(vitals.DamageDirection, Vector3.up), Vector3.up);
+                var direction = Quaternion.Euler(0, 0, -angle);
+                damageArrow.rectTransform.localRotation = direction;
+                damageArrow.rectTransform.anchoredPosition = direction * (Vector3.up * 66f);
+                damageArrow.color = new Color(.9f,.12f,.19f,Mathf.Clamp01(damageTime * 4));
+            }
+            damageTime = Mathf.Max(0, damageTime - Time.unscaledDeltaTime);
+            criticalEdges.alpha = vitals.Alive && vitals.Health <= 25f
+                ? .20f + (ShoulderCamera.ReducedEffects ? 0 : .08f * Mathf.Sin(Time.unscaledTime * 4.5f)) : 0;
+            bool shot = observedShot != combat.ShotSerial;
+            bool melee = observedContact != combat.MeleeContactSerial;
+            observedShot = combat.ShotSerial;
+            observedContact = combat.MeleeContactSerial;
+            var impact = shot ? combat.ShotImpact : combat.MeleeImpact;
+            if ((shot || melee) && impact is (CombatImpact.Body or CombatImpact.Head))
+            {
+                bool killed = shot ? combat.ShotKilled : combat.MeleeKilled;
+                hitSize = killed ? 1.65f : impact == CombatImpact.Head ? 1.3f : 1f;
+                hitTime = killed ? .28f : .16f;
+                foreach (var stroke in hitStrokes)
+                    stroke.color = killed || impact == CombatImpact.Head ? new Color(1,.23f,.31f) : Color.white;
+            }
+            hitMarker.alpha = Mathf.Clamp01(hitTime * 10f);
+            hitMarker.transform.localScale = Vector3.one * (hitSize + hitTime);
+            hitTime = Mathf.Max(0, hitTime - Time.unscaledDeltaTime);
+        }
+
         private void Awake()
         {
+            hitMarker = Instantiate(Resources.Load<GameObject>("HitMarker"), hud.transform).GetComponent<CanvasGroup>();
+            hitStrokes = hitMarker.GetComponentsInChildren<Image>();
+            var warning = Instantiate(Resources.Load<GameObject>("DamageFeedback"), hud.transform);
+            damageArrow = warning.transform.Find("Direction").GetComponent<Image>();
+            criticalEdges = warning.transform.Find("Edges").GetComponent<CanvasGroup>();
             openOptions.onClick.AddListener(options.Open);
             resume.onClick.AddListener(Resume);
             leave.onClick.AddListener(Leave);
@@ -116,6 +179,7 @@ namespace LineaDeRuptura.UI
             hasMarkerTarget = false;
             var player = session.LocalPlayer;
             bool active = player != null;
+            UpdateHitMarker(active ? player.GetComponent<PlayerCombat>() : null);
             var mission = FindAnyObjectByType<MissionDirector>();
             bool finished = active && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished;
             bool showResult = finished && (cinematics == null || (mission.Stage == MissionStage.Success

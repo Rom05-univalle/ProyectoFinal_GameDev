@@ -10,6 +10,7 @@ namespace LineaDeRuptura.Missions
     public sealed class EnemyAgent : NetworkBehaviour
     {
         [Networked] public float Health { get; set; }
+        [Networked] public Vector3 ImpactVelocity { get; private set; }
         [Networked] public int AttackSerial { get; set; }
         [Networked] public int ImpactSerial { get; set; }
         [Networked] private TickTimer StunTimer { get; set; }
@@ -118,7 +119,7 @@ namespace LineaDeRuptura.Missions
                     float vh = vd.x * vd.x + vd.z * vd.z;
                     if (vh < 1.70f * 1.70f && Mathf.Abs(vd.y) <= 1.55f &&
                         !Physics.Linecast(transform.position + Vector3.up * 1.15f, victim.transform.position + Vector3.up * 0.85f, 1, QueryTriggerInteraction.Ignore))
-                        victim.GetComponent<PlayerVitals>().TakeDamage(12);
+                        victim.GetComponent<PlayerVitals>().TakeDamage(12, transform.position - victim.transform.position);
                 }
             }
             if (horizDistSq < 1.70f * 1.70f && vertOffset <= 1.55f && AttackTimer.ExpiredOrNotRunning(Runner) &&
@@ -135,6 +136,7 @@ namespace LineaDeRuptura.Missions
             float distance = 0, float pushDuration = 0.22f)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
+            ImpactVelocity = pushDirection.normalized * Mathf.Clamp(amount * 0.055f, 1.2f, 6f);
             Health = Mathf.Max(0, Health - amount);
             if (Alive && stun > 0)
             {

@@ -22,6 +22,8 @@ namespace LineaDeRuptura.Audio
         private float defenseTarget;
         private float loadingTarget;
         private float nextHover;
+        private float duckUntil;
+        private float musicGain = 1f;
 
         public static bool Ready => instance != null;
 
@@ -55,7 +57,12 @@ namespace LineaDeRuptura.Audio
         private void OnSceneChanged(Scene previous, Scene next)
         {
             bool loading = next.name == "MissionLoading";
-            bool mission = next.name == "Mission01";
+            bool mission = false;
+            for (int i = 0; i < Missions.MissionCatalog.Count; i++)
+            {
+                var entry = Missions.MissionCatalog.GetAt(i);
+                if (entry.Playable && entry.SceneName == next.name) { mission = true; break; }
+            }
             menuTarget = mission ? 0 : loading ? 0.54f : 0.72f;
             missionTarget = mission ? 0.48f : 0;
             loadingTarget = loading ? 0.19f : 0;
@@ -65,9 +72,11 @@ namespace LineaDeRuptura.Audio
 
         private void Update()
         {
-            Fade(menuBed, menuTarget);
-            Fade(missionBed, missionTarget);
-            Fade(defenseBed, Mathf.Max(loadingTarget, defenseTarget));
+            musicGain = Mathf.MoveTowards(musicGain, Time.unscaledTime < duckUntil ? .75f : 1f,
+                Time.unscaledDeltaTime * (Time.unscaledTime < duckUntil ? 5f : 1.4f));
+            Fade(menuBed, menuTarget * musicGain);
+            Fade(missionBed, missionTarget * musicGain);
+            Fade(defenseBed, Mathf.Max(loadingTarget, defenseTarget) * musicGain);
         }
 
         private static void Fade(AudioSource source, float target)
@@ -104,14 +113,21 @@ namespace LineaDeRuptura.Audio
             bool world = sources == worldVoices;
             int free = -1;
             int activeEnemies = 0;
+            int enemyVoice = -1;
             for (int index = 0; index < sources.Length; index++)
             {
                 if (!sources[index].isPlaying)
                 {
                     if (free < 0) free = index;
                 }
-                else if (world && enemyVoices[index]) activeEnemies++;
+                else if (world && enemyVoices[index])
+                {
+                    activeEnemies++;
+                    enemyVoice = index;
+                }
             }
+            if (free < 0 && cue is (AudioCue.Pistol or AudioCue.Rifle or AudioCue.GrenadeBurst))
+                free = enemyVoice;
             if (free < 0 || (enemy && activeEnemies >= EnemyVoiceLimit) ||
                 !bank.TrySample(cue, out var clip, out var volume, out var pitch)) return;
 
@@ -121,6 +137,9 @@ namespace LineaDeRuptura.Audio
                 enemyVoices[free] = enemy;
                 source.transform.position = position;
             }
+            if (cue == AudioCue.GrenadeBurst) duckUntil = Time.unscaledTime + .45f;
+            else if (cue == AudioCue.Pistol || cue == AudioCue.Rifle)
+                duckUntil = Mathf.Max(duckUntil, Time.unscaledTime + .11f);
             source.clip = clip;
             source.volume = cue == AudioCue.Hover ? volume * 0.55f : volume;
             source.pitch = pitch;

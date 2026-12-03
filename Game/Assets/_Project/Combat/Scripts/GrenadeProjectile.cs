@@ -96,9 +96,17 @@ namespace LineaDeRuptura.Combat
                 trail.emitting = false;
                 burst.transform.rotation = Quaternion.identity;
                 burst.SetActive(true);
+                FindAnyObjectByType<Player.ShoulderCamera>()?.BlastPulse(transform.position);
+                if (Physics.Raycast(transform.position + Vector3.up * .18f, Vector3.down,
+                    out var ground, 2f, WorldMask, QueryTriggerInteraction.Ignore))
+                {
+                    var marks = ImpactMarks.Create(null);
+                    ImpactMarks.Emit(marks, ground, 2.1f, 5f, new Color(.095f,.076f,.06f));
+                    Destroy(marks.gameObject, 5.2f);
+                }
                 GameAudio.PlayWorld(AudioCue.GrenadeBurst, transform.position);
             }
-            burstLight.intensity = 5.5f * Mathf.Clamp01(1f - (Time.time - burstAt) / 0.17f);
+            burstLight.intensity = (Player.ShoulderCamera.ReducedEffects ? 0.5f : 5.5f) * Mathf.Clamp01(1f - (Time.time - burstAt) / 0.17f);
         }
     }
 }

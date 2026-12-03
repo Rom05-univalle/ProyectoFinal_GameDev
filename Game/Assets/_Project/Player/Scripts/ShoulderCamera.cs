@@ -42,6 +42,18 @@ namespace LineaDeRuptura.Player
         private float currentVertScale = 1f;
         private float desiredBaseDistance = 3.2f;
         private float currentDistance = 3.2f;
+        private PlayerCombat observedCombat;
+        private int observedShot;
+        private float lensPulse;
+        private bool wasDodging, wasGrounded;
+        public static bool ReducedEffects { get; private set; }
+        private const string ReducedEffectsKey = "campaign.options.reducedEffects";
+
+        public void BlastPulse(Vector3 position)
+        {
+            if (!ReducedEffects && session.LocalPlayer != null)
+                lensPulse = Mathf.Max(lensPulse, 4f * Mathf.Clamp01(1f - Vector3.Distance(position, session.LocalPlayer.transform.position) / 14f));
+        }
 
         public bool Spectating { get; private set; }
         public string SpectatedName { get; private set; }
@@ -49,6 +61,7 @@ namespace LineaDeRuptura.Player
 
         private void Awake()
         {
+            ReducedEffects = PlayerPrefs.GetInt(ReducedEffectsKey) != 0;
             cinematics = FindAnyObjectByType<CinematicPresenter>();
             if (follow != null)
             {
@@ -105,6 +118,12 @@ namespace LineaDeRuptura.Player
 
         private void LateUpdate()
         {
+            if (Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
+            {
+                ReducedEffects = !ReducedEffects;
+                PlayerPrefs.SetInt(ReducedEffectsKey, ReducedEffects ? 1 : 0);
+                PlayerPrefs.Save();
+            }
             var player = session.LocalPlayer;
             virtualCamera.enabled = player != null;
             if (player == null)
@@ -256,8 +275,25 @@ namespace LineaDeRuptura.Player
             follow.ShoulderOffset = shoulder;
             follow.VerticalArmLength = currentVerticalArm;
             follow.CameraDistance = currentDistance;
-            virtualCamera.Lens.FieldOfView = Mathf.Lerp(virtualCamera.Lens.FieldOfView,
-                aiming ? (player.HasLevel(OperatorClass.Technician, 2) && player.GetComponent<PlayerCombat>().HasGun ? 43f : 48f) : 65f, aimBlend);
+            var combat = player.GetComponent<PlayerCombat>();
+            bool grounded = player.OnSlopeGround;
+            float sprintBlend = Mathf.InverseLerp(3.8f, 5.4f, Vector3.ProjectOnPlane(player.Velocity, Vector3.up).magnitude);
+            float baseFov = aiming ? (player.HasLevel(OperatorClass.Technician, 2) && combat.HasGun ? 43f : 48f) : 65f;
+            if (observedCombat == combat && !ReducedEffects && alive && !Spectating)
+            {
+                if (observedShot != combat.ShotSerial)
+                    lensPulse = combat.LastShotWeapon == Equipment.WeaponId.Rifle ? 2f : 2.8f;
+                else if ((wasDodging && !player.Dodging) || (!wasGrounded && grounded))
+                    lensPulse = Mathf.Max(lensPulse, 1.1f);
+            }
+            else lensPulse = 0;
+            observedCombat = combat;
+            observedShot = combat.ShotSerial;
+            wasDodging = player.Dodging;
+            wasGrounded = grounded;
+            if (!ReducedEffects && alive && !aiming && !Spectating) baseFov += 2.5f * sprintBlend;
+            virtualCamera.Lens.FieldOfView = Mathf.Lerp(virtualCamera.Lens.FieldOfView, baseFov + lensPulse, aimBlend);
+            lensPulse *= Mathf.Exp(-9f * dt);
 
             // Prevent dark self-head/torso clipping when squeezed into tight 90-degree corners (Option A).
             Vector3 finalCamPos = handPos + camBack * currentDistance;

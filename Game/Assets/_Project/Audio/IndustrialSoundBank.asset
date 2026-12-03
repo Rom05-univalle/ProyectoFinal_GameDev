@@ -15,17 +15,21 @@ MonoBehaviour:
   entries:
   - cue: 1
     clips:
+    - {fileID: 8300000, guid: ac309ff5107345609b2c7cd74a233579, type: 3}
+    - {fileID: 8300000, guid: edff858a0e9d439b91bf9adb0ed7c628, type: 3}
     - {fileID: 8300000, guid: 0884c7057c525b3408db6db1ea7fd554, type: 3}
     - {fileID: 8300000, guid: 15d13e6e2d0a16d47a6c7957742bea94, type: 3}
     - {fileID: 8300000, guid: 81d77c7bfdfb89344ae2c65fe0fcc3ae, type: 3}
-    volume: {x: 0.621, y: 0.69}
+    volume: {x: 0.78, y: 0.84}
     pitch: {x: 0.96, y: 1.045}
   - cue: 2
     clips:
+    - {fileID: 8300000, guid: 1bf75a42076945c5914af48337713ed5, type: 3}
+    - {fileID: 8300000, guid: 619a7e1b8ead436a9b5f67d4cb535c51, type: 3}
     - {fileID: 8300000, guid: d00ecca00e1228a4cb180e812d5b729c, type: 3}
     - {fileID: 8300000, guid: 3fafca24615b0ca4bb4aa3941d818fe2, type: 3}
     - {fileID: 8300000, guid: f009b0d5a2cddb84287eb89ce85c5a34, type: 3}
-    volume: {x: 0.666, y: 0.74}
+    volume: {x: 0.80, y: 0.86}
     pitch: {x: 0.96, y: 1.045}
   - cue: 3
     clips:
@@ -89,12 +93,16 @@ MonoBehaviour:
     pitch: {x: 0.96, y: 1.045}
   - cue: 15
     clips:
+    - {fileID: 8300000, guid: 99f7e4088f3e4d4e85e0fe02873fff62, type: 3}
+    - {fileID: 8300000, guid: eb6aa23b557b4c5dbcf1cca8b15345de, type: 3}
     - {fileID: 8300000, guid: 6319f0254028e9745a972c196affc8cf, type: 3}
     - {fileID: 8300000, guid: 0c2383fd79d79714b8d90e9d87996086, type: 3}
     volume: {x: 0.54, y: 0.6}
     pitch: {x: 0.96, y: 1.045}
   - cue: 16
     clips:
+    - {fileID: 8300000, guid: d6a1d111c8ee4ca6befa0edc96981475, type: 3}
+    - {fileID: 8300000, guid: a87bd948765444e595688d0707f2308b, type: 3}
     - {fileID: 8300000, guid: 60f28adaea0592d418b4713c2f87ffc1, type: 3}
     - {fileID: 8300000, guid: 93d541c6e9b94774f9adf86fa90bfcf2, type: 3}
     volume: {x: 0.594, y: 0.66}
@@ -233,6 +241,7 @@ MonoBehaviour:
     pitch: {x: 0.96, y: 1.045}
   - cue: 43
     clips:
+    - {fileID: 8300000, guid: 77903ba7c88c47d0ab8dc4dfb5a44ab4, type: 3}
     - {fileID: 8300000, guid: 5ff65e15515401947821077aa0ca3888, type: 3}
     - {fileID: 8300000, guid: c686d8ee016ad8b4483957b7b6b7a4cc, type: 3}
     - {fileID: 8300000, guid: 06ef67697a8aeea40b3384e31858d972, type: 3}
@@ -243,3 +252,18 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 4cac4ef7f5ff6e146bbad4d17e1a2f24, type: 3}
     volume: {x: 0.79, y: 0.87}
     pitch: {x: 0.94, y: 1.04}
+  - cue: 45
+    clips:
+    - {fileID: 8300000, guid: bd13e54af1e2482fb67c221f5c0e7c96, type: 3}
+    volume: {x: 0.82, y: 0.82}
+    pitch: {x: 0.96, y: 1.04}
+  - cue: 46
+    clips:
+    - {fileID: 8300000, guid: 7c7d2b165b894c329d2c30202a732b18, type: 3}
+    volume: {x: 0.30, y: 0.30}
+    pitch: {x: 0.96, y: 1.04}
+  - cue: 47
+    clips:
+    - {fileID: 8300000, guid: 60e1ae1074454910b1a8e619d25f2967, type: 3}
+    volume: {x: 0.36, y: 0.36}
+    pitch: {x: 0.96, y: 1.04}

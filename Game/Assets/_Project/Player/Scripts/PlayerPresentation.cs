@@ -44,6 +44,14 @@ namespace LineaDeRuptura.Player
         private float meleeStart;
         private float meleeDuration;
         private float traceUntil;
+        private Vector3 traceStart;
+        private Vector3 traceEnd;
+        private float traceDuration;
+        private ParticleSystem particles;
+        private ParticleSystem marks;
+        private float nextSwingParticle;
+        private Light muzzleLight;
+        private int observedContact;
         private float fireUntil;
         private float landUntil;
         private float airborneSince;
@@ -69,6 +77,10 @@ namespace LineaDeRuptura.Player
 
         private void Awake()
         {
+            marks = ImpactMarks.Create(transform);
+            var feedback = Instantiate(Resources.Load<GameObject>("CombatParticles"), transform);
+            particles = feedback.GetComponent<ParticleSystem>();
+            muzzleLight = feedback.GetComponent<Light>();
             motor = GetComponent<PlayerMotor>();
             combat = GetComponent<PlayerCombat>();
             vitals = GetComponent<PlayerVitals>();
@@ -100,6 +112,7 @@ namespace LineaDeRuptura.Player
             {
                 observingShots = false;
                 previousMelee = combat.MeleeSerial;
+                observedContact = combat.MeleeContactSerial;
                 actionUntil = fireUntil = traceUntil = 0;
             }
             float currentHealth = vitals.Health;
@@ -159,6 +172,23 @@ namespace LineaDeRuptura.Player
             if (handlingGrenade) grip.ApplyGrenadePose(grenade, activeAppearance.grenade.transform);
             else if (holdingAxe) grip.ApplyAxePose(axe.transform, axePrimaryGrip, axeSupportGrip, axeSwingPhase);
             else grip.ApplyPose(weapon, fired);
+            if (meleeDuration > 0 && Time.time < meleeStart + meleeDuration &&
+                Time.time >= nextSwingParticle && holdingWeapon && !motor.Dodging &&
+                weapon == combat.LastMeleeWeapon && weapon is (WeaponId.Bat or WeaponId.Axe or WeaponId.Machete))
+            {
+                float phase = (Time.time - meleeStart) / meleeDuration;
+                if (phase > .19f && phase < .64f)
+                {
+                    var prop = holdingAxe ? axe : weapon == WeaponId.Bat ? bat : activeAppearance.machete;
+                    Emit(prop.transform.position, transform.forward * .55f, new Color(.68f,.65f,.59f,.26f), 2, .046f, .10f);
+                    nextSwingParticle = Time.time + .024f;
+                }
+            }
+            if (observedContact != combat.MeleeContactSerial)
+            {
+                observedContact = combat.MeleeContactSerial;
+                EmitImpact(combat.MeleeImpact, combat.MeleeContactPoint, transform.forward);
+            }
             if (newShot)
             {
                 previousShot = combat.ShotSerial;
@@ -170,12 +200,28 @@ namespace LineaDeRuptura.Player
                     activeFlash = weapon == WeaponId.Rifle ? activeAppearance.rifleFlash : activeAppearance.pistolFlash;
                     flashUntil = Time.time + (weapon == WeaponId.Rifle ? 0.054f : 0.044f);
                 }
-                tracer.SetPosition(0, blocked || !fired ? combat.ShotOrigin : muzzle.position);
-                tracer.SetPosition(1, combat.ImpactPoint);
-                traceUntil = blocked ? 0 : Time.time + 0.06f;
+                traceStart = blocked || !fired ? combat.ShotOrigin : muzzle.position;
+                traceEnd = combat.ImpactPoint;
+                traceDuration = combat.LastShotWeapon == WeaponId.Rifle ? 0.044f : 0.058f;
+                traceUntil = blocked ? 0 : Time.time + traceDuration;
+                EmitImpact(combat.ShotImpact, traceEnd, (traceEnd - traceStart).normalized);
+                if (!blocked && fired)
+                {
+                    particles.transform.position = traceStart;
+                    muzzleLight.intensity = ShoulderCamera.ReducedEffects ? 0f : weapon == WeaponId.Rifle ? 2.6f : 1.8f;
+                    Emit(traceStart, Vector3.up * 0.4f, new Color(.34f,.32f,.30f,.45f), 3, .07f, .3f);
+                    Emit(traceStart, transform.right * 2f + Vector3.up, new Color(.76f,.53f,.20f), 1, .028f, .38f);
+                }
                 if (fired) fireUntil = Time.time + 0.11f;
             }
+            muzzleLight.intensity = Mathf.MoveTowards(muzzleLight.intensity, 0, Time.deltaTime * 36f);
             tracer.enabled = Time.time < traceUntil;
+            if (tracer.enabled)
+            {
+                float progress = 1f - (traceUntil - Time.time) / traceDuration;
+                tracer.SetPosition(0, Vector3.Lerp(traceStart, traceEnd, progress));
+                tracer.SetPosition(1, Vector3.Lerp(traceStart, traceEnd, progress + 0.24f));
+            }
             if (activeFlash != null)
             {
                 if (Time.time >= flashUntil || !activeFlash.gameObject.activeInHierarchy)
@@ -256,7 +302,39 @@ namespace LineaDeRuptura.Player
             upperState = upper;
         }
 
-        private void OnDisable() => ClearFlash();
+        private void EmitImpact(CombatImpact impact, Vector3 point, Vector3 forward)
+        {
+            if (impact == CombatImpact.None) return;
+            bool flesh = impact == CombatImpact.Body || impact == CombatImpact.Head;
+            if (!flesh && Physics.Raycast(point - forward * .09f, forward, out var wall, .22f, 1, QueryTriggerInteraction.Ignore))
+                ImpactMarks.Emit(marks, wall, .15f, 4.5f, new Color(.12f,.10f,.085f));
+            else if (flesh && Physics.Raycast(point + forward * .14f, Vector3.down, out var ground, 2f, 1, QueryTriggerInteraction.Ignore))
+                ImpactMarks.Emit(marks, ground, impact == CombatImpact.Head ? .38f : .22f, 4f, new Color(.29f,.026f,.039f));
+            var drift = flesh ? forward * 1.4f : -forward * 1.2f;
+            Emit(point, drift, flesh ? new Color(.37f,.025f,.045f) : new Color(.82f,.69f,.47f),
+                impact == CombatImpact.Head ? 16 : 8, flesh ? .075f : .04f, .28f);
+            if (flesh) Emit(point, Vector3.up * .7f, new Color(.52f,.47f,.25f,.7f), 4, .035f, .48f);
+        }
+
+        private void Emit(Vector3 point, Vector3 drift, Color tint, int count, float size, float life)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var particle = new ParticleSystem.EmitParams
+                {
+                    position = point, velocity = drift + Random.insideUnitSphere * 1.3f,
+                    startColor = tint, startSize = size * Random.Range(.7f, 1.3f),
+                    startLifetime = life * Random.Range(.75f, 1.25f)
+                };
+                particles.Emit(particle, 1);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (muzzleLight != null) muzzleLight.intensity = 0;
+            ClearFlash();
+        }
 
         private void SelectAppearance()
         {

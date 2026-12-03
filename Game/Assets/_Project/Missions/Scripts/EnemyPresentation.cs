@@ -14,6 +14,9 @@ namespace LineaDeRuptura.Missions
         private float attackUntil;
         private float impactUntil;
         private const float BallisticRecoilDuration = 0.22f;
+        [SerializeField] private Rigidbody[] ragdoll = new Rigidbody[0];
+        private bool falling;
+        private float freezeAt;
         private Transform chest;
         private float recoilStarted = float.NegativeInfinity;
         private string state;
@@ -48,6 +51,25 @@ namespace LineaDeRuptura.Missions
                 attackSerial = enemy.AttackSerial;
                 attackUntil = Time.time + 1.05f;
             }
+            if (!enemy.Alive && ragdoll.Length > 0)
+            {
+                if (!falling)
+                {
+                    falling = true;
+                    freezeAt = Time.time + 2.8f;
+                    animator.enabled = false;
+                    var velocity = enemy.ImpactVelocity;
+                    foreach (var part in ragdoll)
+                    {
+                        part.detectCollisions = true;
+                        part.isKinematic = false;
+                        part.linearVelocity = velocity + Vector3.up * Mathf.Min(2.4f, velocity.magnitude * 0.4f);
+                    }
+                }
+                else if (Time.time >= freezeAt && !ragdoll[0].isKinematic)
+                    foreach (var part in ragdoll) part.isKinematic = true;
+                return;
+            }
             bool meleeImpact = enemy.ImpactSerial != impactSerial;
             bool tookDamage = enemy.Health < previousHealth;
             impactSerial = enemy.ImpactSerial;
@@ -81,8 +103,30 @@ namespace LineaDeRuptura.Missions
             {
                 float phase = Mathf.Clamp01((Time.time - recoilStarted) / BallisticRecoilDuration);
                 float bend = Mathf.Sin(Mathf.PI * phase) * (1f - phase);
-                chest.rotation = Quaternion.AngleAxis(-21f * bend, transform.right) * chest.rotation;
+                var axis = Vector3.Cross(Vector3.up, enemy.ImpactVelocity.normalized);
+                chest.rotation = Quaternion.AngleAxis(19f * bend, axis) * chest.rotation;
             }
+        }
+
+        private void OnDisable()
+        {
+            foreach (var part in ragdoll)
+            {
+                part.isKinematic = true;
+                part.detectCollisions = false;
+            }
+            if (falling)
+            {
+                animator.enabled = true;
+                animator.Rebind();
+            }
+            falling = false;
+            presentedId = 0;
+        }
+
+        private void Start()
+        {
+            foreach (var part in ragdoll) part.detectCollisions = false;
         }
 
         private void SelectVariant(uint id)
