@@ -133,7 +133,7 @@ Material:
     - _QueueOffset: 0
     - _RainWetness: 0.3
     - _ReceiveShadows: 1
-    - _Smoothness: 0.18
+    - _Smoothness: 0.46
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
