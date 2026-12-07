@@ -20,6 +20,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button secondLevel;
         [SerializeField] private Button thirdLevel;
         [SerializeField] private Button fourthLevel;
+        [SerializeField] private Button fifthLevel;
         [SerializeField] private Button levelBack;
         [SerializeField] private GameObject roomFields;
         [SerializeField] private Text mode;
@@ -92,6 +93,11 @@ namespace LineaDeRuptura.UI
                 fourthLevel.onClick.AddListener(() => SelectMission(MissionId.Mission04_ViaductoRoto));
                 BindLevelPreview(fourthLevel, MissionId.Mission04_ViaductoRoto);
             }
+            if (fifthLevel != null)
+            {
+                fifthLevel.onClick.AddListener(() => SelectMission(MissionId.Mission05_NucleoLaboratorio));
+                BindLevelPreview(fifthLevel, MissionId.Mission05_NucleoLaboratorio);
+            }
             levelBack.onClick.AddListener(ShowHome);
             back.onClick.AddListener(() => { if (online) ShowHome(); else ShowLevels(); });
             launch.onClick.AddListener(() => Launch(online ? GameMode.Host : GameMode.Single));
@@ -157,6 +163,7 @@ namespace LineaDeRuptura.UI
             ConfigureLevelButton(secondLevel, MissionId.Mission02_AvenidaCortada);
             ConfigureLevelButton(thirdLevel, MissionId.Mission03_LineaSubterranea);
             ConfigureLevelButton(fourthLevel, MissionId.Mission04_ViaductoRoto);
+            ConfigureLevelButton(fifthLevel, MissionId.Mission05_NucleoLaboratorio);
         }
 
         private static void ConfigureLevelButton(Button button, MissionId id)
@@ -174,6 +181,22 @@ namespace LineaDeRuptura.UI
 
         private void Start()
         {
+            var liveRunner = Networking.LobbyTravel.Runner != null && Networking.LobbyTravel.Runner.IsRunning
+                ? Networking.LobbyTravel.Runner
+                : FindAnyObjectByType<NetworkRunner>();
+            if (liveRunner != null && liveRunner.IsRunning && liveRunner.GameMode != GameMode.Single && lobby != null)
+            {
+                cover.SetActive(false);
+                home.SetActive(false);
+                preparation.SetActive(false);
+                levelSelection.SetActive(false);
+                online = true;
+                selectedMission = Networking.LobbyTravel.Mission;
+                hardSelected = Networking.LobbyTravel.Hard;
+                lobby.ResumeFromMission(liveRunner);
+                EventSystem.current?.SetSelectedGameObject(null);
+                return;
+            }
             if (MissionLaunch.ReturningToPreparation is { } previous)
             {
                 MissionLaunch.ReturningToPreparation = null;

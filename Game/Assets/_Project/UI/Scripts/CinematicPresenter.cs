@@ -181,10 +181,11 @@ namespace LineaDeRuptura.UI
             var vcams = director.GetComponentsInChildren<CinemachineVirtualCameraBase>(true);
             for (int i = 0; i < vcams.Length; i++)
                 vcams[i].gameObject.SetActive(holdOutroBackdrop && i == vcams.Length - 1);
-            captions.SetActive(false);
-            brain.enabled = true;
-            input.Capture(session.LocalPlayer != null && mission != null && mission.Object != null &&
-                mission.Object.IsValid && !mission.Finished);
+            if (captions != null) captions.SetActive(false);
+            if (brain != null) brain.enabled = true;
+            if (input != null && session != null)
+                input.Capture(session.LocalPlayer != null && mission != null && mission.Object != null &&
+                    mission.Object.IsValid && !mission.Finished);
         }
     }
 }

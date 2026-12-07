@@ -7,7 +7,8 @@ namespace LineaDeRuptura.Missions
         Mission01_AbrirPaso = 0,
         Mission02_AvenidaCortada = 1,
         Mission03_LineaSubterranea = 2,
-        Mission04_ViaductoRoto = 3
+        Mission04_ViaductoRoto = 3,
+        Mission05_NucleoLaboratorio = 4
     }
 
     public sealed class MissionDefinition
@@ -143,6 +144,26 @@ namespace LineaDeRuptura.Missions
                 "ESCLUSA DEL LABORATORIO SELLADA",
                 "La compuerta blindada cerró tras el escuadrón. El acceso al interior del laboratorio queda asegurado.",
                 "Has cruzado el viaducto y sellado la esclusa exterior del laboratorio."
+            ),
+            new MissionDefinition(
+                MissionId.Mission05_NucleoLaboratorio,
+                5,
+                "05",
+                "Núcleo del laboratorio",
+                "NIVEL 05  /  LABORATORIO NORTE",
+                "NIVEL 5  /  NÚCLEO DEL LABORATORIO",
+                "Cruza el ala de triaje y la galería de cultivo de dos niveles, purga el núcleo y resiste en la azotea hasta la extracción aérea.",
+                "Atraviesa el laboratorio invadido, purga el núcleo y alcanza el helicóptero en la azotea.",
+                "NucleoLab",
+                "Mission05",
+                true,
+                "NÚCLEO DEL LABORATORIO",
+                "Esclusa interior descontaminada. Más allá del ala de triaje, los cultivos de biocontención cedieron ante el brote.",
+                "Crucen el laboratorio, purguen el núcleo de contención y suban a la azotea para la extracción aérea.",
+                4.5,
+                "EXTRACCIÓN COMPLETADA",
+                "El helicóptero despega sobre el cañón con el escuadrón y los datos de contención a salvo.",
+                "Has completado la campaña y escapado del Laboratorio Norte por vía aérea."
             )
         };
 
@@ -185,11 +206,25 @@ namespace LineaDeRuptura.Missions
                 return MissionId.Mission03_LineaSubterranea;
             if (cleaned == "3" || cleaned == "mission04" || cleaned == "viaducto" || cleaned == "viaductoroto" || cleaned == "puente")
                 return MissionId.Mission04_ViaductoRoto;
+            if (cleaned == "4" || cleaned == "mission05" || cleaned == "lab" || cleaned == "laboratorio" || cleaned == "nucleo" || cleaned == "nucleolaboratorio")
+                return MissionId.Mission05_NucleoLaboratorio;
             return MissionId.Mission01_AbrirPaso;
         }
 
         public static string InteractionLabel(MissionId id, MissionStage stage)
         {
+            if (id == MissionId.Mission05_NucleoLaboratorio)
+            {
+                return stage switch
+                {
+                    MissionStage.Advance => "Abrir la compuerta hacia la galería de cultivo",
+                    MissionStage.PowerA => "Descargar datos de biocontención (Pasarela +3.6 m)",
+                    MissionStage.PowerB => "Activar la purga del núcleo y desbloquear la azotea",
+                    MissionStage.Yard => "Transmitir señal de extracción al helicóptero",
+                    _ => null
+                };
+            }
+
             if (id == MissionId.Mission04_ViaductoRoto)
             {
                 return stage switch
@@ -238,6 +273,25 @@ namespace LineaDeRuptura.Missions
 
         public static string ObjectiveText(MissionId id, MissionStage stage, string countdown)
         {
+            if (id == MissionId.Mission05_NucleoLaboratorio)
+            {
+                return stage switch
+                {
+                    MissionStage.Hold => "01 / TRIAJE · Resiste mientras abre la compuerta de biocontención" + countdown,
+                    MissionStage.Exit => "01 / TRIAJE · Entra a la galería de cultivo",
+                    MissionStage.PowerA => "02 / CULTIVO · Sube a la pasarela y descarga los datos de contención A",
+                    MissionStage.PowerB => "02 / CULTIVO · Baja al núcleo central y activa la purga B",
+                    MissionStage.PumpHold => "02 / NÚCLEO · Resiste durante la purga hasta liberar la azotea" + countdown,
+                    MissionStage.Yard => "03 / AZOTEA · Sube a la cubierta y transmite la baliza de extracción",
+                    MissionStage.ExtractionHold => "03 / HELIPUERTO · Defiende la azotea mientras aterriza el helicóptero" + countdown,
+                    MissionStage.Evacuate => "03 / HELIPUERTO · Helicóptero en pista — cruza al punto de embarque",
+                    MissionStage.SealExit => "03 / HELIPUERTO · Sellando compuerta de pista — despeja el helipuerto",
+                    MissionStage.Success => "Extracción aérea completada",
+                    MissionStage.Failure => "Misión fallida",
+                    _ => "01 / TRIAJE · Cruza la esclusa y activa la compuerta del ala clínica"
+                };
+            }
+
             if (id == MissionId.Mission04_ViaductoRoto)
             {
                 return stage switch

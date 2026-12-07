@@ -149,7 +149,20 @@ namespace LineaDeRuptura.UI
             pauseControls.SetActive(show);
             controls.GetComponentInChildren<Text>().text = show ? "Volver al resumen" : "Controles";
         }
-        private async void Leave() => await session.Leave();
+        private async void Leave()
+        {
+            var runner = session != null ? session.Runner : null;
+            var mission = FindAnyObjectByType<MissionDirector>();
+            // Host in cooperative mode returns the entire squad to the live lobby without dissolving the room.
+            if (runner != null && runner.IsRunning && runner.IsServer && runner.GameMode != GameMode.Single &&
+                mission != null && mission.Object != null && mission.Object.IsValid)
+            {
+                input.Capture(false);
+                mission.RPC_ReturnToLobby();
+                return;
+            }
+            await session.Leave();
+        }
         private void Retry()
         {
             var mission = FindAnyObjectByType<MissionDirector>();
@@ -194,6 +207,12 @@ namespace LineaDeRuptura.UI
             bool openingResult = showResult && !resultPanel.activeSelf;
             resultPanel.SetActive(showResult);
             status.text = session.Status;
+            bool hostInCoop = session.Runner != null && session.Runner.IsRunning && session.Runner.IsServer &&
+                session.Runner.GameMode != GameMode.Single;
+            var pauseLeaveText = leave != null ? leave.GetComponentInChildren<Text>() : null;
+            if (pauseLeaveText != null) pauseLeaveText.text = hostInCoop ? "Volver a la sala" : "Abandonar misión";
+            var resLeaveText = resultLeave != null ? resultLeave.GetComponentInChildren<Text>() : null;
+            if (resLeaveText != null) resLeaveText.text = hostInCoop ? "Volver a la sala" : "Volver al inicio";
             resume.interactable = leave.interactable = resultLeave.interactable = !session.Busy;
             retry.interactable = showResult && !session.Busy && session.Runner != null && session.Runner.IsServer;
             if (options.gameObject.activeSelf)
@@ -211,6 +230,7 @@ namespace LineaDeRuptura.UI
                         MissionId.Mission02_AvenidaCortada => "DISTRITO URBANO",
                         MissionId.Mission03_LineaSubterranea => "RED DE METRO",
                         MissionId.Mission04_ViaductoRoto => "VIADUCTO NORTE",
+                        MissionId.Mission05_NucleoLaboratorio => "LABORATORIO NORTE",
                         _ => "SECTOR INDUSTRIAL"
                     };
                     pauseMissionContext.text = def.Title.ToUpperInvariant() + "  /  " + sector;

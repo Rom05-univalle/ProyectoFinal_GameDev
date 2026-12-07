@@ -30,6 +30,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Button missionTwoButton;
         [SerializeField] private Button missionThreeButton;
         [SerializeField] private Button missionFourButton;
+        [SerializeField] private Button missionFiveButton;
         [SerializeField] private Button normalDifficultyButton;
         [SerializeField] private Button hardDifficultyButton;
         [SerializeField] private Text difficultyInfo;
@@ -75,6 +76,8 @@ namespace LineaDeRuptura.UI
                 missionThreeButton.onClick.AddListener(() => SetHostMission(MissionId.Mission03_LineaSubterranea));
             if (missionFourButton != null)
                 missionFourButton.onClick.AddListener(() => SetHostMission(MissionId.Mission04_ViaductoRoto));
+            if (missionFiveButton != null)
+                missionFiveButton.onClick.AddListener(() => SetHostMission(MissionId.Mission05_NucleoLaboratorio));
             if (normalDifficultyButton != null)
                 normalDifficultyButton.onClick.AddListener(() => SetHostDifficulty(false));
             if (hardDifficultyButton != null)
@@ -165,6 +168,38 @@ namespace LineaDeRuptura.UI
             finally { busy = false; }
         }
 
+        public void ResumeFromMission(NetworkRunner activeRunner)
+        {
+            if (activeRunner == null || !activeRunner.IsRunning) return;
+            runner = activeRunner;
+            string roomCode = runner.SessionInfo.IsValid ? runner.SessionInfo.Name : "";
+            request = new MissionLaunch.Request(
+                runner.IsServer ? GameMode.Host : GameMode.Client,
+                roomCode,
+                LobbyTravel.Hard,
+                0,
+                ClassProfile.Selected,
+                LobbyTravel.Mission);
+            missionSynced = false;
+            profileSynced = false;
+            busy = false;
+            notice = "Regresando a la sala…";
+            heading.text = "SALA  /  " + roomCode;
+            if (missionLabel != null)
+                missionLabel.text = MissionCatalog.Get(request.Mission).LobbyHeader;
+            events = runner.GetComponent<NetworkEvents>();
+            if (events != null)
+            {
+                events.OnShutdown.RemoveListener(Disconnected);
+                events.OnConnectRequest.RemoveListener(CheckJoin);
+                events.OnShutdown.AddListener(Disconnected);
+                events.OnConnectRequest.AddListener(CheckJoin);
+            }
+            LobbyTravel.Runner = runner;
+            if (runner.IsServer && runner.SessionInfo.IsValid) runner.SessionInfo.IsOpen = true;
+            gameObject.SetActive(true);
+        }
+
         private bool RoomReady => !busy && runner != null && runner.IsRunning && room.Object != null && room.Object.IsValid;
 
         private static string ConnectionNotice(ShutdownReason reason) => reason switch
@@ -209,15 +244,19 @@ namespace LineaDeRuptura.UI
 
             leave.interactable = !busy && !starting;
             if (openClassesButton != null) openClassesButton.interactable = listed && !starting;
-            ready.interactable = listed && !starting;
+            bool duplicateMine = listed && !room.CanSetReady(runner.LocalPlayer);
+            bool anyDuplicates = connected && room.HasDuplicateClasses();
+            ready.interactable = listed && !starting && (local.Ready || !duplicateMine);
             launch.gameObject.SetActive(request.Mode == GameMode.Host);
             launch.interactable = host && room.CanLaunch;
             ready.GetComponentInChildren<Text>().text = listed && local.Ready ? "Cancelar listo" : "Marcar listo";
             status.text = starting ? "Iniciando misión…" : !listed ? notice :
+                duplicateMine ? "Rol repetido · elige una clase distinta antes de marcar listo." :
+                anyDuplicates ? "Hay roles repetidos · cada jugador debe llevar una clase distinta." :
                 host && room.CanLaunch ? "El equipo está listo." :
                 listed && local.Ready ? "Esperando al equipo y al anfitrión." :
-                host ? "Elige misión, dificultad, tu clase (o mejórala) y marca listo." :
-                "Elige o mejora tu clase y marca listo (el anfitrión elige misión y dificultad).";
+                host ? "Elige misión, dificultad, tu clase y marca listo." :
+                "Elige tu clase y marca listo (el anfitrión elige misión y dificultad).";
 
             int seat = 0;
             if (connected)
@@ -237,14 +276,14 @@ namespace LineaDeRuptura.UI
             {
                 var selection = (OperatorClass)index;
                 bool selected = listed && local.Class == selection;
-                int others = listed ? room.CountOf(selection, runner.LocalPlayer) : 0;
+                bool taken = listed && room.CountOf(selection, runner.LocalPlayer) > 0;
                 int myLvl = ClassProfile.Level(selection);
-                // Any player can switch freely to any class even in a full 4-player lobby.
+                // Players can switch freely to swap roles, without numbering; duplicates block Ready and Launch.
                 classes[index].interactable = listed && !selected && !starting;
                 string suffix = selected
                     ? $"  ·  Tu clase{(myLvl > 0 ? $"  ·  N{myLvl}" : "")}"
-                    : others > 0
-                        ? $"  ·  N{myLvl}  ({others} en equipo)"
+                    : taken
+                        ? "  ·  En uso"
                         : myLvl > 0 ? $"  ·  N{myLvl}" : "";
                 classes[index].GetComponentInChildren<Text>().text = ClassNames[index] + suffix;
                 StyleClassButton(classes[index], selected);
@@ -266,6 +305,7 @@ namespace LineaDeRuptura.UI
             StyleSelector(missionTwoButton, currentMission == MissionId.Mission02_AvenidaCortada, canEdit);
             StyleSelector(missionThreeButton, currentMission == MissionId.Mission03_LineaSubterranea, canEdit);
             StyleSelector(missionFourButton, currentMission == MissionId.Mission04_ViaductoRoto, canEdit);
+            StyleSelector(missionFiveButton, currentMission == MissionId.Mission05_NucleoLaboratorio, canEdit);
             StyleSelector(normalDifficultyButton, !hard, canEdit);
             StyleSelector(hardDifficultyButton, hard, canEdit);
             if (difficultyInfo != null)
