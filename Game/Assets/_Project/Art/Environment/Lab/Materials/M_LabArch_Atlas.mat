@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_LabArch_Atlas
+  m_Shader: {fileID: 4800000, guid: a6cc4e27a73e22b4db3b639e7cce8aac, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: ea4b7fdb07f2f9248b4f8936112d1c11, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 2163f15d2fbd2ec49974e042ccd24a7a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 2800000, guid: fb6ec5ccba795374c8297ed78a716a17, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 2800000, guid: 38dc36963ba21d1488d3010dd14f4c8a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 2800000, guid: 9fcac26fd924e554ab91ad5fe63f8241, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _GrimeHeight: 0.75
+    - _GrimeStrength: 0.3
+    - _GrimeWetness: 0.25
+    - _GroundY: 0
+    - _MacroContrast: 0.12
+    - _MacroRoughnessVar: 0.08
+    - _MacroScale: 0.16
+    - _Metallic: 1
+    - _OcclusionStrength: 0.85
+    - _PuddleDarken: 0.55
+    - _PuddleScale: 0.24
+    - _PuddleSmoothness: 0.92
+    - _PuddleSoftness: 0.08
+    - _PuddleStrength: 0
+    - _PuddleThreshold: 0.62
+    - _RainWetness: 0
+    - _Smoothness: 1
+    - _Surface: 0
+    - _VertexColorStrength: 0.45
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _EmissionColor: {r: 1.45, g: 1.45, b: 1.45, a: 1}
+    - _GrimeColor: {r: 0.13999996, g: 0.14999998, b: 0.12999997, a: 1}
+    - _MossColor: {r: 0.13999996, g: 0.19999996, b: 0.10999996, a: 1}
+    - _SporeColor: {r: 0.23999995, g: 0.14999998, b: 0.10999996, a: 1}
+    - _WearColor: {r: 0.33999997, g: 0.20999995, b: 0.13999996, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
