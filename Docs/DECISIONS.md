@@ -1,5 +1,11 @@
 # Decisiones aceptadas
 
+## 2026-12-07 — Proyección 3D URP de decals, hitboxes exactas, spawn en tren `Mission04`, cierre limpio e infectados ambientales (`COOP-QA-04`)
+
+- **Decals 3D reales (`URP DecalProjector` en `ScreenSpace`) y `MeshCollider` en vehículos:** los quads 2D de `ParticleSystem` en `ImpactMarks` se reemplazan por un pool en espacio mundo de `DecalProjector` (`DecalRendererFeature` `ScreenSpace` en `PC_Renderer`/`Mobile_Renderer`) que proyecta sobre la geometría 3D real sin efecto de papel en `360°`. Los vehículos de `Mission01`/`Mission02` usan `MeshCollider` exacto (manteniendo `AntiClimbVolume` en Layer 2) para eliminar hitboxes fantasma sobre capós y esquinas.
+- **Spawn diegético en el tren de `Mission04` y continuidad de extremos:** `Mission04` inicia con la escuadra dentro de `Train_BoardingCar` mirando por las puertas abiertas hacia el viaducto (anclada durante la cinemática de frenado para evitar empujes), con túnel sur profundo hacia `Mission03`; `Mission02` muestra molinetes y vestíbulo subterráneo al pie de la escalera; `Mission01` cierra el horizonte sur detrás del helipuerto.
+- **Cierre limpio de nivel y grupos ambientales de infectados:** en `MissionStage.Success` se despawnean todos los enemigos y proyectiles, se bloquean completamente movimiento/acciones/daño y se ocultan jugadores/placas durante `ActiveIntro` y `Success`. `MissionDirector` siembra además packs de infectados ambientales (`Alerted = false`, merodeo `0.85 m/s`) que despiertan en manada ante cercanía, visión, disparos, explosiones o defensas. [COOP-QA-04](Tests/COOP-QA-04.md).
+
 ## 2026-12-07 — Ajustes de combate, decals, sala persistente y arquitectura de niveles tras playtest cooperativo (`COOP-QA-03`)
 
 - **Headshots balanceados solo visuales y ragdoll inerte en balas:** por instrucción del autor tras pruebas cooperativas, se elimina el efecto sonoro de headshot (feedback únicamente visual en retícula e impacto), se diferencia claramente el fusil (`30` cuerpo / `66` cabeza `2.20×`: baja en 2 headshots o 1 cabeza + 1 cuerpo) frente a la pistola (`20` cuerpo / `45` cabeza `2.25×`: baja exacta en 2 headshots, sin baja de 1 tiro) y se hace que las bajas por disparos colapsen inertes en el lugar (`1.15–1.55 m/s`, `upLift = 0`), reservando el impulso aéreo dramático únicamente para explosiones de granada.
