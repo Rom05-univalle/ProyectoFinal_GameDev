@@ -248,6 +248,7 @@ namespace LineaDeRuptura.Combat
         public void TakeDamage(float amount, Vector3 direction = default)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
+            if (mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished) return;
             DamageDirection = direction.normalized;
             HealTimer = default;
             HealingTarget = PlayerRef.None;

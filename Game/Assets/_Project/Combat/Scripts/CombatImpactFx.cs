@@ -27,8 +27,8 @@ namespace LineaDeRuptura.Combat
 
             if (!flesh)
             {
-                if (marks != null && Physics.Raycast(point - forward * 0.12f, forward, out var wall, 0.30f, 1, QueryTriggerInteraction.Ignore))
-                    ImpactMarks.EmitScorch(marks, wall, 0.18f, 7f, new Color(0.18f, 0.16f, 0.14f, 0.88f));
+                if (marks != null && Physics.Raycast(point - forward * 0.14f, forward, out var wall, 0.34f, 1, QueryTriggerInteraction.Ignore))
+                    ImpactMarks.EmitScorch(marks, wall, 0.13f, 10f, new Color(0.18f, 0.16f, 0.14f, 0.90f));
 
                 if (metalSparks != null)
                 {

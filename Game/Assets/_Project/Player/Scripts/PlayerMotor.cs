@@ -38,6 +38,9 @@ namespace LineaDeRuptura.Player
         private Combat.PlayerCombat combat;
         private Combat.GrenadeAbility grenades;
         private Missions.MissionDirector mission;
+        private Vector3 introAnchorPos;
+        private Quaternion introAnchorRot;
+        private bool introAnchored;
         public PlayerCommand Command { get; private set; }
         public NetworkButtons PressedButtons { get; private set; }
         public bool FireAligned { get; private set; }
@@ -57,6 +60,9 @@ namespace LineaDeRuptura.Player
             combat = GetComponent<Combat.PlayerCombat>();
             grenades = GetComponent<Combat.GrenadeAbility>();
             mission = FindAnyObjectByType<Missions.MissionDirector>();
+            introAnchorPos = transform.position;
+            introAnchorRot = transform.rotation;
+            introAnchored = false;
             if (HasStateAuthority) Stamina = 100f;
         }
 
@@ -66,8 +72,33 @@ namespace LineaDeRuptura.Player
             Command = input;
             PressedButtons = input.Buttons.GetPressed(PreviousButtons);
             PreviousButtons = input.Buttons;
+            if (UI.CinematicPresenter.ActiveIntro)
+            {
+                introAnchored = true;
+                Aiming = false;
+                Crouching = false;
+                FireBuffer = default;
+                FireAligned = false;
+                motor.Velocity = Vector3.zero;
+                motor.Teleport(introAnchorPos, introAnchorRot);
+                return;
+            }
+            if (introAnchored)
+            {
+                introAnchored = false;
+                motor.Velocity = Vector3.zero;
+                motor.Teleport(introAnchorPos, introAnchorRot);
+                return;
+            }
             if (mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished)
             {
+                Aiming = false;
+                Crouching = false;
+                FireBuffer = default;
+                FireAligned = false;
+                DodgeTimer = default;
+                JumpLockTimer = default;
+                motor.Velocity = Vector3.zero;
                 motor.Move(Vector3.zero);
                 return;
             }

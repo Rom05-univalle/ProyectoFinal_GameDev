@@ -34,6 +34,8 @@ namespace LineaDeRuptura.UI
         private bool catalogApplied;
         private PlayableDirector active;
         private float skipHold;
+        public static bool ActiveIntro { get; private set; }
+        public static bool ActiveOutro { get; private set; }
         public bool Playing => active != null;
         public bool SuccessPresented => outroSeen && !Playing;
 
@@ -57,6 +59,8 @@ namespace LineaDeRuptura.UI
 
         private void OnDestroy()
         {
+            ActiveIntro = false;
+            ActiveOutro = false;
             if (intro != null) intro.stopped -= Finish;
             if (outro != null) outro.stopped -= Finish;
         }
@@ -159,6 +163,8 @@ namespace LineaDeRuptura.UI
         private void Play(PlayableDirector director, string text)
         {
             active = director;
+            ActiveIntro = director == intro;
+            ActiveOutro = director == outro;
             skipHold = 0f;
             input.Capture(false);
             // Keep CinemachineBrain active when the Timeline drives a CinemachineTrack;
@@ -174,6 +180,8 @@ namespace LineaDeRuptura.UI
         {
             if (active != director) return;
             active = null;
+            ActiveIntro = false;
+            ActiveOutro = false;
             skipHold = 0f;
             var mission = FindAnyObjectByType<MissionDirector>();
             bool holdOutroBackdrop = director == outro && mission != null && mission.Object != null &&

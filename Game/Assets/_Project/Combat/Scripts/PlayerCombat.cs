@@ -102,7 +102,14 @@ namespace LineaDeRuptura.Combat
             if (!HasStateAuthority || !vitals.Alive || !GetInput<PlayerCommand>(out var input)) return;
             var pressed = input.Buttons.GetPressed(PreviousButtons);
             PreviousButtons = input.Buttons;
-            if (mission != null && (mission.Object == null || !mission.Object.IsValid || mission.Finished)) return;
+            if (mission != null && (mission.Object == null || !mission.Object.IsValid || mission.Finished))
+            {
+                ReloadTimer = default;
+                PendingShot = default;
+                MeleeImpactTimer = default;
+                AttackTimer = default;
+                return;
+            }
 
             if (pressed.IsSet(PlayerButton.Ping) && PingCooldown.ExpiredOrNotRunning(Runner))
                 TryPing(input);
@@ -278,6 +285,7 @@ namespace LineaDeRuptura.Combat
             var muzzle = MuzzleOrigin;
             var origin = transform.position + Vector3.up * (motor.Crouching ? 0.98f : 1.43f);
             ShotOrigin = muzzle;
+            EnemyAgent.AlertInRadius(muzzle, LastShotWeapon == WeaponId.Rifle ? 28f : 21f);
             if (Physics.Linecast(origin, muzzle, out var obstruction, hitMask, QueryTriggerInteraction.Ignore))
             {
                 ShotOrigin = ImpactPoint = obstruction.point;

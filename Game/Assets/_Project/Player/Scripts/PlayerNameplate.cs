@@ -18,6 +18,7 @@ namespace LineaDeRuptura.Player
         [SerializeField] private Image healthFillImage;
         [SerializeField] private bool showOnLocalPlayer;
         private CinematicPresenter cinematics;
+        private Missions.MissionDirector mission;
         private RectTransform canvasRect;
         private static readonly Color DownedColor = new Color(0.95f, 0.36f, 0.40f, 0.96f);
 
@@ -26,6 +27,7 @@ namespace LineaDeRuptura.Player
             if (motor == null) motor = GetComponentInParent<PlayerMotor>();
             if (vitals == null) vitals = GetComponentInParent<PlayerVitals>();
             cinematics = FindAnyObjectByType<CinematicPresenter>();
+            mission = FindAnyObjectByType<Missions.MissionDirector>();
             if (worldCanvas != null) canvasRect = worldCanvas.GetComponent<RectTransform>();
             if (accentBar != null) accentBar.gameObject.SetActive(false);
             if (healthFill != null && healthFill.parent != null) healthFill.parent.gameObject.SetActive(false);
@@ -39,7 +41,10 @@ namespace LineaDeRuptura.Player
                 return;
             }
             var cam = Camera.main;
-            bool cinematic = cinematics != null && cinematics.Playing;
+            if (mission == null) mission = FindAnyObjectByType<Missions.MissionDirector>();
+            bool missionSuccess = mission != null && mission.Object != null && mission.Object.IsValid &&
+                mission.Stage == Missions.MissionStage.Success;
+            bool cinematic = (cinematics != null && cinematics.Playing) || CinematicPresenter.ActiveIntro || missionSuccess;
             bool dead = vitals != null && vitals.Dead;
             bool visible = cam != null && !cinematic && !dead && (showOnLocalPlayer || !motor.HasInputAuthority);
             worldCanvas.enabled = visible;

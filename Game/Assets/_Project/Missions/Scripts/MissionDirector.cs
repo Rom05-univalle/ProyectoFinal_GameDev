@@ -134,6 +134,7 @@ namespace LineaDeRuptura.Missions
             Stage = MissionStage.Advance;
             RewardReceipt = System.Guid.NewGuid().ToString("N");
             SpawnSupplies();
+            SpawnAmbientGroups();
         }
 
         private static bool CrossedPlane(Vector3 position, Transform plane)
@@ -264,9 +265,84 @@ namespace LineaDeRuptura.Missions
             }
 
             int spawned = 0;
-            while (spawned < groupSize && enemies.Count < capacity && TrySpawnForStage()) spawned++;
+            int alertedCount = CountAlertedAliveEnemies();
+            while (spawned < groupSize && alertedCount < capacity && enemies.Count < 22 && TrySpawnForStage())
+            {
+                spawned++;
+                alertedCount++;
+            }
             WaveTimer = TickTimer.CreateFromSeconds(Runner,
-                spawned == 0 && enemies.Count < capacity ? 1.5f : interval);
+                spawned == 0 && alertedCount < capacity ? 1.5f : interval);
+        }
+
+        private int CountAlertedAliveEnemies()
+        {
+            int count = 0;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                var obj = enemies[i];
+                if (obj == null || !obj.IsValid) continue;
+                var ea = obj.GetComponent<EnemyAgent>();
+                if (ea != null && ea.Alive && ea.Alerted) count++;
+            }
+            return count;
+        }
+
+        private void SpawnAmbientGroups()
+        {
+            if (!HasStateAuthority || enemyPrefab == null) return;
+            var safeOrigin = retrySpawnPoint != null ? retrySpawnPoint.position : Vector3.zero;
+            int maxAmbient = HardDifficulty ? 13 : 10;
+            int totalSpawned = 0;
+            totalSpawned += SeedAmbientPool(enemySpawns, safeOrigin, 15.5f, 3, maxAmbient - totalSpawned);
+            totalSpawned += SeedAmbientPool(gallerySpawns, safeOrigin, 18.0f, 3, maxAmbient - totalSpawned);
+            totalSpawned += SeedAmbientPool(yardSpawns, safeOrigin, 18.0f, 2, maxAmbient - totalSpawned);
+        }
+
+        private int SeedAmbientPool(Transform[] pool, Vector3 safeOrigin, float minSafeDist, int maxClusters, int budget)
+        {
+            if (pool == null || pool.Length == 0 || maxClusters <= 0 || budget <= 0) return 0;
+            int spawned = 0;
+            int clusters = 0;
+            float minSafeSq = minSafeDist * minSafeDist;
+            var usedAnchors = new List<Vector3>(maxClusters);
+            int step = Mathf.Max(1, pool.Length / Mathf.Max(1, maxClusters));
+            for (int i = 0; i < pool.Length && clusters < maxClusters && spawned < budget; i += step)
+            {
+                var anchor = pool[i];
+                if (anchor == null) continue;
+                if ((anchor.position - safeOrigin).sqrMagnitude < minSafeSq) continue;
+                if (!NavMesh.SamplePosition(anchor.position, out var anchorHit, 2.0f, NavMesh.AllAreas)) continue;
+                bool tooClose = false;
+                for (int u = 0; u < usedAnchors.Count; u++)
+                {
+                    if ((usedAnchors[u] - anchorHit.position).sqrMagnitude < 12f * 12f) { tooClose = true; break; }
+                }
+                if (tooClose) continue;
+                usedAnchors.Add(anchorHit.position);
+                clusters++;
+                int packSize = Mathf.Min(budget - spawned, clusters == 1 ? 3 : 2);
+                for (int m = 0; m < packSize; m++)
+                {
+                    Vector3 offset = m == 0 ? Vector3.zero : Quaternion.Euler(0f, m * 125f + i * 37f, 0f) * Vector3.forward * 1.45f;
+                    if (!NavMesh.SamplePosition(anchorHit.position + offset, out var memberHit, 2.0f, NavMesh.AllAreas))
+                        continue;
+                    if (IsCrowded(memberHit.position)) continue;
+                    var rot = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                    var home = memberHit.position;
+                    var obj = Runner.Spawn(enemyPrefab, home, rot, null, (_, spawnedObj) =>
+                    {
+                        var agent = spawnedObj.GetComponent<EnemyAgent>();
+                        if (agent != null) agent.SetAmbient(home);
+                    });
+                    if (obj != null)
+                    {
+                        enemies.Add(obj);
+                        spawned++;
+                    }
+                }
+            }
+            return spawned;
         }
 
         private bool TrySpawnForStage()
@@ -287,19 +363,42 @@ namespace LineaDeRuptura.Missions
         {
             Stage = stage;
             SealSettledTimer = default;
+            if (stage == MissionStage.Success)
+            {
+                HoldTimer = default;
+                WaveTimer = default;
+                ClearAllEnemiesAndProjectiles();
+                return;
+            }
             HoldTimer = defenseSeconds > 0 ? TickTimer.CreateFromSeconds(Runner, defenseSeconds) : default;
             float nextWaveDelay = defenseSeconds > 0 ? Mathf.Max(0.5f, defensePrepSeconds)
                 : postHoldBreather ? 7.5f : 2f;
             WaveTimer = TickTimer.CreateFromSeconds(Runner, nextWaveDelay);
+            if (defenseSeconds > 0)
+                EnemyAgent.AlertInRadius(ObjectivePosition, 36f);
+        }
+
+        private void ClearAllEnemiesAndProjectiles()
+        {
+            foreach (var grenade in FindObjectsByType<GrenadeProjectile>())
+                if (grenade != null && grenade.Object != null && grenade.Object.IsValid) Runner.Despawn(grenade.Object);
+            for (int i = EnemyAgent.ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                var ea = EnemyAgent.ActiveEnemies[i];
+                if (ea != null && ea.Object != null && ea.Object.IsValid) Runner.Despawn(ea.Object);
+            }
+            foreach (var enemy in enemies)
+                if (enemy != null && enemy.IsValid) Runner.Despawn(enemy);
+            enemies.Clear();
         }
 
         internal void ApplyGrenadeBlast(Vector3 position, float radius, bool interrupts)
         {
-            foreach (var obj in enemies)
+            EnemyAgent.AlertInRadius(position, 40f);
+            for (int i = EnemyAgent.ActiveEnemies.Count - 1; i >= 0; i--)
             {
-                if (obj == null || !obj.IsValid) continue;
-                var enemy = obj.GetComponent<EnemyAgent>();
-                if (!enemy.Alive) continue;
+                var enemy = EnemyAgent.ActiveEnemies[i];
+                if (enemy == null || enemy.Object == null || !enemy.Object.IsValid || !enemy.Alive) continue;
                 var center = enemy.transform.position + Vector3.up * 0.9f;
                 var offset = center - position;
                 float distance = offset.magnitude;
@@ -769,6 +868,7 @@ namespace LineaDeRuptura.Missions
             {
                 snapshots.Clear(); checkpointPickups.Clear(); CheckpointActive = false;
                 SpawnSupplies();
+                SpawnAmbientGroups();
             }
         }
 

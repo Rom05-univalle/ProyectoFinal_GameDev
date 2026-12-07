@@ -31,6 +31,7 @@ namespace LineaDeRuptura.Missions
         }
 
         [Networked] public float Health { get; set; }
+        [Networked] public NetworkBool Alerted { get; set; }
         [Networked] public Vector3 ImpactVelocity { get; private set; }
         [Networked] public int AttackSerial { get; set; }
         [Networked] public int ImpactSerial { get; set; }
@@ -47,11 +48,16 @@ namespace LineaDeRuptura.Missions
         [Networked] private TickTimer DespawnTimer { get; set; }
         [Networked] private TickTimer WindupTimer { get; set; }
         [Networked] private TickTimer PathTimer { get; set; }
+        [Networked] private TickTimer WanderTimer { get; set; }
+        [Networked] private TickTimer SenseTimer { get; set; }
         [Networked] private PlayerRef AttackTarget { get; set; }
         private readonly EnemyAudio audioPresentation = new EnemyAudio();
         private NavMeshAgent agent;
         private Collider body;
         private Vector3 pathTarget;
+        private Vector3 homePosition;
+        private float baseSpeed = 2.6f;
+        private bool spawnAsAmbient;
         public Collider HeadCollider => head;
         public bool Alive => Health > 0;
         public bool Stunned => !StunTimer.ExpiredOrNotRunning(Runner);
@@ -69,11 +75,51 @@ namespace LineaDeRuptura.Missions
             ActiveEnemies.Remove(this);
         }
 
+        public void SetAmbient(Vector3 home)
+        {
+            spawnAsAmbient = true;
+            homePosition = home;
+        }
+
+        public void Alert(bool alertPack = true)
+        {
+            if (!HasStateAuthority || !Alive || Alerted) return;
+            Alerted = true;
+            if (agent != null)
+            {
+                agent.speed = baseSpeed;
+                if (agent.isOnNavMesh) agent.isStopped = false;
+            }
+            PathTimer = default;
+            if (!alertPack) return;
+            const float packRadiusSq = 9.5f * 9.5f;
+            for (int i = 0; i < ActiveEnemies.Count; i++)
+            {
+                var other = ActiveEnemies[i];
+                if (other == null || other == this || !other.HasStateAuthority || !other.Alive || other.Alerted) continue;
+                if ((other.transform.position - transform.position).sqrMagnitude <= packRadiusSq)
+                    other.Alert(false);
+            }
+        }
+
+        public static void AlertInRadius(Vector3 origin, float radius)
+        {
+            float rSq = radius * radius;
+            for (int i = 0; i < ActiveEnemies.Count; i++)
+            {
+                var e = ActiveEnemies[i];
+                if (e == null || !e.HasStateAuthority || !e.Alive || e.Alerted) continue;
+                if ((e.transform.position - origin).sqrMagnitude <= rSq)
+                    e.Alert(true);
+            }
+        }
+
         public override void Spawned()
         {
             audioPresentation.Reset();
             agent = GetComponent<NavMeshAgent>();
             body = GetComponent<Collider>();
+            if (agent != null && agent.speed > 0.1f) baseSpeed = agent.speed;
             var spawnPosition = transform.position;
             agent.enabled = false;
             // Let navigation advance independently. Fusion publishes the root once per tick.
@@ -88,6 +134,20 @@ namespace LineaDeRuptura.Missions
             LastDamageAmount = 0;
             LastHitHead = false;
             LastDamageKind = DamageSourceKind.Bullet;
+            Alerted = !spawnAsAmbient;
+            if (spawnAsAmbient)
+            {
+                homePosition = spawnPosition;
+                agent.speed = 0.85f;
+                agent.isStopped = true;
+                WanderTimer = TickTimer.CreateFromSeconds(Runner, Random.Range(1.5f, 4.5f));
+                SenseTimer = TickTimer.CreateFromSeconds(Runner, Random.Range(0.1f, 0.3f));
+                spawnAsAmbient = false;
+            }
+            else
+            {
+                agent.speed = baseSpeed;
+            }
         }
 
         public override void FixedUpdateNetwork()
@@ -117,6 +177,11 @@ namespace LineaDeRuptura.Missions
                         transform.position = agent.nextPosition;
                     }
                 }
+                return;
+            }
+            if (!Alerted)
+            {
+                UpdateAmbientLurking();
                 return;
             }
             PlayerVitals target = null;
@@ -171,10 +236,79 @@ namespace LineaDeRuptura.Missions
             }
         }
 
+        private void UpdateAmbientLurking()
+        {
+            // Sense approaching or visible players periodically before committing to full horde chase.
+            if (SenseTimer.ExpiredOrNotRunning(Runner))
+            {
+                SenseTimer = TickTimer.CreateFromSeconds(Runner, 0.22f);
+                var eye = transform.position + Vector3.up * 1.45f;
+                foreach (var player in Runner.ActivePlayers)
+                {
+                    if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
+                    var vitals = obj.GetComponent<PlayerVitals>();
+                    if (vitals == null || !vitals.Alive) continue;
+                    var delta = obj.transform.position - transform.position;
+                    float distSq = delta.sqrMagnitude;
+                    if (distSq <= 6.5f * 6.5f)
+                    {
+                        Alert(true);
+                        return;
+                    }
+                    if (distSq <= 15.5f * 15.5f &&
+                        !Physics.Linecast(eye, obj.transform.position + Vector3.up * 1.25f, 1, QueryTriggerInteraction.Ignore))
+                    {
+                        Alert(true);
+                        return;
+                    }
+                }
+            }
+
+            if (WanderTimer.ExpiredOrNotRunning(Runner))
+            {
+                if (!agent.isStopped && (!agent.hasPath || agent.remainingDistance <= 0.5f))
+                {
+                    agent.isStopped = true;
+                    WanderTimer = TickTimer.CreateFromSeconds(Runner, Random.Range(2.8f, 5.8f));
+                }
+                else
+                {
+                    // Alternate standing/swaying with slow local shambling around the pack's home anchor.
+                    if (Random.value < 0.45f)
+                    {
+                        agent.isStopped = true;
+                        WanderTimer = TickTimer.CreateFromSeconds(Runner, Random.Range(2.4f, 4.8f));
+                    }
+                    else
+                    {
+                        var offset = Random.insideUnitCircle * 4.2f;
+                        var candidate = homePosition + new Vector3(offset.x, 0f, offset.y);
+                        if (NavMesh.SamplePosition(candidate, out var navHit, 2.5f, NavMesh.AllAreas))
+                        {
+                            agent.speed = 0.85f;
+                            agent.isStopped = false;
+                            agent.SetDestination(navHit.position);
+                        }
+                        WanderTimer = TickTimer.CreateFromSeconds(Runner, Random.Range(3.2f, 6.0f));
+                    }
+                }
+            }
+
+            if (!agent.isStopped)
+            {
+                var vel = agent.desiredVelocity;
+                vel.y = 0f;
+                if (vel.sqrMagnitude > 0.02f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(vel),
+                        150f * Runner.DeltaTime);
+            }
+        }
+
         public void TakeDamage(float amount, Vector3 pushDirection = default, float stun = 0,
             float distance = 0, float pushDuration = 0.22f, bool headHit = false, DamageSourceKind sourceKind = DamageSourceKind.Bullet)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
+            if (!Alerted) Alert(true);
 
             bool isBlast = blastContextActive || sourceKind == DamageSourceKind.Explosion;
             DamageSourceKind resolvedKind = isBlast ? DamageSourceKind.Explosion : sourceKind;

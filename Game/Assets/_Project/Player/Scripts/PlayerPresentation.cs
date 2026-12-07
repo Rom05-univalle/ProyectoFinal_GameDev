@@ -59,6 +59,8 @@ namespace LineaDeRuptura.Player
         private uint observedPlayerId;
         private float observedHealth;
         private float hitUntil;
+        private Missions.MissionDirector mission;
+        private bool hiddenForCinematic;
 
         [System.Serializable]
         private sealed class Appearance
@@ -89,6 +91,7 @@ namespace LineaDeRuptura.Player
             combat = GetComponent<PlayerCombat>();
             vitals = GetComponent<PlayerVitals>();
             grenade = GetComponent<GrenadeAbility>();
+            mission = FindAnyObjectByType<Missions.MissionDirector>();
             standard = new Appearance
             {
                 animator = animator, pistol = pistol, rifle = rifle, machete = machete, bat = bat,
@@ -132,6 +135,27 @@ namespace LineaDeRuptura.Player
                 return;
             }
             SelectAppearance();
+            if (mission == null) mission = FindAnyObjectByType<Missions.MissionDirector>();
+            bool missionSuccess = mission != null && mission.Object != null && mission.Object.IsValid &&
+                mission.Stage == Missions.MissionStage.Success;
+            bool hideVisuals = missionSuccess || UI.CinematicPresenter.ActiveIntro;
+            if (hideVisuals)
+            {
+                if (!hiddenForCinematic)
+                {
+                    hiddenForCinematic = true;
+                    if (activeAppearance?.animator != null) activeAppearance.animator.gameObject.SetActive(false);
+                    if (axe != null) axe.SetActive(false);
+                    muzzleRig?.HideMeshes();
+                    if (tracer != null) tracer.enabled = false;
+                }
+                return;
+            }
+            if (hiddenForCinematic)
+            {
+                hiddenForCinematic = false;
+                if (activeAppearance?.animator != null) activeAppearance.animator.gameObject.SetActive(true);
+            }
             var animator = activeAppearance.animator;
             bool customPose = activeAppearance != standard;
             uint playerId = motor.Object.Id.Raw;
