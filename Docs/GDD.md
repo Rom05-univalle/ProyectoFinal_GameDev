@@ -2,7 +2,7 @@
 
 ## Documento de diseño del juego - versión 0.3
 
-Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 2 de diciembre de 2026.
+Proyecto académico: ProyectoFinal_GameDev. Fecha del diseño: 29 de octubre de 2026. Actualización técnica: 2 de noviembre de 2026. Decisiones de juego actualizadas: 6 de diciembre de 2026.
 
 Documento de diseño vigente para revisión del autor y del docente. El título es provisional. Las secciones distinguen requisitos, propuestas y valores por probar. El estado de implementación y de pruebas se mantiene en Docs/STATE.md.
 
@@ -235,13 +235,14 @@ Criterios: viable con una persona y comprobada con dos clientes; etapa y objetiv
 
 La antigua propuesta Recuperar núcleo [MIS-REC-01] se conserva como variante secundaria futura de recuperación con transporte y extracción, fuera de la primera misión. No se implementa por conservar su identificador histórico.
 
-### 5.6 Continuidad de campaña: Niveles 2, 3, 4 y siguiente paso (`Mission05`)
+### 5.6 Continuidad de campaña: Niveles 2, 3, 4 y 5 (cierre de campaña)
 
-La campaña encadena sus capítulos hacia un **Laboratorio lejano** manteniendo continuidad diegética directa y permitiendo pasar al siguiente capítulo desde la pantalla de victoria sin abandonar la sesión Photon, conservando las armas, munición y suministros equipados del capítulo anterior (`NextMission` carryover):
+La campaña encadena sus `5` capítulos hacia el **Laboratorio Norte** y su extracción final manteniendo continuidad diegética directa y permitiendo pasar al siguiente capítulo desde la pantalla de victoria sin abandonar la sesión Photon, conservando las armas, munición y suministros equipados del capítulo anterior (`NextMission` carryover):
 
 - **Nivel 2 — «Avenida cortada» (`Mission02.unity`):** arranca saliendo por la persiana `DESPACHO INDUSTRIAL` del cierre de Nivel 1 hacia calles urbanas cortadas bajo lluvia (`3` sectores en L/S: avenida con tráfico bloqueado, pasaje comercial cubierto con subestación y plaza de la estación) y cierra descendiendo por la persiana `METRO · LÍNEA NORTE`.
 - **Nivel 3 — «Línea subterránea» (`Mission03.unity`):** continúa desde las escaleras húmedas tras la persiana sellada `METRO · LÍNEA NORTE` sin lluvia interior (`3` sectores / `3` aguantes: vestíbulo y taquilla, corredor técnico y subestación de vías con módulos `PowerA`/`PowerB`, y andén principal con tren héroe articulado). Al finalizar el aguante final se abren las puertas corredizas del vagón central, el escuadrón aborda y el tren acelera por el túnel norte hacia el siguiente destino.
-- **Nivel 4 — «Viaducto roto» (`Mission04.unity`):** arranca con el mismo tren emergiendo del túnel norte sobre un cañón fluvial canalizado al amanecer dorado con llovizna residual (bastiones macizos de hormigón descendiendo al río, presa hidroeléctrica río abajo, acantilados basálticos con pinares y ribera urbana lejana) y frenando ante el tramo colapsado del viaducto (`3` sectores en S / `3` aguantes `60 / 80 / 95 s`: andén del viaducto junto al tren, torre de señalización de `2` niveles reales con pasarela elevada `+3,60 m` y bahía cubierta inferior, y puente basculante motorizado de `26 m` sobre el canal navegable que desciende en tiempo real hasta la esclusa blindada exterior del Laboratorio). Al cruzar y sellar la esclusa con luz clínica blanca, la compuerta interior deja preparado el enlace directo hacia el futuro **Nivel 5** dentro del Laboratorio.
+- **Nivel 4 — «Viaducto roto» (`Mission04.unity`):** arranca con el mismo tren emergiendo del túnel norte sobre un cañón fluvial canalizado al amanecer dorado con llovizna residual (bastiones macizos de hormigón descendiendo al río, presa hidroeléctrica río abajo, acantilados basálticos con pinares y ribera urbana lejana) y frenando ante el tramo colapsado del viaducto (`3` sectores en S / `3` aguantes `60 / 80 / 95 s`: andén del viaducto junto al tren, torre de señalización de `2` niveles reales con pasarela elevada `+3,60 m` y bahía cubierta inferior, y puente basculante motorizado de `26 m` sobre el canal navegable que desciende en tiempo real hasta la esclusa blindada exterior del Laboratorio). Al cruzar y sellar la esclusa con luz clínica blanca, la compuerta interior enlaza directamente con el Nivel 5.
+- **Nivel 5 — «Núcleo del laboratorio» (`Mission05.unity`):** capítulo de cierre de campaña que arranca dentro de la esclusa interior descontaminada (`3` sectores en S / `3` aguantes `60 / 80 / 95 s`): (1) Esclusa interior y Ala de Triaje con paneles clínicos, arcos de descontaminación y primera brecha fúngica; (2) Galería de Cultivo de `2` plantas (`Y = 0,0` y `+3,60 m`) con `4` cilindros monumentales intactos y fracturados, pasarela de observación superior para descargar datos de biocontención (`PowerA`) y purga del núcleo central (`PowerB`); y (3) rampa cubierta hacia la Azotea y Helipuerto `H` bajo cielo matutino despejado, donde el escuadrón transmite la baliza de extracción y resiste mientras el helicóptero (`Hero_ExtractionHeli`) desciende sobre la pista para sellar el helipuerto y despegar sobre el cañón cerrando el arco iniciado en el Nivel 1.
 
 ## 6. Operadores, especialidades y equipamiento
 

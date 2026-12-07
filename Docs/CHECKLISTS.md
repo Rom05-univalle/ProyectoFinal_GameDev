@@ -1,6 +1,6 @@
 # Checklists de producción
 
-Las casillas indican verificación completa, no intención. Estado al 2026-12-03: `Mission01` («Abrir paso»), `Mission02` («Avenida cortada»), `Mission03` («Línea subterránea») y `Mission04` («Viaducto roto») están implementados y validados en Play Mode con el elenco de 4 operadores (`CHAR-POLISH-01`), mejoras cooperativas (`COOP-FEEDBACK-01/02`), física de escaleras (`MISSION03-03`), cámara Opción A blindada (`CAMERA-WALL-GUARD-01`), pulido de campaña (`CAMPAIGN-POLISH-01`) y el sistema de game feel, VFX 3D, ping táctico, números de daño y voces humanas (`GAME-FEEL-01/02`). Siguiente decisión abierta en H5: prueba jugable humana, validación cooperativa en `2+` clientes y arranque eventual de `Mission05` (interior del Laboratorio). Las casillas de aceptación humana completa y red en `2+` clientes permanecen abiertas hasta su validación real. Ver [STATE](STATE.md) y [MVP_RESUME](MVP_RESUME.md). Referencia: [GDD.md](GDD.md) v0.3 y [BRIEFING.md](BRIEFING.md).
+Las casillas indican verificación completa, no intención. Estado al 2026-12-06: `Mission01` («Abrir paso»), `Mission02` («Avenida cortada»), `Mission03` («Línea subterránea»), `Mission04` («Viaducto roto») y `Mission05` («Núcleo del laboratorio», cierre final de campaña con extracción aérea) están implementados y validados en Play Mode con el elenco de 4 operadores (`CHAR-POLISH-01`), mejoras cooperativas (`COOP-FEEDBACK-01/02`), física de escaleras (`MISSION03-03`), cámara Opción A blindada (`CAMERA-WALL-GUARD-01`), pulido de campaña (`CAMPAIGN-POLISH-01`) y el sistema de combate/VFX/audio (`GAME-FEEL-01/02/02B`). Siguiente decisión abierta en H5/H6: prueba jugable humana de `Mission05` y campaña completa, validación cooperativa en `2+` clientes sobre Photon Cloud, priorización de `VISUAL-PARITY-01` y generación de build Windows final. Las casillas de aceptación humana completa y red en `2+` clientes permanecen abiertas hasta su validación real. Ver [STATE](STATE.md) y [MVP_RESUME](MVP_RESUME.md). Referencia: [GDD.md](GDD.md) v0.3 y [BRIEFING.md](BRIEFING.md).
 
 ## Cómo usar las tareas
 
@@ -167,13 +167,13 @@ UI-FLOW-02 actualiza botones, pausa, subtítulo inicial y tiers visibles. Prueba
 
 ## H5 - Contenido, condicionado a calendario [CONTENT-01]
 
-2026-12-02. Capítulos `01 Abrir paso` (renovado), `02 Avenida cortada` (`Mission02.unity`), `03 Línea subterránea` (`Mission03.unity`) y `04 Viaducto roto` (`Mission04.unity`) implementados, encadenados en campaña individual/cooperativa y validados en Play Mode (`0` errores propios). [MISSION04-01](Tests/MISSION04-01.md).
+2026-12-06. Capítulos `01 Abrir paso`, `02 Avenida cortada`, `03 Línea subterránea`, `04 Viaducto roto` y `05 Núcleo del laboratorio` (cierre de campaña con extracción aérea) implementados, encadenados en campaña individual/cooperativa con carryover y validados en Play Mode (`0` errores propios). [MISSION05-01](Tests/MISSION05-01.md) · [MISSION04-01](Tests/MISSION04-01.md).
 
 - [ ] PLAN-01A: acordar alcance final después de medir esfuerzo y requisito de duración.
 - [ ] CAMPAIGN-M02: `Mission02.unity` («Avenida cortada») — implementada y validada en Play Mode (`CAMPAIGN-ENV-01-D`, `MISSION02-COLLISION-FIX`); pendiente aceptación humana completa y coop en `2+` clientes.
 - [ ] CAMPAIGN-M03: `Mission03.unity` («Línea subterránea») — implementada y validada en Play Mode (`MISSION03-01/02/03`, `CAMERA-WALL-GUARD-01`); pendiente aceptación humana completa y coop en `2+` clientes.
 - [ ] CAMPAIGN-M04: `Mission04.unity` («Viaducto roto») — implementada y validada en Play Mode (`MISSION04-01`, puente basculante `26 m`, verticalidad 2 plantas, `Mission03 -> Mission04`); pendiente aceptación humana completa y coop en `2+` clientes.
-- [ ] CAMPAIGN-M05: `Mission05` (interior del Laboratorio) — futuro capítulo siguiente desde la compuerta interior de la esclusa de `Mission04`, sujeto a decisión del autor.
+- [ ] CAMPAIGN-M05: `Mission05.unity` («Núcleo del laboratorio») — implementada y validada en Play Mode (`MISSION05-01`, `LabInterior_Kit` 15 FBX, galería 2 plantas, azotea + extracción aérea `LabSequence.cs`, `Mission04 -> Mission05`); pendiente aceptación humana completa y coop en `2+` clientes.
 - [ ] MIS-01A: cubrir recorridos por etapas y recuperación, con diferencias de decisiones comprobables; uno por vez.
 - [ ] LVL-01A: añadir sectores compatibles con assets y presupuesto.
 - [ ] AI-01B: introducir enemigos con función y lectura distintas.

@@ -1,5 +1,10 @@
 # Decisiones aceptadas
 
+## 2026-12-06 — Diseño aprobado y entrega jugable de Nivel 5 («Núcleo del laboratorio», `MISSION05-01`)
+
+- **Cierre final de campaña con extracción aérea (`Mission05.unity` — «Núcleo del laboratorio»):** el autor aprobó cerrar el arco de `5` capítulos dentro del Laboratorio Norte y en su azotea/helipuerto con el regreso del helicóptero de extracción (`Hero_ExtractionHeli`), enlazando el final directamente con la inserción abortada de `Mission01` y manteniendo continuidad diegética desde la esclusa interior sellada al final de `Mission04`.
+- **Ambientación clínico-brutalista invadida por hongos con estándar `VISUAL-PARITY-01` desde el día 1:** `3` sectores en S reutilizando `MissionDirector.cs` (`60 / 80 / 95 s`): (1) Esclusa interior y Ala de Triaje, (2) Galería de Cultivo de `2` plantas (`+3.60 m`, `4` cilindros monumentales intactos/fracturados, pasarela de observación y purga de núcleo), y (3) rampa cubierta (`11.31°`) hacia la Azotea y Helipuerto `H` bajo mañana despejada con aproximación, aterrizaje y despegue animado de `Hero_ExtractionHeli` (`LabSequence.cs` + `Mission05_Outro.playable`), `3` `Reflection Probes`, haces de luz volumétricos suaves, esporas/vapor ambientales sin lluvia, `15` FBX `LabInterior_Kit` (`0` errores QA), `6` juegos PBR `2048 px` sin costuras y `0` vacíos (`7 480` celdas). [MISSION05-PLAN](Tasks/MISSION05-PLAN.md) · [MISSION05-01](Tests/MISSION05-01.md).
+
 ## 2026-12-03 — Feedback visceral de combate, ping táctico, headshots letales y ajuste post-playtest (`GAME-FEEL-02` / `GAME-FEEL-02B`)
 
 - **Explosión tipo bombona (`6.4 m`) y fogonazo 3D táctico compacto:** las granadas conservan el prefab masivo `GrenadeMegaBurst.prefab` (`MegaExplosionFx.cs`, vida `6.5 s`) y amplían su alcance real a `6.4 m` con núcleo letal interior hasta `3.52 m` (`165 -> 110` daño) y onda exterior (`110 -> 42`). El fogonazo de disparo usa mallas compactas (`0.34 m` fusil / `0.22 m` pistola) estrictamente por delante del cañón (`+0.065 m`) y texturas de combustión orgánica sin picos cartoon ni solape con el operador.
