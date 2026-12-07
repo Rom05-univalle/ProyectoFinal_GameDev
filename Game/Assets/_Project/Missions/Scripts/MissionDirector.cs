@@ -632,6 +632,38 @@ namespace LineaDeRuptura.Missions
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+        public void RPC_ReturnToLobby(RpcInfo info = default)
+        {
+            if (info.Source != PlayerRef.None && info.Source != Runner.LocalPlayer) return;
+            if (Runner == null || !Runner.IsRunning || Runner.GameMode == GameMode.Single) return;
+            Networking.LobbyTravel.Clear();
+            Networking.LobbyTravel.Runner = Runner;
+            Networking.LobbyTravel.ReturningToLobby = true;
+            Networking.LobbyTravel.Hard = HardDifficulty;
+            Networking.LobbyTravel.InitialSlot = 0;
+            Networking.LobbyTravel.Mission = missionId;
+            foreach (var player in Runner.ActivePlayers)
+            {
+                if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
+                var motor = obj.GetComponent<Player.PlayerMotor>();
+                if (motor != null)
+                {
+                    Networking.LobbyTravel.Members[player] = new Networking.LobbyMember
+                    {
+                        Class = motor.Operator,
+                        ClassLevel = motor.ClassLevel,
+                        Ready = false,
+                        Name = motor.DisplayName
+                    };
+                }
+                Runner.SetPlayerObject(player, null);
+                Runner.Despawn(obj);
+            }
+            if (Runner.SessionInfo.IsValid) Runner.SessionInfo.IsOpen = true;
+            Runner.LoadScene(SceneRef.FromIndex(0), UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
         public void RPC_NextMission(RpcInfo info = default)
         {
             if (Stage != MissionStage.Success) return;

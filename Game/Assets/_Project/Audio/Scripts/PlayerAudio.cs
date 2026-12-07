@@ -211,18 +211,16 @@ namespace LineaDeRuptura.Audio
 
         private void PlayImpact(CombatImpact impact, Vector3 position, bool melee)
         {
+            // Keep headshot confirmation purely visual so kills do not play an exaggerated head audio sting.
             var cue = impact switch
             {
-                CombatImpact.Head => AudioCue.Headshot,
-                CombatImpact.Body => melee ? AudioCue.MeleeSlashHit : AudioCue.Flesh,
+                CombatImpact.Head or CombatImpact.Body => melee ? AudioCue.MeleeSlashHit : AudioCue.Flesh,
                 CombatImpact.Surface => AudioCue.Metal,
                 _ => AudioCue.None
             };
             if (cue != AudioCue.None) GameAudio.PlayWorld(cue, position);
-            if (melee && impact == CombatImpact.Head)
-                GameAudio.PlayWorld(AudioCue.MeleeSlashHit, position);
             if (combat.HasInputAuthority && impact is (CombatImpact.Body or CombatImpact.Head))
-                GameAudio.PlayUi(impact == CombatImpact.Head ? AudioCue.HeadConfirm : AudioCue.HitConfirm);
+                GameAudio.PlayUi(AudioCue.HitConfirm);
         }
 
         private void Play(AudioCue cue) => Play(cue, transform.position + Vector3.up);

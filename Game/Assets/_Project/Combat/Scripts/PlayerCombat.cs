@@ -204,7 +204,7 @@ namespace LineaDeRuptura.Combat
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, loadout.Equipped.Id == WeaponId.Rifle ? 0.14f : 0.32f);
                 PendingShot = default;
                 LastShotWeapon = loadout.Equipped.Id;
-                Shoot(loadout.Equipped.Id == WeaponId.Rifle ? 24 : 28);
+                Shoot(loadout.Equipped.Id == WeaponId.Rifle ? 30 : 20);
             }
             else if (HasGun && loadout.Equipped.Magazine == 0 && pressed.IsSet(PlayerButton.Fire))
                 DryFireSerial++;
@@ -340,7 +340,8 @@ namespace LineaDeRuptura.Combat
                             }
                         }
                     }
-                    float dealt = head ? damage * 3.75f : damage;
+                    float headMult = LastShotWeapon == WeaponId.Rifle ? 2.20f : 2.25f;
+                    float dealt = head ? damage * headMult : damage;
                     enemy.TakeDamage(dealt, dir, 0f, 0f, 0.22f, head, DamageSourceKind.Bullet);
                     LastShotDamage = dealt;
                     ShotKilled = !enemy.Alive;
@@ -386,7 +387,7 @@ namespace LineaDeRuptura.Combat
                 bool headHit = enemy == directHeadTarget ||
                     (enemy.HeadCollider != null && pitch <= 10f && pitch >= -22f && Vector3.Dot(forward, away.normalized) >= 0.58f);
 
-                float dealt = headHit ? damage * 2.65f : damage;
+                float dealt = headHit ? damage * 1.65f : damage;
                 Vector3 contact = headHit && enemy.HeadCollider != null
                     ? enemy.HeadCollider.bounds.center
                     : collider.ClosestPoint(center + Vector3.up * 0.25f);

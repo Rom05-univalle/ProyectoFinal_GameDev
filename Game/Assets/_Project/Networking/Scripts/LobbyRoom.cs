@@ -50,6 +50,19 @@ namespace LineaDeRuptura.Networking
         public bool Available(OperatorClass selection, PlayerRef player) =>
             (int)selection >= 0 && (int)selection < Capacity;
 
+        public bool CanSetReady(PlayerRef player)
+        {
+            if (Launching || !Members.TryGet(player, out var member)) return false;
+            return CountOf(member.Class, player) == 0;
+        }
+
+        public bool HasDuplicateClasses()
+        {
+            foreach (var member in Members)
+                if (CountOf(member.Value.Class, member.Key) > 0) return true;
+            return false;
+        }
+
         public override void FixedUpdateNetwork()
         {
             if (!HasStateAuthority || Launching) return;
@@ -65,12 +78,23 @@ namespace LineaDeRuptura.Networking
             {
                 if (Members.ContainsKey(player)) continue;
                 var assigned = OperatorClass.Combatant;
-                for (int index = 0; index < Capacity; index++)
+                string name = $"Jugador {player.PlayerId}";
+                int level = 0;
+                if (LobbyTravel.ReturningToLobby && LobbyTravel.Members.TryGetValue(player, out var saved))
                 {
-                    var candidate = (OperatorClass)index;
-                    if (CountOf(candidate, player) == 0) { assigned = candidate; break; }
+                    assigned = saved.Class;
+                    if (!string.IsNullOrWhiteSpace(saved.Name.ToString())) name = saved.Name.ToString();
+                    level = saved.ClassLevel;
                 }
-                Members.Add(player, new LobbyMember { Class = assigned, Name = $"Jugador {player.PlayerId}" });
+                else
+                {
+                    for (int index = 0; index < Capacity; index++)
+                    {
+                        var candidate = (OperatorClass)index;
+                        if (CountOf(candidate, player) == 0) { assigned = candidate; break; }
+                    }
+                }
+                Members.Add(player, new LobbyMember { Class = assigned, Name = name, ClassLevel = level, Ready = false });
             }
         }
 
@@ -107,6 +131,7 @@ namespace LineaDeRuptura.Networking
         public void RPC_SetReady(bool ready, int classLevel, NetworkString<_16> playerName, RpcInfo info = default)
         {
             if (Launching || !Members.TryGet(info.Source, out var member)) return;
+            if (ready && !CanSetReady(info.Source)) return;
             member.Ready = ready;
             member.Name = Progression.ClassProfile.SanitizeName(playerName.ToString());
             member.ClassLevel = ready
@@ -118,7 +143,7 @@ namespace LineaDeRuptura.Networking
         {
             get
             {
-                if (!HasStateAuthority || Launching || Members.Count == 0) return false;
+                if (!HasStateAuthority || Launching || Members.Count == 0 || HasDuplicateClasses()) return false;
                 int connected = 0;
                 foreach (var player in Runner.ActivePlayers)
                 {
@@ -135,6 +160,7 @@ namespace LineaDeRuptura.Networking
             var definition = MissionCatalog.Get(SelectedMission);
             Launching = true;
             Runner.SessionInfo.IsOpen = false;
+            LobbyTravel.ReturningToLobby = false;
             LobbyTravel.Hard = HardDifficulty;
             LobbyTravel.InitialSlot = initialSlot;
             LobbyTravel.Mission = SelectedMission;
@@ -159,6 +185,7 @@ namespace LineaDeRuptura.Networking
     internal static class LobbyTravel
     {
         internal static NetworkRunner Runner;
+        internal static bool ReturningToLobby;
         internal static bool Hard;
         internal static int InitialSlot;
         internal static MissionId Mission;
@@ -169,6 +196,7 @@ namespace LineaDeRuptura.Networking
         internal static void Clear()
         {
             Runner = null;
+            ReturningToLobby = false;
             Hard = false;
             InitialSlot = 0;
             Mission = MissionId.Mission01_AbrirPaso;

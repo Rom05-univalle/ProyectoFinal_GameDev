@@ -188,13 +188,14 @@ namespace LineaDeRuptura.Missions
                 resolvedDir = fromBlast.sqrMagnitude > 0.001f ? fromBlast.normalized : Vector3.up;
                 impulseSpeed = Mathf.Lerp(8.5f, 16.5f, closeness);
             }
-            else if (headHit)
+            else if (resolvedKind == DamageSourceKind.Melee)
             {
-                impulseSpeed = Mathf.Clamp(amount * 0.085f, 3.2f, 8.2f);
+                impulseSpeed = headHit ? 2.6f : 2.1f;
             }
             else
             {
-                impulseSpeed = Mathf.Clamp(amount * 0.065f, 1.8f, 7.0f);
+                // Keep bullet kills grounded so infected slump inertly instead of flying backward.
+                impulseSpeed = headHit ? 1.55f : 1.15f;
             }
 
             ImpactVelocity = (resolvedDir.sqrMagnitude > 0.001f ? resolvedDir.normalized : -transform.forward) * impulseSpeed;

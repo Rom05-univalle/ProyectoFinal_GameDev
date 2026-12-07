@@ -64,17 +64,17 @@ namespace LineaDeRuptura.Combat
                 return;
             }
 
-            // Blood pool on floor + behind-target wall splatter decal
+            // Blood pool on floor + behind-target wall splatter decal (validated flat surface support only)
             if (marks != null)
             {
                 if (Physics.Raycast(point + forward * 0.18f, Vector3.down, out var ground, 2.5f, 1, QueryTriggerInteraction.Ignore))
                 {
-                    float poolSize = head ? (killed ? 1.15f : 0.88f) : melee ? 0.74f : 0.46f;
+                    float poolSize = head ? (killed ? 0.85f : 0.68f) : melee ? 0.62f : 0.42f;
                     ImpactMarks.EmitBlood(marks, ground, poolSize, 12f, Color.white);
                 }
-                if (Physics.Raycast(point, forward, out var backWall, head || melee ? 2.4f : 1.5f, 1, QueryTriggerInteraction.Ignore))
+                if (Physics.Raycast(point, forward, out var backWall, head || melee ? 2.0f : 1.35f, 1, QueryTriggerInteraction.Ignore))
                 {
-                    float wallSize = head ? 0.95f : melee ? 0.72f : 0.48f;
+                    float wallSize = head ? 0.62f : melee ? 0.52f : 0.38f;
                     ImpactMarks.EmitBlood(marks, backWall, wallSize, 12f, Color.white);
                 }
             }

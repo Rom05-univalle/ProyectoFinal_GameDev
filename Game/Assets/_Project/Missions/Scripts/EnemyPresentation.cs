@@ -62,14 +62,15 @@ namespace LineaDeRuptura.Missions
                 {
                     falling = true;
                     bool blast = enemy.LastDamageKind == DamageSourceKind.Explosion;
-                    bool headKill = enemy.LastHitHead;
+                    bool meleeKill = enemy.LastDamageKind == DamageSourceKind.Melee;
                     freezeAt = Time.time + (blast ? 3.5f : 2.8f);
                     animator.enabled = false;
                     var velocity = enemy.ImpactVelocity;
                     float upLift = blast
                         ? Mathf.Clamp(velocity.magnitude * 0.52f + 2.8f, 3.8f, 8.2f)
-                        : Mathf.Min(2.8f, velocity.magnitude * 0.42f);
-                    Vector3 baseLaunch = velocity + Vector3.up * upLift;
+                        : meleeKill ? 0.18f : 0f;
+                    Vector3 flatVel = blast ? velocity : Vector3.ProjectOnPlane(velocity, Vector3.up);
+                    Vector3 baseLaunch = flatVel + Vector3.up * upLift;
 
                     for (int i = 0; i < ragdoll.Length; i++)
                     {
@@ -83,11 +84,10 @@ namespace LineaDeRuptura.Missions
                             partVel += Random.insideUnitSphere * 2.2f;
                             part.angularVelocity = Random.insideUnitSphere * 11f;
                         }
-                        else if (headKill && (part.transform == head || part.transform == chest))
+                        else if (part.transform == head || part.transform == chest)
                         {
-                            // Snap upper body and head dramatically backward on lethal headshots.
-                            partVel += velocity * 0.65f + Vector3.up * 1.1f;
-                            part.angularVelocity = Random.insideUnitSphere * 5.5f;
+                            // Gentle top-body sag so shot enemies collapse naturally where they stand.
+                            partVel += flatVel * 0.25f;
                         }
                         part.linearVelocity = partVel;
                     }
