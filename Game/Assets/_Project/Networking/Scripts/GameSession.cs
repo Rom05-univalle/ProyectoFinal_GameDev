@@ -195,13 +195,17 @@ namespace LineaDeRuptura.Networking
             source.SetPlayerObject(player, obj);
             if (carryover.TryGetValue(player, out var carried) && carried.HasWeapons)
             {
+                // Preserve weapons, ammo and health across chained missions while resetting per-mission class abilities
+                // (Grenadier starting grenades, Technician field ammo crates, Medic starting medkit floor).
                 var combat = obj.GetComponent<Combat.PlayerCombat>();
-                combat.ApplyMissionCarryover(carried.Loadout, carried.FieldCrates);
+                combat.ApplyMissionCarryover(carried.Loadout, combat.InitialCrates);
                 var vitals = obj.GetComponent<Combat.PlayerVitals>();
-                vitals.Medkits = carried.Medkits;
-                vitals.MissionStartMedkits = carried.Medkits;
-                if (grenades.Level > 0)
-                    grenades.ApplyMissionCarryover(carried.Grenades, carried.GrenadeReplenish);
+                float carriedHp = carried.Health > 0f ? Mathf.Clamp(carried.Health, 1f, 100f) : 100f;
+                vitals.Health = carriedHp;
+                vitals.MissionStartHealth = carriedHp;
+                int refreshedMedkits = Mathf.Max(carried.Medkits, defaultMedkits);
+                vitals.Medkits = refreshedMedkits;
+                vitals.MissionStartMedkits = refreshedMedkits;
             }
             else if (player == source.LocalPlayer && selection != OperatorClass.Scout)
             {

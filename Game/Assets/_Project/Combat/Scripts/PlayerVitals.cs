@@ -22,6 +22,7 @@ namespace LineaDeRuptura.Combat
         private PlayerMotor motor;
         private Missions.MissionDirector mission;
         internal int MissionStartMedkits { get; set; }
+        internal float MissionStartHealth { get; set; } = 100f;
         [Networked] public int PreviousCheckpointAward { get; set; }
         [Networked] public int DownPoints { get; private set; }
         [Networked] public PlayerRef AssistedPlayer { get; private set; }

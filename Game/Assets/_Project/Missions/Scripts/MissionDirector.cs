@@ -796,10 +796,11 @@ namespace LineaDeRuptura.Missions
                     Networking.LobbyTravel.Carryover[player] = new Networking.PlayerCarryover
                     {
                         Loadout = combat.Loadout,
+                        Health = vitals != null && vitals.Alive ? Mathf.Clamp(vitals.Health, 1f, 100f) : 35f,
                         Medkits = vitals != null ? vitals.Medkits : 0,
-                        FieldCrates = combat.FieldCrates,
-                        Grenades = grenade != null ? grenade.Charges : 0,
-                        GrenadeReplenish = grenade != null ? grenade.ReplenishRemaining : 0f
+                        FieldCrates = 0,
+                        Grenades = 0,
+                        GrenadeReplenish = 0f
                     };
                 }
                 Runner.SetPlayerObject(player, null);
@@ -833,7 +834,7 @@ namespace LineaDeRuptura.Missions
                 var combat = obj.GetComponent<PlayerCombat>();
                 var grenade = obj.GetComponent<GrenadeAbility>();
                 var state = resume ? snapshots[player] : new CheckpointSnapshot
-                    { Loadout = combat.MissionStartLoadout, Health = 100, Stamina = 100, FieldCrates = combat.MissionStartCrates,
+                    { Loadout = combat.MissionStartLoadout, Health = vitals.MissionStartHealth, Stamina = 100, FieldCrates = combat.MissionStartCrates,
                       Medkits = vitals.MissionStartMedkits };
                 var defaultPos = ResolveCheckpointSpawn(retrySpawnPoint, retrySlot++, new Vector3(0, 0.1f, -4)) + Vector3.up * 0.05f;
                 var defaultRot = retrySpawnPoint != null ? retrySpawnPoint.rotation : Quaternion.identity;
@@ -874,19 +875,28 @@ namespace LineaDeRuptura.Missions
 
         public override void Render()
         {
-            MoveGate(gate, closedGatePosition, Stage is MissionStage.Exit or MissionStage.PowerA or MissionStage.PowerB
+            bool openAccess = Stage is MissionStage.Exit or MissionStage.PowerA or MissionStage.PowerB
                 or MissionStage.PumpHold or MissionStage.Yard or MissionStage.ExtractionHold or MissionStage.Evacuate
-                or MissionStage.SealExit or MissionStage.Success);
-            MoveGate(yardGate, closedYardGatePosition, Stage is MissionStage.Yard or MissionStage.ExtractionHold
-                or MissionStage.Evacuate or MissionStage.SealExit or MissionStage.Success);
-            MoveGate(extractionGate, closedExtractionGatePosition, Stage == MissionStage.Evacuate);
+                or MissionStage.SealExit or MissionStage.Success;
+            bool openYard = Stage is MissionStage.Yard or MissionStage.ExtractionHold
+                or MissionStage.Evacuate or MissionStage.SealExit or MissionStage.Success;
+            bool openExtraction = Stage == MissionStage.Evacuate;
+
+            float accessTravel = MoveGate(gate, closedGatePosition, openAccess, accessHardware);
+            float yardTravel = MoveGate(yardGate, closedYardGatePosition, openYard, yardHardware);
+            float extractionTravel = MoveGate(extractionGate, closedExtractionGatePosition, openExtraction, extractionHardware);
             float remaining = Remaining;
-            accessHardware?.Present(gate.position.y - closedGatePosition.y, Stage == MissionStage.Hold, remaining);
-            yardHardware?.Present(yardGate.position.y - closedYardGatePosition.y, Stage == MissionStage.PumpHold, remaining);
-            extractionHardware?.Present(extractionGate.position.y - closedExtractionGatePosition.y, Stage == MissionStage.ExtractionHold, remaining);
+            accessHardware?.Present(accessTravel, Stage == MissionStage.Hold, remaining);
+            yardHardware?.Present(yardTravel, Stage == MissionStage.PumpHold, remaining);
+            extractionHardware?.Present(extractionTravel, Stage == MissionStage.ExtractionHold, remaining);
         }
 
-        private static void MoveGate(Transform leaf, Vector3 closed, bool open) =>
+        private static float MoveGate(Transform leaf, Vector3 closed, bool open, GateHardware hardware)
+        {
+            if (leaf == null) return 0f;
+            if (hardware != null) return hardware.MoveLeaf(leaf, closed, open, Time.deltaTime);
             leaf.position = Vector3.MoveTowards(leaf.position, closed + Vector3.up * (open ? 4.6f : 0), Time.deltaTime * 2);
+            return Vector3.Distance(leaf.position, closed);
+        }
     }
 }

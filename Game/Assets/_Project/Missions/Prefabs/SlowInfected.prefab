@@ -158,6 +158,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Missions.EnemyAgent
   _Health: 0
+  _Alerted:
+    RawValue: 0
   _ImpactVelocity: {x: 0, y: 0, z: 0}
   _AttackSerial: 0
   _ImpactSerial: 0
@@ -247,7 +249,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.22
+  m_Radius: 0.145
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &8326188256727858549
 PrefabInstance:

@@ -306,7 +306,7 @@ namespace LineaDeRuptura.Combat
 
             if (enemy == null || !enemy.Alive)
             {
-                if (Physics.SphereCast(muzzle, 0.08f, dir, out var headSnap, Mathf.Min(maxEnemyDist, 45f), 1 << 9, QueryTriggerInteraction.Ignore))
+                if (Physics.SphereCast(muzzle, 0.025f, dir, out var headSnap, Mathf.Min(maxEnemyDist, 45f), 1 << 9, QueryTriggerInteraction.Ignore))
                 {
                     var snapEnemy = headSnap.collider.GetComponentInParent<EnemyAgent>();
                     if (snapEnemy != null && snapEnemy.Alive && snapEnemy.IsHeadHit(headSnap.collider))
@@ -340,7 +340,7 @@ namespace LineaDeRuptura.Combat
                             if (proj > 0f && proj <= maxEnemyDist)
                             {
                                 Vector3 closestOnRay = muzzle + dir * proj;
-                                if ((closestOnRay - headCenter).sqrMagnitude <= 0.26f * 0.26f)
+                                if ((closestOnRay - headCenter).sqrMagnitude <= 0.135f * 0.135f)
                                 {
                                     head = true;
                                     ImpactPoint = headCenter;
@@ -375,7 +375,7 @@ namespace LineaDeRuptura.Combat
 
             // Detect direct head-aimed slash/cleave for rewarding melee headshots
             EnemyAgent directHeadTarget = null;
-            if (Physics.SphereCast(eye - aimDir * 0.2f, 0.34f, aimDir, out var headCast, 2.15f, 1 << 9, QueryTriggerInteraction.Ignore))
+            if (Physics.SphereCast(eye - aimDir * 0.2f, 0.20f, aimDir, out var headCast, 2.15f, 1 << 9, QueryTriggerInteraction.Ignore))
             {
                 var candidate = headCast.collider.GetComponentInParent<EnemyAgent>();
                 if (candidate != null && candidate.Alive && candidate.IsHeadHit(headCast.collider))
@@ -391,9 +391,9 @@ namespace LineaDeRuptura.Combat
                 if (Vector3.Dot(forward, away.normalized) < 0.32f ||
                     Physics.Linecast(center, enemy.transform.position + Vector3.up, 1, QueryTriggerInteraction.Ignore)) continue;
 
-                // Headshot if aimed directly at head OR swinging high (pitch <= +10 deg looking level/up) with blade/axe/bat
+                // Headshot requires aiming directly at the head or a centered high swing at head height
                 bool headHit = enemy == directHeadTarget ||
-                    (enemy.HeadCollider != null && pitch <= 10f && pitch >= -22f && Vector3.Dot(forward, away.normalized) >= 0.58f);
+                    (enemy.HeadCollider != null && pitch <= 4f && pitch >= -18f && Vector3.Dot(forward, away.normalized) >= 0.72f);
 
                 float dealt = headHit ? damage * 1.65f : damage;
                 Vector3 contact = headHit && enemy.HeadCollider != null

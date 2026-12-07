@@ -63,3 +63,11 @@ Rama / base: `main` sobre `f9eefaa`.
 - **Consola Unity:** `0` errores de compilación ni propios del proyecto.
 - **Evidencia visual:** `Docs/Tests/Evidence/M05_POLISH_AFTER/` (`QA_CultureTube_Hero.png`, `QA_CultureTube_Breached.png`, `10_M02_PasajeSign.png`, `V3_06_M02_SafetySign.png`, `V4_01_IntroAirlock.png` .. `V4_07_OutroHorizon.png`) y portada actualizada `Game/Assets/_Project/UI/Art/NucleoLaboratorio.png`.
 - **Pendiente tras el playtest del autor:** valorar ampliación de duración de campaña, cinemáticas más largas y mayor peso narrativo.
+
+## Pase `PRE-PRESENTATION-POLISH-03` (7 de diciembre de 2026)
+
+- **Puertas y balizas en `Mission01`–`Mission05`:** reemplazados todos los rectángulos planos rojos/amarillos/verdes (`14` compuertas) por balizas compactas blindadas con lentes circulares emisivas y luces diegéticas simétricas en jambas, despejando por completo `Sign_GaleriaCultivo` y `Sign_HelipuertoAzotea`. Variado el accionamiento en `GateHardware.cs`/`MissionDirector.cs` (correderas horizontales en `Mission03 Gate1`, `Mission04 Gate2`, `Mission05 Gate1/Gate2`; persianas verticales y compuertas hidráulicas en el resto). Refinadas franjas amarillas de pilares/arcos (`T_LabArch_BaseColor.png` + `Subway`/`Viaduct`/`LabExterior`), `M_Safety`, `CrimsonBand` y `Pass_FluoroTube_0..3`.
+- **Escaleras sin titileo (`Mission04` y `Mission05`):** `S02_StairEast_Hero`/`S02_StairWest_Hero` desplazadas `-14 mm` (`Mission05`) y `-10 mm` (`Mission04`) bajo el deck superior eliminando el Z-fighting.
+- **Headshot más preciso:** `SlowInfected.prefab` (`Head hitbox` `0.220 -> 0.145 m`) y `PlayerCombat.cs` (`0.08 -> 0.025 m`, `0.26 -> 0.135 m`, melee `0.34 -> 0.20 m`).
+- **Reinicio de habilidades entre misiones:** `LobbyRoom.cs`, `MissionDirector.cs`, `GameSession.cs`, `PlayerVitals.cs` conservan armas, munición y vida (`Health`), y reinician granadas (`GrenadierLevels.InitialCharges`), cajas portátiles (`InitialCrates`) y mínimo de botiquín inicial de Médico (`defaultMedkits`).
+- **Evidencia visual:** `Docs/Tests/Evidence/M05_POLISH_AFTER/V6_01_M05_Gate1_CleanSignAndBeacons.png` .. `V6_04_M05_DeconArch_NoYellowStrips.png`.

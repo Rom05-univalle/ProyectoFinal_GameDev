@@ -174,6 +174,7 @@ namespace LineaDeRuptura.Networking
     internal struct PlayerCarryover
     {
         public Equipment.LoadoutState Loadout;
+        public float Health;
         public int Medkits;
         public int FieldCrates;
         public int Grenades;
