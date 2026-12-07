@@ -108,6 +108,7 @@ namespace LineaDeRuptura.Networking
                     return;
                 }
                 Status = mode == GameMode.Single ? "Partida individual" : "Sala " + room;
+                if (spawnPoint != null) input.SetInitialLook(spawnPoint.eulerAngles.y, 6f);
                 input.Capture(true);
             }
             catch (System.Exception exception)
@@ -138,6 +139,7 @@ namespace LineaDeRuptura.Networking
             if (runner.IsServer)
                 foreach (var player in runner.ActivePlayers) PlayerJoined(runner, player);
             Status = "Sala " + runner.SessionInfo.Name;
+            if (spawnPoint != null) input.SetInitialLook(spawnPoint.eulerAngles.y, 6f);
             input.Capture(true);
         }
 

@@ -14,6 +14,12 @@ namespace LineaDeRuptura.Player
         public float Pitch => command.Pitch;
         public bool Aiming => command.Buttons.IsSet(PlayerButton.Aim);
 
+        public void SetInitialLook(float yaw, float pitch = 6f)
+        {
+            command.Yaw = Mathf.Repeat(yaw, 360f);
+            command.Pitch = Mathf.Clamp(pitch, -65f, 70f);
+        }
+
         public void Capture(bool enabled)
         {
             Captured = enabled;

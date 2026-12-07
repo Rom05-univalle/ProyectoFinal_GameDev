@@ -32,11 +32,14 @@ Rama / base: `main` sobre `f9eefaa`.
 - **Compilación y Play Mode (`0` errores propios y `0` advertencias en Console):**
   - **Decals 3D y MeshCollider en `Mission02` (`Ave_Sedan_01`):** raycast sobre el capó impacta en `Y = 0.94 m` (`norm = (0.09, 0.95, -0.30)`) frente al anterior `1.54 m` fantasma; 4 impactos de bala + 1 salpicadura de sangre proyectados mediante `DecalProjector` y revisados desde frente y ángulo rasante lateral (`Decal3D_CarHood_Front.png`, `Decal3D_CarHood_SideAngle.png`: cero flotación y cero aspecto plano de papel).
   - **Spawn en tren y sistemas en `Mission04`:** tras finalizar la Intro, jugador verificado en `(6.60, 0.16, 0.50)` (`rotY = 270`, `deadCenterInCar = True`), ruta `NavMesh` `Train -> Platform = PathComplete`; `8` infectados ambientales sembrados en estado `unalerted` (`speed = 0.85 m/s`), despertando a `4.10 m/s` ante disparo (`AlertInRadius`); `BeginStage(Success)` despawneó todos los enemigos (`ActiveEnemies = 0`).
-- **Evidencia visual revisada (`Docs/Tests/Evidence/COOP-QA-04/`):**
-  - [Decal3D_CarHood_Front.png](Evidence/COOP-QA-04/Decal3D_CarHood_Front.png) — impactos de bala y sangre proyectados en 3D sobre el capó inclinado.
-  - [Decal3D_CarHood_SideAngle.png](Evidence/COOP-QA-04/Decal3D_CarHood_SideAngle.png) — vista lateral rasante confirmando cero flotación y cero aspecto de papel.
-  - [Mission04_TrainSpawn.png](Evidence/COOP-QA-04/Mission04_TrainSpawn.png) — spawn interior del vagón de metro frente a las puertas abiertas hacia el viaducto.
-  - [Mission02_MetroContinuity.png](Evidence/COOP-QA-04/Mission02_MetroContinuity.png) — descenso del metro con pórtico, molinetes y vestíbulo subterráneo hacia `Mission03`.
+## Evidencia visual revisada (`Docs/Tests/Evidence/COOP-QA-04/` y `COOP-QA-05/`)
+
+- [Decal3D_CarHood_Front.png](Evidence/COOP-QA-04/Decal3D_CarHood_Front.png) — impactos de bala y sangre proyectados en 3D sobre el capó inclinado.
+- [Decal3D_CarHood_SideAngle.png](Evidence/COOP-QA-04/Decal3D_CarHood_SideAngle.png) — vista lateral rasante confirmando cero flotación y cero aspecto de papel.
+- [Mission04_TrainSpawn.png](Evidence/COOP-QA-04/Mission04_TrainSpawn.png) — spawn interior del vagón de metro frente a las puertas abiertas hacia el viaducto.
+- [Mission02_MetroContinuity.png](Evidence/COOP-QA-04/Mission02_MetroContinuity.png) — descenso del metro con pórtico, molinetes y vestíbulo subterráneo hacia `Mission03`.
+- [Mission04_PinesSeated_South.png](Evidence/COOP-QA-05/Mission04_PinesSeated_South.png) y [Mission04_PinesSeated_North.png](Evidence/COOP-QA-05/Mission04_PinesSeated_North.png) — pinos de `Mission04` reasentados sobre triángulos reales de los riscos (`15` anclados `-0.85 m`, `6` flotantes sin soporte ocultados; cero islas flotantes).
+- [Mission04_PlayMode_InsideTrain.png](Evidence/COOP-QA-05/Mission04_PlayMode_InsideTrain.png) — vista real de `Main Camera` al terminar la Intro dentro del vagón (`PlayerStart (5.55, 0.20, 0.50)`, `LocalInputReader.SetInitialLook` -> `Yaw = 270°` mirando a las puertas abiertas; `unalerted = 7`, `alerted = 0`, más cercano a `33.4 m`; detección y oleadas pausadas durante `ActiveIntro` en `EnemyAgent.cs` y `MissionDirector.cs`).
 
 ## Pendiente para prueba jugable cooperativa (usuario + amigo)
 

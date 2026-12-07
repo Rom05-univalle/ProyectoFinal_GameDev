@@ -104,6 +104,7 @@ namespace LineaDeRuptura.Missions
 
         public static void AlertInRadius(Vector3 origin, float radius)
         {
+            if (UI.CinematicPresenter.ActiveIntro) return;
             float rSq = radius * radius;
             for (int i = 0; i < ActiveEnemies.Count; i++)
             {
@@ -159,6 +160,11 @@ namespace LineaDeRuptura.Missions
                 return;
             }
             if (!agent.isOnNavMesh) return;
+            if (UI.CinematicPresenter.ActiveIntro)
+            {
+                agent.isStopped = true;
+                return;
+            }
             transform.position = agent.nextPosition;
             if (Stunned)
             {
@@ -238,6 +244,11 @@ namespace LineaDeRuptura.Missions
 
         private void UpdateAmbientLurking()
         {
+            if (UI.CinematicPresenter.ActiveIntro)
+            {
+                agent.isStopped = true;
+                return;
+            }
             // Sense approaching or visible players periodically before committing to full horde chase.
             if (SenseTimer.ExpiredOrNotRunning(Runner))
             {

@@ -148,7 +148,7 @@ namespace LineaDeRuptura.Missions
 
         public override void FixedUpdateNetwork()
         {
-            if (!HasStateAuthority || Finished) return;
+            if (!HasStateAuthority || Finished || UI.CinematicPresenter.ActiveIntro) return;
             int alive = 0;
             int present = 0;
             int acrossExit = 0;
@@ -294,9 +294,9 @@ namespace LineaDeRuptura.Missions
             var safeOrigin = retrySpawnPoint != null ? retrySpawnPoint.position : Vector3.zero;
             int maxAmbient = HardDifficulty ? 13 : 10;
             int totalSpawned = 0;
-            totalSpawned += SeedAmbientPool(enemySpawns, safeOrigin, 15.5f, 3, maxAmbient - totalSpawned);
-            totalSpawned += SeedAmbientPool(gallerySpawns, safeOrigin, 18.0f, 3, maxAmbient - totalSpawned);
-            totalSpawned += SeedAmbientPool(yardSpawns, safeOrigin, 18.0f, 2, maxAmbient - totalSpawned);
+            totalSpawned += SeedAmbientPool(enemySpawns, safeOrigin, 24.0f, 3, maxAmbient - totalSpawned);
+            totalSpawned += SeedAmbientPool(gallerySpawns, safeOrigin, 24.0f, 3, maxAmbient - totalSpawned);
+            totalSpawned += SeedAmbientPool(yardSpawns, safeOrigin, 24.0f, 2, maxAmbient - totalSpawned);
         }
 
         private int SeedAmbientPool(Transform[] pool, Vector3 safeOrigin, float minSafeDist, int maxClusters, int budget)

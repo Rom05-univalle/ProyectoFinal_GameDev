@@ -192,8 +192,12 @@ namespace LineaDeRuptura.UI
             if (captions != null) captions.SetActive(false);
             if (brain != null) brain.enabled = true;
             if (input != null && session != null)
+            {
+                if (director == intro && session.LocalPlayer != null)
+                    input.SetInitialLook(session.LocalPlayer.transform.eulerAngles.y, 6f);
                 input.Capture(session.LocalPlayer != null && mission != null && mission.Object != null &&
                     mission.Object.IsValid && !mission.Finished);
+            }
         }
     }
 }
