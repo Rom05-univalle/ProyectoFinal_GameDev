@@ -53,3 +53,13 @@ Rama / base: `main` sobre `f9eefaa`.
 1. Disparar sobre autos, esquinas, muros y suelos rodeando las marcas de bala y sangre en `360°` para validar que ya no flotan ni se ven planas como papel.
 2. Probar el inicio de `Mission04` en cooperativo (1–4 jugadores dentro del vagón al frenar el tren, salida fluida al andén) y el final de cualquier nivel (sin acciones residuales, sin infectados sueltos y jugadores ocultos limpiamente en la Outro).
 3. Recorrer sectores iniciales de `Mission01`–`Mission05` observando grupos de infectados parados/merodeando y su reacción al acercarse, disparar o lanzar granadas.
+
+## Pase `PRE-PRESENTATION-POLISH-02` (7 de diciembre de 2026)
+
+- **Núcleos bio en Blender 5.2 (`LabInterior_Kit.blend` -> `Lab_CultureTube_Hero.fbx` / `Lab_CultureTube_Breached.fbx`):** `qa_check.py --profile game` superado con `0` errores (`3` sub-mallas: marco titanio, vidrio translúcido y núcleo esmeralda/morado); mismas dimensiones `2.76 × 2.76 × 6.80 m` sin cambios de colisionadores.
+- **Atmósfera y azotea `Mission05.unity`:** `VP_Mission05.asset` reparado (`0 -> 5` componentes URP activos), cielo crepuscular tormentoso, luces equilibradas y azotea del helipuerto mejorada sin añadir colisionadores jugables.
+- **Cinemáticas `Mission05_Intro.playable` y `Mission05_Outro.playable`:** 4 clips de cámara animados (`Mission05_IntroCam1_Airlock.anim`, `Mission05_IntroCam2_Atrium.anim`, `Mission05_OutroCam1_HeliLiftoff.anim`, `Mission05_OutroCam2_Horizon.anim`) evaluados mediante `PlayableDirector.Evaluate()` en puntos de control verificando coordenadas exactas, cero oclusiones por pilares y giro continuo de rotores en `Mission05_HeliLiftoff.anim`.
+- **Cartelería y props globales (`Mission01`–`Mission05`):** 22 letreros regenerados con acabado metálico desgastado e iconografía por sector; `Prop_SafetySign.fbx` remodelado (`0` errores QA, `2` sub-mallas) con gráfica de cuarentena en las `12` instancias de `Mission01`/`Mission02`; desgaste y desaturación de pinturas planas amarillas/naranjas/rojas en `T_IndustrialProps_BaseColor.png` y `T_LabRooftop_BaseColor.png`.
+- **Consola Unity:** `0` errores de compilación ni propios del proyecto.
+- **Evidencia visual:** `Docs/Tests/Evidence/M05_POLISH_AFTER/` (`QA_CultureTube_Hero.png`, `QA_CultureTube_Breached.png`, `10_M02_PasajeSign.png`, `V3_06_M02_SafetySign.png`, `V4_01_IntroAirlock.png` .. `V4_07_OutroHorizon.png`) y portada actualizada `Game/Assets/_Project/UI/Art/NucleoLaboratorio.png`.
+- **Pendiente tras el playtest del autor:** valorar ampliación de duración de campaña, cinemáticas más largas y mayor peso narrativo.
