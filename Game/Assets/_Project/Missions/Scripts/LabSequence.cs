@@ -16,8 +16,13 @@ namespace LineaDeRuptura.Missions
         [Header("Sector 02 · Biocontainment Core Purge")]
         [SerializeField] private Light[] corePurgeLights;
         [SerializeField] private ParticleSystem[] coreSteamVents;
-        [SerializeField] private Color coreBreachColor = new Color(1.0f, 0.50f, 0.14f);
-        [SerializeField] private Color coreCleanColor = new Color(0.24f, 0.88f, 1.0f);
+        [SerializeField] private Color coreBreachColor = new Color(0.68f, 0.24f, 1.00f);
+        [SerializeField] private Color coreCleanColor = new Color(0.12f, 0.98f, 0.56f);
+
+        [Header("Indoor Sunlight Occlusion (Sectors 01-02)")]
+        [SerializeField] private Light outdoorDaylight;
+        [SerializeField] private float indoorCutoffZ = 97.5f;
+        [SerializeField] private float rooftopFullSunZ = 109.0f;
 
         [Header("Sector 03 · Extraction Helicopter & Helipad")]
         [SerializeField] private Transform helicopterRoot;
@@ -47,6 +52,7 @@ namespace LineaDeRuptura.Missions
         private bool wasSuccess;
         private Material lastIndicatorMat;
         private float smoothedApproach;
+        private float outdoorBaseIntensity = -1f;
 
         private void Awake()
         {
@@ -58,6 +64,15 @@ namespace LineaDeRuptura.Missions
             if (initialized) return;
             initialized = true;
             smoothedApproach = 0f;
+            if (outdoorDaylight == null)
+            {
+                foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Include))
+                {
+                    if (l.type == LightType.Directional) { outdoorDaylight = l; break; }
+                }
+            }
+            if (outdoorDaylight != null && outdoorBaseIntensity < 0f)
+                outdoorBaseIntensity = outdoorDaylight.intensity > 0.01f ? outdoorDaylight.intensity : 1.48f;
             if (helicopterRoot != null)
             {
                 helicopterRoot.position = approachStartPos;
@@ -70,6 +85,7 @@ namespace LineaDeRuptura.Missions
         {
             InitializeState();
             float dt = Time.deltaTime;
+            UpdateIndoorSunlightOcclusion(dt);
             if (mission == null || mission.Object == null || !mission.Object.IsValid)
             {
                 ApplyCorePurge(MissionStage.Advance, dt);
@@ -114,7 +130,7 @@ namespace LineaDeRuptura.Missions
 
             float pulse = 0.65f + 0.35f * Mathf.Sin(Time.time * 5.2f);
             Color targetColor = purged ? coreCleanColor : purging ? Color.Lerp(coreBreachColor, coreCleanColor, pulse) : coreBreachColor;
-            float targetIntensity = purging ? 11.0f * pulse : purged ? 7.5f : 5.2f;
+            float targetIntensity = purging ? 13.5f * pulse : purged ? 12.0f : 12.5f;
 
             if (corePurgeLights != null)
             {
@@ -237,6 +253,18 @@ namespace LineaDeRuptura.Missions
                 if (volTarget > 0.01f && !rotorAudio.isPlaying) rotorAudio.Play();
                 else if (volTarget <= 0.01f && rotorAudio.volume <= 0.01f && rotorAudio.isPlaying) rotorAudio.Stop();
             }
+        }
+        private void UpdateIndoorSunlightOcclusion(float dt)
+        {
+            if (outdoorDaylight == null || outdoorBaseIntensity <= 0f) return;
+            var cam = Camera.main;
+            float z = cam != null ? cam.transform.position.z : 0f;
+            // Sectors 01 and 02 are fully sealed indoor bunker chambers: completely suppress outdoor directional sun
+            // so zero shadow-cascade leaks can ever touch interior walls or floors, then smoothly blend in on the rooftop ramp.
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(indoorCutoffZ, rooftopFullSunZ, z));
+            float target = outdoorBaseIntensity * t;
+            outdoorDaylight.intensity = Mathf.MoveTowards(outdoorDaylight.intensity, target, dt * 4.5f);
+            outdoorDaylight.enabled = outdoorDaylight.intensity > 0.01f;
         }
     }
 }

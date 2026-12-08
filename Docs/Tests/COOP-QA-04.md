@@ -71,3 +71,9 @@ Rama / base: `main` sobre `f9eefaa`.
 - **Headshot más preciso:** `SlowInfected.prefab` (`Head hitbox` `0.220 -> 0.145 m`) y `PlayerCombat.cs` (`0.08 -> 0.025 m`, `0.26 -> 0.135 m`, melee `0.34 -> 0.20 m`).
 - **Reinicio de habilidades entre misiones:** `LobbyRoom.cs`, `MissionDirector.cs`, `GameSession.cs`, `PlayerVitals.cs` conservan armas, munición y vida (`Health`), y reinician granadas (`GrenadierLevels.InitialCharges`), cajas portátiles (`InitialCrates`) y mínimo de botiquín inicial de Médico (`defaultMedkits`).
 - **Evidencia visual:** `Docs/Tests/Evidence/M05_POLISH_AFTER/V6_01_M05_Gate1_CleanSignAndBeacons.png` .. `V6_04_M05_DeconArch_NoYellowStrips.png`.
+
+## Pase `PRE-PRESENTATION-POLISH-04` (8 de diciembre de 2026)
+
+- **Eliminación total de rectángulos rojos/amarillos horneados en puertas y props (`Mission01`–`Mission05`):** `Tools/Art/remove_all_red_yellow_rectangles.py` limpió los `9` atlas (`T_LabExterior`, `T_LabRooftop`, `T_LabArch`, `T_LabBioProps`, `T_SubwayArchitecture`, `T_SubwayProps`, `T_ViaductPropsHero`, `T_ViaductStructure`, `T_IndustrialProps`), retirando la franja central roja y la barra inferior amarilla de `Lab_BlastDoor_Leaf` y los parches planos en cajas/contenedores/pilares.
+- **Sellado solar total en interiores de `Mission05.unity`:** `LabSequence.cs` apaga `Daylight` mientras la cámara está en los sectores cerrados `S01/S02` (`camZ <= 97.5`) y la enciende suavemente al subir la rampa hacia la azotea (`97.5 -> 109.0`), más `S02_RoofLightSeal` ampliado (`68 × 72 m`) y `coreBreachColor`/`coreCleanColor` actualizados a morado/esmeralda. Ajustado `M_LabCore_Frame` (`Metallic 0.42`) para lectura clara del chasis en sombra.
+- **Verificación:** compilación y Play Mode con `0` errores y `0` advertencias propias; evidencia en `V7_01_Gate1_NoRedYellowRects.png` .. `V7_04_M01_Gate_NoRedYellowRects.png`.
