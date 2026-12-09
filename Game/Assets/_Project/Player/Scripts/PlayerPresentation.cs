@@ -37,6 +37,7 @@ namespace LineaDeRuptura.Player
         private int previousMelee;
         private string animationState;
         private string upperState;
+        private float upperLayerWeight = 1f;
         private WeaponId previousWeapon;
         private float actionUntil;
         private float meleeStart;
@@ -331,29 +332,27 @@ namespace LineaDeRuptura.Player
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
                 motor.Crouching ? (planarSpeed > 0.40f ? "CrouchWalk" : "Crouch") :
                 planarSpeed > 0.40f ? "Walk" : "Idle";
-            if (next == "Walk")
-            {
-                if (planarSpeed > 4.1f && localForward > 0.5f) next = "Run";
-                else if (planarSpeed > 2.2f && !motor.WeaponFacing && !backpedaling) next = "Jog";
-            }
+            if (next == "Walk" && planarSpeed > 4.1f && localForward > 0.5f)
+                next = "Run";
             playerAudio?.Observe(next, next != animationState, animator);
             if (next != animationState)
             {
-                float blend = next == "Dodge" ? 0.04f : animationState == "BatSwing" && vitals.Alive ? 0.19f : 0.12f;
+                float blend = next == "Dodge" ? 0.05f :
+                    animationState == "Dodge" && vitals.Alive ? 0.15f :
+                    animationState == "BatSwing" && vitals.Alive ? 0.19f : 0.12f;
                 animator.CrossFadeInFixedTime(next, blend);
                 animationState = next;
             }
             float strideSign = backpedaling ? -1f : 1f;
             float targetRate = next == "Run" ? Mathf.Clamp(planarSpeed / 5.4f, 0.80f, 1.25f) :
-                next == "Jog" ? Mathf.Clamp(planarSpeed / 3.2f, 0.72f, 1.28f) :
                 next == "CrouchWalk" ? strideSign * Mathf.Clamp(planarSpeed / 1.55f, 0.65f, 1.35f) :
-                strideSign * Mathf.Clamp(planarSpeed / 2.35f, 0.65f, 1.35f);
+                strideSign * Mathf.Clamp(planarSpeed / 2.45f, 0.65f, 1.32f);
             animator.SetFloat("MoveRate", targetRate);
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", (weapon == WeaponId.Rifle ? 0.79f : 1.19f) / combat.ReloadMultiplier);
-            bool fullBody = !vitals.Assisting && !vitals.Healing && (next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
-                (LoadoutRules.IsMelee(weapon) && !meleeActive) ||
-                (next == "Run" && weapon != WeaponId.Rifle && !meleeActive));
+            bool fullBody = next == "Dodge" || (!vitals.Assisting && !vitals.Healing &&
+                (next == "Down" || next == melee || holdingAxe || (LoadoutRules.IsMelee(weapon) && !meleeActive) ||
+                (next == "Run" && weapon != WeaponId.Rifle && !meleeActive)));
             bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !vitals.Assisting && !combat.Reloading &&
                 !meleeActive && !handlingGrenade;
             if (hurt && canReact && Time.time >= hitUntil)
@@ -363,7 +362,10 @@ namespace LineaDeRuptura.Player
                 animator.CrossFadeInFixedTime("HitReaction", 0.04f, 1, 0);
             }
             bool reacting = canReact && Time.time < hitUntil;
-            animator.SetLayerWeight(1, fullBody && !reacting ? 0 : 1);
+            float targetUpperWeight = fullBody && !reacting ? 0f : 1f;
+            float upperBlendDuration = targetUpperWeight < upperLayerWeight ? 0.05f : 0.14f;
+            upperLayerWeight = Mathf.MoveTowards(upperLayerWeight, targetUpperWeight, Time.deltaTime / upperBlendDuration);
+            animator.SetLayerWeight(1, upperLayerWeight);
             if (reacting) return;
             string upper = handlingGrenade ? "PistolHold" : (vitals.Healing || vitals.Assisting) ? "Heal" : combat.Reloading ? "Reload" :
                 customPose && meleeActive ? upperMelee : LoadoutRules.IsMelee(weapon) ? "SwordHold" : Time.time < fireUntil ? "Fire" :

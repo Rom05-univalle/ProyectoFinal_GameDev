@@ -55,7 +55,7 @@ namespace LineaDeRuptura.Missions
                 runStyle = (int)(id % (uint)RunStates.Length);
                 gaitSeed = ((id * 2654435761u) % 1000u) * 0.001f;
                 hunchPitch = Mathf.Lerp(9f, 18f, ((id * 17u) % 10u) / 9f);
-                torsoRoll = Mathf.Lerp(-7f, 7f, ((id * 31u) % 11u) / 10f);
+                torsoRoll = Mathf.Lerp(-3.5f, 3.5f, ((id * 31u) % 11u) / 10f);
                 headCant = Mathf.Lerp(-14f, 14f, ((id * 53u) % 13u) / 12f);
                 previousPosition = transform.position;
                 previousHealth = enemy.Health;
@@ -170,7 +170,7 @@ namespace LineaDeRuptura.Missions
                 float twitch = Mathf.Sin(t * 21f) * 6.5f * twitchWindow;
                 float extraHunch = next == "RunSprint" ? 13f : next == "Shamble" ? 6f : 0f;
                 float pitch = hunchPitch + extraHunch + Mathf.Sin(t * 2.4f) * 2.5f;
-                float roll = torsoRoll + Mathf.Sin(t * 1.9f) * 3.0f;
+                float roll = torsoRoll + Mathf.Sin(t * 1.9f) * 1.6f;
 
                 if (spine != null)
                 {

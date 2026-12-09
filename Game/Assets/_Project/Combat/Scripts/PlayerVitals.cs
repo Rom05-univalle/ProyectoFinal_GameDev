@@ -253,6 +253,7 @@ namespace LineaDeRuptura.Combat
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
             if (mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished) return;
+            if (motor != null && motor.DodgeInvulnerable) return;
             DamageDirection = direction.normalized;
             HealTimer = default;
             HealingTarget = PlayerRef.None;

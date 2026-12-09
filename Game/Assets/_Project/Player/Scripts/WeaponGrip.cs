@@ -53,6 +53,7 @@ namespace LineaDeRuptura.Player
         private static readonly int CrouchState = Animator.StringToHash("Crouch");
         private static readonly int DodgeState = Animator.StringToHash("Dodge");
         private float shotTime = float.NegativeInfinity;
+        private float lastDodgePoseTime = float.NegativeInfinity;
 
         private void Awake()
         {
@@ -184,7 +185,7 @@ namespace LineaDeRuptura.Player
             if (animator == null) return motor.Dodging ? 0f : 1f;
             var cur = animator.GetCurrentAnimatorStateInfo(0);
             if (cur.shortNameHash == DodgeState)
-                return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.46f, 0.72f, cur.normalizedTime));
+                return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.46f, 0.82f, cur.normalizedTime));
             if (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == DodgeState)
                 return 0f;
             return motor.Dodging ? 0f : 1f;
@@ -793,13 +794,20 @@ namespace LineaDeRuptura.Player
                 return;
             }
             var body = motor.transform;
+            var firearmMuzzle = weapon == WeaponId.Pistol ? pistolMuzzle : weapon == WeaponId.Rifle ? rifleMuzzle : null;
             if (motor.Dodging)
             {
                 meleeBalance = 0;
+                lastDodgePoseTime = Time.time;
                 // During the stand-up half of Roll, bring Bat/Machete cleanly forward around the right side so Roll does not pin the weapon behind the back.
                 float rollW = RollStandupWeight();
-                if (rollW > 0.001f && (weapon == WeaponId.Bat || weapon == WeaponId.Machete))
-                    FitOneHandMelee(body, weapon, rollW);
+                if (rollW > 0.001f)
+                {
+                    if (weapon == WeaponId.Bat || weapon == WeaponId.Machete)
+                        FitOneHandMelee(body, weapon, rollW);
+                    else if (firearmMuzzle != null)
+                        FitFirearmRollStandup(body, firearmMuzzle, rollW);
+                }
                 return;
             }
             if (balanceUpperBody)
@@ -815,12 +823,21 @@ namespace LineaDeRuptura.Player
 
             bool aim = combat.HasGun && motor.WeaponFacing;
             bool fittedRifle = fitRifleToBothHands && rifleStock != null;
+            float firearmIkWeight = 1f;
+            if (firearmMuzzle != null)
+            {
+                // Start from the low carry on the first frame that leaves Dodge.
+                float recoveryElapsed = Time.time - lastDodgePoseTime - Time.deltaTime;
+                firearmIkWeight = Mathf.SmoothStep(0f, 1f, recoveryElapsed / 0.12f);
+                if (firearmIkWeight < 1f)
+                    FitFirearmRollStandup(body, firearmMuzzle, 1f);
+            }
             if (fittedRifle && weapon == WeaponId.Rifle)
-                FitRifle(body, aim);
+                FitRifle(body, aim, firearmIkWeight);
             else if (combat.Reloading)
             {
                 if (weapon == WeaponId.Pistol && pistolMuzzle != null)
-                    FitPistolReload(body);
+                    FitPistolReload(body, firearmIkWeight);
                 StabilizeHead(body, false);
                 return;
             }
@@ -836,16 +853,16 @@ namespace LineaDeRuptura.Player
                 var handGoal = origin - direction * recoil - turn * (muzzle.position - right.Hand.position);
                 var wrist = Quaternion.Slerp(right.Hand.rotation, turn * right.Hand.rotation, weight);
                 right.Reach(Vector3.Lerp(right.Hand.position, handGoal, weight),
-                    body.right * 0.65f - Vector3.up, wrist);
+                    body.right * 0.65f - Vector3.up, wrist, firearmIkWeight);
                 if (weapon == WeaponId.Pistol)
-                    FitPistolSupport(body, weight);
+                    FitPistolSupport(body, weight, firearmIkWeight);
             }
             else if (weapon == WeaponId.Pistol && pistolSupportGrip != null && motor.Velocity.sqrMagnitude < 16f)
             {
                 var turn = Quaternion.LookRotation(pistolMuzzle.forward, body.up) * Quaternion.Inverse(pistolMuzzle.rotation);
                 var target = pistolMuzzle.position - turn * (pistolMuzzle.position - right.Hand.position);
-                right.Reach(target, body.right * 0.65f - Vector3.up, turn * right.Hand.rotation);
-                FitPistolSupport(body, 1);
+                right.Reach(target, body.right * 0.65f - Vector3.up, turn * right.Hand.rotation, firearmIkWeight);
+                FitPistolSupport(body, 1, firearmIkWeight);
             }
             else if (weapon == WeaponId.Pistol && pistolMuzzle != null)
             {
@@ -853,7 +870,7 @@ namespace LineaDeRuptura.Player
                 var carryDir = (body.forward - body.up * 0.32f + body.right * 0.08f).normalized;
                 var turn = Quaternion.LookRotation(carryDir, body.up) * Quaternion.Inverse(pistolMuzzle.rotation);
                 var target = right.Shoulder + body.TransformDirection(new Vector3(0.06f, -0.20f, 0.30f));
-                right.Reach(target, body.right * 0.7f - body.up, turn * right.Hand.rotation);
+                right.Reach(target, body.right * 0.7f - body.up, turn * right.Hand.rotation, firearmIkWeight);
             }
             else if (weapon == WeaponId.Bat || weapon == WeaponId.Machete)
             {
@@ -861,9 +878,21 @@ namespace LineaDeRuptura.Player
             }
 
             if (weapon == WeaponId.Rifle && !fittedRifle)
-                left.Reach(rifleForegrip.position, -body.right * 0.65f - Vector3.up, left.Hand.rotation);
+                left.Reach(rifleForegrip.position, -body.right * 0.65f - Vector3.up, left.Hand.rotation, firearmIkWeight);
 
             StabilizeHead(body, aim);
+        }
+
+        private void FitFirearmRollStandup(Transform body, Transform muzzle, float rollW)
+        {
+            var handGoal = right.Shoulder + body.TransformDirection(new Vector3(0.12f, -0.26f, 0.30f));
+            var target = Vector3.Lerp(right.Hand.position, handGoal, rollW)
+                + body.right * (0.10f * Mathf.Sin(rollW * Mathf.PI));
+            var lowDirection = body.TransformDirection(new Vector3(0.08f, -0.32f, 1f));
+            var turn = Quaternion.LookRotation(lowDirection, body.up) * Quaternion.Inverse(muzzle.rotation);
+            var wrist = Quaternion.Slerp(right.Hand.rotation, turn * right.Hand.rotation, rollW);
+            var elbowHint = Vector3.Lerp(right.Elbow - right.Shoulder, body.right * 0.85f - body.up * 0.7f, rollW);
+            right.Reach(target, elbowHint, wrist);
         }
 
         private void FitOneHandMelee(Transform body, WeaponId weapon, float weight = 1f)
@@ -1033,16 +1062,16 @@ namespace LineaDeRuptura.Player
             }
         }
 
-        private void FitPistolSupport(Transform body, float weight)
+        private void FitPistolSupport(Transform body, float weight, float ikWeight)
         {
             if (pistolSupportGrip == null || !hasPalmBasis) return;
             var support = LeftGripRotation(pistolSupportGrip);
             var target = pistolSupportGrip.position - support * leftPalmContact;
             left.Reach(Vector3.Lerp(left.Hand.position, target, weight),
-                -body.right * 0.65f - body.up, Quaternion.Slerp(left.Hand.rotation, support, weight));
+                -body.right * 0.65f - body.up, Quaternion.Slerp(left.Hand.rotation, support, weight), ikWeight);
         }
 
-        private void FitPistolReload(Transform body)
+        private void FitPistolReload(Transform body, float ikWeight)
         {
             float phase = 1f - Mathf.Clamp01(combat.ReloadRemaining / PlayerCombat.ReloadDuration(WeaponId.Pistol));
             float tilt = Mathf.SmoothStep(0f, 1f, phase / 0.18f) * Mathf.SmoothStep(1f, 0f, (phase - 0.84f) / 0.16f);
@@ -1051,7 +1080,7 @@ namespace LineaDeRuptura.Player
             var holdUp = (body.up + body.right * (0.28f * tilt)).normalized;
             var turn = Quaternion.LookRotation(holdDir, holdUp) * Quaternion.Inverse(pistolMuzzle.rotation);
             var handGoal = right.Shoulder + body.TransformDirection(new Vector3(-0.04f * tilt, -0.10f + 0.04f * tilt, 0.34f - 0.04f * tilt));
-            right.Reach(handGoal, body.right * 0.7f - body.up, turn * right.Hand.rotation);
+            right.Reach(handGoal, body.right * 0.7f - body.up, turn * right.Hand.rotation, ikWeight);
 
             if (!hasPalmBasis || pistolSupportGrip == null) return;
             var magWell = pistolSupportGrip.position - body.up * 0.04f;
@@ -1062,10 +1091,10 @@ namespace LineaDeRuptura.Player
             var support = LeftGripRotation(pistolSupportGrip);
             var gripGoal = Vector3.Lerp(magWell + body.up * insertBump, pouch, reachPouch);
             left.Reach(gripGoal - support * leftPalmContact, -body.right * 0.65f - body.up,
-                Quaternion.Slerp(support, left.Hand.rotation, reachPouch * 0.5f));
+                Quaternion.Slerp(support, left.Hand.rotation, reachPouch * 0.5f), ikWeight);
         }
 
-        private void FitRifle(Transform body, bool aiming)
+        private void FitRifle(Transform body, bool aiming, float ikWeight)
         {
             bool reloading = combat.Reloading;
             float phase = reloading ? 1 - Mathf.Clamp01(combat.ReloadRemaining / PlayerCombat.ReloadDuration(WeaponId.Rifle)) : 0;
@@ -1075,7 +1104,7 @@ namespace LineaDeRuptura.Player
             float aimWeight = aiming && !reloading ? Mathf.InverseLerp(70f, 12f, yawError) : 0;
             var across = body.InverseTransformDirection(right.Shoulder - left.Shoulder);
             float shoulderAngle = Mathf.Atan2(-across.z, across.x) * Mathf.Rad2Deg;
-            spine.rotation = Quaternion.AngleAxis(Mathf.Clamp(33f - shoulderAngle, 0, 26f), body.up) * spine.rotation;
+            spine.rotation = Quaternion.AngleAxis(Mathf.Clamp(33f - shoulderAngle, 0, 26f) * ikWeight, body.up) * spine.rotation;
             float recoil = 0.035f * Mathf.Clamp01(1 - (Time.time - shotTime) / 0.11f);
             var stock = right.Shoulder + body.forward * (0.17f - 0.055f * lower - recoil)
                 + body.right * 0.025f - body.up * (0.06f + 0.105f * lower);
@@ -1107,7 +1136,7 @@ namespace LineaDeRuptura.Player
                         turn * rifleMuzzle.forward, true);
                 }
             }
-            right.Reach(barrel + turn * rightOffset + offset, body.right * 0.25f - body.up, turn * right.Hand.rotation);
+            right.Reach(barrel + turn * rightOffset + offset, body.right * 0.25f - body.up, turn * right.Hand.rotation, ikWeight);
 
             var support = LeftGripRotation(rifleForegrip);
             var grip = rifleForegrip.position;
@@ -1122,7 +1151,7 @@ namespace LineaDeRuptura.Player
                 grip = Vector3.Lerp(grip, Vector3.Lerp(magazine, pouch, reachForPouch), exchange);
                 support = Quaternion.Slerp(support, left.Hand.rotation, exchange * 0.5f);
             }
-            left.Reach(grip - support * leftPalmContact, -body.right * 0.18f - body.up, support);
+            left.Reach(grip - support * leftPalmContact, -body.right * 0.18f - body.up, support, ikWeight);
         }
 
         private Quaternion LeftGripRotation(Transform grip) =>
@@ -1153,6 +1182,7 @@ namespace LineaDeRuptura.Player
             private readonly Transform lower;
             public readonly Transform Hand;
             public Vector3 Shoulder => upper.position;
+            public Vector3 Elbow => lower.position;
 
             public Arm(Animator animator, HumanBodyBones shoulder, HumanBodyBones elbow, HumanBodyBones wrist)
             {
@@ -1181,6 +1211,24 @@ namespace LineaDeRuptura.Player
                 lower.rotation = Quaternion.FromToRotation(Hand.position - lower.position,
                     root + axis * distance - lower.position) * lower.rotation;
                 Hand.rotation = wrist;
+            }
+
+            public void Reach(Vector3 target, Vector3 elbowHint, Quaternion wrist, float weight)
+            {
+                if (weight <= 0f) return;
+                if (weight >= 1f)
+                {
+                    Reach(target, elbowHint, wrist);
+                    return;
+                }
+
+                var upperStart = upper.localRotation;
+                var lowerStart = lower.localRotation;
+                var wristStart = Hand.localRotation;
+                Reach(target, elbowHint, wrist);
+                upper.localRotation = Quaternion.Slerp(upperStart, upper.localRotation, weight);
+                lower.localRotation = Quaternion.Slerp(lowerStart, lower.localRotation, weight);
+                Hand.localRotation = Quaternion.Slerp(wristStart, Hand.localRotation, weight);
             }
 
             public void LimitTravel(Vector3 target, Vector3 axis, ref float near, ref float far)

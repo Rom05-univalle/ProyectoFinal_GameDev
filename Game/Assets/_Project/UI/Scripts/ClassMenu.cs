@@ -103,7 +103,7 @@ namespace LineaDeRuptura.UI
         private void Show(OperatorClass op)
         {
             viewed = op;
-            Select(Math.Min(4, ClassProfile.Level(op) + 1));
+            Select(Math.Min(GrenadierLevels.Maximum, ClassProfile.Level(op) + 1));
         }
 
         private void Select(int level)
@@ -157,6 +157,12 @@ namespace LineaDeRuptura.UI
             }
             perkTitle.text = Names[group + selected - 1];
             perkDetail.text = Effects[group + selected - 1];
+            if (selected == ClassProfile.BaseLevel)
+            {
+                buy.interactable = false;
+                buy.GetComponentInChildren<Text>().text = "INCLUIDO";
+                return;
+            }
             int price = GrenadierLevels.Price(selected);
             buy.interactable = selected == owned + 1 && balance >= price;
             buy.GetComponentInChildren<Text>().text = selected <= owned ? "ADQUIRIDO" :

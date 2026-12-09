@@ -18,7 +18,13 @@ namespace LineaDeRuptura.Networking
         private NetworkEvents events;
         private readonly System.Collections.Generic.Dictionary<PlayerRef, LobbyMember> members = new();
         private readonly System.Collections.Generic.Dictionary<PlayerRef, PlayerCarryover> carryover = new();
+        private static readonly Vector2[] SpawnOffsets =
+        {
+            Vector2.zero, new(0.72f, 0), new(-0.72f, 0), new(0, -0.94f)
+        };
         private int spawnedCount;
+        private bool missionEntered;
+        private bool rosterLocked;
         private bool leaving;
         private bool destroying;
         private OperatorClass soloClass;
@@ -32,6 +38,8 @@ namespace LineaDeRuptura.Networking
         public int InitialSlot { get; set; }
         public PlayerMotor LocalPlayer => runner != null && runner.IsRunning &&
             runner.TryGetPlayerObject(runner.LocalPlayer, out var obj) && obj != null && obj.IsValid ? obj.GetComponent<PlayerMotor>() : null;
+        public bool IsSpectator => missionEntered && runner != null && runner.IsRunning &&
+            runner.GameMode != GameMode.Single && LocalPlayer == null;
 
         private void Awake() => HardDifficulty = LobbyTravel.Hard;
 
@@ -40,9 +48,12 @@ namespace LineaDeRuptura.Networking
             var carryRunner = LobbyTravel.Runner != null && LobbyTravel.Runner.IsRunning
                 ? LobbyTravel.Runner
                 : FindAnyObjectByType<NetworkRunner>();
+            while (this != null && carryRunner != null && carryRunner.IsStarting) await Task.Yield();
+            if (this == null) return;
             if (carryRunner != null && carryRunner.IsRunning)
             {
                 runner = carryRunner;
+                rosterLocked = runner.GameMode != GameMode.Single;
                 HardDifficulty = LobbyTravel.Hard;
                 InitialSlot = LobbyTravel.InitialSlot;
                 soloClass = ClassProfile.Selected;
@@ -110,6 +121,7 @@ namespace LineaDeRuptura.Networking
                 Status = mode == GameMode.Single ? "Partida individual" : "Sala " + room;
                 if (spawnPoint != null) input.SetInitialLook(spawnPoint.eulerAngles.y, 6f);
                 input.Capture(true);
+                missionEntered = true;
             }
             catch (System.Exception exception)
             {
@@ -129,7 +141,11 @@ namespace LineaDeRuptura.Networking
             events.PlayerJoined.AddListener(PlayerJoined);
             events.PlayerLeft.AddListener(PlayerLeft);
             events.OnShutdown.AddListener(Shutdown);
+            events.OnConnectRequest.AddListener(AcceptConnection);
         }
+
+        private static void AcceptConnection(NetworkRunner source, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) =>
+            request.Accept();
 
         private System.Collections.IEnumerator EnterFromLobby()
         {
@@ -141,6 +157,7 @@ namespace LineaDeRuptura.Networking
             Status = "Sala " + runner.SessionInfo.Name;
             if (spawnPoint != null) input.SetInitialLook(spawnPoint.eulerAngles.y, 6f);
             input.Capture(true);
+            missionEntered = true;
         }
 
         public async Task Leave()
@@ -168,14 +185,11 @@ namespace LineaDeRuptura.Networking
         {
             if (!source.IsServer || source.TryGetPlayerObject(player, out _)) return;
             bool hasClass = members.TryGetValue(player, out var member);
+            if (rosterLocked && !hasClass) return;
             var selection = source.GameMode == GameMode.Single ? (hasClass ? member.Class : soloClass) : member.Class;
-            // Use sequential join slot instead of OperatorClass so duplicate classes never spawn overlapping.
-            int slot = spawnedCount++;
-            int lateral = slot == 0 ? 0 : (slot % 2 == 1 ? 1 : -1) * ((slot + 1) / 2);
-            var candidate = spawnPoint.position + spawnPoint.right * (lateral * 1.15f);
-            var position = UnityEngine.AI.NavMesh.SamplePosition(candidate, out var navHit, 1.8f, UnityEngine.AI.NavMesh.AllAreas)
-                ? navHit.position : candidate;
-            int level = hasClass ? member.ClassLevel : player == source.LocalPlayer ? ClassProfile.Level(selection) : 0;
+            var position = ResolvePlayerSpawn(spawnPoint, spawnedCount++, spawnPoint.position);
+            int level = hasClass ? ClassProfile.ClampLevel(member.ClassLevel) :
+                player == source.LocalPlayer ? ClassProfile.Level(selection) : ClassProfile.BaseLevel;
             string displayName = hasClass && !string.IsNullOrWhiteSpace(member.Name.ToString())
                 ? member.Name.ToString()
                 : player == source.LocalPlayer ? ClassProfile.PlayerName : $"Jugador {player.PlayerId}";
@@ -213,9 +227,23 @@ namespace LineaDeRuptura.Networking
             }
         }
 
+        internal static Vector3 ResolvePlayerSpawn(Transform anchor, int slot, Vector3 fallback)
+        {
+            if (anchor == null) return fallback;
+            var offset = SpawnOffsets[slot % SpawnOffsets.Length];
+            var candidate = anchor.position + anchor.right * offset.x + anchor.forward * offset.y;
+            if (UnityEngine.AI.NavMesh.SamplePosition(candidate, out var hit, 0.55f, UnityEngine.AI.NavMesh.AllAreas) &&
+                !Physics.CheckCapsule(hit.position + Vector3.up * 0.33f, hit.position + Vector3.up * 1.50f,
+                    0.28f, 5, QueryTriggerInteraction.Ignore))
+                return hit.position;
+            return fallback;
+        }
+
         private void PlayerLeft(NetworkRunner source, PlayerRef player)
         {
-            if (source.IsServer && source.TryGetPlayerObject(player, out var obj)) source.Despawn(obj);
+            if (!source.IsServer) return;
+            members.Remove(player);
+            if (source.TryGetPlayerObject(player, out var obj)) source.Despawn(obj);
         }
 
         private void Shutdown(NetworkRunner source, ShutdownReason reason)
@@ -241,6 +269,7 @@ namespace LineaDeRuptura.Networking
             events.PlayerJoined.RemoveListener(PlayerJoined);
             events.PlayerLeft.RemoveListener(PlayerLeft);
             events.OnShutdown.RemoveListener(Shutdown);
+            events.OnConnectRequest.RemoveListener(AcceptConnection);
         }
     }
 }

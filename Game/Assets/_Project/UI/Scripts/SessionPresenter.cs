@@ -183,12 +183,14 @@ namespace LineaDeRuptura.UI
             hasMarkerTarget = false;
             var player = session.LocalPlayer;
             bool active = player != null;
+            bool spectator = session.IsSpectator;
+            bool participating = active || spectator;
             UpdateHitMarker(active ? player.GetComponent<PlayerCombat>() : null);
             var mission = FindAnyObjectByType<MissionDirector>();
-            bool finished = active && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished;
-            bool showResult = finished && (cinematics == null || (mission.Stage == MissionStage.Success
+            bool finished = participating && mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished;
+            bool showResult = finished && (spectator || cinematics == null || (mission.Stage == MissionStage.Success
                 ? cinematics.SuccessPresented : !cinematics.Playing));
-            if (showResult)
+            if (showResult && active)
             {
                 var condition = player.GetComponent<PlayerVitals>();
                 int points = mission.Stage == MissionStage.Success && condition.Alive ? Progression.ClassProfile.NormalSuccessCoins :
@@ -196,21 +198,24 @@ namespace LineaDeRuptura.UI
                 session.RecordResult(player.Operator, points, mission.RewardReceipt.ToString());
             }
             if (finished && !wasFinished) input.Capture(false);
-            if (!finished && wasFinished && active) input.Capture(true);
+            if (!finished && wasFinished && participating) input.Capture(true);
             wasFinished = finished;
             bool cinematic = cinematics != null && cinematics.Playing;
-            bool showMenu = active && !input.Captured && !finished && !cinematic;
+            bool showMenu = participating && !input.Captured && !finished && !cinematic;
             bool openingMenu = showMenu && !menu.activeSelf;
             menu.SetActive(showMenu);
             connecting.SetActive(!active && session.Busy);
-            hud.SetActive(active && !cinematic && !finished && !showMenu);
+            hud.SetActive(participating && !cinematic && !finished && !showMenu);
+            weaponTitle.transform.parent.gameObject.SetActive(active);
+            if (!active) grenadeResources.transform.parent.gameObject.SetActive(false);
             bool openingResult = showResult && !resultPanel.activeSelf;
             resultPanel.SetActive(showResult);
             status.text = session.Status;
             bool hostInCoop = session.Runner != null && session.Runner.IsRunning && session.Runner.IsServer &&
                 session.Runner.GameMode != GameMode.Single;
             var pauseLeaveText = leave != null ? leave.GetComponentInChildren<Text>() : null;
-            if (pauseLeaveText != null) pauseLeaveText.text = hostInCoop ? "Volver a la sala" : "Abandonar misión";
+            if (pauseLeaveText != null) pauseLeaveText.text = spectator ? "Salir de espectador" :
+                hostInCoop ? "Volver a la sala" : "Abandonar misión";
             var resLeaveText = resultLeave != null ? resultLeave.GetComponentInChildren<Text>() : null;
             if (resLeaveText != null) resLeaveText.text = hostInCoop ? "Volver a la sala" : "Volver al inicio";
             resume.interactable = leave.interactable = resultLeave.interactable = !session.Busy;
@@ -263,16 +268,37 @@ namespace LineaDeRuptura.UI
                 LayoutResultButtons(hasNext);
                 string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
                 string detail = success ? MissionCatalog.Get(mission.MissionId).SuccessDetail : "Repite la etapa o vuelve al inicio.";
-                if (session.Runner != null && !session.Runner.IsServer)
+                if (spectator)
+                    detail += "\nAl volver a la sala podrás elegir clase para la próxima misión.";
+                else if (session.Runner != null && !session.Runner.IsServer)
                     detail += hasNext
                         ? "\nEl anfitrión puede continuar a la siguiente misión o repetir esta."
                         : "\nEl anfitrión puede reiniciar la misión.";
-                detail += $"\n+{session.MissionReward} puntos · {Progression.ClassProfile.Label(player.Operator)} · Saldo {session.ResultBalance}";
+                if (active)
+                    detail += $"\n+{session.MissionReward} puntos · {Progression.ClassProfile.Label(player.Operator)} · Saldo {session.ResultBalance}";
                 result.text = title + "\n" + detail;
                 retryLabel.text = success ? "Jugar de nuevo" : "Reintentar";
                 UpdateResultSelection(openingResult);
             }
             if (!hud.activeSelf) return;
+            if (mission != null && mission.Object != null && mission.Object.IsValid)
+            {
+                markerPosition = mission.WaypointPosition + Vector3.up * 0.65f;
+                hasMarkerTarget = true;
+                string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
+                objective.text = MissionCatalog.ObjectiveText(mission.MissionId, mission.Stage, countdown);
+                if (active && !mission.Finished && mission.Remaining <= 0)
+                    objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.WaypointPosition)) + " m";
+                if (spectator) objective.text += "\nESPECTADOR · Entrarás al volver a la sala";
+                else if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
+            }
+            if (spectator)
+            {
+                interaction.text = shoulderCamera != null && shoulderCamera.Spectating
+                    ? $"Viendo a {shoulderCamera.SpectatedName} · Clic: cambiar · Esc: menú"
+                    : "Esperando al equipo · Esc: menú";
+                return;
+            }
             var vitals = player.GetComponent<PlayerVitals>();
             var combat = player.GetComponent<PlayerCombat>();
             var weapon = combat.Equipped;
@@ -300,16 +326,6 @@ namespace LineaDeRuptura.UI
             }
             if (combat.Reloading) ammoCount.text = "RECARGANDO";
             if (vitals.Healing) resources.text += "  ·  CURANDO";
-            if (mission != null && mission.Object != null && mission.Object.IsValid)
-            {
-                markerPosition = mission.WaypointPosition + Vector3.up * 0.65f;
-                hasMarkerTarget = true;
-                string countdown = "  ·  " + Mathf.CeilToInt(mission.Remaining) + " s";
-                objective.text = MissionCatalog.ObjectiveText(mission.MissionId, mission.Stage, countdown);
-                if (!mission.Finished && mission.Remaining <= 0)
-                    objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.WaypointPosition)) + " m";
-                if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
-            }
             interaction.text = "1/2 arma · R recargar · V marcar · Esc menú";
             if (!vitals.Alive)
             {

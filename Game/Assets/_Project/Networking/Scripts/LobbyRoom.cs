@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Fusion;
 using LineaDeRuptura.Missions;
+using LineaDeRuptura.Progression;
 using UnityEngine.SceneManagement;
 
 namespace LineaDeRuptura.Networking
@@ -79,23 +80,35 @@ namespace LineaDeRuptura.Networking
                 if (Members.ContainsKey(player)) continue;
                 var assigned = OperatorClass.Combatant;
                 string name = $"Jugador {player.PlayerId}";
-                int level = 0;
+                int level = ClassProfile.BaseLevel;
                 if (LobbyTravel.ReturningToLobby && LobbyTravel.Members.TryGetValue(player, out var saved))
                 {
                     assigned = saved.Class;
                     if (!string.IsNullOrWhiteSpace(saved.Name.ToString())) name = saved.Name.ToString();
-                    level = saved.ClassLevel;
+                    level = ClassProfile.ClampLevel(saved.ClassLevel);
                 }
                 else
                 {
                     for (int index = 0; index < Capacity; index++)
                     {
                         var candidate = (OperatorClass)index;
-                        if (CountOf(candidate, player) == 0) { assigned = candidate; break; }
+                        if (CountOf(candidate, player) == 0 && !ReservedForReturningPlayer(candidate))
+                        {
+                            assigned = candidate;
+                            break;
+                        }
                     }
                 }
                 Members.Add(player, new LobbyMember { Class = assigned, Name = name, ClassLevel = level, Ready = false });
             }
+        }
+
+        private static bool ReservedForReturningPlayer(OperatorClass selection)
+        {
+            if (!LobbyTravel.ReturningToLobby) return false;
+            foreach (var member in LobbyTravel.Members.Values)
+                if (member.Class == selection) return true;
+            return false;
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
@@ -103,17 +116,13 @@ namespace LineaDeRuptura.Networking
         {
             if (Launching || !Members.TryGet(info.Source, out var member) ||
                 !Available(selection, info.Source)) return;
-            if (member.Class == selection)
+            if (member.Class != selection)
             {
-                member.Name = Progression.ClassProfile.SanitizeName(playerName.ToString());
-                member.ClassLevel = Progression.GrenadierLevels.Clamp(classLevel);
-                Members.Set(info.Source, member);
-                return;
+                member.Class = selection;
+                member.Ready = false;
             }
-            member.Class = selection;
-            member.Ready = false;
-            member.Name = Progression.ClassProfile.SanitizeName(playerName.ToString());
-            member.ClassLevel = Progression.GrenadierLevels.Clamp(classLevel);
+            member.Name = ClassProfile.SanitizeName(playerName.ToString());
+            member.ClassLevel = ClassProfile.ClampLevel(classLevel);
             Members.Set(info.Source, member);
         }
 
@@ -121,9 +130,8 @@ namespace LineaDeRuptura.Networking
         public void RPC_SetProfile(NetworkString<_16> playerName, int classLevel, RpcInfo info = default)
         {
             if (Launching || !Members.TryGet(info.Source, out var member)) return;
-            string clean = Progression.ClassProfile.SanitizeName(playerName.ToString());
-            member.Name = clean;
-            member.ClassLevel = Progression.GrenadierLevels.Clamp(classLevel);
+            member.Name = ClassProfile.SanitizeName(playerName.ToString());
+            member.ClassLevel = ClassProfile.ClampLevel(classLevel);
             Members.Set(info.Source, member);
         }
 
@@ -133,9 +141,8 @@ namespace LineaDeRuptura.Networking
             if (Launching || !Members.TryGet(info.Source, out var member)) return;
             if (ready && !CanSetReady(info.Source)) return;
             member.Ready = ready;
-            member.Name = Progression.ClassProfile.SanitizeName(playerName.ToString());
-            member.ClassLevel = ready
-                ? Progression.GrenadierLevels.Clamp(classLevel) : 0;
+            member.Name = ClassProfile.SanitizeName(playerName.ToString());
+            member.ClassLevel = ClassProfile.ClampLevel(classLevel);
             Members.Set(info.Source, member);
         }
 
@@ -158,14 +165,21 @@ namespace LineaDeRuptura.Networking
         {
             if (!CanLaunch) return;
             var definition = MissionCatalog.Get(SelectedMission);
+            bool continuing = LobbyTravel.ReturningToLobby && LobbyTravel.Mission == SelectedMission &&
+                LobbyTravel.Hard == (bool)HardDifficulty;
+            if (continuing)
+            {
+                foreach (var member in Members)
+                    if (!LobbyTravel.Members.TryGetValue(member.Key, out var previous) || previous.Class != member.Value.Class)
+                        LobbyTravel.Carryover.Remove(member.Key);
+            }
+            else LobbyTravel.Carryover.Clear();
             Launching = true;
-            Runner.SessionInfo.IsOpen = false;
             LobbyTravel.ReturningToLobby = false;
             LobbyTravel.Hard = HardDifficulty;
             LobbyTravel.InitialSlot = initialSlot;
             LobbyTravel.Mission = SelectedMission;
             LobbyTravel.Members.Clear();
-            LobbyTravel.Carryover.Clear();
             foreach (var member in Members) LobbyTravel.Members[member.Key] = member.Value;
             Runner.LoadScene(definition.ScenePath, LoadSceneMode.Single);
         }

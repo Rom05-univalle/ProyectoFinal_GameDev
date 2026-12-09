@@ -136,7 +136,7 @@ namespace LineaDeRuptura.UI
                 DontDestroyOnLoad(runner.gameObject);
                 events = runner.GetComponent<NetworkEvents>();
                 events.OnShutdown.AddListener(Disconnected);
-                events.OnConnectRequest.AddListener(CheckJoin);
+                events.OnConnectRequest.AddListener(AcceptConnection);
 
                 var scene = new NetworkSceneInfo();
                 scene.AddSceneRef(SceneRef.FromIndex(SceneManager.GetActiveScene().buildIndex));
@@ -191,9 +191,9 @@ namespace LineaDeRuptura.UI
             if (events != null)
             {
                 events.OnShutdown.RemoveListener(Disconnected);
-                events.OnConnectRequest.RemoveListener(CheckJoin);
+                events.OnConnectRequest.RemoveListener(AcceptConnection);
                 events.OnShutdown.AddListener(Disconnected);
-                events.OnConnectRequest.AddListener(CheckJoin);
+                events.OnConnectRequest.AddListener(AcceptConnection);
             }
             LobbyTravel.Runner = runner;
             if (runner.IsServer && runner.SessionInfo.IsValid) runner.SessionInfo.IsOpen = true;
@@ -266,8 +266,7 @@ namespace LineaDeRuptura.UI
                     string rawName = member.Value.Name.ToString();
                     string baseName = string.IsNullOrWhiteSpace(rawName) ? $"Jugador {member.Key.PlayerId}" : rawName;
                     var label = you ? baseName + " (Tú)" : baseName;
-                    string lvlTag = member.Value.ClassLevel > 0 ? $" N{member.Value.ClassLevel}" : "";
-                    seats[seat++].text = $"{label}   ·   {ClassNames[(int)member.Value.Class]}{lvlTag}   ·   " +
+                    seats[seat++].text = $"{label}   ·   {ClassNames[(int)member.Value.Class]}   ·   " +
                         (member.Value.Ready ? "Listo" : "Preparando");
                 }
             while (seat < seats.Length) seats[seat++].text = "Plaza libre";
@@ -277,14 +276,9 @@ namespace LineaDeRuptura.UI
                 var selection = (OperatorClass)index;
                 bool selected = listed && local.Class == selection;
                 bool taken = listed && room.CountOf(selection, runner.LocalPlayer) > 0;
-                int myLvl = ClassProfile.Level(selection);
                 // Players can switch freely to swap roles, without numbering; duplicates block Ready and Launch.
                 classes[index].interactable = listed && !selected && !starting;
-                string suffix = selected
-                    ? $"  ·  Tu clase{(myLvl > 0 ? $"  ·  N{myLvl}" : "")}"
-                    : taken
-                        ? "  ·  En uso"
-                        : myLvl > 0 ? $"  ·  N{myLvl}" : "";
+                string suffix = selected ? "  ·  Tu clase" : taken ? "  ·  En uso" : "";
                 classes[index].GetComponentInChildren<Text>().text = ClassNames[index] + suffix;
                 StyleClassButton(classes[index], selected);
             }
@@ -334,11 +328,8 @@ namespace LineaDeRuptura.UI
                 room.RPC_SetReady(!local.Ready, ClassProfile.Level(local.Class), ClassProfile.PlayerName);
         }
 
-        private void CheckJoin(NetworkRunner source, NetworkRunnerCallbackArgs.ConnectRequest join, byte[] token)
-        {
-            if (room.Object != null && room.Object.IsValid && room.Launching) join.Refuse();
-            else join.Accept();
-        }
+        private static void AcceptConnection(NetworkRunner source, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) =>
+            request.Accept();
 
         public async void Leave()
         {
@@ -376,7 +367,7 @@ namespace LineaDeRuptura.UI
         {
             if (events == null) return;
             events.OnShutdown.RemoveListener(Disconnected);
-            events.OnConnectRequest.RemoveListener(CheckJoin);
+            events.OnConnectRequest.RemoveListener(AcceptConnection);
         }
     }
 }

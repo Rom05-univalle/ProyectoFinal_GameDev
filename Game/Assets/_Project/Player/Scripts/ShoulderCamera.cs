@@ -107,7 +107,7 @@ namespace LineaDeRuptura.Player
                 var motor = obj.GetComponent<PlayerMotor>();
                 if (motor == null || motor == local) continue;
                 var v = motor.GetComponent<PlayerVitals>();
-                if (v != null && v.Alive) aliveAllies.Add(motor);
+                if (v != null && (v.Alive || (local == null && !v.Dead))) aliveAllies.Add(motor);
             }
             // In single-mode editor verification, allow spectating spawned non-local players too.
             if (aliveAllies.Count == 0 && runner.GameMode == GameMode.Single)
@@ -137,8 +137,9 @@ namespace LineaDeRuptura.Player
                 PlayerPrefs.Save();
             }
             var player = session.LocalPlayer;
-            virtualCamera.enabled = player != null;
-            if (player == null)
+            bool waitingSpectator = player == null && session.IsSpectator;
+            virtualCamera.enabled = player != null || waitingSpectator;
+            if (player == null && !waitingSpectator)
             {
                 RestoreHiddenPlayer();
                 rigInitialized = false;
@@ -147,9 +148,9 @@ namespace LineaDeRuptura.Player
                 aliveAllies.Clear();
                 return;
             }
-            var vitals = player.GetComponent<PlayerVitals>();
-            bool alive = vitals == null || vitals.Alive;
-            bool dead = vitals != null && vitals.Dead;
+            var vitals = player != null ? player.GetComponent<PlayerVitals>() : null;
+            bool alive = !waitingSpectator && (vitals == null || vitals.Alive);
+            bool dead = waitingSpectator || (vitals != null && vitals.Dead);
             bool downed = vitals != null && vitals.Downed;
             bool beingRevived = vitals != null && vitals.BeingAssisted(out _);
 
@@ -209,6 +210,12 @@ namespace LineaDeRuptura.Player
             {
                 Spectating = false;
                 SpectatedName = null;
+            }
+            if (focus == null)
+            {
+                virtualCamera.enabled = false;
+                rigInitialized = false;
+                return;
             }
 
             var focusVitals = focus.GetComponent<PlayerVitals>();
@@ -287,9 +294,10 @@ namespace LineaDeRuptura.Player
             follow.ShoulderOffset = shoulder;
             follow.VerticalArmLength = currentVerticalArm;
             follow.CameraDistance = currentDistance;
-            var combat = player.GetComponent<PlayerCombat>();
-            bool grounded = player.OnSlopeGround;
-            float sprintBlend = Mathf.InverseLerp(3.8f, 5.4f, Vector3.ProjectOnPlane(player.Velocity, Vector3.up).magnitude);
+            var combat = player != null ? player.GetComponent<PlayerCombat>() : null;
+            bool grounded = player != null && player.OnSlopeGround;
+            float sprintBlend = player == null ? 0 : Mathf.InverseLerp(3.8f, 5.4f,
+                Vector3.ProjectOnPlane(player.Velocity, Vector3.up).magnitude);
             float baseFov = aiming ? (player.HasLevel(OperatorClass.Technician, 2) && combat.HasGun ? 43f : 48f) : 65f;
             if (observedCombat == combat && alive && !Spectating)
             {
@@ -327,10 +335,10 @@ namespace LineaDeRuptura.Player
                 shakeTrauma = 0f;
             }
             observedCombat = combat;
-            observedShot = combat.ShotSerial;
-            observedMeleeContact = combat.MeleeContactSerial;
+            observedShot = combat != null ? combat.ShotSerial : 0;
+            observedMeleeContact = combat != null ? combat.MeleeContactSerial : 0;
             observedHealth = vitals != null ? vitals.Health : 100f;
-            wasDodging = player.Dodging;
+            wasDodging = player != null && player.Dodging;
             wasGrounded = grounded;
 
             recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-18f * dt));

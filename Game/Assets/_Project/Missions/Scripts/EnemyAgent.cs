@@ -56,8 +56,8 @@ namespace LineaDeRuptura.Missions
         private Collider body;
         private Vector3 pathTarget;
         private Vector3 homePosition;
-        private float baseSpeed = 2.81f;
-        private float chaseSpeed = 4.43f;
+        private float baseSpeed;
+        private float chaseSpeed = 3.95f;
         private bool spawnAsAmbient;
         public Collider HeadCollider => head;
         public bool Alive => Health > 0;
@@ -121,10 +121,12 @@ namespace LineaDeRuptura.Missions
             audioPresentation.Reset();
             agent = GetComponent<NavMeshAgent>();
             body = GetComponent<Collider>();
-            if (agent != null && agent.speed > 0.1f) baseSpeed = agent.speed;
+            // Ambient and chase states write to agent.speed before the instance can be reused.
+            if (baseSpeed <= 0f)
+                baseSpeed = agent.speed > 0.1f ? agent.speed : chaseSpeed;
             uint idHash = Object != null ? Object.Id.Raw : 0u;
-            // Subtle deterministic per-infected speed spread (0.96x..1.04x around +8% base) so packs stagger organically.
-            chaseSpeed = baseSpeed * (0.96f + (idHash % 5u) * 0.02f);
+            // Stagger the pack with a deterministic spread around the prefab speed.
+            chaseSpeed = baseSpeed * (0.97f + (idHash % 5u) * 0.015f);
             var spawnPosition = transform.position;
             agent.enabled = false;
             // Let navigation advance independently. Fusion publishes the root once per tick.
@@ -207,8 +209,9 @@ namespace LineaDeRuptura.Missions
             if (target == null) { agent.isStopped = true; return; }
             var deltaToTarget = target.transform.position - transform.position;
             float horizDistSq = deltaToTarget.x * deltaToTarget.x + deltaToTarget.z * deltaToTarget.z;
-            float vertOffset = Mathf.Abs(deltaToTarget.y);
-            agent.isStopped = (horizDistSq < 1.35f * 1.35f && vertOffset <= 1.55f) || WindupTimer.IsRunning;
+            bool canStrike = CanStrike(target.transform.position, deltaToTarget, horizDistSq);
+            // A player around a corner can be close without being in melee reach.
+            agent.isStopped = (horizDistSq < 1.35f * 1.35f && canStrike) || WindupTimer.IsRunning;
             var heading = agent.isStopped ? deltaToTarget : agent.desiredVelocity;
             heading.y = 0;
             if (heading.sqrMagnitude > 0.01f)
@@ -231,13 +234,11 @@ namespace LineaDeRuptura.Missions
                 {
                     var vd = victim.transform.position - transform.position;
                     float vh = vd.x * vd.x + vd.z * vd.z;
-                    if (vh < 1.70f * 1.70f && Mathf.Abs(vd.y) <= 1.55f &&
-                        !Physics.Linecast(transform.position + Vector3.up * 1.15f, victim.transform.position + Vector3.up * 0.85f, 1, QueryTriggerInteraction.Ignore))
+                    if (CanStrike(victim.transform.position, vd, vh))
                         victim.GetComponent<PlayerVitals>().TakeDamage(12, transform.position - victim.transform.position);
                 }
             }
-            if (horizDistSq < 1.70f * 1.70f && vertOffset <= 1.55f && AttackTimer.ExpiredOrNotRunning(Runner) &&
-                !Physics.Linecast(transform.position + Vector3.up * 1.15f, target.transform.position + Vector3.up * 0.85f, 1, QueryTriggerInteraction.Ignore))
+            if (canStrike && AttackTimer.ExpiredOrNotRunning(Runner))
             {
                 AttackTimer = TickTimer.CreateFromSeconds(Runner, 1.5f);
                 WindupTimer = TickTimer.CreateFromSeconds(Runner, 0.55f);
@@ -245,6 +246,11 @@ namespace LineaDeRuptura.Missions
                 AttackSerial++;
             }
         }
+
+        private bool CanStrike(Vector3 victim, Vector3 delta, float horizontalDistanceSquared) =>
+            horizontalDistanceSquared < 1.70f * 1.70f && Mathf.Abs(delta.y) <= 1.55f &&
+            !Physics.Linecast(transform.position + Vector3.up * 1.15f, victim + Vector3.up * 0.85f,
+                1, QueryTriggerInteraction.Ignore);
 
         private void UpdateAmbientLurking()
         {

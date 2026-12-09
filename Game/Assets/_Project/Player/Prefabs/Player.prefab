@@ -1177,7 +1177,9 @@ MonoBehaviour:
   walkSpeed: 3.2
   runSpeed: 5.4
   crouchSpeed: 1.6
-  dodgeSpeed: 5.4
+  dodgeSpeed: 8.6
+  dodgeDuration: 0.58
+  dodgeIFrameDuration: 0.26
   dodgeCost: 28
   runDrain: 14
   regeneration: 22

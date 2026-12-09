@@ -440,7 +440,9 @@ El prototipo debe probar dos procesos/clientes desde el inicio y permitir una pa
 
 ### 12.2 Sala y conectividad [NET-02]
 
-Crear o unirse por código a una sala de menú previa a la misión, con cuatro plazas, clase visible y estado de preparación. El anfitrión puede iniciar cuando todos los presentes están listos, incluso si está solo. En el primer incremento se cierra la entrada al iniciar. La posibilidad de unirse a una partida en curso sigue pendiente de decisión. Validar región y conexión en los dos equipos disponibles.
+Crear o unirse por código a una sala con cuatro plazas, clase visible y estado de preparación. El anfitrión puede iniciar cuando todos los presentes estén listos y tengan clases distintas, incluso si juega solo.
+
+Durante una misión, una plaza libre admite a un espectador que puede alternar la cámara entre operadores y esperar el regreso a la sala. Los espectadores ocupan una de las cuatro plazas, carecen de personaje y empiezan a jugar al elegir clase y marcar listo para la próxima partida. Si el anfitrión elige la siguiente misión con espectadores conectados, el grupo vuelve a la sala con esa misión seleccionada. Si reintenta la actual, los espectadores siguen mirando. Validar región y conexión en los dos equipos disponibles.
 
 Si un cliente abandona, se libera su carga en un punto válido y se recalcula la condición de derrota con participantes restantes. Si abandona el anfitrión, la base termina la misión sin recompensas nuevas y vuelve al menú con explicación. Migración de host y reconexión durante misión son ampliaciones; no quedan ocultas como funcionalidades supuestas.
 

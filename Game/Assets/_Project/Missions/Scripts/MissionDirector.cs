@@ -457,17 +457,8 @@ namespace LineaDeRuptura.Missions
             };
         }
 
-        private static Vector3 ResolveCheckpointSpawn(Transform anchor, int slot, Vector3 fallback)
-        {
-            if (anchor == null) return fallback;
-            int lateral = slot == 0 ? 0 : (slot % 2 == 1 ? 1 : -1) * ((slot + 1) / 2);
-            var candidate = anchor.position + anchor.right * (lateral * 1.15f);
-            if (NavMesh.SamplePosition(candidate, out var hit, 2.0f, NavMesh.AllAreas))
-                return hit.position;
-            if (NavMesh.SamplePosition(anchor.position, out hit, 2.0f, NavMesh.AllAreas))
-                return hit.position;
-            return anchor.position;
-        }
+        private static Vector3 ResolveCheckpointSpawn(Transform anchor, int slot, Vector3 fallback) =>
+            Networking.GameSession.ResolvePlayerSpawn(anchor, slot, fallback);
 
         public InteractionResult TryInteract(PlayerCombat player)
         {
@@ -528,7 +519,8 @@ namespace LineaDeRuptura.Missions
                 Physics.Linecast(origin + Vector3.up * 0.65f, ground + Vector3.up * 0.3f, 1, QueryTriggerInteraction.Ignore))
                 return false;
             int squadCount = 0;
-            foreach (var _ in Runner.ActivePlayers) squadCount++;
+            foreach (var playerRef in Runner.ActivePlayers)
+                if (Runner.TryGetPlayerObject(playerRef, out _)) squadCount++;
             SpawnAmmo(ground + Vector3.up * 0.015f, AmmoSupply.Field, Mathf.Max(2, squadCount));
             return true;
         }
@@ -774,9 +766,14 @@ namespace LineaDeRuptura.Missions
             Networking.LobbyTravel.Hard = HardDifficulty;
             Networking.LobbyTravel.InitialSlot = 0;
             Networking.LobbyTravel.Mission = nextId;
+            bool spectatorsWaiting = false;
             foreach (var player in Runner.ActivePlayers)
             {
-                if (!Runner.TryGetPlayerObject(player, out var obj)) continue;
+                if (!Runner.TryGetPlayerObject(player, out var obj))
+                {
+                    spectatorsWaiting = true;
+                    continue;
+                }
                 var motor = obj.GetComponent<Player.PlayerMotor>();
                 if (motor != null)
                 {
@@ -806,7 +803,12 @@ namespace LineaDeRuptura.Missions
                 Runner.SetPlayerObject(player, null);
                 Runner.Despawn(obj);
             }
-            Runner.LoadScene(nextDef.ScenePath, UnityEngine.SceneManagement.LoadSceneMode.Single);
+            // Waiting players choose from the remaining classes before the new mission starts.
+            Networking.LobbyTravel.ReturningToLobby = spectatorsWaiting;
+            if (spectatorsWaiting)
+                Runner.LoadScene(SceneRef.FromIndex(0), UnityEngine.SceneManagement.LoadSceneMode.Single);
+            else
+                Runner.LoadScene(nextDef.ScenePath, UnityEngine.SceneManagement.LoadSceneMode.Single);
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority)]

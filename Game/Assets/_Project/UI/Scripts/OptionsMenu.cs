@@ -9,14 +9,24 @@ namespace LineaDeRuptura.UI
 {
     public sealed class OptionsMenu : MonoBehaviour
     {
-        [SerializeField] private Button audioTab, cameraTab, back;
-        [SerializeField] private GameObject audioPage, cameraPage;
+        [SerializeField] private Button audioTab, cameraTab, displayTab, back;
+        [SerializeField] private GameObject audioPage, cameraPage, displayPage;
+        [SerializeField] private Button[] displayModes;
+        [SerializeField] private Text displayResolution;
         [SerializeField] private Slider[] volumes;
         [SerializeField] private Text[] values;
         [SerializeField] private Slider sensitivity;
         [SerializeField] private Toggle invert;
         [SerializeField] private AudioMixer mixer;
         private GameObject previousFocus;
+        private Button[] tabs;
+        private Page page;
+        private DisplayModeOption? shownMode;
+        private Vector2Int shownResolution;
+        private enum Page { Audio, Camera, Display }
+        private static readonly Color Slate = new Color32(37, 43, 47, 255);
+        private static readonly Color Crimson = new Color32(105, 38, 50, 255);
+        private static readonly Color Focus = new Color32(143, 54, 67, 255);
         private static readonly string[] Channels = { "MasterVolume", "MusicAmbienceVolume", "SFXVolume", "UIVolume" };
         private const string Key = "campaign.options.";
         public static float LookScale { get; private set; } = 1;
@@ -37,8 +47,21 @@ namespace LineaDeRuptura.UI
 
         private void Awake()
         {
-            audioTab.onClick.AddListener(() => Category(true));
-            cameraTab.onClick.AddListener(() => Category(false));
+            tabs = new[] { audioTab, cameraTab, displayTab };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var category = (Page)i;
+                tabs[i].onClick.AddListener(() => Category(category));
+            }
+            for (int i = 0; i < displayModes.Length; i++)
+            {
+                var mode = (DisplayModeOption)i;
+                displayModes[i].onClick.AddListener(() =>
+                {
+                    DisplaySettings.SetMode(mode);
+                    RefreshDisplay();
+                });
+            }
             back.onClick.AddListener(Close);
             for (int i = 0; i < volumes.Length; i++)
             {
@@ -59,7 +82,9 @@ namespace LineaDeRuptura.UI
             bool pointerOpened = Mouse.current?.leftButton.wasReleasedThisFrame == true;
             previousFocus = pointerOpened ? null : EventSystem.current?.currentSelectedGameObject;
             gameObject.SetActive(true);
-            Category(true);
+            Category(Page.Audio);
+            DisplaySettings.SyncExternalMode();
+            RefreshDisplay();
             for (int i = 0; i < volumes.Length; i++)
             {
                 mixer.GetFloat(Channels[i], out float db);
@@ -75,11 +100,12 @@ namespace LineaDeRuptura.UI
 
         private void Update()
         {
+            if (page == Page.Display) RefreshDisplay();
             var events = EventSystem.current;
             if (events == null || events.currentSelectedGameObject != null ||
                 !(events.currentInputModule is InputSystemUIInputModule module)) return;
             if (module.move?.action?.WasPerformedThisFrame() == true)
-                events.SetSelectedGameObject((audioPage.activeSelf ? audioTab : cameraTab).gameObject);
+                events.SetSelectedGameObject(tabs[(int)page].gameObject);
         }
 
         public void Close()
@@ -89,26 +115,71 @@ namespace LineaDeRuptura.UI
             EventSystem.current?.SetSelectedGameObject(previousFocus);
         }
 
-        private void Category(bool audio)
+        private void OnDisable() => DisplaySettings.SaveWindowSize();
+
+        private void Category(Page category)
         {
-            audioPage.SetActive(audio);
-            cameraPage.SetActive(!audio);
-            Selectable first = audio ? volumes[0] : sensitivity;
-            Selectable tab = audio ? audioTab : cameraTab;
-            SetNavigation(back, tab, tab);
-            SetNavigation(audioTab, back, first, null, cameraTab);
-            SetNavigation(cameraTab, back, first, audioTab, null);
-            if (audio)
+            page = category;
+            audioPage.SetActive(page == Page.Audio);
+            cameraPage.SetActive(page == Page.Camera);
+            displayPage.SetActive(page == Page.Display);
+            Selectable first = page switch
             {
-                for (int i = 0; i < volumes.Length; i++)
-                    SetNavigation(volumes[i], i == 0 ? tab : volumes[i - 1],
-                        i + 1 == volumes.Length ? back : volumes[i + 1]);
+                Page.Audio => volumes[0],
+                Page.Camera => sensitivity,
+                _ => displayModes[0]
+            };
+            var tab = tabs[(int)page];
+            SetNavigation(back, tab, tab);
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                Paint(tabs[i], i == (int)page);
+                SetNavigation(tabs[i], back, first, i > 0 ? tabs[i - 1] : null,
+                    i + 1 < tabs.Length ? tabs[i + 1] : null);
             }
-            else
+            if (page == Page.Camera)
             {
                 SetNavigation(sensitivity, tab, invert);
                 SetNavigation(invert, sensitivity, back);
             }
+            else if (page == Page.Audio)
+            {
+                SetRows(volumes, tab);
+            }
+            else
+            {
+                SetRows(displayModes, tab);
+                RefreshDisplay();
+            }
+        }
+
+        private void SetRows(Selectable[] rows, Selectable tab)
+        {
+            for (int i = 0; i < rows.Length; i++)
+                SetNavigation(rows[i], i == 0 ? tab : rows[i - 1], i + 1 == rows.Length ? back : rows[i + 1]);
+        }
+
+        private void RefreshDisplay()
+        {
+            var mode = DisplaySettings.CurrentMode;
+            if (shownMode != mode)
+            {
+                for (int i = 0; i < displayModes.Length; i++) Paint(displayModes[i], i == (int)mode);
+                shownMode = mode;
+            }
+            var resolution = new Vector2Int(Screen.width, Screen.height);
+            if (shownResolution == resolution) return;
+            displayResolution.text = "Resolución actual: " + DisplaySettings.CurrentResolutionLabel();
+            shownResolution = resolution;
+        }
+
+        private static void Paint(Button control, bool active)
+        {
+            var colors = control.colors;
+            colors.normalColor = active ? Crimson : Slate;
+            colors.selectedColor = active ? Focus : Crimson;
+            colors.highlightedColor = active ? Focus : Crimson;
+            control.colors = colors;
         }
 
         // Keep controller focus inside the overlay while the menu behind it is still visible.

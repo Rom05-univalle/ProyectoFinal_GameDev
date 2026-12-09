@@ -1,5 +1,5 @@
 """
-Build 5 distinct, terrifying, emaciated Cordyceps-style fungal infected variants
+Build five Cordyceps-style fungal infected variants with distinct human builds
 by extracting the clean 3,978-vertex continuous anatomical body island from
 `ArtSource/Characters/Infected_Common.blend`, subdividing + sculpting gaunt
 naked horror anatomy (exposed ribs, sunken skull/eyes/jaw, sinewy limbs,
@@ -14,13 +14,17 @@ weights (<= 4 influences, normalized), ~1.82 m height, and all 5 actions
 ragdoll colliders, and `Head hitbox` stay 100% compatible.
 """
 
+import argparse
+import json
 import math
 import os
 import random
 import sys
 import bpy
 import bmesh
+import numpy as np
 from mathutils import Vector, Matrix, noise
+from mathutils.bvhtree import BVHTree
 
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -31,9 +35,23 @@ TEX_OUT_DIR = os.path.join(REPO_ROOT, "Game", "Assets", "_Project", "Art", "Char
 FBX_OUT_UNITY = os.path.join(REPO_ROOT, "Game", "Assets", "_Project", "Art", "Characters", "Infected_Common.fbx")
 FBX_OUT_SOURCE = os.path.join(REPO_ROOT, "ArtSource", "Exports", "Infected_Common.fbx")
 REVIEW_OUT = os.path.join(REPO_ROOT, "Docs", "Tests", "Evidence", "M05_POLISH_AFTER", "Infected_5Variants_BlenderReview.png")
-
-os.makedirs(TEX_OUT_DIR, exist_ok=True)
-os.makedirs(os.path.dirname(REVIEW_OUT), exist_ok=True)
+SOURCE_DONOR = "__Infected_SourceDonor"
+INFECTED_PALETTE = {
+    "skin_pale": (0.188, 0.134, 0.090),
+    "skin_rot": (0.084, 0.080, 0.046),
+    "vein_blood": (0.076, 0.026, 0.021),
+    "wound_dark": (0.061, 0.012, 0.009),
+    "wound_bright": (0.235, 0.050, 0.029),
+    "bone": (0.36, 0.27, 0.17),
+    "grime_dark": (0.043, 0.030, 0.018),
+    "fungus_base": (0.113, 0.066, 0.032),
+    "fungus_rim": (0.38, 0.263, 0.137),
+}
+PBR_PASSES = (
+    ("BaseColor", "DIFFUSE", "sRGB"),
+    ("Normal", "NORMAL", "Non-Color"),
+    ("Roughness", "ROUGHNESS", "Non-Color"),
+)
 
 
 def clamp(v, lo, hi):
@@ -56,6 +74,38 @@ def fbm(p, octaves=3, lacunarity=2.1, gain=0.5):
     return val
 
 
+def load_source_donor(donor_path):
+    donor = bpy.data.objects.get(SOURCE_DONOR)
+    if donor is not None:
+        return donor
+    if not donor_path:
+        raise RuntimeError("Pass --donor-blend with the source that contains Infected_Reciente.")
+
+    existing_ids = set(bpy.data.user_map())
+    with bpy.data.libraries.load(donor_path, link=False) as (available, imported):
+        if "Infected_Reciente" not in available.objects:
+            raise RuntimeError("Infected_Reciente is missing from the donor blend.")
+        imported.objects = ["Infected_Reciente"]
+
+    donor = imported.objects[0]
+    donor.name = SOURCE_DONOR
+    donor.data.name = SOURCE_DONOR
+    donor.modifiers.clear()
+    donor.animation_data_clear()
+    donor.parent = None
+    donor.matrix_world = Matrix.Identity(4)
+    donor.data.materials.clear()
+    bpy.data.batch_remove(set(bpy.data.user_map()) - existing_ids - {donor, donor.data})
+
+    reference = bpy.data.collections.new("Infected Source Reference")
+    bpy.context.scene.collection.children.link(reference)
+    reference.objects.link(donor)
+    reference.hide_viewport = True
+    reference.hide_render = True
+    donor.hide_select = True
+    return donor
+
+
 def extract_clean_body_template(source_obj, arm):
     """
     Duplicate source_obj, keep ONLY the largest continuous connected humanoid
@@ -72,6 +122,7 @@ def extract_clean_body_template(source_obj, arm):
     donor.modifiers.clear()
     donor.parent = None
     donor.matrix_world = Matrix.Identity(4)
+    donor.hide_select = False
 
     valid_bones = {b.name for b in arm.data.bones if b.name != "root"}
     for vg in list(donor.vertex_groups):
@@ -130,6 +181,20 @@ def extract_clean_body_template(source_obj, arm):
     sm.iterations = 7
     bpy.ops.object.modifier_apply(modifier=sm.name)
 
+    # The donor's trouser folds survive a global remesh. Fair the legs before transferring weights.
+    folds = tpl.vertex_groups.new(name="Leg Fold Smoothing")
+    for v in tpl.data.vertices:
+        z = v.co.z
+        weight = smoothstep(0.085, 0.19, z) * smoothstep(1.13, 0.93, z)
+        if weight > 0.001:
+            folds.add([v.index], weight, "REPLACE")
+    fair = tpl.modifiers.new("Fair trouser folds", "SMOOTH")
+    fair.vertex_group = folds.name
+    fair.factor = 0.7
+    fair.iterations = 26
+    bpy.ops.object.modifier_apply(modifier=fair.name)
+    tpl.vertex_groups.clear()
+
     dec = tpl.modifiers.new("Decimate", "DECIMATE")
     dec.ratio = 0.30
     bpy.ops.object.modifier_apply(modifier=dec.name)
@@ -165,11 +230,10 @@ def extract_clean_body_template(source_obj, arm):
     if donor_mesh.users == 0:
         bpy.data.meshes.remove(donor_mesh)
 
-    print(f"BASE_TEMPLATE: verts={len(tpl.data.vertices)} polys={len(tpl.data.polygons)} dims={tuple(round(v,3) for v in tpl.dimensions)}")
     return tpl
 
 
-def build_fungal_attachment_mesh(name, seed, variant_cfg, arm):
+def build_fungal_attachment_mesh(name, seed, variant_cfg, arm, body_mesh):
     """
     Build all variant-specific Cordyceps fungal shelf plates (watertight ruffled conks),
     clustered spore bulbs, and fibrous mycelium tendrils as a separate clean mesh
@@ -255,7 +319,7 @@ def build_fungal_attachment_mesh(name, seed, variant_cfg, arm):
 
     def add_cluster(center, count, spread, r_min, r_max, host_bone):
         b_id = bone_idx_map[host_bone]
-        # Keep spore bulbs clustered cleanly together (overlapping center slightly) so none ever float detached!
+        cluster = bmesh.new()
         for i in range(count):
             ang = (i / max(1.0, float(count))) * math.pi * 2.0 + rng.uniform(-0.3, 0.3)
             elev = rng.uniform(-0.6, 0.6)
@@ -263,28 +327,39 @@ def build_fungal_attachment_mesh(name, seed, variant_cfg, arm):
             off = Vector((math.cos(ang) * dist, math.sin(ang) * dist * 0.65, elev * spread * 0.65))
             rad = rng.uniform(r_min, r_max)
             p0 = center + off
-            sbm = bmesh.new()
-            bmesh.ops.create_icosphere(sbm, subdivisions=2, radius=rad, matrix=Matrix.Translation(p0))
-            for sv in sbm.verts:
+            sphere = bmesh.ops.create_icosphere(cluster, subdivisions=2, radius=rad, matrix=Matrix.Translation(p0))
+            for sv in sphere["verts"]:
                 d = sv.co - p0
                 if d.length > 1e-5:
                     nv = fbm(sv.co * 22.0 + Vector((seed, i, 0)), 2)
                     sv.co += d.normalized() * (rad * 0.28 * nv)
-            bmesh.ops.recalc_face_normals(sbm, faces=sbm.faces)
-            sbm.verts.index_update()
-            vmap = {}
-            for sv in sbm.verts:
-                nv = bm.verts.new(sv.co)
-                nv[bone_layer] = b_id
-                nv[zone_layer] = 1.00
-                vmap[sv.index] = nv
-            for sf in sbm.faces:
-                try:
-                    f = bm.faces.new([vmap[v.index] for v in sf.verts])
-                    f.smooth = True
-                except ValueError:
-                    pass
-            sbm.free()
+
+        # Fuse intersecting bulbs at plate roots so their internal shells cannot overlap.
+        mesh = bpy.data.meshes.new("Spore Cluster")
+        cluster.to_mesh(mesh)
+        cluster.free()
+        cluster_obj = bpy.data.objects.new("Spore Cluster", mesh)
+        bpy.context.scene.collection.objects.link(cluster_obj)
+        bpy.context.view_layer.objects.active = cluster_obj
+        cluster_obj.select_set(True)
+        remesh = cluster_obj.modifiers.new("Fuse spore bulbs", "REMESH")
+        remesh.mode = "VOXEL"
+        remesh.voxel_size = 0.002
+        bpy.ops.object.modifier_apply(modifier=remesh.name)
+        decimate = cluster_obj.modifiers.new("Reduce spore surface", "DECIMATE")
+        decimate.ratio = min(1.0, count * 80 / (2 * len(mesh.polygons)))
+        bpy.ops.object.modifier_apply(modifier=decimate.name)
+
+        vmap = []
+        for v in mesh.vertices:
+            nv = bm.verts.new(v.co)
+            nv[bone_layer] = b_id
+            nv[zone_layer] = 1.00
+            vmap.append(nv)
+        for face in mesh.polygons:
+            bm.faces.new([vmap[i] for i in face.vertices]).smooth = True
+        bpy.data.objects.remove(cluster_obj, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
 
     def add_tendril(points, r_start, r_end, host_bone):
         b_id = bone_idx_map[host_bone]
@@ -333,6 +408,20 @@ def build_fungal_attachment_mesh(name, seed, variant_cfg, arm):
     for td in variant_cfg["tendrils"]:
         add_tendril(*td)
 
+    body_surface = BVHTree.FromPolygons([v.co for v in body_mesh.vertices],
+                                        [tuple(f.vertices) for f in body_mesh.polygons])
+    for side, y, z, size, shelf in variant_cfg["leg_growths"]:
+        point, normal, _, _ = body_surface.ray_cast(Vector((side * 0.45, y, z)), Vector((-side, 0, 0)))
+        if point is None:
+            raise RuntimeError(f"{name}: leg fungal growth missed the body at z={z}.")
+        segment = "UpperLeg" if z > 0.51 else "LowerLeg"
+        host = f"{segment}.{'L' if side > 0 else 'R'}"
+        center = point - normal * 0.007
+        if shelf:
+            add_shelf(center, normal, Vector((0, 0.28, 1)), size * 0.72, size, 0.017, 5, host)
+        else:
+            add_cluster(center, 4, size, size * 0.48, size * 0.75, host)
+
     mesh = bpy.data.meshes.new(name + "_Fungi")
     bm.to_mesh(mesh)
     bm.verts.index_update()
@@ -359,7 +448,7 @@ def build_fungal_attachment_mesh(name, seed, variant_cfg, arm):
 
 def sculpt_variant_from_template(tpl, arm, cfg):
     """
-    Duplicate the clean anatomical base template, sculpt emaciated naked horror
+    Duplicate the clean anatomical base template, sculpt tense human horror
     proportions & anatomical relief (ribs, sunken eye sockets/cheeks/jaw,
     clavicles, spine, slender sinewy limbs), join watertight fungal growths,
     clean & normalize weights (<= 4 influences), and unwrap crisp UVs.
@@ -370,7 +459,7 @@ def sculpt_variant_from_template(tpl, arm, cfg):
     bpy.context.scene.collection.objects.link(ob)
 
     seed = cfg["seed"]
-    slim = cfg["slim"]          # 0.80..0.90 -> 10%..20% leaner naked silhouette!
+    slim = cfg["slim"]
     rib_depth = cfg["rib_depth"]
     asym = cfg["asym_x"]
     claw_scale = cfg["claw_len"]
@@ -388,19 +477,24 @@ def sculpt_variant_from_template(tpl, arm, cfg):
         x, y, z = p.x, p.y, p.z
         zid = 0.0  # 0=skin, 0.25=wound/blood, 0.50=bone/teeth/eyes, 0.75=dark grime/claws, 1.0=fungus
 
-        # 1. EMACIATION (smooth continuous gaunt proportions — zero hip notch, lean athletic-starved silhouette!)
-        if 0.88 <= z <= 1.56 and abs(x) < 0.23:
-            waist_band = math.exp(-((z - 1.07) / 0.14) ** 2)
-            hip_taper = smoothstep(0.88, 0.98, z)
-            shoulder_trim = smoothstep(1.36, 1.52, z)
-            shrink_x = 1.0 - (1.0 - slim) * hip_taper * (0.68 + 0.65 * waist_band + 0.40 * shoulder_trim)
-            shrink_y = 1.0 - (1.0 - slim) * hip_taper * (0.65 + 0.65 * waist_band + 0.45 * shoulder_trim)
-            x *= shrink_x
-            y = 0.022 + (y - 0.022) * shrink_y
-        elif abs(x) >= 0.21 and z > 1.32:
-            # Lean sinewy arms + gnarled fingers
+        # Blend the chest and waist into the hips and shoulders without a step in the silhouette.
+        torso = smoothstep(0.88, 1.00, z) * smoothstep(1.60, 1.51, z) * smoothstep(0.30, 0.18, abs(x))
+        waist = math.exp(-((z - 1.07) / 0.14) ** 2)
+        torso_scale = 1.0 + (slim - 1.0) * torso * (0.75 + 0.35 * waist)
+        x *= torso_scale
+        y = 0.022 + (y - 0.022) * torso_scale
+        pelvis = math.exp(-((z - 0.94) / 0.135) ** 2)
+        x *= 1.0 - 0.12 * pelvis
+        glute = math.exp(-((z - 0.958) / 0.12) ** 2) * smoothstep(0.024, 0.17, y)
+        y -= 0.038 * glute
+
+        arm_blend = smoothstep(0.19, 0.31, abs(x)) * smoothstep(1.28, 1.39, z)
+        if arm_blend > 0.0:
             yc, zc = 0.032, 1.468
-            arm_slim = slim * 0.90
+            deltoid = math.exp(-((abs(x) - 0.28) / 0.068) ** 2)
+            biceps = math.exp(-((abs(x) - 0.37) / 0.094) ** 2)
+            forearm = math.exp(-((abs(x) - 0.59) / 0.072) ** 2)
+            arm_slim = 1.0 + arm_blend * (clamp(slim + 0.032 * deltoid + 0.020 * biceps + 0.024 * forearm, 0.94, 1.05) - 1.0)
             y = yc + (y - yc) * arm_slim
             z = zc + (z - zc) * arm_slim
             if abs(x) > 0.84:
@@ -408,24 +502,39 @@ def sculpt_variant_from_template(tpl, arm, cfg):
                 x = math.copysign(0.84 + ext * claw_scale, x)
                 z -= ext * 0.18
                 zid = 0.75
-            elif abs(x) > 0.73:
-                zid = 0.75
         elif z < 0.88:
-            # Smooth transition from hips into lean thighs, knees, shins & bare bony feet!
             leg_taper = smoothstep(0.88, 0.76, z)
             side_x = 0.136 if x >= 0 else -0.136
-            yc = 0.004 if z > 0.12 else -0.055
-            leg_slim = 1.0 - (1.0 - slim * 0.88) * leg_taper
+            yc = -0.055 + 0.059 * smoothstep(0.08, 0.17, z)
+            thigh = math.exp(-((z - 0.68) / 0.15) ** 2)
+            calf = math.exp(-((z - 0.32) / 0.088) ** 2)
+            leg_slim = 1.0 + leg_taper * (clamp(slim + 0.035 * thigh + 0.025 * calf, 0.94, 1.05) - 1.0)
             x = side_x + (x - side_x) * leg_slim
             y = yc + (y - yc) * leg_slim
-            if z < 0.90:
-                zid = 0.75 if z < 0.78 else (0.75 if fbm(p * 8.0 + Vector((seed, 0, 0)), 2) > -0.10 else 0.0)
+
+        # Contact grime follows feet, knuckles and knee creases, with its edges broken up in the shader.
+        foot_grime = smoothstep(0.24, 0.055, z)
+        knee_grime = 0.34 * math.exp(-((z - 0.505) / 0.043) ** 2) * smoothstep(-0.035, -0.075, y)
+        hand_grime = smoothstep(0.70, 0.84, abs(x)) * arm_blend
+        contact_grime = max(foot_grime, knee_grime, hand_grime)
 
         # 2. ANATOMICAL HORROR RELIEF (ribs, sternum, clavicles, spine, sunken skull/eyes/jaw)
         front_w = smoothstep(-0.02, -0.095, y)
         back_w = smoothstep(0.04, 0.115, y)
         n_org = fbm(Vector((x * 8.5 + seed * 1.7, y * 8.5, z * 8.5)), 3)
         n_streak = fbm(Vector((x * 16.0 + seed, y * 16.0, z * 3.5)), 3)
+        wound_relief = 0.0
+        for center_x, center_z, width, height in cfg["leg_wounds"]:
+            if front_w <= 0.05 or x * center_x <= 0.0 or abs(z - center_z) > height * 1.35:
+                continue
+            offset_z = (z - center_z) / height
+            offset_x = (x - center_x) / width - 0.33 * offset_z
+            edge = math.hypot(offset_x, offset_z) + 0.32 * n_streak
+            depression = smoothstep(0.90, 0.25, edge) * front_w
+            ragged_rim = math.exp(-((edge - 0.89) / 0.19) ** 2) * (0.7 + n_org) * front_w
+            wound_relief += 0.008 * ragged_rim - 0.018 * depression
+            if depression > 0.25:
+                zid = 0.25
 
         # Exposed protruding ribcage + organic ragged bloody sternum (Z = 1.13..1.42)
         if 1.13 < z < 1.43 and abs(x) < 0.165 and front_w > 0.05:
@@ -486,15 +595,15 @@ def sculpt_variant_from_template(tpl, arm, cfg):
                 zid = 0.25
 
         # Organic sinewy micro-undulation & slight unsettling asymmetry
-        p_out = Vector((x, y, z)) + n * (n_org * 0.0032)
+        p_out = Vector((x, y, z)) + n * (wound_relief + n_org * 0.0032)
         p_out.x += asym * smoothstep(1.05, 1.55, z) * 0.008
         v.co = p_out
-        z_attr.data[v.index].color = (zid, clamp(z / 1.85, 0.0, 1.0), clamp((-y + 0.14) / 0.28, 0.0, 1.0), 1.0)
+        z_attr.data[v.index].color = (zid, clamp(z / 1.85, 0.0, 1.0), contact_grime, 1.0)
 
     mesh.update()
 
     # Build watertight fungal attachment mesh & join cleanly onto this variant!
-    fob = build_fungal_attachment_mesh(cfg["name"], seed, cfg, arm)
+    fob = build_fungal_attachment_mesh(cfg["name"], seed, cfg, arm, mesh)
 
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
@@ -518,9 +627,10 @@ def sculpt_variant_from_template(tpl, arm, cfg):
     bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
     bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
 
-    # Smart UV Project cleanly for zero-overlap Cycles PBR baking
+    # Bake and export identical triangles so the tangent basis stays consistent.
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.quads_convert_to_tris(quad_method="BEAUTY", ngon_method="BEAUTY")
     bpy.ops.uv.smart_project(angle_limit=math.radians(64.0), island_margin=0.010, area_weight=0.25)
     bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -532,10 +642,11 @@ def sculpt_variant_from_template(tpl, arm, cfg):
     return ob
 
 
-def build_procedural_horror_material(mat_name, palette):
+def build_procedural_horror_material(mat_name):
     """Rich Cycles procedural horror shader reading ZoneMask + 3D veins, AO cavities & fungal rings."""
     mat = bpy.data.materials.new(mat_name)
     mat.use_nodes = True
+    palette = INFECTED_PALETTE
     nt = mat.node_tree
     nt.nodes.clear()
 
@@ -568,7 +679,16 @@ def build_procedural_horror_material(mat_name, palette):
     v_veins = nt.nodes.new("ShaderNodeTexVoronoi")
     v_veins.feature = "DISTANCE_TO_EDGE"
     v_veins.inputs["Scale"].default_value = 16.0
-    nt.links.new(tex_coord.outputs["Object"], v_veins.inputs["Vector"])
+    vein_axis = nt.nodes.new("ShaderNodeVectorMath"); vein_axis.operation = "MULTIPLY"
+    vein_axis.inputs[1].default_value = (1.0, 1.25, 0.46)
+    nt.links.new(tex_coord.outputs["Object"], vein_axis.inputs[0])
+    vein_perturb = nt.nodes.new("ShaderNodeVectorMath"); vein_perturb.operation = "SCALE"
+    vein_perturb.inputs["Scale"].default_value = 0.068
+    nt.links.new(n_macro.outputs["Color"], vein_perturb.inputs[0])
+    vein_coords = nt.nodes.new("ShaderNodeVectorMath"); vein_coords.operation = "ADD"
+    nt.links.new(vein_axis.outputs["Vector"], vein_coords.inputs[0])
+    nt.links.new(vein_perturb.outputs["Vector"], vein_coords.inputs[1])
+    nt.links.new(vein_coords.outputs["Vector"], v_veins.inputs["Vector"])
 
     w_rings = nt.nodes.new("ShaderNodeTexWave")
     w_rings.wave_type = "RINGS"
@@ -578,24 +698,38 @@ def build_procedural_horror_material(mat_name, palette):
     w_rings.inputs["Detail"].default_value = 6.0
     nt.links.new(tex_coord.outputs["Object"], w_rings.inputs["Vector"])
 
-    # Corpse mottled flesh
+    # Separate out the mottling so broad patches read at gameplay distance.
+    mottling = nt.nodes.new("ShaderNodeMapRange")
+    mottling.inputs["From Min"].default_value = 0.24
+    mottling.inputs["From Max"].default_value = 0.76
+    nt.links.new(n_macro.outputs["Fac"], mottling.inputs["Value"])
     skin_mix = nt.nodes.new("ShaderNodeMix"); skin_mix.data_type = "RGBA"
     skin_mix.inputs[6].default_value = (*palette["skin_pale"], 1.0)
     skin_mix.inputs[7].default_value = (*palette["skin_rot"], 1.0)
-    nt.links.new(n_macro.outputs["Fac"], skin_mix.inputs[0])
+    nt.links.new(mottling.outputs["Result"], skin_mix.inputs[0])
 
     # Subtle dark necrotic sinew/blood veins (subtle, not checkerboard!)
     vein_ramp = nt.nodes.new("ShaderNodeValToRGB")
     vein_ramp.color_ramp.elements[0].position = 0.0
-    vein_ramp.color_ramp.elements[0].color = (0.55, 0.55, 0.55, 1.0)
-    vein_ramp.color_ramp.elements[1].position = 0.08
+    vein_ramp.color_ramp.elements[0].color = (0.46, 0.46, 0.46, 1.0)
+    vein_ramp.color_ramp.elements[1].position = 0.055
     vein_ramp.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
     nt.links.new(v_veins.outputs["Distance"], vein_ramp.inputs["Fac"])
+
+    bruises = nt.nodes.new("ShaderNodeMapRange")
+    bruises.inputs["From Min"].default_value = 0.56
+    bruises.inputs["From Max"].default_value = 0.76
+    bruises.inputs["To Max"].default_value = 0.43
+    nt.links.new(n_macro.outputs["Fac"], bruises.inputs["Value"])
+    bruised_skin = nt.nodes.new("ShaderNodeMix"); bruised_skin.data_type = "RGBA"
+    nt.links.new(bruises.outputs["Result"], bruised_skin.inputs[0])
+    nt.links.new(skin_mix.outputs[2], bruised_skin.inputs[6])
+    bruised_skin.inputs[7].default_value = (*palette["vein_blood"], 1.0)
 
     skin_veined = nt.nodes.new("ShaderNodeMix"); skin_veined.data_type = "RGBA"
     skin_veined.inputs[7].default_value = (*palette["vein_blood"], 1.0)
     nt.links.new(vein_ramp.outputs["Color"], skin_veined.inputs[0])
-    nt.links.new(skin_mix.outputs[2], skin_veined.inputs[6])
+    nt.links.new(bruised_skin.outputs[2], skin_veined.inputs[6])
 
     # Exposed bloody muscle & rib cavities
     wound_mix = nt.nodes.new("ShaderNodeMix"); wound_mix.data_type = "RGBA"
@@ -609,17 +743,21 @@ def build_procedural_horror_material(mat_name, palette):
     bone_mix.inputs[7].default_value = (*palette["skin_rot"], 1.0)
     nt.links.new(n_micro.outputs["Fac"], bone_mix.inputs[0])
 
-    # Dark fibrous necrotic grime on lower legs, eye hollows & claws
+    # Necrotic grime is confined to creases and contact areas.
     grime_mix = nt.nodes.new("ShaderNodeMix"); grime_mix.data_type = "RGBA"
     grime_mix.inputs[6].default_value = (*palette["grime_dark"], 1.0)
     grime_mix.inputs[7].default_value = (*palette["skin_rot"], 1.0)
     nt.links.new(n_macro.outputs["Fac"], grime_mix.inputs[0])
 
-    # Concentric ochre/rust/bone fungal shelf caps
+    # Keep the growth bands visible through irregular ochre and umber patches.
+    fungus_pattern = nt.nodes.new("ShaderNodeMix"); fungus_pattern.data_type = "FLOAT"
+    fungus_pattern.inputs[0].default_value = 0.55
+    nt.links.new(w_rings.outputs["Fac"], fungus_pattern.inputs[2])
+    nt.links.new(n_macro.outputs["Fac"], fungus_pattern.inputs[3])
     fungus_mix = nt.nodes.new("ShaderNodeMix"); fungus_mix.data_type = "RGBA"
     fungus_mix.inputs[6].default_value = (*palette["fungus_base"], 1.0)
     fungus_mix.inputs[7].default_value = (*palette["fungus_rim"], 1.0)
-    nt.links.new(w_rings.outputs["Fac"], fungus_mix.inputs[0])
+    nt.links.new(fungus_pattern.outputs[0], fungus_mix.inputs[0])
 
     def zone_mask(center_val, width=0.12):
         sub = nt.nodes.new("ShaderNodeMath"); sub.operation = "SUBTRACT"
@@ -640,52 +778,67 @@ def build_procedural_horror_material(mat_name, palette):
     m_grime = zone_mask(0.75, 0.13)
     m_fungus = zone_mask(1.00, 0.13)
 
+    grime_breakup = nt.nodes.new("ShaderNodeMapRange")
+    grime_breakup.inputs["From Min"].default_value = 0.37
+    grime_breakup.inputs["From Max"].default_value = 0.66
+    nt.links.new(n_macro.outputs["Fac"], grime_breakup.inputs["Value"])
+    contact_grime = nt.nodes.new("ShaderNodeMath"); contact_grime.operation = "MULTIPLY"
+    nt.links.new(sep.outputs["Blue"], contact_grime.inputs[0])
+    nt.links.new(grime_breakup.outputs["Result"], contact_grime.inputs[1])
+    grime_mask = nt.nodes.new("ShaderNodeMath"); grime_mask.operation = "MAXIMUM"
+    nt.links.new(m_grime, grime_mask.inputs[0])
+    nt.links.new(contact_grime.outputs["Value"], grime_mask.inputs[1])
+
     c1 = nt.nodes.new("ShaderNodeMix"); c1.data_type = "RGBA"
     nt.links.new(m_wound, c1.inputs[0]); nt.links.new(skin_veined.outputs[2], c1.inputs[6]); nt.links.new(wound_mix.outputs[2], c1.inputs[7])
     c2 = nt.nodes.new("ShaderNodeMix"); c2.data_type = "RGBA"
     nt.links.new(m_bone, c2.inputs[0]); nt.links.new(c1.outputs[2], c2.inputs[6]); nt.links.new(bone_mix.outputs[2], c2.inputs[7])
     c3 = nt.nodes.new("ShaderNodeMix"); c3.data_type = "RGBA"
-    nt.links.new(m_grime, c3.inputs[0]); nt.links.new(c2.outputs[2], c3.inputs[6]); nt.links.new(grime_mix.outputs[2], c3.inputs[7])
+    nt.links.new(grime_mask.outputs["Value"], c3.inputs[0]); nt.links.new(c2.outputs[2], c3.inputs[6]); nt.links.new(grime_mix.outputs[2], c3.inputs[7])
     c4 = nt.nodes.new("ShaderNodeMix"); c4.data_type = "RGBA"
     nt.links.new(m_fungus, c4.inputs[0]); nt.links.new(c3.outputs[2], c4.inputs[6]); nt.links.new(fungus_mix.outputs[2], c4.inputs[7])
 
     # Crisp cavity AO shading into crevices, rib gaps, eye sockets & fungal gills
     ao_pow = nt.nodes.new("ShaderNodeMath"); ao_pow.operation = "POWER"
-    ao_pow.inputs[1].default_value = 1.65
+    ao_pow.inputs[1].default_value = 1.25
     nt.links.new(ao.outputs["AO"], ao_pow.inputs[0])
 
     ao_mul = nt.nodes.new("ShaderNodeMix"); ao_mul.data_type = "RGBA"; ao_mul.blend_type = "MULTIPLY"
-    ao_mul.inputs[0].default_value = 0.80
+    ao_mul.inputs[0].default_value = 0.48
     nt.links.new(c4.outputs[2], ao_mul.inputs[6])
     nt.links.new(ao_pow.outputs["Value"], ao_mul.inputs[7])
     nt.links.new(ao_mul.outputs[2], bsdf.inputs["Base Color"])
 
-    # Roughness contrast: glossy wet wounds (0.28), damp flesh (0.58), dry crusty fungal shelves (0.85)
+    # Wet wounds, damp flesh and dry fungal shelves need separate highlights.
     r_skin = nt.nodes.new("ShaderNodeMapRange")
     r_skin.inputs["To Min"].default_value = 0.50
-    r_skin.inputs["To Max"].default_value = 0.72
+    r_skin.inputs["To Max"].default_value = 0.68
     nt.links.new(n_micro.outputs["Fac"], r_skin.inputs["Value"])
 
     r1 = nt.nodes.new("ShaderNodeMix"); r1.data_type = "FLOAT"
-    nt.links.new(m_wound, r1.inputs[0]); nt.links.new(r_skin.outputs["Result"], r1.inputs[2]); r1.inputs[3].default_value = 0.28
+    nt.links.new(m_wound, r1.inputs[0]); nt.links.new(r_skin.outputs["Result"], r1.inputs[2]); r1.inputs[3].default_value = 0.26
     r2 = nt.nodes.new("ShaderNodeMix"); r2.data_type = "FLOAT"
     nt.links.new(m_fungus, r2.inputs[0]); nt.links.new(r1.outputs[0], r2.inputs[2]); r2.inputs[3].default_value = 0.85
     nt.links.new(r2.outputs[0], bsdf.inputs["Roughness"])
     bsdf.inputs["Metallic"].default_value = 0.0
 
-    # Micro organic flesh & fungal gill bump -> tangent normal map
+    skin_relief = nt.nodes.new("ShaderNodeMath"); skin_relief.operation = "MULTIPLY_ADD"
+    nt.links.new(vein_ramp.outputs["Color"], skin_relief.inputs[0])
+    skin_relief.inputs[1].default_value = 0.52
+    nt.links.new(n_micro.outputs["Fac"], skin_relief.inputs[2])
+
+    # Bake the vein relief and fungal gills into the tangent-space normal.
     b_mix = nt.nodes.new("ShaderNodeMix"); b_mix.data_type = "FLOAT"
-    nt.links.new(m_fungus, b_mix.inputs[0]); nt.links.new(n_micro.outputs["Fac"], b_mix.inputs[2]); nt.links.new(w_rings.outputs["Fac"], b_mix.inputs[3])
+    nt.links.new(m_fungus, b_mix.inputs[0]); nt.links.new(skin_relief.outputs["Value"], b_mix.inputs[2]); nt.links.new(w_rings.outputs["Fac"], b_mix.inputs[3])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.38
+    bump.inputs["Strength"].default_value = 0.60
     bump.inputs["Distance"].default_value = 0.007
     nt.links.new(b_mix.outputs[0], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
-def bake_variant_pbr_maps(ob, proc_mat, tex_prefix, size=1024):
-    """Bake BaseColor, OpenGL Normal, and Roughness maps cleanly in Cycles."""
+def bake_images(ob, proc_mat, tex_prefix, size, passes):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -707,14 +860,10 @@ def bake_variant_pbr_maps(ob, proc_mat, tex_prefix, size=1024):
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
 
-    paths = {}
-    for suffix, bake_type, cspace in [
-        ("BaseColor", "DIFFUSE", "sRGB"),
-        ("Normal", "NORMAL", "Non-Color"),
-        ("Roughness", "ROUGHNESS", "Non-Color"),
-    ]:
+    images = {}
+    for suffix, bake_type, cspace in passes:
         img_name = f"{tex_prefix}_{suffix}"
-        img = bpy.data.images.new(img_name, width=size, height=size, alpha=False, float_buffer=False)
+        img = bpy.data.images.new(img_name, width=size, height=size, alpha=suffix == "BaseColor")
         img.colorspace_settings.name = cspace
         img_node.image = img
 
@@ -734,9 +883,33 @@ def bake_variant_pbr_maps(ob, proc_mat, tex_prefix, size=1024):
         out_path = os.path.join(TEX_OUT_DIR, f"{img_name}.png")
         img.filepath_raw = out_path
         img.file_format = "PNG"
-        img.save()
-        paths[suffix] = out_path
+        images[suffix] = img
+    return images
 
+
+def pack_smoothness(albedo, roughness_image):
+    # URP reads smoothness from opaque albedo alpha. Keep roughness separate for Blender.
+    color = np.empty(albedo.size[0] * albedo.size[1] * 4, dtype=np.float32)
+    roughness = np.empty_like(color)
+    albedo.pixels.foreach_get(color)
+    roughness_image.pixels.foreach_get(roughness)
+    color[3::4] = 1.0 - roughness[0::4]
+    albedo.alpha_mode = "CHANNEL_PACKED"
+    albedo.pixels.foreach_set(color)
+    albedo.update()
+
+
+def save_baked_images(images):
+    for img in images:
+        img.save()
+        img.pack()
+        img.filepath = f"//../../Game/Assets/_Project/Art/Characters/Textures/{img.name}.png"
+
+
+def bake_variant_pbr_maps(ob, proc_mat, tex_prefix, size=1024):
+    images = bake_images(ob, proc_mat, tex_prefix, size, PBR_PASSES)
+    pack_smoothness(images["BaseColor"], images["Roughness"])
+    save_baked_images(images.values())
     game_mat = bpy.data.materials.new(f"M_{tex_prefix}")
     game_mat.use_nodes = True
     gnt = game_mat.node_tree
@@ -746,18 +919,15 @@ def bake_variant_pbr_maps(ob, proc_mat, tex_prefix, size=1024):
     gnt.links.new(g_bsdf.outputs["BSDF"], g_out.inputs["Surface"])
 
     t_bc = gnt.nodes.new("ShaderNodeTexImage")
-    t_bc.image = bpy.data.images.load(paths["BaseColor"], check_existing=True)
-    t_bc.image.colorspace_settings.name = "sRGB"
+    t_bc.image = images["BaseColor"]
     gnt.links.new(t_bc.outputs["Color"], g_bsdf.inputs["Base Color"])
 
     t_ro = gnt.nodes.new("ShaderNodeTexImage")
-    t_ro.image = bpy.data.images.load(paths["Roughness"], check_existing=True)
-    t_ro.image.colorspace_settings.name = "Non-Color"
+    t_ro.image = images["Roughness"]
     gnt.links.new(t_ro.outputs["Color"], g_bsdf.inputs["Roughness"])
 
     t_nm = gnt.nodes.new("ShaderNodeTexImage")
-    t_nm.image = bpy.data.images.load(paths["Normal"], check_existing=True)
-    t_nm.image.colorspace_settings.name = "Non-Color"
+    t_nm.image = images["Normal"]
     nm_node = gnt.nodes.new("ShaderNodeNormalMap")
     nm_node.inputs["Strength"].default_value = 1.0
     gnt.links.new(t_nm.outputs["Color"], nm_node.inputs["Color"])
@@ -766,7 +936,27 @@ def bake_variant_pbr_maps(ob, proc_mat, tex_prefix, size=1024):
     g_bsdf.inputs["Metallic"].default_value = 0.0
     ob.data.materials.clear()
     ob.data.materials.append(game_mat)
-    return game_mat, paths
+
+
+def rebake_base_colors(variants, configs):
+    for ob, cfg in zip(variants, configs):
+        game_mat = ob.active_material
+        bsdf = next(node for node in game_mat.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+        color_node = bsdf.inputs["Base Color"].links[0].from_node
+        roughness = bsdf.inputs["Roughness"].links[0].from_node.image
+        previous = color_node.image
+        previous.name += "_Previous"
+        proc_mat = build_procedural_horror_material(f"PROC_{ob.name}")
+        try:
+            albedo = bake_images(ob, proc_mat, cfg["tex"], roughness.size[0], PBR_PASSES[:1])["BaseColor"]
+            pack_smoothness(albedo, roughness)
+            save_baked_images([albedo])
+            color_node.image = albedo
+        finally:
+            ob.data.materials[0] = game_mat
+            bpy.data.materials.remove(proc_mat)
+        if previous.users == 0:
+            bpy.data.images.remove(previous)
 
 
 def get_variant_configs():
@@ -776,21 +966,12 @@ def get_variant_configs():
             "name": "Infected_CrownStalker",
             "tex": "T_Infected_CrownStalker",
             "seed": 101,
-            "slim": 0.87,
+            "slim": 1.00,
             "rib_depth": 1.35,
             "asym_x": 0.30,
             "claw_len": 1.18,
-            "palette": {
-                "skin_pale":    (0.35, 0.27, 0.21),
-                "skin_rot":     (0.18, 0.17, 0.11),
-                "vein_blood":   (0.26, 0.04, 0.04),
-                "wound_dark":   (0.18, 0.025, 0.025),
-                "wound_bright": (0.42, 0.055, 0.045),
-                "bone":         (0.66, 0.60, 0.48),
-                "grime_dark":   (0.12, 0.09, 0.075),
-                "fungus_base":  (0.36, 0.20, 0.12),
-                "fungus_rim":   (0.76, 0.60, 0.38),
-            },
+            "leg_wounds": ((-0.113, 0.64, 0.043, 0.078), (0.153, 0.32, 0.037, 0.055)),
+            "leg_growths": ((-1, -0.019, 0.73, 0.053, True), (1, -0.039, 0.27, 0.031, False)),
             # Hero TLOU reference: dramatic asymmetrical right skull/temple/jaw crown + right shoulder shelves!
             "shelves": [
                 (Vector((-0.072, -0.095, 1.800)), Vector((-0.65, -0.60,  0.46)), Vector((0.3, 0.1, 0.95)), 0.092, 0.122, 0.032, 5, "Head"),
@@ -813,21 +994,12 @@ def get_variant_configs():
             "name": "Infected_RibHusk",
             "tex": "T_Infected_RibHusk",
             "seed": 202,
-            "slim": 0.82,
+            "slim": 0.95,
             "rib_depth": 1.75,
             "asym_x": -0.30,
             "claw_len": 1.12,
-            "palette": {
-                "skin_pale":    (0.39, 0.38, 0.34),
-                "skin_rot":     (0.20, 0.22, 0.18),
-                "vein_blood":   (0.30, 0.03, 0.04),
-                "wound_dark":   (0.18, 0.02, 0.025),
-                "wound_bright": (0.46, 0.045, 0.04),
-                "bone":         (0.74, 0.69, 0.60),
-                "grime_dark":   (0.13, 0.11, 0.10),
-                "fungus_base":  (0.30, 0.19, 0.16),
-                "fungus_rim":   (0.74, 0.64, 0.48),
-            },
+            "leg_wounds": ((0.128, 0.63, 0.051, 0.070), (-0.155, 0.27, 0.035, 0.065)),
+            "leg_growths": ((1, -0.028, 0.68, 0.048, True), (-1, 0.014, 0.34, 0.025, False)),
             "shelves": [
                 (Vector(( 0.068, -0.072, 1.605)), Vector(( 0.78, -0.58,  0.22)), Vector((0.0, 0.1, 0.99)), 0.086, 0.114, 0.027, 6, "Neck"),
                 (Vector(( 0.115, -0.055, 1.522)), Vector(( 0.85, -0.45,  0.28)), Vector((0.0, 0.1, 0.99)), 0.092, 0.118, 0.027, 5, "Shoulder.L"),
@@ -847,21 +1019,12 @@ def get_variant_configs():
             "name": "Infected_SpineBloom",
             "tex": "T_Infected_SpineBloom",
             "seed": 303,
-            "slim": 0.90,
+            "slim": 1.04,
             "rib_depth": 1.20,
             "asym_x": 0.18,
             "claw_len": 1.20,
-            "palette": {
-                "skin_pale":    (0.31, 0.24, 0.17),
-                "skin_rot":     (0.17, 0.14, 0.09),
-                "vein_blood":   (0.24, 0.04, 0.03),
-                "wound_dark":   (0.16, 0.03, 0.02),
-                "wound_bright": (0.38, 0.07, 0.04),
-                "bone":         (0.64, 0.57, 0.44),
-                "grime_dark":   (0.11, 0.08, 0.06),
-                "fungus_base":  (0.34, 0.24, 0.10),
-                "fungus_rim":   (0.82, 0.70, 0.34),
-            },
+            "leg_wounds": ((-0.141, 0.68, 0.046, 0.081), (0.105, 0.36, 0.042, 0.056)),
+            "leg_growths": ((1, 0.044, 0.68, 0.056, True), (-1, 0.018, 0.29, 0.033, False)),
             "shelves": [
                 (Vector(( 0.000,  0.112, 1.505)), Vector(( 0.05,  0.86,  0.50)), Vector((0.0, -0.5, 0.86)), 0.115, 0.148, 0.030, 6, "UpperChest"),
                 (Vector((-0.022,  0.128, 1.415)), Vector((-0.18,  0.94,  0.28)), Vector((0.0, -0.3, 0.95)), 0.122, 0.156, 0.031, 6, "Chest"),
@@ -884,21 +1047,12 @@ def get_variant_configs():
             "name": "Infected_GauntClaw",
             "tex": "T_Infected_GauntClaw",
             "seed": 404,
-            "slim": 0.80,
+            "slim": 0.96,
             "rib_depth": 1.48,
             "asym_x": -0.22,
             "claw_len": 1.32,
-            "palette": {
-                "skin_pale":    (0.30, 0.25, 0.26),
-                "skin_rot":     (0.16, 0.13, 0.15),
-                "vein_blood":   (0.28, 0.03, 0.05),
-                "wound_dark":   (0.17, 0.02, 0.03),
-                "wound_bright": (0.42, 0.04, 0.05),
-                "bone":         (0.68, 0.62, 0.56),
-                "grime_dark":   (0.10, 0.08, 0.09),
-                "fungus_base":  (0.26, 0.15, 0.17),
-                "fungus_rim":   (0.68, 0.54, 0.46),
-            },
+            "leg_wounds": ((0.111, 0.75, 0.042, 0.066), (-0.148, 0.36, 0.040, 0.073)),
+            "leg_growths": ((-1, -0.044, 0.32, 0.044, True), (1, 0.016, 0.76, 0.029, False)),
             "shelves": [
                 (Vector(( 0.056, -0.146, 1.756)), Vector(( 0.45, -0.88,  0.14)), Vector((0.0, 0.1, 0.99)), 0.084, 0.110, 0.029, 6, "Head"),
                 (Vector(( 0.068, -0.110, 1.812)), Vector(( 0.52, -0.72,  0.46)), Vector((0.0, 0.3, 0.95)), 0.080, 0.106, 0.028, 5, "Head"),
@@ -909,7 +1063,7 @@ def get_variant_configs():
             ],
             "clusters": [
                 (Vector(( 0.042, -0.136, 1.745)), 5, 0.022, 0.013, 0.023, "Head"),
-                (Vector((-0.155, -0.038, 1.485)), 5, 0.026, 0.013, 0.024, "Shoulder.R"),
+                (Vector((-0.155, -0.042, 1.473)), 5, 0.026, 0.013, 0.024, "Shoulder.R"),
             ],
             "tendrils": [
                 ([Vector((-0.15, -0.03, 1.49)), Vector((-0.26, 0.01, 1.49)), Vector((-0.44, 0.03, 1.48))], 0.012, 0.007, "UpperArm.R"),
@@ -919,21 +1073,12 @@ def get_variant_configs():
             "name": "Infected_SporeAlpha",
             "tex": "T_Infected_SporeAlpha",
             "seed": 505,
-            "slim": 0.89,
+            "slim": 1.06,
             "rib_depth": 1.38,
             "asym_x": 0.14,
             "claw_len": 1.24,
-            "palette": {
-                "skin_pale":    (0.31, 0.30, 0.22),
-                "skin_rot":     (0.16, 0.20, 0.12),
-                "vein_blood":   (0.28, 0.035, 0.035),
-                "wound_dark":   (0.18, 0.025, 0.025),
-                "wound_bright": (0.44, 0.06, 0.04),
-                "bone":         (0.69, 0.64, 0.50),
-                "grime_dark":   (0.11, 0.11, 0.075),
-                "fungus_base":  (0.34, 0.26, 0.12),
-                "fungus_rim":   (0.82, 0.70, 0.44),
-            },
+            "leg_wounds": ((-0.120, 0.71, 0.049, 0.069), (0.151, 0.35, 0.039, 0.062)),
+            "leg_growths": ((1, -0.029, 0.69, 0.052, True), (-1, 0.020, 0.36, 0.034, False)),
             "shelves": [
                 (Vector((-0.060, -0.108, 1.808)), Vector((-0.58, -0.62,  0.52)), Vector((0.2, 0.2, 0.96)), 0.094, 0.122, 0.029, 6, "Head"),
                 (Vector(( 0.060, -0.108, 1.808)), Vector(( 0.58, -0.62,  0.52)), Vector((-0.2, 0.2, 0.96)), 0.092, 0.120, 0.029, 6, "Head"),
@@ -946,7 +1091,7 @@ def get_variant_configs():
                 (Vector(( 0.000,  0.120, 1.455)), Vector(( 0.00,  0.90,  0.42)), Vector((0.0, -0.4, 0.92)), 0.090, 0.114, 0.025, 6, "UpperChest"),
             ],
             "clusters": [
-                (Vector(( 0.000, -0.132, 1.778)), 6, 0.034, 0.014, 0.026, "Head"),
+                (Vector(( 0.000, -0.132, 1.766)), 6, 0.034, 0.014, 0.026, "Head"),
                 (Vector(( 0.000, -0.094, 1.445)), 6, 0.042, 0.013, 0.025, "UpperChest"),
             ],
             "tendrils": [
@@ -1034,66 +1179,48 @@ def render_review_sheet(variant_objs, arm):
         ob.hide_render = False
 
 
-def main():
-    arm = bpy.data.objects.get("Infected_Common_Rig")
-    src = bpy.data.objects.get("Infected_Reciente")
-    if arm is None or src is None:
-        raise RuntimeError("Infected_Common_Rig or Infected_Reciente not found in blend file!")
-
+def build_variant_geometry(arm, donor, configs):
     arm.data.pose_position = "REST"
     bpy.context.view_layer.update()
+    template = extract_clean_body_template(donor, arm)
 
-    # 1. Extract clean continuous anatomical humanoid body template (3,978 -> ~7,800 tris, proven weights!)
-    tpl = extract_clean_body_template(src, arm)
-
-    # 2. Remove old clothed meshes cleanly (keep armature & all 5 embedded actions intact!)
-    for o in [o for o in list(bpy.data.objects) if o.type == "MESH" and o != tpl]:
-        bpy.data.objects.remove(o, do_unlink=True)
-    for m in list(bpy.data.meshes):
-        if m.users == 0:
-            bpy.data.meshes.remove(m)
-    for mat in list(bpy.data.materials):
-        if mat.users == 0:
-            bpy.data.materials.remove(mat)
-
-    # 3. Sculpt, attach fungal horror shelves, and Cycles-bake all 5 distinct variants!
-    configs = get_variant_configs()
-    variant_objs = []
     for cfg in configs:
-        ob = sculpt_variant_from_template(tpl, arm, cfg)
-        proc_mat = build_procedural_horror_material(f"PROC_{cfg['name']}", cfg["palette"])
-        game_mat, _ = bake_variant_pbr_maps(ob, proc_mat, cfg["tex"], size=1024)
-        bpy.data.materials.remove(proc_mat)
-        variant_objs.append(ob)
-        tri_count = sum(len(p.vertices) - 2 for p in ob.data.polygons)
-        print(f"BUILT {ob.name}: tris={tri_count} dims={tuple(round(v,3) for v in ob.dimensions)} mat={game_mat.name}")
+        previous = bpy.data.objects.get(cfg["name"])
+        if previous is not None:
+            mesh = previous.data
+            bpy.data.objects.remove(previous, do_unlink=True)
+            if mesh.users == 0:
+                bpy.data.meshes.remove(mesh)
+        tex_prefix = cfg["tex"]
+        material = bpy.data.materials.get(f"M_{tex_prefix}")
+        if material is not None and material.users == 0:
+            bpy.data.materials.remove(material)
+        for image in list(bpy.data.images):
+            if image.name.startswith(f"{tex_prefix}_") and image.users == 0:
+                bpy.data.images.remove(image)
+    variants = [sculpt_variant_from_template(template, arm, cfg) for cfg in configs]
 
-    # Remove template object now that all 5 variants are built
-    tpl_mesh = tpl.data
-    bpy.data.objects.remove(tpl, do_unlink=True)
-    if tpl_mesh.users == 0:
-        bpy.data.meshes.remove(tpl_mesh)
+    template_mesh = template.data
+    bpy.data.objects.remove(template, do_unlink=True)
+    if template_mesh.users == 0:
+        bpy.data.meshes.remove(template_mesh)
+    return variants
 
-    # 4. Run blender-asset-qa on all 5 meshes in REST pose
+
+def check_variants(variants):
     sys.path.insert(0, QA_SCRIPTS)
     import qa_check
-    for ob in variant_objs:
-        res = qa_check.run(objects=[ob.name], profile="game", max_tris=30000)
-        print(f"QA {ob.name}: pass={res.get('pass')} errors={res.get('errors', [])} warnings={res.get('warnings', [])[:4]}")
+    results = {ob.name: qa_check.run(objects=[ob.name], profile="game") for ob in variants}
+    if any(not result["pass"] for result in results.values()):
+        errors = {name: result["errors"] for name, result in results.items() if not result["pass"]}
+        raise RuntimeError(f"Infected geometry failed QA: {errors}")
+    return results
 
-    # 5. Render posed 5-variant Cycles studio review sheet (shows SpineBloom from back-3/4 too!)
-    render_review_sheet(variant_objs, arm)
-    print(f"REVIEW_SHEET_SAVED: {REVIEW_OUT}")
 
-    # 6. Restore pose position & save editable .blend
-    arm.data.pose_position = "POSE"
-    bpy.context.view_layer.update()
-    bpy.ops.wm.save_mainfile()
-
-    # 7. Export FBX (Armature + all 5 variant meshes + all 5 actions) to Unity and ArtSource/Exports
+def export_variants(arm, variants):
     bpy.ops.object.select_all(action="DESELECT")
     arm.select_set(True)
-    for ob in variant_objs:
+    for ob in variants:
         ob.select_set(True)
     bpy.context.view_layer.objects.active = arm
 
@@ -1118,7 +1245,47 @@ def main():
             path_mode="AUTO",
             embed_textures=False,
         )
-        print(f"EXPORTED_FBX: {out_fbx} ({os.path.getsize(out_fbx)} bytes)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--donor-blend", help="Blend that contains Infected_Reciente for the first rebuild.")
+    parser.add_argument("--base-color-only", action="store_true", help="Rebake color on the existing variant meshes.")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    arm = bpy.data.objects.get("Infected_Common_Rig")
+    if arm is None:
+        raise RuntimeError("Infected_Common_Rig is missing from the active blend.")
+
+    os.makedirs(TEX_OUT_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(REVIEW_OUT), exist_ok=True)
+    pose_position = arm.data.pose_position
+    configs = get_variant_configs()
+    if args.base_color_only:
+        arm.data.pose_position = "REST"
+        bpy.context.view_layer.update()
+        variants = [bpy.data.objects[cfg["name"]] for cfg in configs]
+        results = check_variants(variants)
+        rebake_base_colors(variants, configs)
+    else:
+        variants = build_variant_geometry(arm, load_source_donor(args.donor_blend), configs)
+        materials = []
+        for ob in variants:
+            proc_mat = build_procedural_horror_material(f"PROC_{ob.name}")
+            ob.data.materials.append(proc_mat)
+            materials.append(proc_mat)
+        results = check_variants(variants)
+        for ob, cfg, proc_mat in zip(variants, configs, materials):
+            bake_variant_pbr_maps(ob, proc_mat, cfg["tex"])
+            bpy.data.materials.remove(proc_mat)
+
+    arm.data.pose_position = pose_position
+    bpy.context.view_layer.update()
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_mainfile()
+    if not args.base_color_only:
+        export_variants(arm, variants)
+    render_review_sheet(variants, arm)
+    print("@@JSON@@" + json.dumps({"qa": results, "review": REVIEW_OUT}))
 
 
 if __name__ == "__main__":

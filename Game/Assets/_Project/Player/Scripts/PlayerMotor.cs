@@ -9,7 +9,9 @@ namespace LineaDeRuptura.Player
         [SerializeField] private float walkSpeed = 3.2f;
         [SerializeField] private float runSpeed = 5.4f;
         [SerializeField] private float crouchSpeed = 1.6f;
-        [SerializeField] private float dodgeSpeed = 5.4f;
+        [SerializeField] private float dodgeSpeed = 8.6f;
+        [SerializeField] private float dodgeDuration = 0.58f;
+        [SerializeField] private float dodgeIFrameDuration = 0.26f;
         [SerializeField] private float dodgeCost = 28f;
         [SerializeField] private float runDrain = 14f;
         [SerializeField] private float regeneration = 22f;
@@ -45,6 +47,9 @@ namespace LineaDeRuptura.Player
         public NetworkButtons PressedButtons { get; private set; }
         public bool FireAligned { get; private set; }
         public bool Dodging => !DodgeTimer.ExpiredOrNotRunning(Runner);
+        public float DodgeElapsed => Dodging ? Mathf.Max(0f, dodgeDuration - (DodgeTimer.RemainingTime(Runner) ?? 0f)) : 0f;
+        public float DodgeProgress => Dodging ? Mathf.Clamp01(DodgeElapsed / Mathf.Max(0.01f, dodgeDuration)) : 0f;
+        public bool DodgeInvulnerable => Dodging && DodgeElapsed <= dodgeIFrameDuration;
         public bool Jumping => !JumpLockTimer.ExpiredOrNotRunning(Runner);
         public LayerMask EnvironmentMask => environmentMask;
         public Vector3 Velocity => motor != null ? motor.Velocity : Vector3.zero;
@@ -125,8 +130,8 @@ namespace LineaDeRuptura.Player
                 DodgeCooldown.ExpiredOrNotRunning(Runner) && wasOnGround)
             {
                 SpendStamina(rollCost);
-                DodgeTimer = TickTimer.CreateFromSeconds(Runner, 0.55f);
-                DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.8f);
+                DodgeTimer = TickTimer.CreateFromSeconds(Runner, dodgeDuration);
+                DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.85f);
                 DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
             }
             if (vitals != null && vitals.Assisting && !Dodging)
@@ -167,8 +172,10 @@ namespace LineaDeRuptura.Player
                 RecoveryTimer = TickTimer.CreateFromSeconds(Runner, recoveryDelay);
             if (RecoveryTimer.ExpiredOrNotRunning(Runner) && !running && !Dodging)
                 Stamina = Mathf.Min(100f, Stamina + regeneration * (HasLevel(Networking.OperatorClass.Scout, 3) ? 1.25f : 1f) * Runner.DeltaTime);
-            motor.maxSpeed = Dodging ? dodgeSpeed : Crouching ? crouchSpeed : running ? runSpeed : walkSpeed;
-            motor.acceleration = Dodging ? 150f : 45f;
+            motor.maxSpeed = Dodging
+                ? dodgeSpeed * Mathf.SmoothStep(1f, 0.55f, Mathf.InverseLerp(0.52f, 1f, DodgeProgress))
+                : Crouching ? crouchSpeed : running ? runSpeed : walkSpeed;
+            motor.acceleration = Dodging ? 180f : 45f;
             motor.braking = 25f;
 
             bool jumpTriggered = false;
@@ -225,7 +232,10 @@ namespace LineaDeRuptura.Player
             }
             OnSlopeGround = motor.Grounded;
 
-            if (facing)
+            if (Dodging && DodgeDirection.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.RotateTowards(previousRotation, Quaternion.LookRotation(DodgeDirection),
+                    1440f * Runner.DeltaTime);
+            else if (facing)
                 transform.rotation = Quaternion.RotateTowards(previousRotation, Quaternion.Euler(0, input.Yaw, 0),
                     720f * Runner.DeltaTime);
             // Check the pose after rotating this tick so tracking a moving target preserves cadence.

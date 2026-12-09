@@ -6,6 +6,7 @@ namespace LineaDeRuptura.Progression
 {
     public static class ClassProfile
     {
+        public const int BaseLevel = 1;
         public const int NormalSuccessCoins = 200;
         public const int HardSuccessCoins = 200;
         public const int MedicalKitPrice = 150;
@@ -66,6 +67,8 @@ namespace LineaDeRuptura.Progression
 
         public static int Level(OperatorClass selection) => Read(selection).level;
 
+        internal static int ClampLevel(int level) => Math.Max(BaseLevel, GrenadierLevels.Clamp(level));
+
         public static int GrenadierLevel => Level(OperatorClass.Combatant);
 
         internal static int AwardResult(OperatorClass selection, int points, string receipt)
@@ -83,6 +86,7 @@ namespace LineaDeRuptura.Progression
 
         public static bool TryBuy(OperatorClass selection, int requestedLevel)
         {
+            if (requestedLevel <= BaseLevel) return false;
             var progress = Read(selection);
             if (requestedLevel != progress.level + 1 || !GrenadierLevels.TryPurchase(progress.level, progress.credits,
                     out var level, out var credits)) return false;
@@ -104,9 +108,8 @@ namespace LineaDeRuptura.Progression
         private static Progress Read(OperatorClass selection)
         {
             string json = PlayerPrefs.GetString(Key(selection));
-            if (string.IsNullOrEmpty(json)) return default;
             Progress progress;
-            try { progress = JsonUtility.FromJson<Progress>(json); }
+            try { progress = string.IsNullOrEmpty(json) ? default : JsonUtility.FromJson<Progress>(json); }
             catch (ArgumentException)
             {
                 string backup = PlayerPrefs.GetString(Key(selection) + ".backup");
@@ -117,9 +120,11 @@ namespace LineaDeRuptura.Progression
                 Write(selection, progress, false);
             }
             if (progress.version < 2)
-                progress.level = selection == OperatorClass.Combatant ? progress.grenadierLevel :
-                    selection == OperatorClass.Medic && progress.medicalKit ? 1 : 0;
-            progress.level = GrenadierLevels.Clamp(progress.level);
+                progress.level = Math.Max(progress.level, selection == OperatorClass.Combatant ? progress.grenadierLevel :
+                    selection == OperatorClass.Medic && progress.medicalKit ? BaseLevel : 0);
+            progress.level = ClampLevel(progress.level);
+            if (selection == OperatorClass.Combatant) progress.grenadierLevel = progress.level;
+            if (selection == OperatorClass.Medic) progress.medicalKit = true;
             progress.credits = Math.Max(0, progress.credits);
             return progress;
         }
