@@ -30,12 +30,15 @@ namespace LineaDeRuptura.Combat
         public float AssistDuration => motor.HasLevel(Networking.OperatorClass.Medic, 4) ? 2.5f : 5f;
         public bool Assisting => !AssistTimer.ExpiredOrNotRunning(Runner);
         public float AssistRemaining => AssistTimer.RemainingTime(Runner) ?? 0f;
+        public float AssistProgress => Assisting ? Mathf.Clamp01(1f - AssistRemaining / Mathf.Max(0.01f, AssistDuration)) : 0f;
         public bool Alive => Health > 0;
         public bool Downed => !Alive && !Eliminated;
         public bool Dead => !Alive && Eliminated;
         public bool Healing => !HealTimer.ExpiredOrNotRunning(Runner);
         public bool HealingAlly => Healing && HealingTarget != PlayerRef.None;
+        public float HealDuration => motor != null && motor.HasLevel(Networking.OperatorClass.Medic, 2) ? 1.5f : healDuration;
         public float HealRemaining => HealTimer.RemainingTime(Runner) ?? 0f;
+        public float HealProgress => Healing ? Mathf.Clamp01(1f - HealRemaining / Mathf.Max(0.01f, HealDuration)) : 0f;
 
         public bool BeingAssisted(out float remaining)
         {
@@ -188,7 +191,7 @@ namespace LineaDeRuptura.Combat
             }
             if (Medkits > 0 && !Healing && !Assisting)
             {
-                float duration = motor.HasLevel(Networking.OperatorClass.Medic, 2) ? 1.5f : healDuration;
+                float duration = HealDuration;
                 if (pressed.IsSet(PlayerButton.HealAlly))
                 {
                     var ally = NearbyInjuredAlly();

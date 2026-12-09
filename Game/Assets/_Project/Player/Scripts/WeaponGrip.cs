@@ -32,6 +32,7 @@ namespace LineaDeRuptura.Player
         private Transform rightUpperLeg;
         private Transform batProp;
         private Transform macheteProp;
+        private Transform bandageProp;
         private Quaternion neutralHead;
         private Quaternion neutralNeck;
         private Quaternion leftPalmBasis;
@@ -45,6 +46,7 @@ namespace LineaDeRuptura.Player
         private Transform[] leftThumb;
         private float meleeBalance;
         private float axeCarryBlend = 1f;
+        private float healPoseBlend;
         private static readonly int CrouchState = Animator.StringToHash("Crouch");
         private static readonly int DodgeState = Animator.StringToHash("Dodge");
         private float shotTime = float.NegativeInfinity;
@@ -68,6 +70,8 @@ namespace LineaDeRuptura.Player
                 batProp = socket.Find("Bat");
                 macheteProp = socket.Find("Machete");
             }
+            if (right.Hand != null)
+                bandageProp = right.Hand.Find("Venda en mano");
             var headCorrection = Quaternion.AngleAxis(bindHeadYawCorrection, Vector3.up) *
                 Quaternion.Inverse(motor.transform.rotation);
             if (head != null)
@@ -122,8 +126,17 @@ namespace LineaDeRuptura.Player
 
         public Transform GetMuzzle(WeaponId weapon) => weapon == WeaponId.Rifle ? rifleMuzzle : pistolMuzzle;
 
+        private void OnDisable() => HideBandage();
+
+        private void HideBandage()
+        {
+            if (bandageProp != null && bandageProp.gameObject.activeSelf)
+                bandageProp.gameObject.SetActive(false);
+        }
+
         public void ApplyGrenadePose(GrenadeAbility grenade, Transform prop)
         {
+            HideBandage();
             var body = motor.transform;
             BalanceTorso(body);
             var ready = new Vector3(0.18f, -0.05f, 0.28f);
@@ -187,6 +200,7 @@ namespace LineaDeRuptura.Player
 
         public void ApplyAxePose(Transform axe, Transform primaryGrip, Transform supportGrip, float swingPhase = -1f)
         {
+            HideBandage();
             if (axe == null || primaryGrip == null) return;
             var rawShoulders = (right.Shoulder + left.Shoulder) * 0.5f;
             bool torsoNotUpright = hips != null && (rawShoulders - hips.position).y < 0.14f;
@@ -472,8 +486,301 @@ namespace LineaDeRuptura.Player
         }
 
         // Run after the animator has evaluated the weapon and locomotion layers.
+        public void ApplyHealPose(Transform medkitProp, float phase, bool healingAlly, bool assisting)
+        {
+            if (!vitals.Alive || IsRolling())
+            {
+                healPoseBlend = 0f;
+                HideBandage();
+                return;
+            }
+            var body = motor.transform;
+            if (balanceUpperBody) BalanceTorso(body);
+
+            healPoseBlend = Mathf.MoveTowards(healPoseBlend, 1f, Time.deltaTime / 0.10f);
+            phase = Mathf.Clamp01(phase);
+            float exitFade = !assisting && phase > 0.91f ? Mathf.SmoothStep(1f, 0f, (phase - 0.91f) / 0.09f) : 1f;
+            float blend = Mathf.SmoothStep(0f, 1f, healPoseBlend) * exitFade;
+
+            bool showBandage = assisting || (phase >= 0.165f && phase <= 0.835f);
+            if (bandageProp != null && bandageProp.gameObject.activeSelf != showBandage)
+                bandageProp.gameObject.SetActive(showBandage);
+
+            Vector3 leftLocal;
+            Vector3 rightLocal;
+            Vector3 leftPalmForward;
+            Vector3 leftPalmUp;
+            Vector3 rightPalmForward;
+            Vector3 rightPalmUp;
+            Vector3 rightElbowHint = body.right * 0.92f - body.up * 0.42f - body.forward * 0.12f;
+            float torsoPitch;
+            float torsoYaw;
+            float torsoRoll;
+            float headPitch;
+            float headYaw;
+            float rightCurl = 42f;
+
+            if (assisting)
+            {
+                // Kneeling downed-ally trauma aid: brace medkit near left knee with white cross up, rhythmic forward stabilization strokes.
+                float cycle = (Time.time * 1.40f) % 1f;
+                float stroke = Mathf.Sin(cycle * Mathf.PI * 2f);
+                float compress = Mathf.Max(0f, Mathf.Sin(cycle * Mathf.PI * 2f));
+                leftLocal = new Vector3(-0.20f, -0.27f - 0.015f * compress, 0.34f);
+                rightLocal = new Vector3(0.08f + 0.07f * stroke, -0.24f - 0.065f * compress, 0.43f + 0.04f * stroke);
+                leftPalmForward = new Vector3(0.45f, -0.18f, 0.87f).normalized;
+                leftPalmUp = new Vector3(0.18f, 0.97f, 0.16f).normalized;
+                rightPalmForward = new Vector3(-0.26f, -0.58f, 0.77f).normalized;
+                rightPalmUp = new Vector3(-0.52f, 0.74f, 0.42f).normalized;
+                torsoPitch = 16.5f + 3.5f * compress;
+                torsoYaw = -5f + 6f * stroke;
+                torsoRoll = 2.5f * stroke;
+                headPitch = 21f + 2f * compress;
+                headYaw = -4f;
+                rightCurl = 36f;
+            }
+            else if (healingAlly)
+            {
+                // Field-aid toward ally: present medkit open, draw white bandage wide-right, two clear forward bandaging wraps + press + close.
+                float draw = Mathf.Sin(Mathf.Clamp01((phase - 0.16f) / 0.18f) * Mathf.PI);
+                float wrap = Mathf.Sin(Mathf.Clamp01((phase - 0.34f) / 0.40f) * Mathf.PI * 2f);
+                float wrapArc = Mathf.Sin(Mathf.Clamp01((phase - 0.34f) / 0.40f) * Mathf.PI * 4f);
+                float press = Mathf.SmoothStep(0f, 1f, (phase - 0.72f) / 0.08f) * Mathf.SmoothStep(1f, 0f, (phase - 0.85f) / 0.09f);
+                leftLocal = new Vector3(-0.18f, -0.18f, 0.37f);
+                rightLocal = new Vector3(
+                    0.09f + 0.18f * draw + 0.13f * wrap,
+                    -0.12f + 0.11f * draw + 0.04f * wrapArc - 0.03f * press,
+                    0.42f + 0.07f * press - 0.06f * draw);
+                leftPalmForward = new Vector3(0.42f, 0.06f, 0.90f).normalized;
+                leftPalmUp = new Vector3(0.18f, 0.97f, -0.14f).normalized;
+                rightPalmForward = new Vector3(-0.25f, -0.08f, 0.96f).normalized;
+                rightPalmUp = new Vector3(-0.74f, 0.60f, -0.30f).normalized;
+                torsoPitch = 10f + 3.5f * press;
+                torsoYaw = -5f + 10f * wrap + 6f * draw;
+                torsoRoll = -3f * draw + 2.5f * wrap;
+                headPitch = 12f;
+                headYaw = -3f;
+                rightCurl = press > 0.3f ? 18f : 42f;
+            }
+            else
+            {
+                // 5-phase high-readability tactical self-heal (clear silhouette from both over-the-shoulder and front co-op views):
+                // 0.00-0.17: Present medkit out-left (red case + white cross visible in OTS) & pop silver latches with right hand.
+                // 0.17-0.32: Brace kit wide-left, draw white bandage roll HIGH & WIDE outside right shoulder (unmistakable OTS silhouette).
+                // 0.32-0.68: Two dynamic combat-bandaging sweeps across upper-left chest/shoulder with wide taut outward pulls.
+                // 0.68-0.85: Firm double compression press onto left upper chest (medkit stays low-left so forearm never clips kit).
+                // 0.85-1.00: Lift kit & slap lid shut cleanly, then smoothly release back to weapon stance.
+                var kitPresent = new Vector3(-0.22f, -0.13f, 0.31f);
+                var kitBrace = new Vector3(-0.27f, -0.26f, 0.25f);
+                var kitStow = new Vector3(-0.22f, -0.35f, 0.18f);
+
+                var handLatch = new Vector3(-0.04f, -0.08f, 0.34f);
+                var handDrawWide = new Vector3(0.41f, 0.08f, 0.23f);
+                var handChestWrap = new Vector3(-0.09f, -0.04f, 0.23f);
+                var handPullTaut = new Vector3(0.40f, -0.01f, 0.26f);
+                var handPress = new Vector3(-0.07f, -0.05f, 0.22f);
+                var handClose = new Vector3(-0.08f, -0.10f, 0.32f);
+                var handRest = new Vector3(0.18f, -0.30f, 0.20f);
+
+                if (phase < 0.17f)
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, phase / 0.17f);
+                    float latchPop = Mathf.Sin(Mathf.Clamp01((phase - 0.11f) / 0.06f) * Mathf.PI);
+                    leftLocal = Vector3.Lerp(kitStow, kitPresent, t) + new Vector3(0f, -0.022f * latchPop, 0f);
+                    rightLocal = Vector3.Lerp(handRest, handLatch, t) + new Vector3(0.045f * latchPop, 0.055f * latchPop, 0.01f * latchPop);
+                    leftPalmForward = new Vector3(0.56f, 0.10f, 0.82f).normalized;
+                    leftPalmUp = new Vector3(0.28f, 0.90f, -0.33f).normalized;
+                    rightPalmForward = new Vector3(-0.62f, -0.18f, 0.76f).normalized;
+                    rightPalmUp = new Vector3(-0.66f, 0.62f, -0.42f).normalized;
+                    torsoPitch = Mathf.Lerp(2f, 10f, t);
+                    torsoYaw = Mathf.Lerp(0f, -13f, t);
+                    torsoRoll = Mathf.Lerp(0f, -5.5f, t);
+                    headPitch = Mathf.Lerp(4f, 20f, t);
+                    headYaw = Mathf.Lerp(0f, -13f, t);
+                    rightCurl = 32f;
+                }
+                else if (phase < 0.32f)
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, (phase - 0.17f) / 0.15f);
+                    float liftArc = Mathf.Sin(t * Mathf.PI);
+                    leftLocal = Vector3.Lerp(kitPresent, kitBrace, t);
+                    rightLocal = Vector3.Lerp(handLatch, handDrawWide, t) + new Vector3(0.03f * liftArc, 0.065f * liftArc, 0.02f * liftArc);
+                    leftPalmForward = new Vector3(0.42f, 0.04f, 0.90f).normalized;
+                    leftPalmUp = new Vector3(0.36f, 0.90f, -0.24f).normalized;
+                    rightPalmForward = new Vector3(0.18f, 0.22f, 0.96f).normalized;
+                    rightPalmUp = new Vector3(-0.78f, 0.60f, -0.18f).normalized;
+                    rightElbowHint = body.right * 1.0f - body.up * 0.15f - body.forward * 0.28f;
+                    torsoPitch = Mathf.Lerp(10f, 4f, t);
+                    torsoYaw = Mathf.Lerp(-13f, 19f, t);
+                    torsoRoll = Mathf.Lerp(-5.5f, 7.5f, t);
+                    headPitch = Mathf.Lerp(20f, 10f, t);
+                    headYaw = Mathf.Lerp(-13f, 14f, t);
+                    rightCurl = 48f;
+                }
+                else if (phase < 0.68f)
+                {
+                    // Two distinct combat-bandaging loops: sweep across upper-left chest -> yank taut wide-right outside shoulder!
+                    float u = (phase - 0.32f) / 0.36f; // 0..1 across 2 passes
+                    float pass = (u * 2f) % 1f;
+                    bool secondPass = u >= 0.5f;
+                    float cinchBoost = secondPass ? 1.12f : 1.0f;
+
+                    if (pass < 0.50f)
+                    {
+                        float s = Mathf.SmoothStep(0f, 1f, pass / 0.50f);
+                        float arc = Mathf.Sin(s * Mathf.PI);
+                        var startPt = secondPass ? handPullTaut : handDrawWide;
+                        rightLocal = Vector3.Lerp(startPt, handChestWrap, s) + new Vector3(0f, 0.065f * arc, 0.080f * arc);
+                        leftLocal = kitBrace + new Vector3(0.015f * s, 0.015f * arc, 0.01f * s);
+                        torsoPitch = Mathf.Lerp(4.5f, 11f, s);
+                        torsoYaw = Mathf.Lerp(19f, -15f, s);
+                        torsoRoll = Mathf.Lerp(7f, -6.5f, s);
+                        headPitch = Mathf.Lerp(10f, 19f, s);
+                        headYaw = Mathf.Lerp(13f, -13f, s);
+                    }
+                    else
+                    {
+                        float s = Mathf.SmoothStep(0f, 1f, (pass - 0.50f) / 0.50f);
+                        float dip = Mathf.Sin(s * Mathf.PI);
+                        var endPt = handPullTaut + new Vector3(0.04f * (cinchBoost - 1f), 0.05f * (cinchBoost - 1f), 0f);
+                        rightLocal = Vector3.Lerp(handChestWrap, endPt, s) + new Vector3(0.03f * dip, -0.04f * dip, 0.045f * dip);
+                        leftLocal = kitBrace + new Vector3(-0.02f * s, -0.01f * dip, 0f);
+                        torsoPitch = Mathf.Lerp(11f, 4f, s);
+                        torsoYaw = Mathf.Lerp(-15f, 20f * cinchBoost, s);
+                        torsoRoll = Mathf.Lerp(-6.5f, 8f * cinchBoost, s);
+                        headPitch = Mathf.Lerp(19f, 10f, s);
+                        headYaw = Mathf.Lerp(-13f, 14f, s);
+                    }
+
+                    leftPalmForward = new Vector3(0.42f, 0.06f, 0.90f).normalized;
+                    leftPalmUp = new Vector3(0.36f, 0.90f, -0.24f).normalized;
+                    rightPalmForward = new Vector3(-0.22f, 0.06f, 0.97f).normalized;
+                    rightPalmUp = new Vector3(-0.78f, 0.58f, -0.24f).normalized;
+                    rightElbowHint = body.right * 1.0f - body.up * 0.22f - body.forward * 0.24f;
+                    rightCurl = 48f;
+                }
+                else if (phase < 0.85f)
+                {
+                    float u = (phase - 0.68f) / 0.17f;
+                    float approach = Mathf.SmoothStep(0f, 1f, u / 0.28f);
+                    // Keep medkit low-left during compression so right forearm has generous clearance above the case
+                    float pat = u > 0.24f ? Mathf.Abs(Mathf.Sin(((u - 0.24f) / 0.76f) * Mathf.PI * 2f)) : 0f;
+                    leftLocal = kitBrace + new Vector3(0.01f * u, 0.015f * u, 0.015f * u);
+                    rightLocal = Vector3.Lerp(handPullTaut, handPress, approach) + new Vector3(0.015f * pat, 0.01f * pat, -0.038f * pat);
+                    leftPalmForward = new Vector3(0.46f, 0.08f, 0.88f).normalized;
+                    leftPalmUp = new Vector3(0.32f, 0.91f, -0.26f).normalized;
+                    rightPalmForward = new Vector3(-0.62f, 0.08f, 0.78f).normalized;
+                    rightPalmUp = new Vector3(-0.44f, 0.30f, -0.84f).normalized;
+                    torsoPitch = Mathf.Lerp(5f, 11.5f, approach) + 2.5f * pat;
+                    torsoYaw = Mathf.Lerp(19f, -9f, approach);
+                    torsoRoll = Mathf.Lerp(7f, -4f, approach);
+                    headPitch = Mathf.Lerp(11f, 19f, approach) + 1.8f * pat;
+                    headYaw = Mathf.Lerp(12f, -9f, approach);
+                    rightCurl = 16f;
+                }
+                else
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, (phase - 0.85f) / 0.15f);
+                    float snap = Mathf.Sin(Mathf.Clamp01((t - 0.16f) / 0.40f) * Mathf.PI);
+                    leftLocal = t < 0.45f
+                        ? Vector3.Lerp(kitBrace, kitPresent * 0.96f, Mathf.SmoothStep(0f, 1f, t / 0.45f))
+                        : Vector3.Lerp(kitPresent * 0.96f, kitStow, Mathf.SmoothStep(0f, 1f, (t - 0.45f) / 0.55f));
+                    rightLocal = t < 0.48f
+                        ? Vector3.Lerp(handPress, handClose, Mathf.SmoothStep(0f, 1f, t / 0.48f))
+                        : Vector3.Lerp(handClose, handRest, Mathf.SmoothStep(0f, 1f, (t - 0.48f) / 0.52f));
+                    leftLocal.y -= 0.022f * snap;
+                    rightLocal.y -= 0.026f * snap;
+                    leftPalmForward = new Vector3(0.54f, 0.08f, 0.84f).normalized;
+                    leftPalmUp = new Vector3(0.28f, 0.90f, -0.33f).normalized;
+                    rightPalmForward = new Vector3(-0.56f, -0.22f, 0.80f).normalized;
+                    rightPalmUp = new Vector3(-0.60f, 0.68f, -0.42f).normalized;
+                    torsoPitch = Mathf.Lerp(10f, 0f, t);
+                    torsoYaw = Mathf.Lerp(-9f, 0f, t);
+                    torsoRoll = Mathf.Lerp(-4f, 0f, t);
+                    headPitch = Mathf.Lerp(18f, 0f, t);
+                    headYaw = Mathf.Lerp(-9f, 0f, t);
+                    rightCurl = 26f;
+                }
+            }
+
+            // Apply expressive upper-body torso lean/twist smoothly across spine & chest
+            var spineRot = Quaternion.AngleAxis(torsoYaw * 0.40f * blend, body.up)
+                * Quaternion.AngleAxis(torsoPitch * 0.42f * blend, body.right)
+                * Quaternion.AngleAxis(torsoRoll * 0.40f * blend, body.forward);
+            var chestRot = Quaternion.AngleAxis(torsoYaw * 0.60f * blend, body.up)
+                * Quaternion.AngleAxis(torsoPitch * 0.58f * blend, body.right)
+                * Quaternion.AngleAxis(torsoRoll * 0.60f * blend, body.forward);
+            if (spine != null) spine.rotation = spineRot * spine.rotation;
+            if (chest != null) chest.rotation = chestRot * chest.rotation;
+
+            // Re-sample shoulder midpoint after torso twist so hands stay locked accurately to torso volume
+            var midShoulder = (right.Shoulder + left.Shoulder) * 0.5f;
+
+            var leftGoal = midShoulder + body.TransformDirection(leftLocal);
+            var rightGoal = midShoulder + body.TransformDirection(rightLocal);
+
+            var leftWrist = hasPalmBasis
+                ? Quaternion.LookRotation(body.TransformDirection(leftPalmForward), body.TransformDirection(leftPalmUp)) * Quaternion.Inverse(leftPalmBasis)
+                : left.Hand.rotation;
+            var rightWrist = Quaternion.LookRotation(body.TransformDirection(rightPalmForward), body.TransformDirection(rightPalmUp)) * Quaternion.Inverse(rightPalmBasis);
+
+            left.Reach(
+                Vector3.Lerp(left.Hand.position, leftGoal, blend),
+                -body.right * 0.85f - body.up * 0.55f - body.forward * 0.22f,
+                Quaternion.Slerp(left.Hand.rotation, leftWrist, blend));
+            right.Reach(
+                Vector3.Lerp(right.Hand.position, rightGoal, blend),
+                rightElbowHint,
+                Quaternion.Slerp(right.Hand.rotation, rightWrist, blend));
+
+            // Axis-safe natural finger grip around palm across-axis (safe across all 4 operator skeletons)
+            if (hasPalmBasis)
+                CurlHealFingers(leftFingers, leftThumb, left.Hand.rotation * leftPalmBasis, false, 36f * blend);
+            CurlHealFingers(rightFingers, rightThumb, right.Hand.rotation * rightPalmBasis, true, rightCurl * blend);
+
+            // Attentive head & neck tracking toward the medkit / dressing (stabilized against locomotion sway)
+            if (neck != null)
+            {
+                var targetNeck = body.rotation * Quaternion.Euler(headPitch * 0.35f * blend, headYaw * 0.35f * blend, 0f) * neutralNeck;
+                neck.rotation = Quaternion.Slerp(neck.rotation, targetNeck, 0.88f * blend);
+            }
+            if (head != null)
+            {
+                var targetHead = body.rotation * Quaternion.Euler(headPitch * blend, headYaw * blend, 0f) * neutralHead;
+                head.rotation = Quaternion.Slerp(head.rotation, targetHead, 0.92f * blend);
+            }
+        }
+
+        private static void CurlHealFingers(Transform[] fingers, Transform[] thumb, Quaternion palmWorldRot, bool isRightHand, float curlDeg)
+        {
+            if (curlDeg <= 0.5f) return;
+            // Palm basis has +Z = along fingers, +Y = out of palm; curling fingers rotates them toward +Y around +/-palmRight.
+            var curlAxis = palmWorldRot * Vector3.right;
+            float sign = -1f;
+            if (fingers != null)
+            {
+                for (int i = 0; i < fingers.Length; i++)
+                {
+                    var bone = fingers[i];
+                    if (bone == null) continue;
+                    int seg = i % 3;
+                    float segMult = seg == 0 ? 0.80f : seg == 1 ? 1.0f : 0.65f;
+                    bone.rotation = Quaternion.AngleAxis(sign * curlDeg * segMult, curlAxis) * bone.rotation;
+                }
+            }
+            if (thumb != null)
+            {
+                var thumbAxis = palmWorldRot * (isRightHand ? Vector3.forward : -Vector3.forward);
+                for (int i = 0; i < thumb.Length; i++)
+                    if (thumb[i] != null)
+                        thumb[i].rotation = Quaternion.AngleAxis((i == 0 ? 0.35f : 0.45f) * curlDeg, thumbAxis) * thumb[i].rotation;
+            }
+        }
+
         public void ApplyPose(WeaponId weapon, bool fired)
         {
+            healPoseBlend = 0f;
+            HideBandage();
             if (fired) shotTime = Time.time;
             if (!vitals.Alive)
             {
@@ -492,7 +799,7 @@ namespace LineaDeRuptura.Player
             }
             if (balanceUpperBody)
                 BalanceTorso(body);
-            if (vitals.Healing)
+            if (vitals.Healing || vitals.Assisting)
                 return;
             if (combat.MeleeRecovering)
             {

@@ -477,9 +477,9 @@ AnimatorState:
   m_Motion: {fileID: -3670792985097887251, guid: aab25b7ba8e460247994afe344155929, type: 3}
   m_Tag: 
   m_SpeedParameter: ActionRate
-  m_MirrorParameter:
-  m_CycleOffsetParameter:
-  m_TimeParameter:
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
 --- !u!1102 &2628194555499918860
 AnimatorState:
   serializedVersion: 6
@@ -501,8 +501,8 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -3245406310785346351}
-  m_Tag:
-  m_SpeedParameter:
+  m_Tag: 
+  m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -566,7 +566,7 @@ AnimatorState:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Heal
-  m_Speed: 2.5
+  m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
   m_StateMachineBehaviours: []
@@ -578,7 +578,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -3733343338115785452, guid: aab25b7ba8e460247994afe344155929, type: 3}
+  m_Motion: {fileID: 4925837963642883786, guid: aab25b7ba8e460247994afe344155929, type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -605,11 +605,11 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -2547592662905567392, guid: aab25b7ba8e460247994afe344155929, type: 3}
-  m_Tag:
-  m_SpeedParameter:
-  m_MirrorParameter:
-  m_CycleOffsetParameter:
-  m_TimeParameter:
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
 --- !u!1102 &4626620048827492975
 AnimatorState:
   serializedVersion: 6
@@ -709,11 +709,11 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -3670792985097887251, guid: aab25b7ba8e460247994afe344155929, type: 3}
-  m_Tag:
+  m_Tag: 
   m_SpeedParameter: ActionRate
-  m_MirrorParameter:
-  m_CycleOffsetParameter:
-  m_TimeParameter:
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
 --- !u!1102 &8620769600742250878
 AnimatorState:
   serializedVersion: 6
@@ -761,8 +761,8 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -3670792985097887251, guid: aab25b7ba8e460247994afe344155929, type: 3}
-  m_Tag:
+  m_Tag: 
   m_SpeedParameter: ActionRate
-  m_MirrorParameter:
-  m_CycleOffsetParameter:
-  m_TimeParameter:
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 

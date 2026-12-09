@@ -223,7 +223,11 @@ namespace LineaDeRuptura.Player
             }
             bool axeSwinging = holdingAxe && Time.time < actionUntil && vitals.Alive && !motor.Dodging && meleeDuration > 0.01f;
             float axeSwingPhase = axeSwinging ? Mathf.Clamp01((Time.time - meleeStart) / meleeDuration) : -1f;
-            if (handlingGrenade) grip.ApplyGrenadePose(grenade, activeAppearance.grenade.transform);
+            if (holdingMedkit)
+                grip.ApplyHealPose(activeAppearance.medkit.transform,
+                    vitals.Healing ? vitals.HealProgress : vitals.AssistProgress,
+                    vitals.HealingAlly, vitals.Assisting);
+            else if (handlingGrenade) grip.ApplyGrenadePose(grenade, activeAppearance.grenade.transform);
             else if (holdingAxe) grip.ApplyAxePose(axe.transform, axePrimaryGrip, axeSupportGrip, axeSwingPhase);
             else grip.ApplyPose(weapon, fired);
 
@@ -337,7 +341,7 @@ namespace LineaDeRuptura.Player
                 Mathf.Clamp(planarSpeed / 2.4f, 0.6f, 1.5f));
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", (weapon == WeaponId.Rifle ? 0.79f : 1.19f) / combat.ReloadMultiplier);
-            bool fullBody = !vitals.Assisting && (next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
+            bool fullBody = !vitals.Assisting && !vitals.Healing && (next == "Down" || next == melee || next == "Dodge" || holdingAxe ||
                 (LoadoutRules.IsMelee(weapon) && !meleeActive) ||
                 (next == "Run" && weapon != WeaponId.Rifle && !meleeActive));
             bool canReact = vitals.Alive && !motor.Dodging && !vitals.Healing && !vitals.Assisting && !combat.Reloading &&
