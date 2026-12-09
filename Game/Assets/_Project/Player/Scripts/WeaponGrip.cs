@@ -47,6 +47,9 @@ namespace LineaDeRuptura.Player
         private float meleeBalance;
         private float axeCarryBlend = 1f;
         private float healPoseBlend;
+        private float locoHipYaw;
+        private float locoBank;
+        private float locoRetreatPitch;
         private static readonly int CrouchState = Animator.StringToHash("Crouch");
         private static readonly int DodgeState = Animator.StringToHash("Dodge");
         private float shotTime = float.NegativeInfinity;
@@ -217,6 +220,7 @@ namespace LineaDeRuptura.Player
             float carryT = Mathf.SmoothStep(0f, 1f, axeCarryBlend);
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
+            ApplyLocomotionAlignment(body);
 
             bool running = swingPhase < 0f && !motor.Crouching && motor.Velocity.magnitude > 4f;
             // Ready pose: compact athletic two-handed guard kept closer to the torso with a natural bend in the left elbow.
@@ -496,6 +500,7 @@ namespace LineaDeRuptura.Player
             }
             var body = motor.transform;
             if (balanceUpperBody) BalanceTorso(body);
+            ApplyLocomotionAlignment(body);
 
             healPoseBlend = Mathf.MoveTowards(healPoseBlend, 1f, Time.deltaTime / 0.10f);
             phase = Mathf.Clamp01(phase);
@@ -799,6 +804,7 @@ namespace LineaDeRuptura.Player
             }
             if (balanceUpperBody)
                 BalanceTorso(body);
+            ApplyLocomotionAlignment(body);
             if (vitals.Healing || vitals.Assisting)
                 return;
             if (combat.MeleeRecovering)
@@ -924,6 +930,71 @@ namespace LineaDeRuptura.Player
             var look = body.rotation * Quaternion.Euler(pitch, 0f, 0f) * neutralHead;
             float weight = motor.Crouching ? 0.94f : aim ? 0.90f : 0.96f;
             head.rotation = Quaternion.Slerp(head.rotation, look, weight);
+        }
+
+        private void ApplyLocomotionAlignment(Transform body)
+        {
+            if (hips == null || spine == null || !vitals.Alive || motor.Dodging || vitals.Assisting)
+            {
+                locoHipYaw = Mathf.MoveTowards(locoHipYaw, 0f, 420f * Time.deltaTime);
+                locoBank = Mathf.MoveTowards(locoBank, 0f, 40f * Time.deltaTime);
+                locoRetreatPitch = Mathf.MoveTowards(locoRetreatPitch, 0f, 40f * Time.deltaTime);
+                return;
+            }
+            var flatVel = new Vector3(motor.Velocity.x, 0f, motor.Velocity.z);
+            float speed = flatVel.magnitude;
+            var localVel = body.InverseTransformDirection(flatVel);
+            bool backpedaling = speed > 0.40f && localVel.z < (motor.WeaponFacing ? -0.20f : -0.45f);
+            bool alignLegs = speed > 0.40f && (motor.WeaponFacing || backpedaling || Mathf.Abs(localVel.x) > 0.45f);
+
+            float targetHipYaw = 0f;
+            if (alignLegs)
+            {
+                if (backpedaling)
+                {
+                    // Reverse clip plays when moving backward; rotate hips to align back-diagonal feet cleanly with travel direction.
+                    float ang = Mathf.Atan2(-localVel.x, Mathf.Max(-localVel.z, 0.20f)) * Mathf.Rad2Deg;
+                    targetHipYaw = Mathf.Clamp(ang, -46f, 46f);
+                }
+                else
+                {
+                    float ang = Mathf.Atan2(localVel.x, Mathf.Max(localVel.z, 0.18f)) * Mathf.Rad2Deg;
+                    targetHipYaw = Mathf.Clamp(ang, -52f, 52f);
+                }
+            }
+            float targetBank = speed > 0.40f ? Mathf.Clamp(-localVel.x / 3.4f, -1f, 1f) * (motor.Crouching ? 2.5f : 4.2f) : 0f;
+            float targetRetreat = backpedaling ? (motor.Crouching ? 3.5f : 5.2f) : 0f;
+
+            locoHipYaw = Mathf.MoveTowards(locoHipYaw, targetHipYaw, 360f * Time.deltaTime);
+            locoBank = Mathf.MoveTowards(locoBank, targetBank, 28f * Time.deltaTime);
+            locoRetreatPitch = Mathf.MoveTowards(locoRetreatPitch, targetRetreat, 30f * Time.deltaTime);
+
+            if (Mathf.Abs(locoHipYaw) > 0.15f)
+            {
+                hips.rotation = Quaternion.AngleAxis(locoHipYaw, body.up) * hips.rotation;
+                if (chest != null)
+                {
+                    spine.rotation = Quaternion.AngleAxis(-locoHipYaw * 0.44f, body.up) * spine.rotation;
+                    chest.rotation = Quaternion.AngleAxis(-locoHipYaw * 0.56f, body.up) * chest.rotation;
+                }
+                else
+                {
+                    spine.rotation = Quaternion.AngleAxis(-locoHipYaw, body.up) * spine.rotation;
+                }
+            }
+            if (Mathf.Abs(locoBank) > 0.08f || Mathf.Abs(locoRetreatPitch) > 0.08f)
+            {
+                var tilt = Quaternion.AngleAxis(locoRetreatPitch, body.right) * Quaternion.AngleAxis(locoBank, body.forward);
+                if (chest != null)
+                {
+                    spine.rotation = Quaternion.Slerp(Quaternion.identity, tilt, 0.45f) * spine.rotation;
+                    chest.rotation = Quaternion.Slerp(Quaternion.identity, tilt, 0.55f) * chest.rotation;
+                }
+                else
+                {
+                    spine.rotation = tilt * spine.rotation;
+                }
+            }
         }
 
         private void BalanceTorso(Transform body)

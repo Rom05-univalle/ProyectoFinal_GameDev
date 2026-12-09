@@ -164,7 +164,7 @@ namespace LineaDeRuptura.Audio
             var cue = state switch
             {
                 "CrouchWalk" => AudioCue.Crouch,
-                "Walk" => AudioCue.Walk,
+                "Walk" or "Jog" => AudioCue.Walk,
                 "Run" => AudioCue.Run,
                 _ => AudioCue.None
             };
@@ -184,10 +184,10 @@ namespace LineaDeRuptura.Audio
                     return;
                 }
 
-                // Both locomotion clips contain two footfalls per loop.
+                // Both locomotion clips contain two footfalls per loop; detect step crossings in forward and reverse stride.
                 float phase = gait.normalizedTime * 2f;
-                bool contact = previousGaitPhase >= 0 && phase >= previousGaitPhase &&
-                    Mathf.FloorToInt(phase) > Mathf.FloorToInt(previousGaitPhase);
+                bool contact = previousGaitPhase >= 0 && Mathf.Abs(phase - previousGaitPhase) < 1.5f &&
+                    Mathf.FloorToInt(phase) != Mathf.FloorToInt(previousGaitPhase);
                 previousGaitPhase = phase;
                 if (contact) Play(cue, position);
                 return;

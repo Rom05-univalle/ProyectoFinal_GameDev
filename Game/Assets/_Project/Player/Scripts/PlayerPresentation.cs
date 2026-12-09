@@ -320,15 +320,22 @@ namespace LineaDeRuptura.Player
                 visibleAirborne = true;
             }
             wasGrounded = grounded;
-            float planarSpeed = new Vector2(motor.Velocity.x, motor.Velocity.z).magnitude;
+            var flatVel = new Vector3(motor.Velocity.x, 0f, motor.Velocity.z);
+            float planarSpeed = flatVel.magnitude;
+            float localForward = Vector3.Dot(flatVel, transform.forward);
+            bool backpedaling = planarSpeed > 0.40f && localForward < (motor.WeaponFacing ? -0.20f : -0.45f);
             bool meleeActive = Time.time < actionUntil && LoadoutRules.IsMelee(weapon) && vitals.Alive && !motor.Dodging;
             string next = !vitals.Alive ? "Down" : motor.Dodging ? "Dodge" :
                 vitals.Assisting ? "Crouch" :
                 !customPose && meleeActive ? melee : visibleAirborne ?
                 (Time.time - airborneSince < 0.16f ? "JumpStart" : "Jump") : Time.time < landUntil ? "Land" :
-                motor.Crouching ? (planarSpeed > 0.55f ? "CrouchWalk" : "Crouch") : planarSpeed > 0.55f ? "Walk" :
-                "Idle";
-            if (next == "Walk" && planarSpeed > 4f) next = "Run";
+                motor.Crouching ? (planarSpeed > 0.40f ? "CrouchWalk" : "Crouch") :
+                planarSpeed > 0.40f ? "Walk" : "Idle";
+            if (next == "Walk")
+            {
+                if (planarSpeed > 4.1f && localForward > 0.5f) next = "Run";
+                else if (planarSpeed > 2.2f && !motor.WeaponFacing && !backpedaling) next = "Jog";
+            }
             playerAudio?.Observe(next, next != animationState, animator);
             if (next != animationState)
             {
@@ -336,9 +343,12 @@ namespace LineaDeRuptura.Player
                 animator.CrossFadeInFixedTime(next, blend);
                 animationState = next;
             }
-            animator.SetFloat("MoveRate", next == "Run" ? Mathf.Clamp(planarSpeed / 5.4f, 0.8f, 1.25f) :
-                next == "CrouchWalk" ? Mathf.Clamp(planarSpeed / 1.6f, 0.6f, 1.4f) :
-                Mathf.Clamp(planarSpeed / 2.4f, 0.6f, 1.5f));
+            float strideSign = backpedaling ? -1f : 1f;
+            float targetRate = next == "Run" ? Mathf.Clamp(planarSpeed / 5.4f, 0.80f, 1.25f) :
+                next == "Jog" ? Mathf.Clamp(planarSpeed / 3.2f, 0.72f, 1.28f) :
+                next == "CrouchWalk" ? strideSign * Mathf.Clamp(planarSpeed / 1.55f, 0.65f, 1.35f) :
+                strideSign * Mathf.Clamp(planarSpeed / 2.35f, 0.65f, 1.35f);
+            animator.SetFloat("MoveRate", targetRate);
             animator.SetFloat("ActionRate", combat.MeleeExhausted ? 1.15f : 1.65f);
             animator.SetFloat("ReloadRate", (weapon == WeaponId.Rifle ? 0.79f : 1.19f) / combat.ReloadMultiplier);
             bool fullBody = !vitals.Assisting && !vitals.Healing && (next == "Down" || next == melee || next == "Dodge" || holdingAxe ||

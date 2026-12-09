@@ -25,6 +25,14 @@ namespace LineaDeRuptura.Missions
         private string state;
         private Vector3 previousPosition;
         private float movingUntil;
+        private float smoothedSpeed;
+        private float hunchPitch;
+        private float torsoRoll;
+        private float headCant;
+        private float gaitSeed;
+        private int runStyle;
+        private static readonly string[] AttackStates = { "Melee", "MeleeMirror", "AttackLunge", "AttackCross", "AttackJab" };
+        private static readonly string[] RunStates = { "Walk", "RunRush", "RunRushMirror", "RunSprint" };
 
         private void Awake()
         {
@@ -43,11 +51,18 @@ namespace LineaDeRuptura.Missions
             {
                 presentedId = id;
                 SelectVariant(id);
+                // Deterministic horror personality per infected (synced across all clients via Fusion ID).
+                runStyle = (int)(id % (uint)RunStates.Length);
+                gaitSeed = ((id * 2654435761u) % 1000u) * 0.001f;
+                hunchPitch = Mathf.Lerp(9f, 18f, ((id * 17u) % 10u) / 9f);
+                torsoRoll = Mathf.Lerp(-7f, 7f, ((id * 31u) % 11u) / 10f);
+                headCant = Mathf.Lerp(-14f, 14f, ((id * 53u) % 13u) / 12f);
                 previousPosition = transform.position;
                 previousHealth = enemy.Health;
                 attackSerial = enemy.AttackSerial;
                 impactSerial = enemy.ImpactSerial;
                 attackUntil = impactUntil = movingUntil = 0;
+                smoothedSpeed = 0f;
                 state = null;
                 recoilStarted = float.NegativeInfinity;
             }
@@ -118,20 +133,61 @@ namespace LineaDeRuptura.Missions
             }
             // Network ticks can leave several render frames at the same position.
             // Keep locomotion active between ticks instead of restarting its blend.
-            if ((transform.position - previousPosition).sqrMagnitude > 0.000001f)
+            var deltaPos = transform.position - previousPosition;
+            float horizDisp = new Vector2(deltaPos.x, deltaPos.z).magnitude;
+            if (horizDisp > 0.001f)
                 movingUntil = Time.time + 0.2f;
+            float dt = Mathf.Max(0.001f, Time.deltaTime);
+            float instSpeed = Mathf.Clamp(horizDisp / dt, 0f, 7.5f);
+            smoothedSpeed = Mathf.MoveTowards(smoothedSpeed, Time.time < movingUntil ? Mathf.Max(instSpeed, enemy.Alerted ? 3.2f : 0.85f) : 0f, 16f * dt);
             bool moving = Time.time < movingUntil;
             previousPosition = transform.position;
-            string attack = attackSerial % 2 == 0 ? "MeleeMirror" : "Melee";
+
+            string attack = AttackStates[(attackSerial + (int)(id % 5u)) % AttackStates.Length];
+            string loco = !enemy.Alerted && smoothedSpeed < 1.85f ? "Shamble" : RunStates[runStyle];
             string next = !enemy.Alive ? "Down" : enemy.Stunned || Time.time < impactUntil ? "Impact" :
-                Time.time < attackUntil ? attack : moving ? "Walk" : "Idle";
+                Time.time < attackUntil ? attack : moving ? loco : "Idle";
             if (next != state)
             {
-                animator.CrossFadeInFixedTime(next, 0.15f);
+                bool isLoco = next == "Shamble" || next == "Walk" || next == "RunRush" || next == "RunRushMirror" || next == "RunSprint";
+                if (isLoco)
+                    animator.CrossFadeInFixedTime(next, 0.14f, 0, gaitSeed);
+                else
+                    animator.CrossFadeInFixedTime(next, next == attack ? 0.08f : 0.14f);
                 state = next;
             }
+            float runRate = next == "Shamble"
+                ? Mathf.Clamp(smoothedSpeed / 1.10f, 0.72f, 1.35f)
+                : Mathf.Clamp(smoothedSpeed / 3.95f, 0.88f, 1.32f);
+            animator.SetFloat("RunRate", runRate);
+
             if (chest != null && enemy.Alive && next != "Impact")
             {
+                // Expressive feral posture & subtle erratic cordyceps head twitch (kept light so headshot hitbox stays accurate).
+                float t = Time.time + gaitSeed * 19.3f;
+                float twitchWindow = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 1.15f)), 8f);
+                float twitch = Mathf.Sin(t * 21f) * 6.5f * twitchWindow;
+                float extraHunch = next == "RunSprint" ? 13f : next == "Shamble" ? 6f : 0f;
+                float pitch = hunchPitch + extraHunch + Mathf.Sin(t * 2.4f) * 2.5f;
+                float roll = torsoRoll + Mathf.Sin(t * 1.9f) * 3.0f;
+
+                if (spine != null)
+                {
+                    spine.rotation = Quaternion.AngleAxis(pitch * 0.45f, transform.right)
+                        * Quaternion.AngleAxis(roll * 0.45f, transform.forward)
+                        * spine.rotation;
+                }
+                chest.rotation = Quaternion.AngleAxis(pitch * 0.55f, transform.right)
+                    * Quaternion.AngleAxis(roll * 0.55f, transform.forward)
+                    * chest.rotation;
+                if (head != null)
+                {
+                    head.rotation = Quaternion.AngleAxis(-pitch * 0.35f, transform.right)
+                        * Quaternion.AngleAxis(headCant + twitch, transform.forward)
+                        * Quaternion.AngleAxis(twitch * 0.65f, transform.up)
+                        * head.rotation;
+                }
+
                 float phase = Mathf.Clamp01((Time.time - recoilStarted) / BallisticRecoilDuration);
                 float bend = Mathf.Sin(Mathf.Min(1f, phase * 6f) * Mathf.PI * .5f) *
                     (1f - Mathf.SmoothStep(0f, 1f, phase)) * impactWeight;

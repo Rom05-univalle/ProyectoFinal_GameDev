@@ -56,7 +56,8 @@ namespace LineaDeRuptura.Missions
         private Collider body;
         private Vector3 pathTarget;
         private Vector3 homePosition;
-        private float baseSpeed = 2.6f;
+        private float baseSpeed = 2.81f;
+        private float chaseSpeed = 4.43f;
         private bool spawnAsAmbient;
         public Collider HeadCollider => head;
         public bool Alive => Health > 0;
@@ -87,7 +88,7 @@ namespace LineaDeRuptura.Missions
             Alerted = true;
             if (agent != null)
             {
-                agent.speed = baseSpeed;
+                agent.speed = chaseSpeed;
                 if (agent.isOnNavMesh) agent.isStopped = false;
             }
             PathTimer = default;
@@ -121,6 +122,9 @@ namespace LineaDeRuptura.Missions
             agent = GetComponent<NavMeshAgent>();
             body = GetComponent<Collider>();
             if (agent != null && agent.speed > 0.1f) baseSpeed = agent.speed;
+            uint idHash = Object != null ? Object.Id.Raw : 0u;
+            // Subtle deterministic per-infected speed spread (0.96x..1.04x around +8% base) so packs stagger organically.
+            chaseSpeed = baseSpeed * (0.96f + (idHash % 5u) * 0.02f);
             var spawnPosition = transform.position;
             agent.enabled = false;
             // Let navigation advance independently. Fusion publishes the root once per tick.
@@ -147,7 +151,7 @@ namespace LineaDeRuptura.Missions
             }
             else
             {
-                agent.speed = baseSpeed;
+                agent.speed = chaseSpeed;
             }
         }
 
