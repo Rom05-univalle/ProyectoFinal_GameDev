@@ -31,7 +31,7 @@ namespace LineaDeRuptura.Missions
         private float headCant;
         private float gaitSeed;
         private int runStyle;
-        private static readonly string[] AttackStates = { "Melee", "MeleeMirror", "AttackLunge", "AttackCross", "AttackJab" };
+        private static readonly string[] AttackStates = { "Melee", "MeleeMirror", "AttackLunge" };
         private static readonly string[] RunStates = { "Walk", "RunRush", "RunRushMirror", "RunSprint" };
 
         private void Awake()
@@ -143,7 +143,8 @@ namespace LineaDeRuptura.Missions
             bool moving = Time.time < movingUntil;
             previousPosition = transform.position;
 
-            string attack = AttackStates[(attackSerial + (int)(id % 5u)) % AttackStates.Length];
+            int attackOffset = (int)(id % (uint)AttackStates.Length);
+            string attack = AttackStates[(attackSerial + attackOffset) % AttackStates.Length];
             string loco = !enemy.Alerted && smoothedSpeed < 1.85f ? "Shamble" : RunStates[runStyle];
             string next = !enemy.Alive ? "Down" : enemy.Stunned || Time.time < impactUntil ? "Impact" :
                 Time.time < attackUntil ? attack : moving ? loco : "Idle";
