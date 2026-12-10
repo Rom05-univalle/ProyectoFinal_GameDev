@@ -16,8 +16,8 @@ namespace LineaDeRuptura.Missions
         [Header("Sector 02 · Biocontainment Core Purge")]
         [SerializeField] private Light[] corePurgeLights;
         [SerializeField] private ParticleSystem[] coreSteamVents;
-        [SerializeField] private Color coreBreachColor = new Color(0.68f, 0.24f, 1.00f);
-        [SerializeField] private Color coreCleanColor = new Color(0.12f, 0.98f, 0.56f);
+        [SerializeField] private Color coreBreachColor = new Color(0.42f, 0.52f, 0.18f);
+        [SerializeField] private Color coreCleanColor = new Color(0.32f, 0.60f, 0.70f);
 
         [Header("Indoor Sunlight Occlusion (Sectors 01-02)")]
         [SerializeField] private Light outdoorDaylight;
@@ -130,7 +130,7 @@ namespace LineaDeRuptura.Missions
 
             float pulse = 0.65f + 0.35f * Mathf.Sin(Time.time * 5.2f);
             Color targetColor = purged ? coreCleanColor : purging ? Color.Lerp(coreBreachColor, coreCleanColor, pulse) : coreBreachColor;
-            float targetIntensity = purging ? 13.5f * pulse : purged ? 12.0f : 12.5f;
+            float targetIntensity = purging ? 10.8f * pulse : purged ? 9.5f : 9.5f;
 
             if (corePurgeLights != null)
             {
