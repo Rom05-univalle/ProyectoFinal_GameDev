@@ -300,7 +300,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 44a24654d10041249a5c2cb5ef0010e5, type: 3}
     - {fileID: 8300000, guid: a448276c43146ad41bacfc6fe7557d5b, type: 3}
     volume: {x: 0.38, y: 0.48}
-    pitch: {x: 0.97, y: 1.03}
+    pitch: {x: 1, y: 1}
   - cue: 54
     clips:
     - {fileID: 8300000, guid: e6dc10e8953ff304095472f9c94fac6e, type: 3}
@@ -310,4 +310,4 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: c3533cc9f7f701d4cabca362e2d37b0e, type: 3}
     volume: {x: 0.48, y: 0.58}
-    pitch: {x: 0.97, y: 1.02}
+    pitch: {x: 1, y: 1}

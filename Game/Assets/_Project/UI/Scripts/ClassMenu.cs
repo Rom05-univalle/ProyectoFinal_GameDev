@@ -142,7 +142,9 @@ namespace LineaDeRuptura.UI
             for (int i = 0; i < tabs.Length; i++)
             {
                 tabs[i].GetComponentInChildren<Text>().text = ClassProfile.Label((OperatorClass)i);
-                Paint(tabs[i], i == (int)viewed ? new Color32(126, 43, 55, 255) : new Color32(44, 52, 57, 255));
+                bool active = i == (int)viewed;
+                if (!QuarantineChoice.Apply(tabs[i], active))
+                    Paint(tabs[i], active ? new Color32(126, 43, 55, 255) : new Color32(50, 51, 53, 255));
             }
             for (int i = 0; i < nodes.Length; i++)
             {
@@ -150,7 +152,7 @@ namespace LineaDeRuptura.UI
                 symbols[i].sprite = insignias[group + i];
                 var state = level <= owned ? (equipped ? "ACTIVO" : "ADQUIRIDO") :
                     level == owned + 1 ? GrenadierLevels.Price(level) + " PTS" : "BLOQUEADO";
-                captions[i].text = $"N{level}   /   {state}";
+                captions[i].text = $"NIVEL {level}   /   {state}";
                 symbols[i].color = level > owned + 1 ? new Color32(151, 159, 161, 255) : Color.white;
                 captions[i].color = level == selected ? new Color32(255, 210, 218, 255) : Color.white;
                 Paint(nodes[i], level == selected ? new Color32(255, 91, 112, 255) : Color.white);

@@ -24,7 +24,7 @@ namespace LineaDeRuptura.UI
         private DisplayModeOption? shownMode;
         private Vector2Int shownResolution;
         private enum Page { Audio, Camera, Display }
-        private static readonly Color Slate = new Color32(37, 43, 47, 255);
+        private static readonly Color Slate = new Color32(43, 44, 46, 255);
         private static readonly Color Crimson = new Color32(105, 38, 50, 255);
         private static readonly Color Focus = new Color32(143, 54, 67, 255);
         private static readonly string[] Channels = { "MasterVolume", "MusicAmbienceVolume", "SFXVolume", "UIVolume" };
@@ -175,6 +175,7 @@ namespace LineaDeRuptura.UI
 
         private static void Paint(Button control, bool active)
         {
+            if (QuarantineChoice.Apply(control, active)) return;
             var colors = control.colors;
             colors.normalColor = active ? Crimson : Slate;
             colors.selectedColor = active ? Focus : Crimson;

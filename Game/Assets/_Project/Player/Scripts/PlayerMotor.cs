@@ -22,6 +22,7 @@ namespace LineaDeRuptura.Player
         [Networked] public NetworkString<_16> DisplayName { get; set; }
         public bool HasLevel(Networking.OperatorClass role, int level) => Operator == role && ClassLevel >= level;
         [Networked] public float Stamina { get; set; }
+        [Networked] public int FailedDodgeSerial { get; private set; }
         [Networked] public NetworkBool Crouching { get; set; }
         [Networked] public NetworkBool Aiming { get; set; }
         [Networked] public float ViewYaw { get; set; }
@@ -126,13 +127,18 @@ namespace LineaDeRuptura.Player
             var direction = Quaternion.Euler(0, input.Yaw, 0) * new Vector3(input.Move.x, 0, input.Move.y);
             float rollCost = HasLevel(Networking.OperatorClass.Scout, 2) ? 22f : dodgeCost;
             bool wasOnGround = motor.Grounded || OnSlopeGround;
-            if (PressedButtons.IsSet(PlayerButton.Dodge) && Stamina >= rollCost &&
+            if (PressedButtons.IsSet(PlayerButton.Dodge) &&
                 DodgeCooldown.ExpiredOrNotRunning(Runner) && wasOnGround)
             {
-                SpendStamina(rollCost);
-                DodgeTimer = TickTimer.CreateFromSeconds(Runner, dodgeDuration);
-                DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.85f);
-                DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
+                if (Stamina >= rollCost)
+                {
+                    SpendStamina(rollCost);
+                    DodgeTimer = TickTimer.CreateFromSeconds(Runner, dodgeDuration);
+                    DodgeCooldown = TickTimer.CreateFromSeconds(Runner, 0.85f);
+                    DodgeDirection = direction.sqrMagnitude > 0.01f ? direction.normalized : transform.forward;
+                }
+                else if (HasStateAuthority)
+                    FailedDodgeSerial++;
             }
             if (vitals != null && vitals.Assisting && !Dodging)
             {

@@ -98,7 +98,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.40784314, g: 0.44313726, b: 0.45882353, a: 1}
+  m_Color: {r: 0.34901962, g: 0.36862746, b: 0.40392157, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -181,12 +181,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d8589366de9c9574ba16f6764cc917f0, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: b5777b4bfec6c6d48955cc3f96b98033, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 36
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -260,12 +260,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 33
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -339,12 +339,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 34
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -498,7 +498,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1592588832708614363
 RectTransform:
   m_ObjectHideFlags: 0
@@ -569,6 +569,7 @@ GameObject:
   - component: {fileID: 1013132857367328498}
   - component: {fileID: 4405534756370202576}
   - component: {fileID: 259307877234072004}
+  - component: {fileID: 4867985725182265082}
   m_Layer: 0
   m_Name: PANTALLA
   m_TagString: Untagged
@@ -625,8 +626,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -654,7 +655,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.14509805, g: 0.16862746, b: 0.18431373, a: 1}
     m_HighlightedColor: {r: 0.3764706, g: 0.14509805, b: 0.18039216, a: 1}
@@ -664,10 +665,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.14
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: 8bf8aa585c4b1154c8ccc9ec23d4004b, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -692,6 +693,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
   activation: 37
+--- !u!114 &4867985725182265082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1051112685942817352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3de1f087bf088e488f3c9257b0877ee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.QuarantineChoice
+  inactive: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  active: {fileID: 21300000, guid: 2fab353654bddf841bee31ae951708ce, type: 3}
+  disabled: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
 --- !u!1 &1453189169983092659
 GameObject:
   m_ObjectHideFlags: 0
@@ -806,12 +822,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 33
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1014,12 +1030,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d8589366de9c9574ba16f6764cc917f0, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: b5777b4bfec6c6d48955cc3f96b98033, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 36
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1093,12 +1109,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1301,12 +1317,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 34
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1456,6 +1472,7 @@ GameObject:
   - component: {fileID: 2569890401731684276}
   - component: {fileID: 8219556438269906001}
   - component: {fileID: 7038840462703574301}
+  - component: {fileID: 8280825701163736318}
   m_Layer: 0
   m_Name: PANTALLA COMPLETA
   m_TagString: Untagged
@@ -1512,8 +1529,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1541,7 +1558,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.14509805, g: 0.16862746, b: 0.18431373, a: 1}
     m_HighlightedColor: {r: 0.3764706, g: 0.14509805, b: 0.18039216, a: 1}
@@ -1551,10 +1568,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.14
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: 8bf8aa585c4b1154c8ccc9ec23d4004b, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -1579,6 +1596,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
   activation: 37
+--- !u!114 &8280825701163736318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1989881993460823909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3de1f087bf088e488f3c9257b0877ee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.QuarantineChoice
+  inactive: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  active: {fileID: 21300000, guid: 2fab353654bddf841bee31ae951708ce, type: 3}
+  disabled: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
 --- !u!1 &2124238553448346319
 GameObject:
   m_ObjectHideFlags: 0
@@ -1645,12 +1677,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d8589366de9c9574ba16f6764cc917f0, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: b5777b4bfec6c6d48955cc3f96b98033, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 36
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1724,12 +1756,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 33
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1750,6 +1782,7 @@ GameObject:
   - component: {fileID: 6671526266797478618}
   - component: {fileID: 8316332651454153373}
   - component: {fileID: 9204422499744350288}
+  - component: {fileID: 5407331223388234260}
   m_Layer: 0
   m_Name: PANTALLA COMPLETA EN VENTANA
   m_TagString: Untagged
@@ -1806,8 +1839,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1835,7 +1868,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.14509805, g: 0.16862746, b: 0.18431373, a: 1}
     m_HighlightedColor: {r: 0.3764706, g: 0.14509805, b: 0.18039216, a: 1}
@@ -1845,10 +1878,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.14
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: 8bf8aa585c4b1154c8ccc9ec23d4004b, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -1873,6 +1906,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
   activation: 37
+--- !u!114 &5407331223388234260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2633746306659566926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3de1f087bf088e488f3c9257b0877ee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.QuarantineChoice
+  inactive: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  active: {fileID: 21300000, guid: 2fab353654bddf841bee31ae951708ce, type: 3}
+  disabled: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
 --- !u!1 &2704785187607165322
 GameObject:
   m_ObjectHideFlags: 0
@@ -1942,8 +1990,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1971,7 +2019,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.14509805, g: 0.16862746, b: 0.18431373, a: 1}
     m_HighlightedColor: {r: 0.3764706, g: 0.14509805, b: 0.18039216, a: 1}
@@ -1981,10 +2029,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.14
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: 8bf8aa585c4b1154c8ccc9ec23d4004b, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -2075,12 +2123,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 28
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 26
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2146,7 +2194,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.27, b: 0.35, a: 1}
+  m_Color: {r: 0.87058824, g: 0.24705882, b: 0.3019608, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2180,7 +2228,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7437054958840890402
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2304,12 +2352,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d8589366de9c9574ba16f6764cc917f0, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: b5777b4bfec6c6d48955cc3f96b98033, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 36
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2334,7 +2382,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4656437348533000462
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2450,7 +2498,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.27, b: 0.35, a: 1}
+  m_Color: {r: 0.87058824, g: 0.24705882, b: 0.3019608, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2525,7 +2573,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.40784314, g: 0.44313726, b: 0.45882353, a: 1}
+  m_Color: {r: 0.34901962, g: 0.36862746, b: 0.40392157, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2608,12 +2656,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 28
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 26
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2687,12 +2735,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 34
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2713,6 +2761,7 @@ GameObject:
   - component: {fileID: 7417239305639842381}
   - component: {fileID: 1600098600752551260}
   - component: {fileID: 223347028833955556}
+  - component: {fileID: 1303574214195061798}
   m_Layer: 0
   m_Name: AUDIO
   m_TagString: Untagged
@@ -2769,8 +2818,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2798,7 +2847,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.14509805, g: 0.16862746, b: 0.18431373, a: 1}
     m_HighlightedColor: {r: 0.3764706, g: 0.14509805, b: 0.18039216, a: 1}
@@ -2808,10 +2857,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.14
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: 8bf8aa585c4b1154c8ccc9ec23d4004b, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -2836,6 +2885,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
   activation: 37
+--- !u!114 &1303574214195061798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4727919815540158896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3de1f087bf088e488f3c9257b0877ee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.QuarantineChoice
+  inactive: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  active: {fileID: 21300000, guid: 2fab353654bddf841bee31ae951708ce, type: 3}
+  disabled: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
 --- !u!1 &4807535387040119348
 GameObject:
   m_ObjectHideFlags: 0
@@ -2894,7 +2958,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.27, b: 0.35, a: 1}
+  m_Color: {r: 0.87058824, g: 0.24705882, b: 0.3019608, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2928,7 +2992,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4257110966960532502
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3052,12 +3116,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 28
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 26
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3231,12 +3295,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 23
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 21
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3302,7 +3366,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.27, b: 0.35, a: 1}
+  m_Color: {r: 0.87058824, g: 0.24705882, b: 0.3019608, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3332,6 +3396,7 @@ GameObject:
   - component: {fileID: 5311598261853525964}
   - component: {fileID: 1712955849138131773}
   - component: {fileID: 1924740151608806037}
+  - component: {fileID: 1807448405867534991}
   m_Layer: 0
   m_Name: VENTANA
   m_TagString: Untagged
@@ -3388,8 +3453,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -3417,7 +3482,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.14509805, g: 0.16862746, b: 0.18431373, a: 1}
     m_HighlightedColor: {r: 0.3764706, g: 0.14509805, b: 0.18039216, a: 1}
@@ -3427,10 +3492,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.14
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: 8bf8aa585c4b1154c8ccc9ec23d4004b, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -3455,6 +3520,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
   activation: 37
+--- !u!114 &1807448405867534991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5722020253534095409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3de1f087bf088e488f3c9257b0877ee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.QuarantineChoice
+  inactive: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  active: {fileID: 21300000, guid: 2fab353654bddf841bee31ae951708ce, type: 3}
+  disabled: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
 --- !u!1 &5984097103869250977
 GameObject:
   m_ObjectHideFlags: 0
@@ -3468,6 +3548,7 @@ GameObject:
   - component: {fileID: 6445476923525882121}
   - component: {fileID: 5159117968393053785}
   - component: {fileID: 730475694767879970}
+  - component: {fileID: 8554225685898254944}
   m_Layer: 0
   m_Name: "C\xC1MARA"
   m_TagString: Untagged
@@ -3524,8 +3605,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -3553,7 +3634,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.14509805, g: 0.16862746, b: 0.18431373, a: 1}
     m_HighlightedColor: {r: 0.3764706, g: 0.14509805, b: 0.18039216, a: 1}
@@ -3563,10 +3644,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.14
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: 8bf8aa585c4b1154c8ccc9ec23d4004b, type: 3}
+    m_SelectedSprite: {fileID: 21300000, guid: ae2fd40f7506cf040b51f9d67d5e9129, type: 3}
+    m_DisabledSprite: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -3591,6 +3672,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.Audio.UiAudio
   activation: 37
+--- !u!114 &8554225685898254944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5984097103869250977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3de1f087bf088e488f3c9257b0877ee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LineaDeRuptura.UI.QuarantineChoice
+  inactive: {fileID: 21300000, guid: 0c4821a9d6117f24cb7bea9eeec97e78, type: 3}
+  active: {fileID: 21300000, guid: 2fab353654bddf841bee31ae951708ce, type: 3}
+  disabled: {fileID: 21300000, guid: aa11e76edfa7bc940964e62d79083c6a, type: 3}
 --- !u!1 &6058061258530041732
 GameObject:
   m_ObjectHideFlags: 0
@@ -3657,12 +3753,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 33
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3687,7 +3783,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4626906524856898115
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3811,12 +3907,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 34
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3965,12 +4061,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d8589366de9c9574ba16f6764cc917f0, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: b5777b4bfec6c6d48955cc3f96b98033, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 36
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4044,12 +4140,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 82
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 75
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 82
+    m_MinSize: 9
+    m_MaxSize: 75
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4115,7 +4211,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.40784314, g: 0.44313726, b: 0.45882353, a: 1}
+  m_Color: {r: 0.34901962, g: 0.36862746, b: 0.40392157, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4190,7 +4286,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.40784314, g: 0.44313726, b: 0.45882353, a: 1}
+  m_Color: {r: 0.34901962, g: 0.36862746, b: 0.40392157, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4273,12 +4369,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 34
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4303,7 +4399,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6374706652967731156
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4427,12 +4523,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d8589366de9c9574ba16f6764cc917f0, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: b5777b4bfec6c6d48955cc3f96b98033, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 36
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4547,12 +4643,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 33
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4627,15 +4723,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.078431375, g: 0.101960786, b: 0.12156863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 430e7a087f770c54f894aa6269ef20fa, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -4740,7 +4836,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.40784314, g: 0.44313726, b: 0.45882353, a: 1}
+  m_Color: {r: 0.34901962, g: 0.36862746, b: 0.40392157, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4823,12 +4919,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 729afe9bd367cd249b3df73c77131509, type: 3}
-    m_FontSize: 34
+    m_Font: {fileID: 12800000, guid: d6df9fe661e572f4991548df7c9bca96, type: 3}
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 37
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4894,7 +4990,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.27, b: 0.35, a: 1}
+  m_Color: {r: 0.87058824, g: 0.24705882, b: 0.3019608, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5133,7 +5229,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3134805617185762849
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5257,12 +5353,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: d8589366de9c9574ba16f6764cc917f0, type: 3}
-    m_FontSize: 32
+    m_Font: {fileID: 12800000, guid: b5777b4bfec6c6d48955cc3f96b98033, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
+    m_MinSize: 9
+    m_MaxSize: 36
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1

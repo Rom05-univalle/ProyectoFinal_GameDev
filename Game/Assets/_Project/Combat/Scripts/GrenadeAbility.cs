@@ -15,6 +15,7 @@ namespace LineaDeRuptura.Combat
         [SerializeField] private LineRenderer trajectory;
         [Networked] public int Level { get; private set; }
         [Networked] public int Charges { get; private set; }
+        [Networked] public int ReplenishSerial { get; private set; }
         [Networked] public NetworkBool Preparing { get; private set; }
         [Networked] private TickTimer Windup { get; set; }
         [Networked] private TickTimer Recovery { get; set; }
@@ -82,6 +83,7 @@ namespace LineaDeRuptura.Combat
             if (Replenish.Expired(Runner))
             {
                 Charges++;
+                ReplenishSerial++;
                 Replenish = default;
                 StartReplenishing();
             }

@@ -11,6 +11,8 @@ namespace LineaDeRuptura.UI
 {
     public sealed class MissionLaunch : MonoBehaviour
     {
+        private const double MinimumLoadingSeconds = 5;
+
         public readonly struct Request
         {
             public readonly GameMode Mode;
@@ -40,6 +42,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Text missionSector;
         [SerializeField] private Text missionTitle;
         [SerializeField] private Text missionSummary;
+        [SerializeField] private Text tacticalTip;
         [SerializeField] private RawImage missionArt;
         [SerializeField] private Texture[] missionCovers;
 
@@ -92,12 +95,17 @@ namespace LineaDeRuptura.UI
                 yield break;
             }
             yield return null;
+            double earliestActivation = Time.realtimeSinceStartupAsDouble + MinimumLoadingSeconds;
             var operation = SceneManager.LoadSceneAsync(definition.SceneName);
-            while (!operation.isDone)
+            operation.allowSceneActivation = false;
+            while (operation.progress < 0.9f || Time.realtimeSinceStartupAsDouble < earliestActivation)
             {
                 if (progress != null) progress.value = Mathf.Clamp01(operation.progress / 0.9f);
                 yield return null;
             }
+            if (progress != null) progress.value = 1f;
+            operation.allowSceneActivation = true;
+            yield return operation;
         }
 
         private void ApplyLoadingPresentation(MissionDefinition definition)
@@ -105,6 +113,7 @@ namespace LineaDeRuptura.UI
             if (missionSector != null) missionSector.text = definition.SectorHeader;
             if (missionTitle != null) missionTitle.text = definition.Title.ToUpperInvariant();
             if (missionSummary != null) missionSummary.text = definition.ShortSummary;
+            if (tacticalTip != null) tacticalTip.text = MissionCatalog.TacticalTip(definition.Id);
             int idx = (int)definition.Id;
             if (missionArt != null && missionCovers != null && idx >= 0 && idx < missionCovers.Length && missionCovers[idx] != null)
                 missionArt.texture = missionCovers[idx];

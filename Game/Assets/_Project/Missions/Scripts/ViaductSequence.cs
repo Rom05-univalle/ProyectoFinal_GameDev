@@ -40,6 +40,7 @@ namespace LineaDeRuptura.Missions
         private bool initialized;
         private bool wasSuccess;
         private Material lastIndicatorMat;
+        internal bool CrossingReady => Mathf.Abs(currentBridgePitch) < 1f && barrierCollider != null && !barrierCollider.enabled;
 
         private void Awake()
         {

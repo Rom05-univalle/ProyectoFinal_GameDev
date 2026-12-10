@@ -63,7 +63,7 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Text[] preparationSummaries;
 
         private static readonly Color ActiveChoiceBg = new Color(0.62f, 0.16f, 0.22f, 0.96f);
-        private static readonly Color InactiveChoiceBg = new Color(0.14f, 0.16f, 0.19f, 0.92f);
+        private static readonly Color InactiveChoiceBg = new Color32(43, 44, 46, 235);
         private bool online;
         private bool hardSelected;
         private bool launching;
@@ -373,8 +373,8 @@ namespace LineaDeRuptura.UI
         private static void StyleDiffButton(Button button, bool active)
         {
             if (button == null) return;
-            var img = button.GetComponent<Image>();
-            if (img != null) img.color = active ? ActiveChoiceBg : InactiveChoiceBg;
+            if (!QuarantineChoice.Apply(button, active) && button.image != null)
+                button.image.color = active ? ActiveChoiceBg : InactiveChoiceBg;
             var txt = button.GetComponentInChildren<Text>(true);
             if (txt != null)
                 txt.color = active ? new Color(0.98f, 0.98f, 0.98f, 1f) : new Color(0.75f, 0.77f, 0.80f, 0.88f);

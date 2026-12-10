@@ -9,6 +9,7 @@ using UnityEngine.UI;
 using LineaDeRuptura.Combat;
 using LineaDeRuptura.Missions;
 using LineaDeRuptura.Equipment;
+using LineaDeRuptura.Audio;
 
 namespace LineaDeRuptura.UI
 {
@@ -45,8 +46,10 @@ namespace LineaDeRuptura.UI
         [SerializeField] private Text objective;
         [SerializeField] private RectTransform objectiveMarker;
         [SerializeField] private Text interaction;
+        [SerializeField] private SquadStatusHud squadStatus;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private Text result;
+        [SerializeField] private Text resultStats;
         [SerializeField] private Button retry;
         [SerializeField] private Button nextMission;
         [SerializeField] private Button resultLeave;
@@ -68,6 +71,13 @@ namespace LineaDeRuptura.UI
         private float hitTime, hitSize;
         private DamageFeedbackHud damageHud;
         private TacticalPingHud pingHud;
+        private PlayerMotor feedbackPlayer;
+        private int dodgeFailure, grenadeCharge, passageTick;
+        private float staminaUntil, grenadeUntil;
+        private Image staminaBar;
+        private Color normalStamina, normalStaminaBar, normalGrenade, normalAmmo, normalObjective;
+        private static readonly Color Steel = new Color32(181, 191, 202, 255);
+        private static readonly Color Crimson = new Color32(255, 103, 117, 255);
 
         private void UpdateHitMarker(PlayerCombat combat)
         {
@@ -109,6 +119,12 @@ namespace LineaDeRuptura.UI
 
         private void Awake()
         {
+            staminaBar = staminaFill.GetComponent<Image>();
+            normalStaminaBar = staminaBar != null ? staminaBar.color : Color.white;
+            normalStamina = stamina.color;
+            normalGrenade = grenadeResources.color;
+            normalAmmo = ammoCount.color;
+            normalObjective = objective.color;
             var hmObj = Resources.Load<GameObject>("HitMarker");
             if (hmObj != null)
             {
@@ -266,8 +282,11 @@ namespace LineaDeRuptura.UI
                         nextMissionLabel.text = "Siguiente misión · " + MissionCatalog.Get(nextId).Title;
                 }
                 LayoutResultButtons(hasNext);
-                string title = success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
-                string detail = success ? MissionCatalog.Get(mission.MissionId).SuccessDetail : "Repite la etapa o vuelve al inicio.";
+                bool campaignComplete = success && mission.MissionId == MissionId.Mission05_NucleoLaboratorio;
+                string title = campaignComplete ? "CAMPAÑA COMPLETADA  ·  EXTRACCIÓN CONFIRMADA" :
+                    success ? "MISIÓN COMPLETADA" : "EL EQUIPO HA CAÍDO";
+                string detail = campaignComplete ? "El equipo salió por vía aérea del Laboratorio Norte. La operación ha concluido." :
+                    success ? MissionCatalog.Get(mission.MissionId).SuccessDetail : "Repite la etapa o vuelve al inicio.";
                 if (spectator)
                     detail += "\nAl volver a la sala podrás elegir clase para la próxima misión.";
                 else if (session.Runner != null && !session.Runner.IsServer)
@@ -277,10 +296,17 @@ namespace LineaDeRuptura.UI
                 if (active)
                     detail += $"\n+{session.MissionReward} puntos · {Progression.ClassProfile.Label(player.Operator)} · Saldo {session.ResultBalance}";
                 result.text = title + "\n" + detail;
+                if (resultStats != null)
+                {
+                    int seconds = mission.AttemptSeconds;
+                    resultStats.text = $"Bajas {mission.Kills} · Impactos en cabeza {mission.Headshots} · Curaciones {mission.Heals} · " +
+                        $"Reanimaciones {mission.Revives} · {seconds / 60:00}:{seconds % 60:00}";
+                }
                 retryLabel.text = success ? "Jugar de nuevo" : "Reintentar";
                 UpdateResultSelection(openingResult);
             }
             if (!hud.activeSelf) return;
+            objective.color = normalObjective;
             if (mission != null && mission.Object != null && mission.Object.IsValid)
             {
                 markerPosition = mission.WaypointPosition + Vector3.up * 0.65f;
@@ -290,20 +316,21 @@ namespace LineaDeRuptura.UI
                 if (active && !mission.Finished && mission.Remaining <= 0)
                     objective.text += "  ·  " + Mathf.CeilToInt(Vector3.Distance(player.transform.position, mission.WaypointPosition)) + " m";
                 if (spectator) objective.text += "\nESPECTADOR · Entrarás al volver a la sala";
-                else if (mission.CheckpointActive) objective.text += "\nCheckpoint alcanzado";
+                else if (!ShowPassageNotice(mission) && mission.CheckpointActive)
+                    objective.text += "\nCheckpoint alcanzado";
             }
             if (spectator)
             {
                 interaction.text = shoulderCamera != null && shoulderCamera.Spectating
-                    ? $"Viendo a {shoulderCamera.SpectatedName} · Clic: cambiar · Esc: menú"
-                    : "Esperando al equipo · Esc: menú";
+                    ? $"Viendo a {shoulderCamera.SpectatedName} · Clic cambia"
+                    : "Esperando al equipo · Esc menú";
                 return;
             }
             var vitals = player.GetComponent<PlayerVitals>();
             var combat = player.GetComponent<PlayerCombat>();
             var weapon = combat.Equipped;
             weaponTitle.text = LoadoutRules.Name(weapon.Id).ToUpperInvariant() + "   /   TIER " + LoadoutRules.Tier(weapon.Id);
-            ammoCount.text = combat.HasGun ? "<size=34>" + weapon.Magazine + "</size> / " + weapon.Reserve : "CUERPO A CUERPO";
+            UpdateAmmo(combat, weapon);
             var loadout = combat.Loadout;
             UpdateSlot(slotOne, slotOneIcon, 1, loadout.Slot0.Id, loadout.EquippedSlot == 0);
             UpdateSlot(slotTwo, slotTwoIcon, 2, loadout.Slot1.Id, loadout.EquippedSlot == 1);
@@ -320,13 +347,13 @@ namespace LineaDeRuptura.UI
             if (grenade.Level > 0)
             {
                 int seconds = Mathf.CeilToInt(grenade.ReplenishRemaining);
-                grenadeResources.text = seconds > 0
-                    ? $"Q  GRANADAS {grenade.Charges}    ·    {seconds / 60}:{seconds % 60:00}"
+                grenadeResources.text = grenade.Level >= 3 && seconds > 0
+                    ? $"Q  GRANADAS {grenade.Charges}  ·  RECARGA {seconds / 60}:{seconds % 60:00}"
                     : $"Q  GRANADAS {grenade.Charges}";
             }
-            if (combat.Reloading) ammoCount.text = "RECARGANDO";
+            UpdateResourceFeedback(player, grenade);
             if (vitals.Healing) resources.text += "  ·  CURANDO";
-            interaction.text = "1/2 arma · R recargar · V marcar · Esc menú";
+            interaction.text = "1/2 arma · R recarga · V marca · Esc menú";
             if (!vitals.Alive)
             {
                 if (vitals.Dead)
@@ -343,7 +370,7 @@ namespace LineaDeRuptura.UI
                 {
                     int bleed = Mathf.CeilToInt(vitals.BleedoutRemaining);
                     if (shoulderCamera != null && shoulderCamera.Spectating)
-                        interaction.text = $"CAÍDO ({bleed} s) · {shoulderCamera.SpectatedName} · Espacio: volver";
+                        interaction.text = $"CAÍDO · {bleed} s · Espacio vuelve";
                     else if (shoulderCamera != null && shoulderCamera.AliveTeammateCount > 0)
                         interaction.text = $"CAÍDO · {bleed} s · Clic: ver compañeros";
                     else
@@ -364,7 +391,7 @@ namespace LineaDeRuptura.UI
             if (vitals.Alive && vitals.NearbyCasualty() != null)
             {
                 interaction.text = vitals.Assisting ? $"Reanimando · {vitals.AssistRemaining:F1} s" :
-                    $"Mantén E · Reanimar compañero ({vitals.AssistDuration:0.#} s)";
+                    $"Mantén E · Reanimar ({vitals.AssistDuration:0.#} s)";
                 return;
             }
             if (mission != null && mission.Object != null && mission.Object.IsValid &&
@@ -378,23 +405,73 @@ namespace LineaDeRuptura.UI
                 var allyMotor = injuredAlly.GetComponent<PlayerMotor>();
                 string allyName = allyMotor != null && !string.IsNullOrWhiteSpace(allyMotor.DisplayName.ToString())
                     ? allyMotor.DisplayName.ToString() : "compañero";
-                interaction.text = $"F · Curar a {allyName} (botiquín)";
+                interaction.text = $"F · Curar a {allyName}";
                 return;
             }
             var pickup = MissionDirector.FindNearbyPickup(player.transform.position);
             if (pickup == null) return;
             if (pickup.Ammo == AmmoSupply.Station)
-                interaction.text = "E · Reponer reserva  /  " + pickup.Label + "\nMunición ilimitada";
+                interaction.text = "E · Reponer munición\nReserva ilimitada";
             else if (pickup.Ammo == AmmoSupply.Field)
-                interaction.text = pickup.Uses > 0 ? "E · Reponer reserva  /  " + pickup.Label + "\nCargas: " + pickup.Uses :
+                interaction.text = pickup.Uses > 0 ? $"E · Reponer munición · {pickup.Uses} cargas" :
                     pickup.Label + " · Agotada";
             else if (pickup.IsMedkit)
                 interaction.text = "E · Recoger botiquín";
             else if (LoadoutRules.WouldExceedTierTwoLimit(combat.Loadout, pickup.Weapon))
-                interaction.text = "Solo un arma Tier 2\nPulsa " + (2 - combat.EquippedSlot) + " para sustituir la actual";
+                interaction.text = "Solo un arma Tier 2\n" + (2 - combat.EquippedSlot) + " · Cambia de ranura";
             else
-                interaction.text = "E · Recoger " + pickup.Label + "  /  Tier " + LoadoutRules.Tier(pickup.Weapon) +
-                    "\nSustituye " + LoadoutRules.Name(weapon.Id).ToLowerInvariant() + " · 1 / 2 para elegir";
+                interaction.text = $"E · Recoger {pickup.Label} · Tier {LoadoutRules.Tier(pickup.Weapon)}\n1/2 · Elige ranura";
+        }
+
+        private bool ShowPassageNotice(MissionDirector mission)
+        {
+            var notice = mission.PassageNotice;
+            if (notice.ExpiredOrNotRunning(mission.Runner)) return false;
+            if (notice.TargetTick is int tick && tick != passageTick)
+            {
+                passageTick = tick;
+                GameAudio.PlayUi(AudioCue.Panel);
+            }
+            objective.text += mission.PassageIsBridge ? "\nPUENTE ABAJO · CRUZA" : "\nCOMPUERTA ABIERTA · AVANZA";
+            objective.color = Color.Lerp(normalObjective, Steel, 0.72f + 0.22f * Mathf.Sin(Time.unscaledTime * 9f));
+            return true;
+        }
+
+        private void UpdateAmmo(PlayerCombat combat, WeaponState weapon)
+        {
+            bool dry = combat.HasGun && weapon.Magazine == 0 && weapon.Reserve == 0;
+            bool low = combat.HasGun && weapon.Magazine > 0 &&
+                weapon.Magazine <= Mathf.CeilToInt(PlayerCombat.Capacity(weapon.Id) * .25f);
+            ammoCount.color = dry ? Crimson : low ? Steel : normalAmmo;
+            ammoCount.text = dry ? "SIN MUNICIÓN" : combat.Reloading ? "RECARGANDO" :
+                combat.HasGun ? $"<size=34>{weapon.Magazine}</size> / {weapon.Reserve}" + (low ? " · BAJA" : "") :
+                "CUERPO A CUERPO";
+        }
+
+        private void UpdateResourceFeedback(PlayerMotor player, GrenadeAbility grenade)
+        {
+            float now = Time.unscaledTime;
+            if (feedbackPlayer != player)
+            {
+                feedbackPlayer = player;
+                dodgeFailure = player.FailedDodgeSerial;
+                grenadeCharge = grenade.ReplenishSerial;
+                staminaUntil = grenadeUntil = 0f;
+            }
+            if (dodgeFailure != player.FailedDodgeSerial)
+            {
+                dodgeFailure = player.FailedDodgeSerial;
+                staminaUntil = now + .35f;
+            }
+            if (grenadeCharge != grenade.ReplenishSerial)
+            {
+                grenadeCharge = grenade.ReplenishSerial;
+                grenadeUntil = now + .42f;
+            }
+            float flash = Mathf.Clamp01((staminaUntil - now) / .35f);
+            stamina.color = Color.Lerp(normalStamina, Crimson, flash);
+            if (staminaBar != null) staminaBar.color = Color.Lerp(normalStaminaBar, Crimson, flash);
+            grenadeResources.color = Color.Lerp(normalGrenade, Color.white, Mathf.Clamp01((grenadeUntil - now) / .42f));
         }
 
         private void LayoutResultButtons(bool hasNext)
@@ -439,6 +516,8 @@ namespace LineaDeRuptura.UI
 
         private void LateUpdate()
         {
+            if (squadStatus != null)
+                squadStatus.Show(hud.activeSelf ? session.LocalPlayer : null, session.Runner);
             if (pingHud != null)
             {
                 if (hud.activeSelf && session != null && session.LocalPlayer != null)

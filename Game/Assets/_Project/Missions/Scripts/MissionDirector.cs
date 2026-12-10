@@ -56,6 +56,16 @@ namespace LineaDeRuptura.Missions
         [Networked] public int CheckpointSerial { get; private set; }
         [Networked] public NetworkBool HardDifficulty { get; set; }
         [Networked] public NetworkString<_32> RewardReceipt { get; private set; }
+        [Networked] public int Kills { get; private set; }
+        [Networked] public int Headshots { get; private set; }
+        [Networked] public int Heals { get; private set; }
+        [Networked] public int Revives { get; private set; }
+        [Networked] private int AttemptStartedTick { get; set; }
+        [Networked] private int AttemptEndedTick { get; set; }
+        [Networked] public TickTimer PassageNotice { get; private set; }
+        [Networked] public NetworkBool PassageIsBridge { get; private set; }
+        private MissionStage pendingPassage;
+        private ViaductSequence viaduct;
         private Vector3 closedGatePosition;
         private Vector3 closedYardGatePosition;
         private Vector3 closedExtractionGatePosition;
@@ -78,6 +88,8 @@ namespace LineaDeRuptura.Missions
         };
         public bool Finished => Stage == MissionStage.Success || Stage == MissionStage.Failure;
         public float Remaining => HoldTimer.RemainingTime(Runner) ?? 0;
+        public int AttemptSeconds => AttemptStartedTick == 0 ? 0 :
+            Mathf.Max(0, Mathf.FloorToInt(((Finished ? AttemptEndedTick : Runner.Tick.Raw) - AttemptStartedTick) * Runner.DeltaTime));
         public Vector3 ObjectivePosition => Stage switch
         {
             MissionStage.Exit => destination.position,
@@ -129,6 +141,8 @@ namespace LineaDeRuptura.Missions
             extractionForward = exitDir.sqrMagnitude > 0.01f ? exitDir.normalized : Vector3.forward;
             if (!HasStateAuthority) return;
             spawnPath = new NavMeshPath();
+            if (missionId == MissionId.Mission04_ViaductoRoto)
+                viaduct = FindAnyObjectByType<ViaductSequence>();
             var session = FindAnyObjectByType<Networking.GameSession>();
             HardDifficulty = session != null && session.HardDifficulty;
             Stage = MissionStage.Advance;
@@ -149,6 +163,8 @@ namespace LineaDeRuptura.Missions
         public override void FixedUpdateNetwork()
         {
             if (!HasStateAuthority || Finished || UI.CinematicPresenter.ActiveIntro) return;
+            if (AttemptStartedTick == 0) AttemptStartedTick = Runner.Tick.Raw;
+            UpdatePassageNotice();
             int alive = 0;
             int present = 0;
             int acrossExit = 0;
@@ -187,7 +203,14 @@ namespace LineaDeRuptura.Missions
                     atEvacuationPoint |= (obj.transform.position - evacuationPoint.position).sqrMagnitude < 6.25f;
                 }
             }
-            if (present > 0 && alive == 0) { FailurePoints = StagePoints; Stage = MissionStage.Failure; StopEnemies(); return; }
+            if (present > 0 && alive == 0)
+            {
+                FailurePoints = StagePoints;
+                AttemptEndedTick = Runner.Tick.Raw;
+                Stage = MissionStage.Failure;
+                StopEnemies();
+                return;
+            }
             if (Stage == MissionStage.SealExit)
             {
                 if (acrossExit < alive) BeginStage(MissionStage.Evacuate);
@@ -206,6 +229,7 @@ namespace LineaDeRuptura.Missions
             }
             if (HoldTimer.IsRunning && HoldTimer.Expired(Runner))
             {
+                pendingPassage = Stage;
                 // Post-defense recovery breather: ease enemy spawning so the squad can heal, reload, and revive.
                 CheckpointBreatherTimer = TickTimer.CreateFromSeconds(Runner, 14f);
                 BeginStage(Stage == MissionStage.Hold ? MissionStage.Exit :
@@ -365,6 +389,7 @@ namespace LineaDeRuptura.Missions
             SealSettledTimer = default;
             if (stage == MissionStage.Success)
             {
+                AttemptEndedTick = Runner.Tick.Raw;
                 HoldTimer = default;
                 WaveTimer = default;
                 ClearAllEnemiesAndProjectiles();
@@ -852,6 +877,9 @@ namespace LineaDeRuptura.Missions
                 obj.GetComponent<Player.PlayerMotor>().Stamina = state.Stamina;
             }
             FailurePoints = 0;
+            Kills = Headshots = Heals = Revives = AttemptStartedTick = AttemptEndedTick = 0;
+            PassageNotice = default;
+            pendingPassage = MissionStage.Advance;
             Stage = useCheckpoint ? checkpointStage : MissionStage.Advance;
             HoldTimer = default; WaveTimer = default; CheckpointBreatherTimer = default; SealSettledTimer = default; spawnIndex = 0;
             reachedAccess = false;
@@ -874,6 +902,42 @@ namespace LineaDeRuptura.Missions
                 SpawnAmbientGroups();
             }
         }
+
+        internal void RecordEnemyHit(bool headshot, bool killed)
+        {
+            if (Object == null || !Object.IsValid || !HasStateAuthority || Finished) return;
+            if (headshot) Headshots++;
+            if (killed) Kills++;
+        }
+
+        internal void RecordTreatment(bool revived)
+        {
+            if (Object == null || !Object.IsValid || !HasStateAuthority || Finished) return;
+            if (revived) Revives++;
+            else Heals++;
+        }
+
+        private void UpdatePassageNotice()
+        {
+            if (pendingPassage == MissionStage.Advance) return;
+            bool bridge = pendingPassage == MissionStage.ExtractionHold && viaduct != null;
+            bool clear = pendingPassage switch
+            {
+                MissionStage.Hold => GatePassable(gate, closedGatePosition, accessHardware),
+                MissionStage.PumpHold => GatePassable(yardGate, closedYardGatePosition, yardHardware),
+                MissionStage.ExtractionHold => bridge ? viaduct.CrossingReady :
+                    GatePassable(extractionGate, closedExtractionGatePosition, extractionHardware),
+                _ => false
+            };
+            if (!clear) return;
+            PassageIsBridge = bridge;
+            PassageNotice = TickTimer.CreateFromSeconds(Runner, 3.5f);
+            pendingPassage = MissionStage.Advance;
+        }
+
+        private static bool GatePassable(Transform leaf, Vector3 closed, GateHardware hardware) =>
+            leaf != null && Vector3.Distance(leaf.position, closed) >=
+            Mathf.Min(2f, hardware == null ? 4.6f : hardware.OpenOffset.magnitude * 0.8f);
 
         public override void Render()
         {

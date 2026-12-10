@@ -54,6 +54,7 @@ namespace LineaDeRuptura.Missions
         private readonly EnemyAudio audioPresentation = new EnemyAudio();
         private NavMeshAgent agent;
         private Collider body;
+        private MissionDirector mission;
         private Vector3 pathTarget;
         private Vector3 homePosition;
         private float baseSpeed;
@@ -119,6 +120,7 @@ namespace LineaDeRuptura.Missions
         public override void Spawned()
         {
             audioPresentation.Reset();
+            mission = FindAnyObjectByType<MissionDirector>();
             agent = GetComponent<NavMeshAgent>();
             body = GetComponent<Collider>();
             // Ambient and chase states write to agent.speed before the instance can be reused.
@@ -359,6 +361,8 @@ namespace LineaDeRuptura.Missions
             LastHitHead = headHit;
             DamageEventSerial++;
             Health = Mathf.Max(0, Health - amount);
+            if (mission != null && (headHit || !Alive))
+                mission.RecordEnemyHit(headHit, !Alive);
 
             if (Alive && stun > 0)
             {

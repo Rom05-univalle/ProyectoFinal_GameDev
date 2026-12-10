@@ -30,3 +30,12 @@ La apertura del vestíbulo del metro conservó acceso a la rampa y al descanso i
 - Console Unity dio cero errores o advertencias propios. Se vieron cinco avisos preexistentes `NoSubscription` del servicio de generación de Unity.
 
 Queda la prueba manual de campaña con salto, voltereta y combate alrededor de los puntos reportados. El recuento de cero corresponde a los muestreos ejecutados.
+
+## Pase adicional anti-parkour multipaso (9 de diciembre de 2026)
+
+Tras detectarse en playtest de `Mission01` (`03 / PATIO`) que era posible usar props bajos (`Yard_AmmoPallet`, palés, barreras, bidones, escritorios y cajas) como trampolín para encadenar saltos hasta contenedores altos (`HeroContainer_0/2`, `Cargo barricade`, `Cargo barricade (Tank)` y muros perimetrales), se ejecutó una auditoría multipaso BFS (cuadrícula `0,45 m`, hasta `6` saltos encadenados, alcance horizontal `2,75 m` y vertical `+1,45 m`, cápsula agachada `1,05 m`) sobre los `3` sectores de las `5` misiones:
+
+- Se añadieron `127` bloqueadores persistentes orientados (`AntiClimb_ParkourSeals`, Layer 2 `Ignore Raycast`, sin renderers ni voladizos): `Mission01`: `60`, `Mission02`: `21`, `Mission03`: `14` (incluida la baranda inclinada `StairCenterRailCol`), `Mission04`: `9`, `Mission05`: `23`.
+- Ajuste anti-labio aplicado a los `127` volúmenes (`+1,5 cm` por lado cubriendo el borde exterior y continuos desde `minY` hasta `topY + 3,40 m` para impedir que la cápsula `r = 0,28 m` se pose en el labio superior al saltar). Verificado con simulación física `CharacterController` (`jumpImpulse = 7`, `gravity = -22`, empuje `5,4 m/s`) contra `AdvanceCoverA` (frente y esquina), `HoldCoverWest`, `Yard_AmmoPallet` y `HeroContainer_0`: `5/5` `finalY = 0,04`, `PERCHED = False`.
+- Re-auditoría final en las `5` escenas: `REMAINING_CLIMBABLE = 0`, `blockedSpawns = 0`, `blockedPickups = 0` en `Mission01`–`Mission05`.
+- Console Unity: `0` errores y `0` advertencias propias.

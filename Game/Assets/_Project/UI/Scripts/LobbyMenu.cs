@@ -37,8 +37,8 @@ namespace LineaDeRuptura.UI
 
         private static readonly string[] ClassNames = { "Granadero", "Médico", "Fusilero", "Bombero" };
         private static readonly Color ActiveChoiceBg = new Color(0.62f, 0.16f, 0.22f, 0.96f);
-        private static readonly Color InactiveChoiceBg = new Color(0.14f, 0.16f, 0.19f, 0.92f);
-        private static readonly Color ClassNormalBg = new Color(0.145f, 0.169f, 0.184f, 1f);
+        private static readonly Color InactiveChoiceBg = new Color32(43, 44, 46, 235);
+        private static readonly Color ClassNormalBg = new Color32(44, 45, 47, 255);
         private static readonly Color ClassSelectedBg = new Color(0.56f, 0.16f, 0.21f, 1f);
         private NetworkRunner runner;
         private NetworkEvents events;
@@ -266,7 +266,8 @@ namespace LineaDeRuptura.UI
                     string rawName = member.Value.Name.ToString();
                     string baseName = string.IsNullOrWhiteSpace(rawName) ? $"Jugador {member.Key.PlayerId}" : rawName;
                     var label = you ? baseName + " (Tú)" : baseName;
-                    seats[seat++].text = $"{label}   ·   {ClassNames[(int)member.Value.Class]}   ·   " +
+                    string level = member.Value.ClassLevel >= 2 ? $" · Nivel {member.Value.ClassLevel}" : "";
+                    seats[seat++].text = $"{label} · {ClassNames[(int)member.Value.Class]}{level} · " +
                         (member.Value.Ready ? "Listo" : "Preparando");
                 }
             while (seat < seats.Length) seats[seat++].text = "Plaza libre";
@@ -276,20 +277,22 @@ namespace LineaDeRuptura.UI
                 var selection = (OperatorClass)index;
                 bool selected = listed && local.Class == selection;
                 bool taken = listed && room.CountOf(selection, runner.LocalPlayer) > 0;
-                // Players can switch freely to swap roles, without numbering; duplicates block Ready and Launch.
+                // Duplicates block Ready and Launch. The label shows the local player's progression.
                 classes[index].interactable = listed && !selected && !starting;
                 string suffix = selected ? "  ·  Tu clase" : taken ? "  ·  En uso" : "";
-                classes[index].GetComponentInChildren<Text>().text = ClassNames[index] + suffix;
+                int level = ClassProfile.Level(selection);
+                classes[index].GetComponentInChildren<Text>().text = ClassNames[index] +
+                    (level >= 2 ? $" · Nivel {level}" : "") + suffix;
                 StyleClassButton(classes[index], selected);
             }
         }
 
         private static void StyleClassButton(Button button, bool selected)
         {
-            if (button == null) return;
+            if (button == null || QuarantineChoice.Apply(button, selected)) return;
             var colors = button.colors;
             colors.normalColor = selected ? ClassSelectedBg : ClassNormalBg;
-            colors.disabledColor = selected ? ClassSelectedBg : new Color(0.145f, 0.169f, 0.184f, 0.55f);
+            colors.disabledColor = selected ? ClassSelectedBg : new Color32(44, 45, 47, 140);
             button.colors = colors;
         }
 
@@ -315,8 +318,8 @@ namespace LineaDeRuptura.UI
         {
             if (button == null) return;
             button.interactable = canEdit && !selected;
-            var img = button.GetComponent<Image>();
-            if (img != null) img.color = selected ? ActiveChoiceBg : InactiveChoiceBg;
+            if (!QuarantineChoice.Apply(button, selected) && button.image != null)
+                button.image.color = selected ? ActiveChoiceBg : InactiveChoiceBg;
             var txt = button.GetComponentInChildren<Text>(true);
             if (txt != null)
                 txt.color = selected ? new Color(0.98f, 0.98f, 0.98f, 1f) : new Color(0.76f, 0.78f, 0.82f, 0.9f);

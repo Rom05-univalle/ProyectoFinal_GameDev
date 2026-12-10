@@ -2,9 +2,13 @@
 
 Run with Blender 5.2 LTS (uses bundled aud + numpy):
   blender -b --factory-startup --python-exit-code 1 -P Tools/Audio/master_combat_audio.py
+To regenerate only the four female combat voices, pass
+  -- --female-only <path/to/FEMALE_Gruntwork_1.mp3>
 """
+import argparse
 import math
 import struct
+import sys
 import wave
 from pathlib import Path
 import aud
@@ -163,25 +167,27 @@ def process_cc0_human_grunts():
             save_wav_mono(f"VoicePainMale{idx + 1}", clip, peak=0.88)
         save_wav_mono("VoiceDownMale1", master_human_voice(long_downs[-1], gritty=True), peak=0.90)
 
-    # 2. Female CC0 grunts (OpenGameArt: 'Female RPG Voice Starter Pack' by Cici Fyre)
-    fem_dir = CC0_DIR / "female_rpg_pack"
-    if fem_dir.exists():
-        all_audio = sorted(
-            p for p in fem_dir.rglob("*")
-            if p.is_file() and p.suffix.lower() in (".wav", ".ogg", ".mp3")
-        )
-        print(f"Found {len(all_audio)} female CC0 audio files:", [p.name for p in all_audio[:25]])
-        hurt_files = [p for p in all_audio if any(k in p.name.lower() for k in ("hurt", "pain", "damage", "hit", "grunt", "ugh"))]
-        death_files = [p for p in all_audio if any(k in p.name.lower() for k in ("death", "die", "ko", "down", "scream", "fall"))]
-        if len(hurt_files) < 3:
-            hurt_files = all_audio[:4]
-        if not death_files:
-            death_files = all_audio[-2:]
-        for idx in range(3):
-            raw = load_audio_mono(hurt_files[idx % len(hurt_files)])
-            save_wav_mono(f"VoicePainFemale{idx + 1}", master_human_voice(raw, gritty=True), peak=0.88)
-        raw_d = load_audio_mono(death_files[0])
-        save_wav_mono("VoiceDownFemale1", master_human_voice(raw_d, gritty=True), peak=0.90)
+
+def process_female_grunts(source: Path):
+    # Female Gruntwork - 1 by PlumpDev, OpenGameArt, CC BY-SA 4.0.
+    raw = load_audio_mono(source)
+    takes = (
+        ("VoicePainFemale1", 5.226, 5.587),
+        ("VoicePainFemale2", 6.285, 6.618),
+        ("VoicePainFemale3", 34.765, 35.016),
+        ("VoiceDownFemale1", 7.306, 7.826),
+    )
+    if raw.size < int(max(end for _, _, end in takes) * RATE):
+        raise ValueError("Expected the full Female Gruntwork - 1 recording.")
+    for name, start, end in takes:
+        take = raw[round(start * RATE):round(end * RATE)]
+        dry = bandpass_fft(take, 95, 9500)
+        rms = float(np.sqrt(np.mean(dry * dry)))
+        if rms < 1e-6:
+            raise ValueError(f"No audible recording in the window for {name}.")
+        target_rms = .20 if name.startswith("VoiceDown") else .18
+        peak = min(.92, target_rms * float(np.max(np.abs(dry))) / rms)
+        save_wav_mono(name, dry, peak=peak)
 
 
 def process_neural_callouts():
@@ -291,7 +297,16 @@ def synth_headshot_and_melee():
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--female-only", type=Path)
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    if args.female_only:
+        process_female_grunts(args.female_only)
+        return
     process_cc0_human_grunts()
+    female = CACHE / "FEMALE_Gruntwork_1.mp3"
+    if female.exists():
+        process_female_grunts(female)
     process_neural_callouts()
     synth_bombona_explosion()
     synth_headshot_and_melee()

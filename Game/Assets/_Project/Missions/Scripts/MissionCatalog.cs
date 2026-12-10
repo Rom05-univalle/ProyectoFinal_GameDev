@@ -169,6 +169,16 @@ namespace LineaDeRuptura.Missions
 
         public static int Count => Entries.Length;
 
+        public static string TacticalTip(MissionId mission) => mission switch
+        {
+            MissionId.Mission01_AbrirPaso => "Activa las bombas desde cobertura. Guarda munición para defender el patio.",
+            MissionId.Mission02_AvenidaCortada => "Cruza entre vehículos y reserva una granada para la defensa del metro.",
+            MissionId.Mission03_LineaSubterranea => "Recarga antes de bajar al andén. Mantén abierta la ruta de regreso a tu equipo.",
+            MissionId.Mission04_ViaductoRoto => "Reparte la defensa de las escaleras. Cruza cuando la barrera del puente se retire.",
+            MissionId.Mission05_NucleoLaboratorio => "Reserva un botiquín para la azotea y protege el acceso al helipuerto.",
+            _ => ""
+        };
+
         public static MissionDefinition Get(MissionId id)
         {
             int index = (int)id;

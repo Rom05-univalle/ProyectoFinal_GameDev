@@ -1,0 +1,10 @@
+Female Gruntwork - 1
+PlumpDev
+https://opengameart.org/content/female-gruntwork-1
+
+Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The original performance was excerpted, filtered, level-matched and converted
+to mono PCM for VoicePainFemale1.wav, VoicePainFemale2.wav, VoicePainFemale3.wav
+and VoiceDownFemale1.wav. These four adaptations are distributed under CC BY-SA 4.0.

@@ -17,6 +17,7 @@ namespace LineaDeRuptura.Combat
         [Networked] public NetworkBool Eliminated { get; set; }
         [Networked] public int HealCompleteSerial { get; private set; }
         [Networked] private TickTimer HealTimer { get; set; }
+        [Networked] private TickTimer ReviveGraceTimer { get; set; }
         [Networked] public PlayerRef HealingTarget { get; private set; }
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         private PlayerMotor motor;
@@ -137,6 +138,8 @@ namespace LineaDeRuptura.Combat
             else if (AssistTimer.Expired(Runner))
             {
                 target.Restore(35, target.Medkits);
+                target.ReviveGraceTimer = TickTimer.CreateFromSeconds(Runner, 1.8f);
+                if (mission != null) mission.RecordTreatment(revived: true);
                 AssistTimer = default;
             }
         }
@@ -238,6 +241,7 @@ namespace LineaDeRuptura.Combat
                 }
                 Medkits--;
                 HealCompleteSerial++;
+                if (mission != null) mission.RecordTreatment(revived: false);
                 HealTimer = default;
                 HealingTarget = PlayerRef.None;
             }
@@ -252,6 +256,7 @@ namespace LineaDeRuptura.Combat
         public void TakeDamage(float amount, Vector3 direction = default)
         {
             if (!HasStateAuthority || !Alive || amount <= 0) return;
+            if (!ReviveGraceTimer.ExpiredOrNotRunning(Runner)) return;
             if (mission != null && mission.Object != null && mission.Object.IsValid && mission.Finished) return;
             if (motor != null && motor.DodgeInvulnerable) return;
             DamageDirection = direction.normalized;
@@ -277,6 +282,7 @@ namespace LineaDeRuptura.Combat
         public void Restore(float health, int kits)
         {
             if (!HasStateAuthority) return;
+            ReviveGraceTimer = default;
             AssistTimer = default;
             DownPoints = 0;
             Eliminated = false;
